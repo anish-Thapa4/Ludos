@@ -1,3 +1,4 @@
+import { TablePagination } from "../components/TablePagination.jsx";
 import {
   competitionNames,
   statLabels,
@@ -16,6 +17,10 @@ import { Bracket } from "../components/Bracket.jsx";
 // Shows standings, results and fixtures for the selected league.
 export function Leagues({
   trackedIds,
+  track,
+  pageSize,
+  tablePage,
+  setTablePage,
 
   league,
   select,
@@ -27,6 +32,18 @@ export function Leagues({
   setQuery,
   wide,
 }) {
+  const filtered = competition.table.filter((team) =>
+    matchesSearch(team, query),
+  );
+  const page = pageSize
+    ? Math.max(
+        0,
+        Math.min(tablePage, Math.ceil(filtered.length / pageSize) - 1),
+      )
+    : 0;
+  const visible = pageSize
+    ? filtered.slice(page * pageSize, (page + 1) * pageSize)
+    : filtered;
   return (
     <>
       <Tabs
@@ -38,7 +55,7 @@ export function Leagues({
       <div className="mobile">
         <CompetitionSelector
           title={competitionNames[league]}
-          sub={competition.season}
+          sub={competition.season + " · " + competition.table.length + " clubs"}
           click={() => setModal("Choose a league")}
         />
       </div>{" "}
@@ -50,11 +67,27 @@ export function Leagues({
       />
       <div className={tab ? "desktop" : ""}>
         <div className="heading">
-          <h1 className="desktop">{competitionNames[league]}</h1>
-          <small className="desktop grow">{competition.season}</small>
-          <SearchBox query={query} onChange={setQuery} />
+          <div className="desktop grow">
+            <h1>{competitionNames[league]}</h1>
+            <small className="mt-1">
+              {competition.season} · {competition.table.length} clubs
+            </small>
+          </div>
+          <SearchBox
+            query={query}
+            onChange={(value) => {
+              setQuery(value);
+              setTablePage(0);
+            }}
+          />
         </div>
-        <div className="card">
+        <QualificationLegend
+          table={competition.table}
+          tracked={competition.table.some((team) =>
+            trackedIds.includes(team.id),
+          )}
+        />
+        <div id="league-table" className="card scroll-mt-20">
           <div className="columns labels">
             <span>#</span>
             <span>Team</span>
@@ -66,20 +99,23 @@ export function Leagues({
             <span>Pts</span>
             <span className="desktop">Form</span>
           </div>
-          {competition.table
-            .filter((team) => matchesSearch(team, query))
-            .map((team) => (
-              <StandingsRow
-                key={league + "-" + team.id}
-                team={team}
-                tracked={trackedIds.includes(team.id)}
-              />
-            ))}
-          {!competition.table.some((team) => matchesSearch(team, query)) && (
-            <p>No matching teams.</p>
-          )}
+          {visible.map((team) => (
+            <StandingsRow
+              key={league + "-" + team.id}
+              team={team}
+              track={track}
+              tracked={trackedIds.includes(team.id)}
+            />
+          ))}
+          {!filtered.length && <p>No matching teams.</p>}
         </div>
-        <QualificationLegend table={competition.table} />
+
+        <TablePagination
+          page={page}
+          size={pageSize}
+          total={filtered.length}
+          onChange={setTablePage}
+        />
         {league === 4 && (
           <>
             <h2>Champions League knockout</h2>

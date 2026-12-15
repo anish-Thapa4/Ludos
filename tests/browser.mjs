@@ -45,6 +45,10 @@ try {
     /Bricolage Grotesque/,
   );
   await shot("home");
+  await p.locator(".league-guide > button").click();
+  assert.equal(await p.locator(".league-guide dt").count(), 0);
+  await p.locator(".league-guide > button").click();
+  assert((await p.locator(".league-guide dt").count()) > 0);
   await p.locator(".select").first().click();
   await shot("sheet");
   await p.keyboard.press("Escape");
@@ -64,6 +68,9 @@ try {
   await p.goto(base, { waitUntil: "domcontentloaded" });
   const click = (label) =>
     p.getByRole("button", { name: label, exact: true }).first().click();
+  await click("About Ludos");
+  await p.locator(".about h1").waitFor();
+  await shot("about");
   await click("My Clubs");
   await p.getByText("Who do you support?").waitFor();
   await shot("empty");
@@ -74,12 +81,39 @@ try {
   await click("Settings");
   await p.getByLabel("Display name").fill("Alex");
   await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
+  await click("10");
+  await click("Fonts");
+  await click("Source Serif 4");
+  await click("DM Sans");
+  await shot("fonts");
+  await click("Design");
+  for (const design of ["Terrace", "Gazette"]) {
+    await click(design);
+    for (const mode of ["Dark", "Light"]) {
+      await click(mode);
+      const surface = await p
+        .locator(".sheet header")
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.notEqual(surface, "rgba(0, 0, 0, 0)");
+      await shot(design + mode);
+    }
+  }
   await click("Frosted");
   await shot("settings");
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Alex’s clubs").waitFor();
   assert.equal(await p.locator(".favorite").count(), 2);
+  assert.match(
+    await p.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),
+    /DM Sans/,
+  );
+  assert.match(
+    await p
+      .locator(".favorites h1")
+      .evaluate((el) => getComputedStyle(el).fontFamily),
+    /Source Serif/,
+  );
   await shot("personal");
   await p.locator(".favorite").first().getByText("Champions League").click();
   await p
@@ -101,9 +135,23 @@ try {
   await click("Leagues");
   await p.locator(".select").click();
   await p.locator(".choice").filter({ hasText: "Bundesliga" }).click();
-  await p.locator("#standing-132 button").click();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".row").length === 10,
+  );
+  await click("Next teams");
+  await p.waitForFunction(() => document.querySelectorAll(".row").length === 8);
+  await p.waitForTimeout(650);
+  await shot("pagination");
+  await click("Previous teams");
+  await p.waitForTimeout(650);
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.locator("#standing-132 > button").click();
+  await click("Add to My Clubs");
+  await p.locator("#standing-132.tracked").waitFor();
+  await click("Remove from My Clubs");
+  await p.locator("#standing-132:not(.tracked)").waitFor();
   await shot("bayern");
-  await p.locator("#standing-132 button").click();
+  await p.locator("#standing-132 > button").click();
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".row").first().click();
   await p.locator(".expanded").waitFor();
@@ -125,8 +173,9 @@ try {
   await click("All rounds");
   await shot("all");
   await click("Settings");
-  await click("Brutalism");
   await p.getByRole("switch").first().click();
+  await click("Design");
+  await click("Brutalism");
   await click("Dark");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.keyboard.press("Escape");

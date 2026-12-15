@@ -1,4 +1,6 @@
 import React from "react";
+import { About } from "./pages/About.jsx";
+import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import {
   competitionNames,
   matchesSearch,
@@ -26,6 +28,9 @@ const defaults = {
   dense: false,
   still: false,
   home: 0,
+  pageSize: 0,
+  headingFont: "Bricolage Grotesque",
+  bodyFont: "Instrument Sans",
 };
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
@@ -35,10 +40,19 @@ export function App() {
     ...JSON.parse(localStorage.getItem("ludos.preferences") || "{}"),
   }));
   function changePreference(key, value) {
+    if (key === "pageSize") setTablePage(0);
     setPreferences((previous) => ({ ...previous, [key]: value }));
   }
   useEffect(() => {
     const root = document.documentElement;
+    root.style.setProperty(
+      "--heading-face",
+      '"' + preferences.headingFont + ' Variable"',
+    );
+    root.style.setProperty(
+      "--body-face",
+      '"' + preferences.bodyFont + ' Variable"',
+    );
     root.dataset.design = preferences.design;
     root.dataset.dense = preferences.dense;
     root.dataset.still = preferences.still;
@@ -62,6 +76,7 @@ export function App() {
     [league, setLeague] = useState(1),
     [cup, setCup] = useState(9),
     [tab, setTab] = useState(0),
+    [tablePage, setTablePage] = useState(0),
     [query, setQuery] = useState(""),
     [modal, setModal] = useState(""),
     [clubSearch, setClubSearch] = useState(""),
@@ -97,6 +112,9 @@ export function App() {
   function showClubInLeague(leagueIndex, clubId) {
     navigate(0);
     select(leagueIndex);
+    const row = data[leagueIndex].table.findIndex((team) => team.id === clubId);
+    if (preferences.pageSize)
+      setTablePage(Math.floor(row / preferences.pageSize));
     requestAnimationFrame(() =>
       document.getElementById("standing-" + clubId)?.scrollIntoView({
         block: "center",
@@ -164,6 +182,7 @@ export function App() {
   const select = (i) => {
     if (page === 1) setCup(i);
     else {
+      setTablePage(0);
       setLeague(i);
       setQuery("");
       setTab(0);
@@ -171,7 +190,7 @@ export function App() {
     close();
   };
   return (
-    <main className={page === 2 || page === 3 ? "narrow" : ""}>
+    <main className={page === 2 || page === 3 || page === 5 ? "narrow" : ""}>
       <Navigation
         compact={compact}
         setCompact={setCompact}
@@ -182,58 +201,55 @@ export function App() {
         refresh={refresh}
         refreshing={refreshing}
       />{" "}
-      <small className="updated" role="status">
-        {refreshing
-          ? "Refreshing…"
-          : notice ||
-            "Updated " +
-              new Date(competition.updated)
-                .toLocaleString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-                .replace(",", "")}
-      </small>
-      {page === 0 && (
-        <Leagues
-          trackedIds={trackedIds}
-          league={league}
-          select={select}
-          setModal={setModal}
-          competition={competition}
-          tab={tab}
-          setTab={setTab}
-          query={query}
-          setQuery={setQuery}
-          wide={wide}
-        />
-      )}
-      {page === 1 && (
-        <Cups cup={cup} competition={competition} setModal={setModal} />
-      )}{" "}
-      {page === 2 && <Learn data={data} />}
-      {page === 3 && (
-        <Stats
-          clubs={clubs}
-          firstClub={
-            trackedIds.find((id) => clubs[id]) || data[league].table[0].id
-          }
-        />
-      )}
-      {page === 4 && (
-        <MyClubs
-          name={preferences.name}
-          clubs={clubs}
-          trackedIds={trackedIds}
-          data={data}
-          track={track}
-          openPicker={() => setModal("Track a club")}
-          onLeagueSelect={showClubInLeague}
-        />
-      )}
+      <UpdateStatus
+        updated={competition.updated}
+        refreshing={refreshing}
+        notice={notice}
+      />
+      <div key={page} className="page-content">
+        {page === 5 && <About />}
+        {page === 0 && (
+          <Leagues
+            track={track}
+            pageSize={preferences.pageSize}
+            tablePage={tablePage}
+            setTablePage={setTablePage}
+            trackedIds={trackedIds}
+            league={league}
+            select={select}
+            setModal={setModal}
+            competition={competition}
+            tab={tab}
+            setTab={setTab}
+            query={query}
+            setQuery={setQuery}
+            wide={wide}
+          />
+        )}
+        {page === 1 && (
+          <Cups cup={cup} competition={competition} setModal={setModal} />
+        )}{" "}
+        {page === 2 && <Learn data={data} />}
+        {page === 3 && (
+          <Stats
+            clubs={clubs}
+            firstClub={
+              trackedIds.find((id) => clubs[id]) || data[league].table[0].id
+            }
+          />
+        )}
+        {page === 4 && (
+          <MyClubs
+            name={preferences.name}
+            clubs={clubs}
+            trackedIds={trackedIds}
+            data={data}
+            track={track}
+            openPicker={() => setModal("Track a club")}
+            onLeagueSelect={showClubInLeague}
+          />
+        )}
+      </div>
       <footer>
         Tables, cups, results and fixtures from ESPN. Refreshes weekly, whenever
         you hit Refresh, and when the page opens on stale data. Kickoffs in your

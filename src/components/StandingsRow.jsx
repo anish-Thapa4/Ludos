@@ -6,7 +6,7 @@ import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
 // Expands a team’s standing to show its season record and next opponent.
-export function StandingsRow({ team, tracked }) {
+export function StandingsRow({ team, tracked, track }) {
   const [open, setOpen] = useState(false);
   const row = useRef(null);
 
@@ -68,7 +68,13 @@ export function StandingsRow({ team, tracked }) {
           />
         </div>
       </button>
-      {open && <StandingDetails team={team} />}
+      {open && (
+        <StandingDetails
+          team={team}
+          tracked={tracked}
+          onToggle={() => track(team.id)}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  Info,
   ListOrdered,
   Trophy,
   BookOpen,
@@ -10,8 +11,8 @@ import {
 } from "lucide-react";
 import { competitionNames, scrollToTop } from "../utils/football.js";
 
-const pages = ["Leagues", "Cups", "Learn", "Stats", "My Clubs"];
-const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star];
+const pages = ["Leagues", "Cups", "Learn", "Stats", "My Clubs", "About"];
+const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info];
 
 // The brand and utility buttons sit outside the sticky page switcher.
 export function Navigation({
@@ -35,8 +36,8 @@ export function Navigation({
       <header className="masthead">
         <button
           className="flex items-center gap-2 font-display text-[25px] font-bold tracking-tight"
-          aria-label="Ludos home"
-          onClick={() => visit(0)}
+          aria-label="About Ludos"
+          onClick={() => visit(5)}
         >
           <img src="./arch.svg" width="38" height="38" alt="" />
           Ludos
@@ -82,7 +83,7 @@ export function Navigation({
             <ChevronDown size={14} />
           </button>
         ) : (
-          [0, 1, 3, 4].map((index) => {
+          [4, 0, 1, 3].map((index) => {
             const Icon = icons[index];
             return (
               <button

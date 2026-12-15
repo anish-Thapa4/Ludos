@@ -1,8 +1,9 @@
+import { Star } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { date, time } from "../utils/football.js";
 
 // Groups a standings entry into its record, goals and next scheduled match.
-export function StandingDetails({ team }) {
+export function StandingDetails({ team, tracked, onToggle }) {
   const [, played, won, drawn, lost, scored, conceded, difference, points] =
     team.stats;
   const record = [
@@ -20,6 +21,14 @@ export function StandingDetails({ team }) {
   const opponent = team.next?.teams.find((club) => club.id !== team.id);
   return (
     <div className="expanded mx-3 mb-3 rounded-2xl bg-surface p-3 text-ink ring-1 ring-line sm:mx-5 sm:p-4">
+      <button
+        className="track-action"
+        aria-pressed={tracked}
+        onClick={onToggle}
+      >
+        <Star size={16} fill={tracked ? "currentColor" : "none"} />
+        {tracked ? "Remove from My Clubs" : "Add to My Clubs"}
+      </button>
       <div className="grid gap-3 sm:grid-cols-2">
         {[record, goals].map((group) => (
           <dl

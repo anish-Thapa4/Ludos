@@ -14,7 +14,11 @@
   "description": "",
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.92.0",
     "playwright": "^1.66.0",

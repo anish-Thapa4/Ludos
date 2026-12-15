@@ -1,30 +1,74 @@
+import { ChevronDown, Star } from "lucide-react";
+import { useState } from "react";
 import { color } from "../utils/football.js";
-import { Star } from "lucide-react";
 
-// Lists the qualification zones found in the current table.
-export function QualificationLegend({ table, places }) {
-  return (
-    <div className="legend">
-      {[...new Set(table.map((team) => team.zone).filter(Boolean))].map((z) => (
-        <span key={z}>
-          <em style={{ background: color(z) }} />
-          {z}
-          {places &&
-            " · " +
-              table
-                .filter((team) => team.zone === z)
-                .map((team) => team.stats[0])
-                .join(", ")}
-        </span>
+// Keep separate runs distinct when a cup result changes the qualifying places.
+function positionRanges(entries) {
+  const ranges = [];
+  for (const team of entries) {
+    const rank = Number(team.stats[0]);
+    const last = ranges.at(-1);
+    if (last && rank === last.end + 1) last.end = rank;
+    else ranges.push({ start: rank, end: rank });
+  }
+  return ranges
+    .map(({ start, end }) => (start === end ? start : start + "–" + end))
+    .join(", ");
+}
+
+// Both the league guide and Learn use the complete table, even when a search is active.
+export function QualificationLegend({
+  table,
+  places = false,
+  tracked = false,
+}) {
+  const [open, setOpen] = useState(true);
+  const zones = Object.entries(
+    Object.groupBy(
+      table.filter((team) => team.zone),
+      (team) => team.zone,
+    ),
+  );
+  if (!zones.length) return null;
+  const list = (
+    <dl className="zone-list">
+      {zones.map(([zone, entries]) => (
+        <div key={zone} className="zone-line">
+          <dt>
+            <span style={{ backgroundColor: color(zone) }} />
+            {zone}
+          </dt>
+          <dd>{positionRanges(entries)}</dd>
+        </div>
       ))}
-      {!places && (
-        <>
-          <span>
-            <Star size={13} fill="currentColor" />
+    </dl>
+  );
+  if (places) return list;
+  return (
+    <section className="card league-guide">
+      <button
+        className="flex w-full items-center gap-2 text-left"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="font-display text-base font-bold tracking-tight">
+          League places
+        </span>
+        <span className="grow" />
+        {tracked && (
+          <span className="flex items-center gap-1 text-xs text-muted">
+            <Star size={12} fill="currentColor" />
             Tracked
           </span>
-        </>
-      )}
-    </div>
+        )}
+        <ChevronDown
+          size={16}
+          className={
+            "text-muted transition-transform " + (open ? "rotate-180" : "")
+          }
+        />
+      </button>
+      {open && list}
+    </section>
   );
 }

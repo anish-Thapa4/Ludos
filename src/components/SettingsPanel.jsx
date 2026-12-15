@@ -1,79 +1,156 @@
+import { useState } from "react";
+import { Check } from "lucide-react";
 import { Tabs } from "./Tabs.jsx";
-import { Check, Layers, Square, PanelsTopLeft } from "lucide-react";
 
 const designs = [
-  ["Classic", PanelsTopLeft],
-  ["Frosted", Layers],
-  ["Brutalism", Square],
+  ["Classic", "Clean, rounded and monochrome"],
+  ["Frosted", "Translucent panels and soft colour"],
+  ["Brutalism", "Bold borders and sharp corners"],
+  ["Terrace", "Pitch greens and warm ivory"],
+  ["Gazette", "Newsprint tones and fine rules"],
 ];
+const sizes = [0, 5, 10, 15];
+const fonts = {
+  headingFont: ["Bricolage Grotesque", "Manrope", "Source Serif 4"],
+  bodyFont: ["Instrument Sans", "DM Sans", "Inter"],
+};
 
-// All preferences are applied immediately and stored in this browser.
+// Group local preferences so a phone can preview each style without a long scroll.
 export function SettingsPanel({ theme, setTheme, preferences, change }) {
+  const [section, setSection] = useState(0);
   return (
-    <div className="preferences grid gap-6 p-5">
-      <label className="grid gap-2 font-semibold">
-        Display name
-        <input
-          className="rounded-xl border border-line bg-canvas px-3 py-2.5 text-base font-normal"
-          placeholder="Your name in My Clubs"
-          maxLength={32}
-          value={preferences.name}
-          onChange={(e) => change("name", e.target.value)}
-        />
-      </label>
-      <div>
-        <b>Appearance</b>
-        <Tabs
-          items={["System", "Light", "Dark"]}
-          value={theme}
-          onChange={setTheme}
-        />
+    <div className="preferences p-4 sm:p-5">
+      <Tabs
+        className="settings-sections"
+        items={["General", "Design", "Fonts"]}
+        value={section}
+        onChange={setSection}
+      />
+      <div className="grid gap-5" key={section}>
+        {section === 0 && (
+          <>
+            <label className="grid gap-2 font-semibold">
+              Display name
+              <input
+                className="rounded-xl border border-line bg-canvas px-3 py-2.5 text-base font-normal"
+                placeholder="Your name in My Clubs"
+                maxLength={32}
+                value={preferences.name}
+                onChange={(e) => change("name", e.target.value)}
+              />
+            </label>
+            <div>
+              <b>Start page</b>
+              <Tabs
+                items={["Leagues", "My Clubs"]}
+                value={preferences.home === 4 ? 1 : 0}
+                onChange={(index) => change("home", index ? 4 : 0)}
+              />
+            </div>
+            <div>
+              <b>Clubs per table page</b>
+              <Tabs
+                items={["All", "5", "10", "15"]}
+                value={sizes.indexOf(preferences.pageSize)}
+                onChange={(index) => change("pageSize", sizes[index])}
+              />
+            </div>
+            {[
+              ["dense", "Compact standings", "Fit more clubs on the screen."],
+              [
+                "still",
+                "Reduce motion",
+                "Turn off entrance and scroll effects.",
+              ],
+            ].map(([key, label, description]) => (
+              <button
+                key={key}
+                className="flex items-center justify-between gap-3 text-left"
+                role="switch"
+                aria-checked={preferences[key]}
+                onClick={() => change(key, !preferences[key])}
+              >
+                <span>
+                  <b>{label}</b>
+                  <small>{description}</small>
+                </span>
+                <span className="toggle" />
+              </button>
+            ))}
+          </>
+        )}
+        {section === 1 && (
+          <>
+            <div>
+              <b>Appearance</b>
+              <Tabs
+                items={["System", "Light", "Dark"]}
+                value={theme}
+                onChange={setTheme}
+              />
+            </div>
+            <div>
+              <b>Theme</b>
+              <div className="mt-2 grid gap-2">
+                {designs.map(([label, description]) => (
+                  <button
+                    key={label}
+                    aria-label={label}
+                    aria-pressed={preferences.design === label}
+                    onClick={() => change("design", label)}
+                    className="design-option"
+                  >
+                    <span
+                      className={"sample sample-" + label}
+                      aria-hidden="true"
+                    >
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="grow">
+                      <b>{label}</b>
+                      <small>{description}</small>
+                    </span>
+                    {preferences.design === label && <Check size={17} />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+        {section === 2 && (
+          <>
+            <div className="rounded-2xl border border-line bg-canvas p-5">
+              <small>Preview</small>
+              <h2 className="my-2">Matchday at home</h2>
+              <p>
+                Follow your favourite teams, check the scores and see who plays
+                next.
+              </p>
+            </div>
+            {Object.entries(fonts).map(([key, choices]) => (
+              <div key={key}>
+                <b>{key === "headingFont" ? "Headings" : "Body"}</b>
+                <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line">
+                  {choices.map((font) => (
+                    <button
+                      key={font}
+                      style={{ fontFamily: '"' + font + ' Variable"' }}
+                      className="flex w-full items-center justify-between px-4 py-3 text-base aria-pressed:bg-canvas"
+                      aria-pressed={preferences[key] === font}
+                      onClick={() => change(key, font)}
+                    >
+                      {font}
+                      {preferences[key] === font && <Check size={16} />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </>
+        )}
       </div>
-      <div>
-        <b>Design</b>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {designs.map(([label, Icon]) => (
-            <button
-              key={label}
-              aria-pressed={preferences.design === label}
-              onClick={() => change("design", label)}
-              className="design-option"
-            >
-              <Icon size={22} />
-              {label}
-              {preferences.design === label && (
-                <Check className="absolute right-1.5 top-1.5" size={13} />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div>
-        <b>Start page</b>
-        <Tabs
-          items={["Leagues", "My Clubs"]}
-          value={preferences.home === 4 ? 1 : 0}
-          onChange={(index) => change("home", index ? 4 : 0)}
-        />
-      </div>
-      {[
-        ["dense", "Compact standings", "Fit more clubs on the screen."],
-        ["still", "Reduce motion", "Turn off entrance and scroll effects."],
-      ].map(([key, label, description]) => (
-        <button
-          key={key}
-          className="flex items-center justify-between gap-3 text-left"
-          role="switch"
-          aria-checked={preferences[key]}
-          onClick={() => change(key, !preferences[key])}
-        >
-          <span>
-            <b>{label}</b>
-            <small>{description}</small>
-          </span>
-          <span className="toggle" />
-        </button>
-      ))}
     </div>
   );
 }

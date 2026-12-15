@@ -1,12 +1,16 @@
 @import "tailwindcss" source(none);
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/inter";
 @source "../**/*.jsx";
 
 /* Theme tokens */
 @theme inline {
-  --font-sans: "Instrument Sans Variable";
-  --font-display: "Bricolage Grotesque Variable";
+  --font-sans: var(--body-face, "Instrument Sans Variable");
+  --font-display: var(--heading-face, "Bricolage Grotesque Variable");
   --color-surface: var(--card);
   --color-canvas: var(--bg);
   --color-ink: var(--ink);
@@ -158,10 +162,6 @@ nav.mini button {
 .mini .circle {
   @apply w-7 h-7;
 }
-.updated {
-  font-size: 12px;
-  margin: 22px 0 16px;
-}
 .pill {
   @apply h-8.5 text-ink shadow-none;
   padding: 0 13px;
@@ -274,27 +274,6 @@ em {
 .expanded {
   animation: pop 0.3s;
 }
-.legend {
-  @apply flex flex-wrap text-muted;
-  gap: 10px 16px;
-  margin: 18px 0;
-  font-size: 13px;
-}
-.legend span {
-  @apply flex items-center gap-1.5;
-}
-.legend em,
-.legend i {
-  @apply h-4;
-  position: static;
-  transform: none;
-  width: 7px;
-}
-.legend i {
-  width: 15px;
-  border-radius: 4px;
-  background: #27272a;
-}
 footer {
   @apply mt-13.5 border-t border-line text-muted;
   padding: 20px 0;
@@ -395,7 +374,7 @@ h4 {
   scroll-snap-type: x mandatory;
   margin-right: -13px;
   padding-right: 13px;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 .bracket section {
   @apply flex flex-col;
@@ -464,16 +443,13 @@ h4 {
 .narrow {
   max-width: 760px;
 }
-.narrow > h2,
-.narrow > h3,
+.narrow .page-content > h2,
+.narrow .page-content > h3,
 .games h3,
-main > div > h2 {
+.page-content > div > h2 {
   margin: 28px 0 12px;
 }
-.narrow .updated {
-  @apply mb-8.5;
-}
-.narrow > p {
+.narrow .page-content > p {
   font-size: 16px;
   margin: 6px 0 20px;
 }
@@ -481,7 +457,7 @@ main > div > h2 {
 .card > p:only-child {
   @apply p-4.5;
 }
-.narrow > .card {
+.narrow .page-content > .card {
   @apply mb-5;
 }
 .pad p {
@@ -571,10 +547,6 @@ a {
   nav button {
     @apply h-10;
     font-size: 14px;
-  }
-  .updated {
-    margin: 22px 0 36px;
-    font-size: 13px;
   }
   .tabs.desktop {
     display: flex !important;
@@ -711,10 +683,7 @@ a {
   .sheet {
     padding-bottom: max(6px, env(safe-area-inset-bottom));
   }
-  .narrow .updated {
-    @apply mb-5.5;
-  }
-  .narrow > p {
+  .narrow .page-content > p {
     font-size: 15px;
   }
   .narrow .pad p {
@@ -768,8 +737,7 @@ p.card {
   @media (prefers-reduced-motion: no-preference) {
     .tie,
     .narrow .pad,
-    .explainer > div,
-    .legend {
+    .explainer > div {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
@@ -808,9 +776,6 @@ nav:not(.mini) {
 main:has(nav.mini) .masthead {
   visibility: hidden;
 }
-.updated {
-  margin: 16px 0;
-}
 @media (min-width: 800px) {
   .masthead {
     height: 56px;
@@ -818,9 +783,6 @@ main:has(nav.mini) .masthead {
   }
   nav:not(.mini) {
     width: min(60%, 490px);
-  }
-  .updated {
-    margin: 24px 0;
   }
   nav.mini {
     height: 56px;
@@ -830,7 +792,7 @@ main:has(nav.mini) .masthead {
   nav.mini {
     height: 56px;
   }
-  nav:not(.mini) button:last-child {
+  nav:not(.mini) button:first-child {
     flex-grow: 1.2;
   }
 }
@@ -871,7 +833,7 @@ main:has(nav.mini) .masthead {
   font-size: 14px;
 }
 .design-option {
-  @apply relative grid justify-items-center gap-2 rounded-2xl border border-line bg-canvas py-4 text-xs font-semibold;
+  @apply flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left;
 }
 .design-option[aria-pressed="true"] {
   @apply border-ink ring-1 ring-ink;
@@ -994,4 +956,286 @@ main:has(nav.mini) .masthead {
 }
 [data-design="Brutalism"] .row {
   border-top: 1px solid var(--ink);
+}
+
+/* Navigation and snapshot status */
+nav button {
+  @apply font-display font-bold;
+}
+.sync-line {
+  @apply my-4 flex items-center gap-3 text-xs text-muted;
+}
+.sync-line span {
+  @apply flex items-center gap-1.5 font-medium;
+}
+.sync-line::after {
+  content: "";
+  @apply h-px grow bg-line;
+}
+.track-action {
+  @apply mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2.5 text-[13px] font-semibold text-ink;
+}
+.track-action[aria-pressed="true"] {
+  background: var(--active);
+  color: var(--inverse);
+}
+.pager {
+  @apply mt-4 flex flex-wrap items-center justify-end gap-1 text-sm font-semibold;
+}
+.pager span {
+  @apply mr-auto text-xs text-muted;
+}
+.pager button {
+  @apply grid size-8 place-items-center rounded-full hover:bg-surface disabled:cursor-default disabled:opacity-35;
+}
+@media (max-width: 480px) {
+  .pager span {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .pager {
+    justify-content: center;
+  }
+  .pager button {
+    width: 25px;
+    height: 30px;
+  }
+}
+.preferences .settings-sections {
+  @apply mt-0 mb-5;
+}
+.preferences .sample {
+  @apply grid h-10 w-14 shrink-0 content-center gap-1 rounded-lg border border-zinc-300 bg-zinc-100 px-2;
+}
+.sample i {
+  @apply block h-1 w-full rounded-sm bg-zinc-300;
+}
+.sample i:first-child {
+  @apply w-3/5 bg-zinc-800;
+}
+.sample.sample-Frosted {
+  background: linear-gradient(135deg, #a6cafe, #eee7ff 70%, #c0a4eb);
+}
+.sample.sample-Frosted i {
+  background: #ffffffcc;
+}
+.sample.sample-Brutalism {
+  border: 2px solid #151515;
+  box-shadow: 2px 2px #151515;
+  border-radius: 2px;
+}
+.sample.sample-Brutalism i {
+  background: #151515;
+  border-radius: 0;
+}
+.sample.sample-Terrace {
+  background: repeating-linear-gradient(90deg, #125c46 0 8px, #17674e 8px 16px);
+}
+.sample.sample-Terrace i {
+  background: #fff6db;
+}
+.sample.sample-Gazette {
+  border-radius: 1px;
+  background: #f5efde;
+  border-block: 2px solid #33291d;
+}
+.sample.sample-Gazette i {
+  background: #6f5745;
+  border-radius: 0;
+}
+.sample.sample-Gazette i:first-child {
+  background: #a33822;
+}
+
+/* Terrace draws on a football pitch. Gazette uses warm paper and ink. */
+:root[data-design="Terrace"] {
+  --bg: #edf3ed;
+  --card: #fffef6;
+  --ink: #123d30;
+  --sub: #48675e;
+  --line: #cfdfd4;
+  --active: #10583f;
+  --inverse: #fffced;
+  --soft: #e0eddf;
+}
+:root[data-design="Terrace"][data-theme="dark"] {
+  --bg: #0b1c17;
+  --card: #132c24;
+  --ink: #fffbe8;
+  --sub: #afc9bb;
+  --line: #315343;
+  --active: #b7e9c5;
+  --inverse: #0c3524;
+  --soft: #224135;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="Terrace"][data-theme="system"] {
+    --bg: #0b1c17;
+    --card: #132c24;
+    --ink: #fffbe8;
+    --sub: #afc9bb;
+    --line: #315343;
+    --active: #b7e9c5;
+    --inverse: #0c3524;
+    --soft: #224135;
+  }
+}
+[data-design="Terrace"] body {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 7vw,
+    #56897309 7vw 14vw
+  );
+}
+[data-design="Terrace"] :is(.card, .sheet, .design-option) {
+  border-radius: 16px;
+}
+[data-design="Terrace"] .masthead img {
+  box-shadow: 0 0 0 2px var(--active);
+}
+:root[data-design="Gazette"] {
+  --bg: #f0eadc;
+  --card: #fcf8ee;
+  --ink: #30241b;
+  --sub: #675747;
+  --line: #d5c8b3;
+  --active: #95351e;
+  --inverse: #fffaf0;
+  --soft: #e9dfcd;
+  --shadow: none;
+}
+:root[data-design="Gazette"][data-theme="dark"] {
+  --bg: #201c19;
+  --card: #2c2621;
+  --ink: #fcf3e4;
+  --sub: #d2c1ac;
+  --line: #594b3e;
+  --active: #ffae8f;
+  --inverse: #2a1712;
+  --soft: #40342c;
+  --shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="Gazette"][data-theme="system"] {
+    --bg: #201c19;
+    --card: #2c2621;
+    --ink: #fcf3e4;
+    --sub: #d2c1ac;
+    --line: #594b3e;
+    --active: #ffae8f;
+    --inverse: #2a1712;
+    --soft: #40342c;
+    --shadow: none;
+  }
+}
+[data-design="Gazette"]
+  :is(
+    nav,
+    .card,
+    .sheet,
+    .pill,
+    .search,
+    .tools,
+    .tabs,
+    .tabs button,
+    nav button,
+    .design-option,
+    .stat,
+    .expanded
+  ) {
+  border-radius: 6px;
+}
+[data-design="Gazette"] .card {
+  border-top: 2px solid var(--ink);
+}
+[data-design="Gazette"] .sync-line::after {
+  height: 4px;
+  border-block: 1px solid var(--sub);
+  background: none;
+}
+[data-design="Gazette"] .labels {
+  color: var(--active);
+  letter-spacing: 0.08em;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--active) 55%, var(--card))
+    transparent;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sub);
+  border-radius: 10px;
+  border: 2px solid var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .page-content {
+    animation: page-in 0.34s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .preferences > .grid {
+    animation: page-in 0.22s ease-out;
+  }
+}
+
+/* League places remain readable when labels wrap or ranks are nonconsecutive. */
+.league-guide {
+  @apply mb-5 px-4;
+}
+.league-guide > button {
+  @apply min-h-12;
+}
+.zone-list {
+  @apply mt-3 text-[13px] font-medium;
+}
+.league-guide .zone-list {
+  @apply mt-0 border-t border-line py-1.5;
+}
+.zone-line {
+  @apply flex items-center justify-between gap-4 py-2;
+}
+.zone-line dt {
+  @apply flex items-center gap-2.5 leading-5;
+}
+.zone-line dt span {
+  @apply h-4 w-1 shrink-0 rounded-full;
+}
+.zone-line dd {
+  @apply shrink-0 text-right font-semibold tabular-nums text-muted;
+}
+@media (min-width: 800px) {
+  .league-guide {
+    @apply px-5;
+  }
+  .league-guide .zone-list {
+    @apply grid grid-cols-2 gap-x-12 py-2.5 text-sm;
+  }
+  .league-guide .zone-line {
+    @apply py-2;
+  }
+  .heading h1 {
+    @apply leading-9;
+  }
+}
+@media (max-width: 799px) {
+  .page-content .select {
+    @apply min-h-21 px-5;
+  }
+  .select small {
+    @apply mt-1;
+  }
 }
