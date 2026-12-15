@@ -17,9 +17,11 @@ export function StandingsRow({ team, tracked }) {
     ) {
       row.current.scrollIntoView({
         block: "nearest",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
+        behavior:
+          document.documentElement.dataset.still === "true" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
       });
     }
   }, [open]);
@@ -27,11 +29,7 @@ export function StandingsRow({ team, tracked }) {
     <div
       ref={row}
       id={"standing-" + team.id}
-      className={
-        "row scroll-mb-5 " +
-        (team.id === "132" ? "bayern " : "") +
-        (tracked ? "tracked" : "")
-      }
+      className={"row scroll-mb-5 " + (tracked ? "tracked" : "")}
     >
       <button
         className="block w-full"

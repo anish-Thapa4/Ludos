@@ -20,10 +20,6 @@ export function QualificationLegend({ table, places }) {
       {!places && (
         <>
           <span>
-            <i />
-            Bayern
-          </span>
-          <span>
             <Star size={13} fill="currentColor" />
             Tracked
           </span>

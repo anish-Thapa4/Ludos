@@ -39,7 +39,7 @@ try {
   );
   assert.match(
     await p
-      .locator("h3")
+      .locator("h2")
       .first()
       .evaluate((el) => getComputedStyle(el).fontFamily),
     /Bricolage Grotesque/,
@@ -49,14 +49,11 @@ try {
   await shot("sheet");
   await p.keyboard.press("Escape");
   for (const name of ["Cups", "Stats", "Learn", "Leagues"]) {
-    await p.locator("nav").getByText(name, { exact: true }).click();
+    await p.getByRole("button", { name, exact: true }).first().click();
     await shot(name);
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot("desktop");
-  await p.locator(".club .details button").first().click();
-  await p.waitForTimeout(650);
-  await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 390, height: 844 });
   const base = "https://example.test/ludos/";
   await p.route(base + "**", (route) => {
@@ -67,34 +64,47 @@ try {
   await p.goto(base, { waitUntil: "domcontentloaded" });
   const click = (label) =>
     p.getByRole("button", { name: label, exact: true }).first().click();
-  await click("Results");
-  await p.locator(".club").first().getByText(/^UCL /).click();
+  await click("My Clubs");
+  await p.getByText("Who do you support?").waitFor();
+  await shot("empty");
+  await click("Track a club");
+  await click("Bayern Munich");
+  await click("Arsenal");
+  await p.keyboard.press("Escape");
+  await click("Settings");
+  await p.getByLabel("Display name").fill("Alex");
+  await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
+  await click("Frosted");
+  await shot("settings");
+  await p.keyboard.press("Escape");
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.getByText("Alex’s clubs").waitFor();
+  assert.equal(await p.locator(".favorite").count(), 2);
+  await shot("personal");
+  await p.locator(".favorite").first().getByText("Champions League").click();
   await p
     .locator(".select")
     .getByText("Champions League", { exact: true })
     .waitFor();
-  await p.waitForTimeout(900);
+  await p.waitForTimeout(950);
   assert(
     await p
       .locator("#standing-132")
       .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
   );
   await p.evaluate(() => scrollTo(0, 0));
-  await p
-    .locator(".club")
-    .first()
-    .getByText(/^Bundesliga /)
-    .click();
-  await p.locator(".select").getByText("Bundesliga", { exact: true }).waitFor();
-  await p.waitForTimeout(800);
-  await p.evaluate(() => scrollTo(0, 0));
-  await click("Track a club");
-  await click("Arsenal");
+  await click("My Clubs");
+  await click("Remove Bayern Munich");
+  await click("Remove Arsenal");
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p
-    .locator(".club")
-    .getByRole("button", { name: "Arsenal", exact: true })
-    .waitFor();
+  await p.getByText("Who do you support?").waitFor();
+  await click("Leagues");
+  await p.locator(".select").click();
+  await p.locator(".choice").filter({ hasText: "Bundesliga" }).click();
+  await p.locator("#standing-132 button").click();
+  await shot("bayern");
+  await p.locator("#standing-132 button").click();
+  await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".row").first().click();
   await p.locator(".expanded").waitFor();
   await p.waitForFunction(
@@ -115,6 +125,8 @@ try {
   await click("All rounds");
   await shot("all");
   await click("Settings");
+  await click("Brutalism");
+  await p.getByRole("switch").first().click();
   await click("Dark");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.keyboard.press("Escape");

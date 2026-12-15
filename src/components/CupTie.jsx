@@ -8,12 +8,7 @@ export function CupTie({ match }) {
     <div className="card tie">
       {match ? (
         <>
-          <small>
-            {date(match.date)}{" "}
-            {match.teams.some((team) => team.id === "132") && (
-              <span className="badge">Bayern</span>
-            )}
-          </small>
+          <small>{date(match.date)}</small>{" "}
           {match.teams.map((team) => (
             <div
               key={team.id}

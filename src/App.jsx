@@ -5,7 +5,7 @@ import {
   scrollToTop,
 } from "./utils/football.js";
 import { cupProgress } from "./utils/rounds.js";
-import { initial, local, update } from "./data/feeds.js";
+import { initial, update } from "./data/feeds.js";
 import { ArrowUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SearchBox } from "./components/SearchBox.jsx";
@@ -18,9 +18,32 @@ import { Navigation } from "./components/Navigation.jsx";
 import { Leagues } from "./pages/Leagues.jsx";
 import { Cups } from "./pages/Cups.jsx";
 
+import { MyClubs } from "./pages/MyClubs.jsx";
+
+const defaults = {
+  name: "",
+  design: "Classic",
+  dense: false,
+  still: false,
+  home: 0,
+};
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
+  const [preferences, setPreferences] = useState(() => ({
+    ...defaults,
+    ...JSON.parse(localStorage.getItem("ludos.preferences") || "{}"),
+  }));
+  function changePreference(key, value) {
+    setPreferences((previous) => ({ ...previous, [key]: value }));
+  }
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.design = preferences.design;
+    root.dataset.dense = preferences.dense;
+    root.dataset.still = preferences.still;
+    localStorage.setItem("ludos.preferences", JSON.stringify(preferences));
+  }, [preferences]);
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
     const sync = () => setWide(innerWidth >= 800);
@@ -35,15 +58,15 @@ export function App() {
         return cache?.updated > competition?.updated ? cache : competition;
       }),
     ),
-    [page, navigate] = useState(0),
+    [page, navigate] = useState(preferences.home),
     [league, setLeague] = useState(1),
     [cup, setCup] = useState(9),
     [tab, setTab] = useState(0),
     [query, setQuery] = useState(""),
     [modal, setModal] = useState(""),
     [clubSearch, setClubSearch] = useState(""),
-    [trackedIds, setTrackedIds] = useState(
-      JSON.parse(localStorage.clubs || '["132","360","244"]'),
+    [trackedIds, setTrackedIds] = useState(() =>
+      JSON.parse(localStorage.getItem("ludos.trackedClubs") || "[]"),
     ),
     [theme, setTheme] = useState(+localStorage.theme || 0),
     [compact, setCompact] = useState(false),
@@ -65,14 +88,25 @@ export function App() {
       setClubSearch("");
     };
   function track(id) {
-    if (id === "132") return;
     const next = trackedIds.includes(id)
       ? trackedIds.filter((x) => x !== id)
       : [...trackedIds, id];
     setTrackedIds(next);
-    localStorage.clubs = JSON.stringify(next);
-    if (local)
-      fetch("/api/clubs", { method: "POST", body: localStorage.clubs });
+    localStorage.setItem("ludos.trackedClubs", JSON.stringify(next));
+  }
+  function showClubInLeague(leagueIndex, clubId) {
+    navigate(0);
+    select(leagueIndex);
+    requestAnimationFrame(() =>
+      document.getElementById("standing-" + clubId)?.scrollIntoView({
+        block: "center",
+        behavior:
+          preferences.still ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+      }),
+    );
   }
   async function refresh() {
     if (refreshing) return;
@@ -118,10 +152,6 @@ export function App() {
       up(y > 450);
     }
     window.addEventListener("scroll", scroll);
-    if (local)
-      fetch("/api/clubs")
-        .then((x) => x.json())
-        .then(setTrackedIds);
     if (
       data.some(
         (competition) =>
@@ -141,7 +171,7 @@ export function App() {
     close();
   };
   return (
-    <main className={page > 1 ? "narrow" : ""}>
+    <main className={page === 2 || page === 3 ? "narrow" : ""}>
       <Navigation
         compact={compact}
         setCompact={setCompact}
@@ -152,7 +182,7 @@ export function App() {
         refresh={refresh}
         refreshing={refreshing}
       />{" "}
-      <small className="updated">
+      <small className="updated" role="status">
         {refreshing
           ? "Refreshing…"
           : notice ||
@@ -170,8 +200,6 @@ export function App() {
       {page === 0 && (
         <Leagues
           trackedIds={trackedIds}
-          clubs={clubs}
-          track={track}
           league={league}
           select={select}
           setModal={setModal}
@@ -187,7 +215,25 @@ export function App() {
         <Cups cup={cup} competition={competition} setModal={setModal} />
       )}{" "}
       {page === 2 && <Learn data={data} />}
-      {page === 3 && <Stats clubs={clubs} />}
+      {page === 3 && (
+        <Stats
+          clubs={clubs}
+          firstClub={
+            trackedIds.find((id) => clubs[id]) || data[league].table[0].id
+          }
+        />
+      )}
+      {page === 4 && (
+        <MyClubs
+          name={preferences.name}
+          clubs={clubs}
+          trackedIds={trackedIds}
+          data={data}
+          track={track}
+          openPicker={() => setModal("Track a club")}
+          onLeagueSelect={showClubInLeague}
+        />
+      )}
       <footer>
         Tables, cups, results and fixtures from ESPN. Refreshes weekly, whenever
         you hit Refresh, and when the page opens on stale data. Kickoffs in your
@@ -202,7 +248,12 @@ export function App() {
       {modal && (
         <Sheet title={modal} close={close}>
           {modal === "Settings" ? (
-            <SettingsPanel theme={theme} setTheme={setTheme} />
+            <SettingsPanel
+              preferences={preferences}
+              change={changePreference}
+              theme={theme}
+              setTheme={setTheme}
+            />
           ) : modal === "Track a club" ? (
             <>
               <SearchBox

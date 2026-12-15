@@ -56,7 +56,14 @@ const color = (z) =>
                 : "#367aff";
 const matchesSearch = (team, query) =>
     team.name.toLowerCase().includes(query.trim().toLowerCase()),
-  scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  scrollToTop = () =>
+    window.scrollTo({
+      top: 0,
+      behavior:
+        document.documentElement.dataset.still === "true"
+          ? "instant"
+          : "smooth",
+    });
 
 export {
   competitionNames,

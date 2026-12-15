@@ -3,21 +3,20 @@ import {
   statLabels,
   matchesSearch,
 } from "../utils/football.js";
-import { Plus } from "lucide-react";
+
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
-import { TrackedClub } from "../components/TrackedClub.jsx";
+
 import { StandingsRow } from "../components/StandingsRow.jsx";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
 import { Bracket } from "../components/Bracket.jsx";
 
-// Combines tracked clubs, the selected table and its match schedule.
+// Shows standings, results and fixtures for the selected league.
 export function Leagues({
   trackedIds,
-  clubs,
-  track,
+
   league,
   select,
   setModal,
@@ -28,39 +27,8 @@ export function Leagues({
   setQuery,
   wide,
 }) {
-  function showClubInLeague(leagueIndex, clubId) {
-    select(leagueIndex);
-    requestAnimationFrame(() => {
-      document.getElementById("standing-" + clubId)?.scrollIntoView({
-        block: "center",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
-    });
-  }
-
   return (
     <>
-      <div className="flex justify-between items-center mb-3">
-        <h3>My clubs</h3>
-        <button className="pill" onClick={() => setModal("Track a club")}>
-          <Plus size={15} /> Track a club
-        </button>
-      </div>
-      <div className="clubs">
-        {trackedIds.map(
-          (id) =>
-            clubs[id] && (
-              <TrackedClub
-                key={id}
-                teams={clubs[id]}
-                onLeagueSelect={showClubInLeague}
-                remove={() => track(id)}
-              />
-            ),
-        )}
-      </div>
       <Tabs
         className="chips desktop"
         items={competitionNames.slice(0, 5)}
@@ -104,7 +72,7 @@ export function Leagues({
               <StandingsRow
                 key={league + "-" + team.id}
                 team={team}
-                tracked={trackedIds.includes(team.id) && team.id !== "132"}
+                tracked={trackedIds.includes(team.id)}
               />
             ))}
           {!competition.table.some((team) => matchesSearch(team, query)) && (

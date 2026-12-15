@@ -42,10 +42,10 @@ const records = Object.fromEntries(
   trophyRecords.map((record) => [record.espnId, record]),
 );
 // Matches clubs to trophy records by ESPN ID for searching and sorting.
-export function Stats({ clubs }) {
+export function Stats({ clubs, firstClub }) {
   let [query, setQuery] = useState(""),
     [sort, setSort] = useState(0),
-    [id, setClubId] = useState("132"),
+    [id, setClubId] = useState(firstClub),
     teams = clubs[id] || Object.values(clubs)[0],
     team = teams[0],
     record = records[team.id],
@@ -112,11 +112,8 @@ export function Stats({ clubs }) {
         </div>
         <p>
           {trophies.reduce((total, trophy) => total + (trophy.count ?? 0), 0)}{" "}
-          across the competitions listed here
-          {team.id === "132"
-            ? ", 35 German championships, 34 of them in the Bundesliga"
-            : ""}
-          . Supercups and smaller cups are not counted.
+          across the competitions listed here. Supercups and smaller cups are
+          not counted.
         </p>
       </div>
       <SearchBox query={query} onChange={setQuery} label="Find a club" />

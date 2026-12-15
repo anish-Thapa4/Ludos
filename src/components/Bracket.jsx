@@ -41,11 +41,7 @@ export function Bracket({ competition, isChampionsLeague }) {
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
-      {isChampionsLeague && (
-        <KnockoutGuide
-          bayern={competition.table.find((team) => team.id === "132")}
-        />
-      )}
+      {isChampionsLeague && <KnockoutGuide />}
       {cupProgress(competition).startsWith("Winners") && (
         <h3>{cupProgress(competition)}</h3>
       )}
@@ -90,7 +86,10 @@ export function Bracket({ competition, isChampionsLeague }) {
             onChange={(i) => {
               setFocus(i);
               document.getElementById("round" + i).scrollIntoView({
-                behavior: "smooth",
+                behavior:
+                  document.documentElement.dataset.still === "true"
+                    ? "instant"
+                    : "smooth",
                 inline: "start",
                 block: "nearest",
               });

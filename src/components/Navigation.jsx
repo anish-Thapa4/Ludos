@@ -1,5 +1,3 @@
-import React from "react";
-import { competitionNames, scrollToTop } from "../utils/football.js";
 import {
   ListOrdered,
   Trophy,
@@ -8,11 +6,14 @@ import {
   Settings,
   RefreshCw,
   ChevronDown,
+  Star,
 } from "lucide-react";
+import { competitionNames, scrollToTop } from "../utils/football.js";
 
-const pages = ["Leagues", "Cups", "Learn", "Stats"],
-  icons = [ListOrdered, Trophy, BookOpen, ChartColumn];
-// Switches pages and exposes refresh and settings in the full navigation bar.
+const pages = ["Leagues", "Cups", "Learn", "Stats", "My Clubs"];
+const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star];
+
+// The brand and utility buttons sit outside the sticky page switcher.
 export function Navigation({
   compact,
   setCompact,
@@ -23,52 +24,80 @@ export function Navigation({
   refresh,
   refreshing,
 }) {
+  const CurrentIcon = icons[page];
+  function visit(index) {
+    navigate(index);
+    setCompact(false);
+    scrollToTop();
+  }
   return (
-    <nav className={compact ? "mini" : ""}>
-      {compact ? (
-        <button onClick={() => setCompact(false)}>
-          <span className="circle on">
-            {React.createElement(icons[page], { size: 15 })}
-          </span>
-          {pages[page]}
-          {page < 2 && (
-            <span className="truncate">
-              {" "}
-              · {competitionNames[competitionIndex]}
-            </span>
-          )}
-          <ChevronDown size={14} />
+    <>
+      <header className="masthead">
+        <button
+          className="flex items-center gap-2 font-display text-[25px] font-bold tracking-tight"
+          aria-label="Ludos home"
+          onClick={() => visit(0)}
+        >
+          <img src="./arch.svg" width="38" height="38" alt="" />
+          Ludos
         </button>
-      ) : (
-        <>
-          {pages.map((x, i) => (
-            <button
-              key={x}
-              className={page === i ? "on" : ""}
-              onClick={() => {
-                navigate(i);
-                scrollToTop();
-              }}
-            >
-              {React.createElement(icons[i], {
-                size: 15,
-                className: "desktop",
-              })}
-              {x}
-            </button>
-          ))}
+        <div className="tools" role="group" aria-label="Tools">
           <button
+            className={page === 2 ? "on" : ""}
+            title="Learn"
+            aria-label="Learn"
+            onClick={() => visit(2)}
+          >
+            <BookOpen size={17} />
+          </button>
+          <button
+            title="Settings"
             aria-label="Settings"
-            className="circle"
             onClick={() => setModal("Settings")}
           >
             <Settings size={17} />
           </button>
-          <button aria-label="Refresh" className="circle on" onClick={refresh}>
+          <button
+            title="Refresh"
+            aria-label="Refresh"
+            disabled={refreshing}
+            onClick={refresh}
+          >
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
           </button>
-        </>
-      )}
-    </nav>
+        </div>
+      </header>
+      <nav aria-label="Pages" className={compact ? "mini" : ""}>
+        {compact ? (
+          <button onClick={() => setCompact(false)}>
+            <span className="circle on">
+              <CurrentIcon size={15} />
+            </span>
+            {pages[page]}
+            {page < 2 && (
+              <span className="truncate">
+                · {competitionNames[competitionIndex]}
+              </span>
+            )}
+            <ChevronDown size={14} />
+          </button>
+        ) : (
+          [0, 1, 3, 4].map((index) => {
+            const Icon = icons[index];
+            return (
+              <button
+                key={index}
+                aria-current={page === index ? "page" : undefined}
+                className={page === index ? "on" : ""}
+                onClick={() => visit(index)}
+              >
+                <Icon className="desktop" size={15} />
+                {pages[index]}
+              </button>
+            );
+          })
+        )}
+      </nav>
+    </>
   );
 }
