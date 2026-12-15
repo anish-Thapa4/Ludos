@@ -2,11 +2,12 @@
   "name": "ludos",
   "version": "1.0.0",
   "scripts": {
-    "test": "node check.mjs",
+    "test": "npm run build && node tests/browser.mjs",
     "dev": "vite",
     "build": "vite build",
-    "start": "vite preview",
-    "refresh": "node feeds.mjs --update"
+    "start": "vite",
+    "refresh": "node scripts/refresh.mjs --update",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",

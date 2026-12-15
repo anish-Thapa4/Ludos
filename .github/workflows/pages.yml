@@ -30,7 +30,7 @@ jobs:
           path: snapshots
           key: snapshots-${{ github.run_id }}
           restore-keys: snapshots-
-      - run: node feeds.mjs --update
+      - run: npm run refresh
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

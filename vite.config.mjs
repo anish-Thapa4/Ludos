@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";
-import { codes, refresh } from "./feeds.mjs";
+import { codes, refresh } from "./scripts/refresh.mjs";
 function install(server) {
   server.middlewares.use("/api/clubs", async (req, res) => {
     if (req.method === "POST") {
@@ -26,14 +26,18 @@ function install(server) {
     }
   });
 }
-const files = fs
-  .readdirSync(".")
-  .filter(
-    (f) =>
-      /\.(jsx|mjs|html|css)$/.test(f) ||
-      ["package.json", "records.json"].includes(f),
-  )
-  .concat(".github/workflows/pages.yml");
+const files = [
+  "index.html",
+  "package.json",
+  "vite.config.mjs",
+  ".github/workflows/pages.yml",
+  ...["src", "scripts", "tests"].flatMap((dir) =>
+    fs
+      .readdirSync(dir, { recursive: true })
+      .filter((file) => /\.(jsx?|mjs|css|json)$/.test(file))
+      .map((file) => dir + "/" + file),
+  ),
+];
 fs.writeFileSync(
   "public/source.json",
   JSON.stringify(

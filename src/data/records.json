@@ -1,0 +1,770 @@
+[
+  {
+    "club": "1. FC Union Berlin",
+    "espnId": "598",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "AC Milan",
+    "espnId": "103",
+    "leagueTitles": 19,
+    "domesticCups": 5,
+    "championsLeague": 7,
+    "europaLeague": 0
+  },
+  {
+    "club": "AEK Athens",
+    "espnId": "887",
+    "leagueTitles": 14,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "AFC Bournemouth",
+    "espnId": "349",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "AS Roma",
+    "espnId": "104",
+    "leagueTitles": 3,
+    "domesticCups": 9,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Alavés",
+    "espnId": "96",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Arsenal",
+    "espnId": "359",
+    "leagueTitles": 14,
+    "domesticCups": 14,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Aston Villa",
+    "espnId": "362",
+    "leagueTitles": 7,
+    "domesticCups": 7,
+    "championsLeague": 1,
+    "europaLeague": 1
+  },
+  {
+    "club": "Atalanta",
+    "espnId": "105",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Athletic Club",
+    "espnId": "93",
+    "leagueTitles": 8,
+    "domesticCups": 24,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Atlético Madrid",
+    "espnId": "1068",
+    "leagueTitles": 11,
+    "domesticCups": 10,
+    "championsLeague": 0,
+    "europaLeague": 3
+  },
+  {
+    "club": "Barcelona",
+    "espnId": "83",
+    "leagueTitles": 29,
+    "domesticCups": 32,
+    "championsLeague": 5,
+    "europaLeague": 0
+  },
+  {
+    "club": "Bayer Leverkusen",
+    "espnId": "131",
+    "leagueTitles": 1,
+    "domesticCups": 2,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Bayern Munich",
+    "espnId": "132",
+    "leagueTitles": 35,
+    "domesticCups": 21,
+    "championsLeague": 6,
+    "europaLeague": 1
+  },
+  {
+    "club": "Bodo/Glimt",
+    "espnId": "2980",
+    "leagueTitles": 5,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Bologna",
+    "espnId": "107",
+    "leagueTitles": 7,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Borussia Dortmund",
+    "espnId": "124",
+    "leagueTitles": 8,
+    "domesticCups": 5,
+    "championsLeague": 1,
+    "europaLeague": 0
+  },
+  {
+    "club": "Borussia Mönchengladbach",
+    "espnId": "268",
+    "leagueTitles": 5,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 2
+  },
+  {
+    "club": "Brentford",
+    "espnId": "337",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Brighton & Hove Albion",
+    "espnId": "331",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Cagliari",
+    "espnId": "2925",
+    "leagueTitles": 1,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Celta Vigo",
+    "espnId": "85",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Chelsea",
+    "espnId": "363",
+    "leagueTitles": 6,
+    "domesticCups": 8,
+    "championsLeague": 2,
+    "europaLeague": 2
+  },
+  {
+    "club": "Club Brugge",
+    "espnId": "570",
+    "leagueTitles": 20,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Como",
+    "espnId": "2572",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Coventry City",
+    "espnId": "388",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Crystal Palace",
+    "espnId": "384",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Deportivo",
+    "espnId": "90",
+    "leagueTitles": 1,
+    "domesticCups": 2,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Eintracht Frankfurt",
+    "espnId": "125",
+    "leagueTitles": 1,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 2
+  },
+  {
+    "club": "Elche",
+    "espnId": "3751",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Espanyol",
+    "espnId": "88",
+    "leagueTitles": 0,
+    "domesticCups": 4,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Everton",
+    "espnId": "368",
+    "leagueTitles": 9,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "FC Augsburg",
+    "espnId": "3841",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "FC Cologne",
+    "espnId": "122",
+    "leagueTitles": 3,
+    "domesticCups": 4,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "FC Porto",
+    "espnId": "437",
+    "leagueTitles": 31,
+    "domesticCups": null,
+    "championsLeague": 2,
+    "europaLeague": 2
+  },
+  {
+    "club": "Fenerbahce",
+    "espnId": "436",
+    "leagueTitles": 19,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Feyenoord Rotterdam",
+    "espnId": "142",
+    "leagueTitles": 16,
+    "domesticCups": null,
+    "championsLeague": 1,
+    "europaLeague": 2
+  },
+  {
+    "club": "Fiorentina",
+    "espnId": "109",
+    "leagueTitles": 2,
+    "domesticCups": 6,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Frosinone",
+    "espnId": "4057",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Fulham",
+    "espnId": "370",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Galatasaray",
+    "espnId": "432",
+    "leagueTitles": 26,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Genoa",
+    "espnId": "3263",
+    "leagueTitles": 9,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Getafe",
+    "espnId": "2922",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Hamburg SV",
+    "espnId": "127",
+    "leagueTitles": 6,
+    "domesticCups": 3,
+    "championsLeague": 1,
+    "europaLeague": 0
+  },
+  {
+    "club": "Hull City",
+    "espnId": "306",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Internazionale",
+    "espnId": "110",
+    "leagueTitles": 21,
+    "domesticCups": 10,
+    "championsLeague": 3,
+    "europaLeague": 3
+  },
+  {
+    "club": "Ipswich Town",
+    "espnId": "373",
+    "leagueTitles": 1,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Juventus",
+    "espnId": "111",
+    "leagueTitles": 36,
+    "domesticCups": 15,
+    "championsLeague": 2,
+    "europaLeague": 3
+  },
+  {
+    "club": "LASK Linz",
+    "espnId": "4411",
+    "leagueTitles": 2,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Lazio",
+    "espnId": "112",
+    "leagueTitles": 2,
+    "domesticCups": 7,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Lecce",
+    "espnId": "113",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Leeds United",
+    "espnId": "357",
+    "leagueTitles": 3,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Lens",
+    "espnId": "175",
+    "leagueTitles": 1,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Levante",
+    "espnId": "1538",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Lille",
+    "espnId": "166",
+    "leagueTitles": 5,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Liverpool",
+    "espnId": "364",
+    "leagueTitles": 20,
+    "domesticCups": 8,
+    "championsLeague": 6,
+    "europaLeague": 3
+  },
+  {
+    "club": "Mainz",
+    "espnId": "2950",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Manchester City",
+    "espnId": "382",
+    "leagueTitles": 10,
+    "domesticCups": 8,
+    "championsLeague": 1,
+    "europaLeague": 0
+  },
+  {
+    "club": "Manchester United",
+    "espnId": "360",
+    "leagueTitles": 20,
+    "domesticCups": 13,
+    "championsLeague": 3,
+    "europaLeague": 1
+  },
+  {
+    "club": "Monza",
+    "espnId": "4007",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Málaga",
+    "espnId": "99",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Napoli",
+    "espnId": "114",
+    "leagueTitles": 4,
+    "domesticCups": 6,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Newcastle United",
+    "espnId": "361",
+    "leagueTitles": 4,
+    "domesticCups": 6,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Nottingham Forest",
+    "espnId": "393",
+    "leagueTitles": 1,
+    "domesticCups": 2,
+    "championsLeague": 2,
+    "europaLeague": 0
+  },
+  {
+    "club": "Osasuna",
+    "espnId": "97",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "PSV Eindhoven",
+    "espnId": "148",
+    "leagueTitles": 27,
+    "domesticCups": null,
+    "championsLeague": 1,
+    "europaLeague": 1
+  },
+  {
+    "club": "Paris Saint-Germain",
+    "espnId": "160",
+    "leagueTitles": 14,
+    "domesticCups": null,
+    "championsLeague": 2,
+    "europaLeague": 0
+  },
+  {
+    "club": "Parma",
+    "espnId": "115",
+    "leagueTitles": 0,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 2
+  },
+  {
+    "club": "RB Leipzig",
+    "espnId": "11420",
+    "leagueTitles": 0,
+    "domesticCups": 2,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Racing Santander",
+    "espnId": "87",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Rayo Vallecano",
+    "espnId": "101",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Real Betis",
+    "espnId": "244",
+    "leagueTitles": 1,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Real Madrid",
+    "espnId": "86",
+    "leagueTitles": 36,
+    "domesticCups": 20,
+    "championsLeague": 15,
+    "europaLeague": 2
+  },
+  {
+    "club": "Real Sociedad",
+    "espnId": "89",
+    "leagueTitles": 2,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "SC Freiburg",
+    "espnId": "126",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "SC Paderborn 07",
+    "espnId": "3307",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "SV Elversberg",
+    "espnId": "10388",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Sabah FK",
+    "espnId": "21922",
+    "leagueTitles": 1,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Sassuolo",
+    "espnId": "3997",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Schalke 04",
+    "espnId": "133",
+    "leagueTitles": 7,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Sevilla",
+    "espnId": "243",
+    "leagueTitles": 1,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 7
+  },
+  {
+    "club": "Shakhtar Donetsk",
+    "espnId": "493",
+    "leagueTitles": 16,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Slavia Prague",
+    "espnId": "494",
+    "leagueTitles": 22,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Slovan Bratislava",
+    "espnId": "521",
+    "leagueTitles": 32,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Sporting CP",
+    "espnId": "2250",
+    "leagueTitles": 21,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Sunderland",
+    "espnId": "366",
+    "leagueTitles": 6,
+    "domesticCups": 2,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "TSG Hoffenheim",
+    "espnId": "7911",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Torino",
+    "espnId": "239",
+    "leagueTitles": 7,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Tottenham Hotspur",
+    "espnId": "367",
+    "leagueTitles": 2,
+    "domesticCups": 8,
+    "championsLeague": 0,
+    "europaLeague": 3
+  },
+  {
+    "club": "Udinese",
+    "espnId": "118",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Valencia",
+    "espnId": "94",
+    "leagueTitles": 6,
+    "domesticCups": 8,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Venezia",
+    "espnId": "17530",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "VfB Stuttgart",
+    "espnId": "134",
+    "leagueTitles": 5,
+    "domesticCups": 4,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Viking FK",
+    "espnId": "510",
+    "leagueTitles": 9,
+    "domesticCups": null,
+    "championsLeague": 0,
+    "europaLeague": 0
+  },
+  {
+    "club": "Villarreal",
+    "espnId": "102",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 1
+  },
+  {
+    "club": "Werder Bremen",
+    "espnId": "137",
+    "leagueTitles": 4,
+    "domesticCups": 6,
+    "championsLeague": 0,
+    "europaLeague": 0
+  }
+]
