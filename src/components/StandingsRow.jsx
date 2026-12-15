@@ -11,10 +11,13 @@ export function StandingsRow({ team, tracked, track }) {
   const row = useRef(null);
 
   useEffect(() => {
-    if (
-      open &&
-      row.current.getBoundingClientRect().bottom > window.innerHeight
-    ) {
+    if (!open) return;
+    const scroller = row.current.closest(".standings-scroll");
+    const bottom = Math.min(
+      window.innerHeight,
+      scroller?.getBoundingClientRect().bottom ?? Infinity,
+    );
+    if (row.current.getBoundingClientRect().bottom > bottom) {
       row.current.scrollIntoView({
         block: "nearest",
         behavior:

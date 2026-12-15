@@ -45,10 +45,21 @@ try {
     /Bricolage Grotesque/,
   );
   await shot("home");
-  await p.locator(".league-guide > button").click();
-  assert.equal(await p.locator(".league-guide dt").count(), 0);
-  await p.locator(".league-guide > button").click();
-  assert((await p.locator(".league-guide dt").count()) > 0);
+  const guide = p.locator(".league-guide > button");
+  async function checkGuide(expected) {
+    await guide.waitFor();
+    assert.equal(await guide.getAttribute("aria-expanded"), String(expected));
+  }
+  await checkGuide(false);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await checkGuide(true);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await checkGuide(false);
+  for (const expected of [true, false]) {
+    await guide.click();
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await checkGuide(expected);
+  }
   await p.locator(".select").first().click();
   await shot("sheet");
   await p.keyboard.press("Escape");
@@ -124,7 +135,12 @@ try {
   assert(
     await p
       .locator("#standing-132")
-      .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().top < innerHeight &&
+          el.getBoundingClientRect().bottom <=
+            el.parentElement.getBoundingClientRect().bottom + 1,
+      ),
   );
   await p.evaluate(() => scrollTo(0, 0));
   await click("My Clubs");
@@ -135,15 +151,44 @@ try {
   await click("Leagues");
   await p.locator(".select").click();
   await p.locator(".choice").filter({ hasText: "Bundesliga" }).click();
-  await p.waitForFunction(
-    () => document.querySelectorAll(".row").length === 10,
+  const table = p.locator(".standings-scroll");
+  async function checkRows(count) {
+    await table.waitFor();
+    await p.waitForFunction((n) => {
+      const list = document.querySelector(".standings-scroll");
+      const last = list.children[n - 1];
+      return (
+        Math.abs(
+          last.offsetTop -
+            list.firstElementChild.offsetTop +
+            last.offsetHeight -
+            list.clientHeight,
+        ) < 2
+      );
+    }, count);
+  }
+  await checkRows(10);
+  assert.equal(await table.locator(".row").count(), 18);
+  await table.evaluate((list) => (list.scrollTop = list.scrollHeight));
+  await shot("scrolled-list");
+  assert(
+    await table.evaluate(
+      (list) =>
+        list.lastElementChild.getBoundingClientRect().bottom <=
+        list.getBoundingClientRect().bottom + 1,
+    ),
   );
-  await click("Next teams");
-  await p.waitForFunction(() => document.querySelectorAll(".row").length === 8);
-  await p.waitForTimeout(650);
-  await shot("pagination");
-  await click("Previous teams");
-  await p.waitForTimeout(650);
+  await p.getByPlaceholder("Find a team").fill("no such club");
+  await p.getByText("No matching teams.").waitFor();
+  await p.getByPlaceholder("Find a team").fill("");
+  await checkRows(10);
+  for (const size of [5, 15, 0, 10]) {
+    await click("Settings");
+    await click(size ? String(size) : "All");
+    await p.keyboard.press("Escape");
+    if (size) await checkRows(size);
+    else assert.equal(await table.count(), 0);
+  }
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator("#standing-132 > button").click();
   await click("Add to My Clubs");

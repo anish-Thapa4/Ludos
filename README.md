@@ -7,7 +7,7 @@ Ludos is a mobile-first football dashboard for league standings, fixtures, resul
 - **Leagues** lets you search a table and tap a team for its record, goals and next match. Use the star to save or remove it.
 - **Cups** shows knockout brackets and individual rounds. **Stats** compares historical trophy counts.
 - **My Clubs** brings your teams’ form and upcoming matches together. Tap a league to jump to your club’s standing. Your list stays in this browser.
-- Open **Learn** for competition rules or the Ludos logo for **About**. **Settings** offers five themes, heading and body fonts, a start page and a choice of 5, 10, 15 or all clubs per table page.
+- Open **Learn** for competition rules or the Ludos logo for **About**. **Settings** offers five themes, heading and body fonts, a start page and a choice of 5, 10, 15 or all rows in the scrollable standings.
 
 ## Running locally
 

@@ -28,19 +28,24 @@ const defaults = {
   dense: false,
   still: false,
   home: 0,
-  pageSize: 0,
+  visibleRows: 10,
   headingFont: "Bricolage Grotesque",
   bodyFont: "Instrument Sans",
 };
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
-  const [preferences, setPreferences] = useState(() => ({
-    ...defaults,
-    ...JSON.parse(localStorage.getItem("ludos.preferences") || "{}"),
-  }));
+  const [preferences, setPreferences] = useState(() => {
+    const { pageSize, ...saved } = JSON.parse(
+      localStorage.getItem("ludos.preferences") || "{}",
+    );
+    return {
+      ...defaults,
+      visibleRows: pageSize ?? defaults.visibleRows,
+      ...saved,
+    };
+  });
   function changePreference(key, value) {
-    if (key === "pageSize") setTablePage(0);
     setPreferences((previous) => ({ ...previous, [key]: value }));
   }
   useEffect(() => {
@@ -76,7 +81,6 @@ export function App() {
     [league, setLeague] = useState(1),
     [cup, setCup] = useState(9),
     [tab, setTab] = useState(0),
-    [tablePage, setTablePage] = useState(0),
     [query, setQuery] = useState(""),
     [modal, setModal] = useState(""),
     [clubSearch, setClubSearch] = useState(""),
@@ -112,9 +116,6 @@ export function App() {
   function showClubInLeague(leagueIndex, clubId) {
     navigate(0);
     select(leagueIndex);
-    const row = data[leagueIndex].table.findIndex((team) => team.id === clubId);
-    if (preferences.pageSize)
-      setTablePage(Math.floor(row / preferences.pageSize));
     requestAnimationFrame(() =>
       document.getElementById("standing-" + clubId)?.scrollIntoView({
         block: "center",
@@ -182,7 +183,6 @@ export function App() {
   const select = (i) => {
     if (page === 1) setCup(i);
     else {
-      setTablePage(0);
       setLeague(i);
       setQuery("");
       setTab(0);
@@ -211,9 +211,7 @@ export function App() {
         {page === 0 && (
           <Leagues
             track={track}
-            pageSize={preferences.pageSize}
-            tablePage={tablePage}
-            setTablePage={setTablePage}
+            visibleRows={preferences.visibleRows}
             trackedIds={trackedIds}
             league={league}
             select={select}

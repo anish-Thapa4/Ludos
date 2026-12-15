@@ -979,28 +979,14 @@ nav button {
   background: var(--active);
   color: var(--inverse);
 }
-.pager {
-  @apply mt-4 flex flex-wrap items-center justify-end gap-1 text-sm font-semibold;
+.standings-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: 4px;
 }
-.pager span {
-  @apply mr-auto text-xs text-muted;
-}
-.pager button {
-  @apply grid size-8 place-items-center rounded-full hover:bg-surface disabled:cursor-default disabled:opacity-35;
-}
-@media (max-width: 480px) {
-  .pager span {
-    width: 100%;
-    text-align: center;
-    margin-bottom: 4px;
-  }
-  .pager {
-    justify-content: center;
-  }
-  .pager button {
-    width: 25px;
-    height: 30px;
-  }
+.standings-scroll:focus-visible {
+  outline: 2px solid var(--sub);
+  outline-offset: -2px;
 }
 .preferences .settings-sections {
   @apply mt-0 mb-5;

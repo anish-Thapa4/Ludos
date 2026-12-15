@@ -1,4 +1,4 @@
-import { TablePagination } from "../components/TablePagination.jsx";
+import { useMemo } from "react";
 import {
   competitionNames,
   statLabels,
@@ -9,7 +9,7 @@ import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
 
-import { StandingsRow } from "../components/StandingsRow.jsx";
+import { StandingsList } from "../components/StandingsList.jsx";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
 import { Bracket } from "../components/Bracket.jsx";
@@ -18,10 +18,7 @@ import { Bracket } from "../components/Bracket.jsx";
 export function Leagues({
   trackedIds,
   track,
-  pageSize,
-  tablePage,
-  setTablePage,
-
+  visibleRows,
   league,
   select,
   setModal,
@@ -32,18 +29,10 @@ export function Leagues({
   setQuery,
   wide,
 }) {
-  const filtered = competition.table.filter((team) =>
-    matchesSearch(team, query),
+  const filtered = useMemo(
+    () => competition.table.filter((team) => matchesSearch(team, query)),
+    [competition.table, query],
   );
-  const page = pageSize
-    ? Math.max(
-        0,
-        Math.min(tablePage, Math.ceil(filtered.length / pageSize) - 1),
-      )
-    : 0;
-  const visible = pageSize
-    ? filtered.slice(page * pageSize, (page + 1) * pageSize)
-    : filtered;
   return (
     <>
       <Tabs
@@ -73,15 +62,10 @@ export function Leagues({
               {competition.season} · {competition.table.length} clubs
             </small>
           </div>
-          <SearchBox
-            query={query}
-            onChange={(value) => {
-              setQuery(value);
-              setTablePage(0);
-            }}
-          />
+          <SearchBox query={query} onChange={setQuery} />
         </div>
         <QualificationLegend
+          wide={wide}
           table={competition.table}
           tracked={competition.table.some((team) =>
             trackedIds.includes(team.id),
@@ -99,23 +83,14 @@ export function Leagues({
             <span>Pts</span>
             <span className="desktop">Form</span>
           </div>
-          {visible.map((team) => (
-            <StandingsRow
-              key={league + "-" + team.id}
-              team={team}
-              track={track}
-              tracked={trackedIds.includes(team.id)}
-            />
-          ))}
-          {!filtered.length && <p>No matching teams.</p>}
+          <StandingsList
+            key={league}
+            teams={filtered}
+            visibleRows={visibleRows}
+            trackedIds={trackedIds}
+            track={track}
+          />
         </div>
-
-        <TablePagination
-          page={page}
-          size={pageSize}
-          total={filtered.length}
-          onChange={setTablePage}
-        />
         {league === 4 && (
           <>
             <h2>Champions League knockout</h2>

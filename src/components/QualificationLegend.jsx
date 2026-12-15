@@ -21,8 +21,17 @@ export function QualificationLegend({
   table,
   places = false,
   tracked = false,
+  wide,
 }) {
-  const [open, setOpen] = useState(true);
+  const [choice, setChoice] = useState(() =>
+    localStorage.getItem("ludos.leaguePlaces"),
+  );
+  const open = choice === null ? wide : choice === "open";
+  function toggle() {
+    const next = open ? "closed" : "open";
+    localStorage.setItem("ludos.leaguePlaces", next);
+    setChoice(next);
+  }
   const zones = Object.entries(
     Object.groupBy(
       table.filter((team) => team.zone),
@@ -49,7 +58,7 @@ export function QualificationLegend({
       <button
         className="flex w-full items-center gap-2 text-left"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
         <span className="font-display text-base font-bold tracking-tight">
           League places

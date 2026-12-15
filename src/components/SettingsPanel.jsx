@@ -48,11 +48,11 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
               />
             </div>
             <div>
-              <b>Clubs per table page</b>
+              <b>Visible standings rows</b>
               <Tabs
                 items={["All", "5", "10", "15"]}
-                value={sizes.indexOf(preferences.pageSize)}
-                onChange={(index) => change("pageSize", sizes[index])}
+                value={sizes.indexOf(preferences.visibleRows)}
+                onChange={(index) => change("visibleRows", sizes[index])}
               />
             </div>
             {[
