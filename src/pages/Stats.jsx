@@ -41,6 +41,7 @@ const sources = [
 const records = Object.fromEntries(
   trophyRecords.map((record) => [record.espnId, record]),
 );
+// Matches clubs to trophy records by ESPN ID for searching and sorting.
 export function Stats({ clubs }) {
   let [query, setQuery] = useState(""),
     [sort, setSort] = useState(0),
@@ -51,7 +52,8 @@ export function Stats({ clubs }) {
     sortField = ["leagueTitles", "championsLeague"][sort],
     trophies = [
       {
-        label: team.i === 1 ? "German championships" : "League titles",
+        label:
+          team.leagueIndex === 1 ? "German championships" : "League titles",
         count: record?.leagueTitles,
       },
       {
@@ -61,7 +63,7 @@ export function Stats({ clubs }) {
           "Copa del Rey",
           "Coppa Italia",
           "Domestic cups",
-        ][team.i],
+        ][team.leagueIndex],
         count: record?.domesticCups,
       },
       {
@@ -88,7 +90,7 @@ export function Stats({ clubs }) {
                   (a) =>
                     formatPosition(a.stats[0]) +
                     " in the " +
-                    competitionNames[a.i] +
+                    competitionNames[a.leagueIndex] +
                     " · " +
                     a.stats[8] +
                     " pts",

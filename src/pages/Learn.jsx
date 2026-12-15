@@ -6,6 +6,7 @@ import {
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { KnockoutGuide } from "../components/KnockoutGuide.jsx";
 
+// Uses current standings to explain table columns and qualification places.
 export function Learn({ data }) {
   return (
     <>

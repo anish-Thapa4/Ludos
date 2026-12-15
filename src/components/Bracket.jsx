@@ -20,6 +20,7 @@ function range(games) {
           ? b.getDate()
           : date(b, { month: "short", day: "numeric" }));
 }
+// Builds swipeable rounds from the selected cup or Champions League fixtures.
 export function Bracket({ competition, isChampionsLeague }) {
   let gamesByRound = rounds(competition),
     keys = Object.keys(gamesByRound),
@@ -42,7 +43,7 @@ export function Bracket({ competition, isChampionsLeague }) {
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
       {isChampionsLeague && (
         <KnockoutGuide
-          b={competition.table.find((team) => team.id === "132")}
+          bayern={competition.table.find((team) => team.id === "132")}
         />
       )}
       {cupProgress(competition).startsWith("Winners") && (

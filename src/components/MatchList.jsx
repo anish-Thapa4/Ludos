@@ -2,6 +2,7 @@ import React from "react";
 import { date, time } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
+// Filters the selected competition’s games into results or upcoming fixtures.
 export function MatchList({ games, future }) {
   let list = games.filter((g) => g.done !== future);
   if (!future) list.reverse();

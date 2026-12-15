@@ -1,5 +1,19 @@
 @import "tailwindcss" source(none);
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/bricolage-grotesque";
 @source "../**/*.jsx";
+
+/* Theme tokens */
+@theme inline {
+  --font-sans: "Instrument Sans Variable";
+  --font-display: "Bricolage Grotesque Variable";
+  --color-surface: var(--card);
+  --color-canvas: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--sub);
+  --color-line: var(--line);
+  --shadow-panel: var(--shadow);
+}
 :root {
   --bg: #f4f4f5;
   --card: #fff;
@@ -35,18 +49,13 @@
     --soft: #27272a;
   }
 }
+
+/* Base typography */
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    14px/1.4 system-ui,
-    -apple-system,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
+  @apply m-0 bg-canvas text-ink font-sans text-sm leading-[1.4] antialiased;
 }
 button {
-  cursor: pointer;
+  @apply cursor-pointer;
   transition:
     transform 0.25s cubic-bezier(0.2, 1.6, 0.5, 1),
     background 0.25s;
@@ -57,21 +66,18 @@ button:active {
 }
 img,
 svg {
-  flex-shrink: 0;
-  object-fit: contain;
+  @apply shrink-0 object-contain;
 }
 small {
-  display: block;
-  color: var(--sub);
+  @apply block text-muted font-normal;
   font-size: 13px;
   line-height: 18px;
-  font-weight: 400;
 }
 h1,
 h2,
 h3,
 strong {
-  font-weight: 700;
+  @apply font-display font-bold;
   letter-spacing: -0.035em;
 }
 h1 {
@@ -88,17 +94,19 @@ strong {
   line-height: 24px;
 }
 p {
-  color: var(--sub);
+  @apply text-muted;
   line-height: 1.6;
 }
 main {
+  @apply m-auto;
   max-width: 1140px;
-  margin: auto;
   padding: 12px 13px 65px;
 }
 .desktop {
   display: none !important;
 }
+
+/* Shared surfaces and navigation */
 nav,
 .clubs,
 .card,
@@ -106,23 +114,15 @@ nav,
 .search,
 .pill,
 .chips button {
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  border-radius: 24px;
+  @apply bg-surface border border-line shadow-panel rounded-3xl;
 }
 nav {
-  display: flex;
-  position: sticky;
-  top: 10px;
+  @apply flex sticky top-2.5 gap-1 rounded-full m-auto;
   z-index: 5;
   padding: 7px;
-  gap: 4px;
   background: color-mix(in srgb, var(--card) 82%, transparent);
   backdrop-filter: blur(24px);
-  border-radius: 40px;
   max-width: 570px;
-  margin: auto;
   transition: max-width 0.4s;
 }
 nav button,
@@ -130,31 +130,18 @@ nav button,
 .pill,
 .tabs button,
 .badge {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  @apply flex justify-center items-center font-semibold rounded-full text-muted whitespace-nowrap;
   gap: 7px;
-  font-weight: 600;
-  border-radius: 40px;
-  color: var(--sub);
-  white-space: nowrap;
 }
 nav button {
-  flex: 1;
-  height: 38px;
+  @apply flex-1 h-9.5;
   font-size: 13px;
 }
 .circle {
-  background: var(--bg);
-  width: 36px;
-  height: 36px;
-  flex: none;
+  @apply bg-canvas w-9 h-9 flex-none;
 }
 nav .circle {
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  background: var(--card);
+  @apply w-9.5 h-9.5 border border-line bg-surface;
 }
 .on {
   background: var(--active) !important;
@@ -167,41 +154,39 @@ nav.mini {
   animation: pop 0.35s;
 }
 nav.mini button {
-  min-width: 0;
+  @apply min-w-0 text-ink;
   font-size: 14px;
-  color: var(--ink);
 }
 .mini .circle {
-  width: 28px;
-  height: 28px;
+  @apply w-7 h-7;
 }
 .updated {
   font-size: 12px;
   margin: 22px 0 16px;
 }
 .pill {
-  height: 34px;
+  @apply h-8.5 text-ink shadow-none;
   padding: 0 13px;
-  color: var(--ink);
-  box-shadow: none;
 }
+
+/* Tracked clubs and competition controls */
 .clubs,
 .card {
-  overflow: hidden;
+  @apply overflow-hidden;
 }
 .clubs {
-  margin-bottom: 28px;
+  @apply mb-7;
 }
 .club {
+  @apply relative;
   padding: 14px 17px;
-  position: relative;
   min-height: 68px;
 }
 .club + .club,
 .row,
 .match + .match,
 .explainer > div + div {
-  border-top: 1px solid var(--line);
+  @apply border-t border-line;
 }
 .club svg,
 .row svg,
@@ -214,120 +199,88 @@ nav.mini button {
   line-height: 22px;
 }
 .details {
-  display: none;
+  @apply hidden;
   font-size: 13px;
 }
 .open .details {
-  display: grid;
-  gap: 12px;
-  margin-top: 14px;
+  @apply grid gap-3 mt-3.5;
 }
 .select,
 .sheet header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
+  @apply flex items-center justify-between w-full text-left;
   padding: 14px 16px;
 }
 .select {
+  @apply mb-4;
   min-height: 76px;
-  margin-bottom: 16px;
 }
 .tabs {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 12px;
+  @apply flex gap-1 p-1 mb-3;
 }
 .tabs button {
-  height: 40px;
-  flex: 1;
+  @apply h-10 flex-1;
   font-size: 15px;
 }
 .search {
-  height: 50px;
+  @apply h-12.5 rounded-full shadow-none;
   padding: 0 14px;
-  border-radius: 30px;
   color: #91919e;
-  box-shadow: none;
   font-size: 16px;
 }
 .search input {
-  min-width: 0;
+  @apply min-w-0 flex-1 text-ink;
   outline: none;
-  flex: 1;
-  color: var(--ink);
 }
 .search input::placeholder {
   color: #91919e;
 }
 .heading {
-  margin-bottom: 16px;
+  @apply mb-4;
 }
+
+/* Standings and form */
 .row {
-  display: block;
-  width: 100%;
-  text-align: left;
-  font-weight: 600;
+  @apply block w-full text-left font-semibold;
 }
 .columns {
-  display: grid;
+  @apply grid items-center text-center;
   grid-template-columns: 46px minmax(0, 1fr) 50px 20px;
-  align-items: center;
-  text-align: center;
   padding: 0 10px;
   min-height: 59px;
   font-size: 15px;
 }
 .labels {
+  @apply uppercase font-semibold text-muted;
   min-height: 38px;
-  text-transform: uppercase;
   font-size: 11px;
-  font-weight: 600;
   letter-spacing: 0.03em;
-  color: var(--sub);
 }
 .labels span:nth-child(2) {
-  text-align: left;
-  padding-left: 34px;
+  @apply text-left pl-8.5;
 }
 .position {
-  position: relative;
+  @apply relative;
 }
 em {
-  display: inline-block;
-  width: 4px;
-  height: 32px;
+  @apply inline-block w-1 h-8 absolute;
   border-radius: 5px;
-  position: absolute;
   left: 1px;
   top: 50%;
   transform: translateY(-50%);
 }
 .team {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
+  @apply flex items-center gap-2.5 text-left;
   line-height: 19px;
   letter-spacing: -0.025em;
   padding: 8px 0;
   overflow-wrap: anywhere;
 }
 .form {
-  display: flex;
-  gap: 2px;
+  @apply flex gap-0.5;
   margin-top: 3px;
 }
 .form i {
-  font: 700 10px/16px system-ui;
-  color: white;
-  width: 16px;
-  height: 16px;
-  text-align: center;
-  border-radius: 50%;
+  @apply font-sans text-[10px] leading-4 font-bold not-italic text-white w-4 h-4 text-center rounded-full;
 }
 .W {
   background: #07943e;
@@ -340,42 +293,33 @@ em {
 }
 .tracked,
 .chosen {
-  background: var(--bg);
+  @apply bg-canvas;
 }
 .bayern {
+  @apply text-white;
   background: #27272a;
-  color: white;
 }
 .bayern small {
   color: #ddd;
 }
 .expanded {
-  display: flex;
-  justify-content: space-around;
-  padding: 10px;
-  font-weight: 700;
-  text-align: center;
   animation: pop 0.3s;
 }
 .legend {
-  display: flex;
+  @apply flex flex-wrap text-muted;
   gap: 10px 16px;
-  flex-wrap: wrap;
-  color: var(--sub);
   margin: 18px 0;
   font-size: 13px;
 }
 .legend span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  @apply flex items-center gap-1.5;
 }
 .legend em,
 .legend i {
+  @apply h-4;
   position: static;
   transform: none;
   width: 7px;
-  height: 16px;
 }
 .legend i {
   width: 15px;
@@ -383,109 +327,89 @@ em {
   background: #27272a;
 }
 footer {
-  margin-top: 54px;
+  @apply mt-13.5 border-t border-line text-muted;
   padding: 20px 0;
-  border-top: 1px solid var(--line);
-  color: var(--sub);
 }
 .top {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  height: 46px;
+  @apply fixed right-4.5 bottom-4.5 h-11.5 shadow-panel;
   padding: 0 17px;
-  box-shadow: var(--shadow);
   animation: pop 0.3s;
 }
+
+/* Picker sheets */
 .shade {
-  position: fixed;
-  inset: 0;
+  @apply fixed inset-0 flex items-end justify-center;
   background: #0007;
   backdrop-filter: blur(7px);
   z-index: 10;
-  display: flex;
-  align-items: end;
-  justify-content: center;
 }
 .sheet {
+  @apply overflow-auto;
   width: min(100%, 530px);
   max-height: 86dvh;
-  overflow: auto;
   border-radius: 26px 26px 0 0;
   animation: slide 0.36s cubic-bezier(0.2, 0.85, 0.22, 1);
   padding-bottom: env(safe-area-inset-bottom, 8px);
   background: color-mix(in srgb, var(--card) 96%, transparent);
 }
 .sheet header {
-  position: sticky;
+  @apply sticky bg-surface border-b border-line;
   top: 0;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
   padding: 12px 17px;
   z-index: 1;
 }
 .choice {
+  @apply flex text-left w-full gap-2.5 items-center;
   padding: 13px 17px;
-  display: flex;
-  text-align: left;
-  width: 100%;
-  gap: 10px;
-  align-items: center;
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.025em;
   min-height: 68px;
 }
 .choice .circle {
-  margin-left: auto;
-  width: 28px;
-  height: 28px;
+  @apply ml-auto w-7 h-7;
 }
 .choice small {
-  margin-top: 2px;
+  @apply mt-0.5;
   letter-spacing: 0;
 }
 h4 {
+  @apply text-muted;
   padding: 16px 17px 6px;
   font-size: 12px;
   font-weight: 650;
-  color: var(--sub);
 }
 .sheet .search {
   margin: 12px;
 }
 .chips {
-  flex-wrap: wrap;
+  @apply flex-wrap;
   padding: 0;
   gap: 7px;
   margin: 20px 0 12px;
 }
 .chips button {
+  @apply shadow-none flex-none font-medium;
   height: 33px;
   font-size: 12px;
   padding: 0 11px;
-  box-shadow: none;
-  flex: none;
-  font-weight: 500;
 }
+
+/* Results and fixtures */
 .match {
+  @apply text-center;
   padding: 12px 17px;
-  text-align: center;
 }
 .side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
+  @apply flex items-center gap-2 flex-1 min-w-0;
   justify-content: end;
 }
 .side:last-child {
-  flex-direction: row-reverse;
+  @apply flex-row-reverse;
 }
 .score {
+  @apply rounded-full;
   padding: 6px 16px;
-  border-radius: 30px;
   font-size: 16px;
 }
 .match small {
@@ -495,57 +419,48 @@ h4 {
 .muted {
   opacity: 0.52;
 }
+
+/* Cup brackets */
 .bracket {
-  display: flex;
-  gap: 30px;
-  overflow: auto;
+  @apply flex gap-7.5 overflow-auto;
   scroll-snap-type: x mandatory;
   margin-right: -13px;
   padding-right: 13px;
   scrollbar-width: none;
 }
 .bracket section {
+  @apply flex flex-col;
   flex: 0 0 min(79%, 290px);
   scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
 }
 .bracket section > b,
 .bracket section > small {
-  padding-left: 4px;
+  @apply pl-1;
 }
 .ties {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 12px;
+  @apply flex-1 flex flex-col justify-around gap-3;
   padding: 12px 0;
 }
 .tie {
-  padding: 12px;
+  @apply p-3 font-semibold overflow-visible relative mb-2.5;
   min-height: 110px;
-  font-weight: 600;
-  overflow: visible;
-  position: relative;
   box-shadow: 0 2px 5px #00000006;
-  margin-bottom: 10px;
 }
 .ties .tie {
-  margin: 0;
+  @apply m-0;
 }
 .tie small {
   font-size: 11px;
   color: #92929e;
 }
 .tie > div {
-  margin-top: 10px;
+  @apply mt-2.5;
   font-size: 15px;
 }
 .bracket section:not(:last-child) .tie:after,
 .bracket section + section .tie:before {
+  @apply absolute;
   content: "";
-  position: absolute;
   top: 50%;
   left: 100%;
   width: 15px;
@@ -555,41 +470,37 @@ h4 {
   left: -15px;
 }
 .badge {
-  display: inline-flex;
-  background: var(--bg);
+  @apply inline-flex bg-canvas text-muted;
   padding: 2px 8px;
   font-size: 11px;
-  color: var(--sub);
 }
 .explainer {
   margin: 16px 0 12px;
 }
 .explainer > div {
+  @apply relative;
   padding: 18px 16px 18px 30px;
-  position: relative;
 }
 .explainer h3 {
   display: inline;
   margin-right: 7px;
 }
 .explainer b {
-  color: var(--sub);
-  font-weight: 500;
+  @apply text-muted font-medium;
 }
 .explainer p {
-  margin-top: 6px;
+  @apply mt-1.5;
 }
 .explainer em {
-  top: 30px;
+  @apply top-7.5 w-1.5 h-7;
   left: 13px;
-  width: 6px;
-  height: 28px;
 }
 .callout {
-  border-radius: 40px;
+  @apply rounded-full mb-4;
   padding: 9px 17px;
-  margin-bottom: 16px;
 }
+
+/* Learn and Stats */
 .narrow {
   max-width: 760px;
 }
@@ -600,7 +511,7 @@ main > div > h2 {
   margin: 28px 0 12px;
 }
 .narrow .updated {
-  margin-bottom: 34px;
+  @apply mb-8.5;
 }
 .narrow > p {
   font-size: 16px;
@@ -608,37 +519,31 @@ main > div > h2 {
 }
 .pad,
 .card > p:only-child {
-  padding: 18px;
+  @apply p-4.5;
 }
 .narrow > .card {
-  margin-bottom: 20px;
+  @apply mb-5;
 }
 .pad p {
   margin-top: 5px;
 }
 .stat {
+  @apply bg-canvas text-muted font-medium;
   border-radius: 22px;
-  background: var(--bg);
   padding: 15px;
   font-size: 13px;
-  color: var(--sub);
-  font-weight: 500;
 }
 .stat h1 {
+  @apply text-ink mb-1.5;
   font-size: 34px;
-  color: var(--ink);
   line-height: 40px;
-  margin-bottom: 6px;
 }
 a {
-  display: block;
-  text-decoration: underline;
+  @apply block underline;
   margin: 8px 0;
 }
-pre {
-  overflow: auto;
-  font-size: 12px;
-}
+
+/* Motion */
 @keyframes slide {
   from {
     transform: translateY(100%);
@@ -664,6 +569,8 @@ pre {
 .row:nth-child(n + 5) {
   animation-delay: 120ms;
 }
+
+/* Responsive layouts */
 @media (max-width: 365px) {
   nav {
     gap: 1px;
@@ -673,7 +580,7 @@ pre {
     font-size: 12px;
   }
   .chips {
-    gap: 4px;
+    @apply gap-1;
   }
   .chips button {
     padding: 0 8px;
@@ -682,7 +589,7 @@ pre {
     grid-template-columns: 34px minmax(0, 1fr) 38px 16px;
   }
   .team {
-    gap: 6px;
+    @apply gap-1.5;
     font-size: 14px;
   }
 }
@@ -700,10 +607,10 @@ pre {
     padding: 12px 16px 80px;
   }
   nav {
-    height: 56px;
+    @apply h-14;
   }
   nav button {
-    height: 40px;
+    @apply h-10;
     font-size: 14px;
   }
   .updated {
@@ -711,20 +618,15 @@ pre {
     font-size: 13px;
   }
   .clubs {
-    display: grid;
+    @apply grid shadow-none overflow-visible;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 15px;
     background: none;
     border: none;
-    box-shadow: none;
-    overflow: visible;
     border-radius: 0;
   }
   .club {
-    background: var(--card);
-    border-radius: 24px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--line);
+    @apply bg-surface rounded-3xl shadow-panel border border-line;
     padding: 17px;
     transition: transform 0.3s;
   }
@@ -732,40 +634,35 @@ pre {
     transform: translateY(-3px) rotate(-0.4deg);
   }
   .club .details {
-    display: grid;
-    gap: 10px;
-    margin-top: 12px;
+    @apply grid gap-2.5 mt-3;
     font-size: 13px;
   }
   .badge.desktop {
     display: flex !important;
   }
   .remove {
-    position: absolute;
-    top: 24px;
+    @apply absolute top-6;
     right: 17px;
   }
   .tabs.desktop {
     display: flex !important;
   }
   .chips button {
+    @apply font-semibold;
     height: 39px;
     padding: 0 18px;
     font-size: 14px;
-    font-weight: 600;
   }
   .heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    @apply flex items-center gap-3;
     margin: 22px 0 18px;
   }
   .heading h1 {
     font-size: 30px;
   }
   .heading .search {
+    @apply h-11.5;
     width: 210px;
-    height: 46px;
   }
   .columns {
     grid-template-columns: 56px minmax(0, 1fr) repeat(7, 4.3%) 6% 116px 22px;
@@ -782,8 +679,8 @@ pre {
     display: block !important;
   }
   .team {
+    @apply gap-3;
     font-weight: 650;
-    gap: 12px;
     font-size: 17px;
   }
   .team img {
@@ -791,7 +688,7 @@ pre {
     height: 28px !important;
   }
   .form {
-    margin: 0;
+    @apply m-0;
     gap: 3px;
   }
   .form i {
@@ -800,20 +697,19 @@ pre {
     line-height: 17px;
   }
   em {
-    height: 36px;
+    @apply h-9;
     width: 5px;
   }
   .games {
-    display: grid;
+    @apply grid gap-4.5;
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
   }
   .games .card {
+    @apply overflow-auto;
     max-height: 580px;
-    overflow: auto;
   }
   .shade {
-    align-items: center;
+    @apply items-center;
   }
   .sheet {
     border-radius: 26px;
@@ -842,10 +738,10 @@ pre {
   }
   nav button,
   nav .circle {
-    height: 40px;
+    @apply h-10;
   }
   nav .circle {
-    width: 40px;
+    @apply w-10;
   }
   .club {
     padding: 13px 17px;
@@ -858,10 +754,10 @@ pre {
     padding: 0 10px;
   }
   .labels span:nth-child(2) {
-    padding-left: 34px;
+    @apply pl-8.5;
   }
   .team {
-    gap: 10px;
+    @apply gap-2.5;
     letter-spacing: -0.012em;
   }
   .form {
@@ -889,7 +785,7 @@ pre {
     padding-bottom: max(6px, env(safe-area-inset-bottom));
   }
   .narrow .updated {
-    margin-bottom: 22px;
+    @apply mb-5.5;
   }
   .narrow > p {
     font-size: 15px;
@@ -903,7 +799,7 @@ pre {
     grid-template-columns: 34px minmax(0, 1fr) 38px 16px;
   }
   .team {
-    gap: 6px;
+    @apply gap-1.5;
   }
 }
 @media (min-width: 800px) {
@@ -911,10 +807,10 @@ pre {
     animation: none;
   }
   .columns > span.desktop {
-    font-weight: 400;
+    @apply font-normal;
   }
   .labels > span.desktop {
-    font-weight: 600;
+    @apply font-semibold;
   }
   .club {
     min-height: 165px;
@@ -927,18 +823,17 @@ pre {
   background: #ea2a1b;
 }
 p.card {
-  padding: 24px;
+  @apply p-6;
   border-style: dashed;
 }
 @media (max-width: 365px) {
   nav button {
-    min-width: 0;
+    @apply min-w-0;
     flex: auto;
     padding: 0 4px;
   }
   nav .circle {
-    width: 32px;
-    height: 32px;
+    @apply w-8 h-8;
     align-self: center;
   }
   nav .circle svg {

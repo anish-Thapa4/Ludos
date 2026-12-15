@@ -1,6 +1,7 @@
 import { color } from "../utils/football.js";
 import { Star } from "lucide-react";
 
+// Lists the qualification zones found in the current table.
 export function QualificationLegend({ table, places }) {
   return (
     <div className="legend">

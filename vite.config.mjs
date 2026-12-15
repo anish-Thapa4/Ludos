@@ -26,28 +26,6 @@ function install(server) {
     }
   });
 }
-const files = [
-  "index.html",
-  "package.json",
-  "vite.config.mjs",
-  ".github/workflows/pages.yml",
-  ...["src", "scripts", "tests"].flatMap((dir) =>
-    fs
-      .readdirSync(dir, { recursive: true })
-      .filter((file) => /\.(jsx?|mjs|css|json)$/.test(file))
-      .map((file) => dir + "/" + file),
-  ),
-];
-fs.writeFileSync(
-  "public/source.json",
-  JSON.stringify(
-    Object.fromEntries(
-      files
-        .filter((f) => fs.existsSync(f))
-        .map((f) => [f, fs.readFileSync(f, "utf8")]),
-    ),
-  ),
-);
 export default defineConfig({
   base: "./",
   plugins: [

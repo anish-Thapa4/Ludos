@@ -22,6 +22,12 @@ From the Code directory, run `npm ci` on a fresh clone, then `npm run dev` (or `
 | ESPN requests and response mapping | `src/data/feeds.js`, `src/data/normalize.mjs`, `scripts/refresh.mjs` |
 | Browser tests | `tests/browser.mjs` |
 
+## Styling and interaction
+
+Use Tailwind utilities in JSX for local layouts. Shared classes use `@apply` in `src/styles/global.css`. The `@theme` block maps the light and dark palettes to utilities such as `bg-surface`, `text-ink` and `border-line`. The bundled fonts are Instrument Sans for body text and Bricolage Grotesque for headings.
+
+Tracked league links call `showClubInLeague` in `Leagues.jsx`. The season breakdown and next match live in `src/components/StandingDetails.jsx`.
+
 ## Edit trophy counts
 
 Search for the club name in [records.json](src/data/records.json). Keep the ESPN ID as a string. The Stats page uses it to match the club even if ESPN changes its display name.

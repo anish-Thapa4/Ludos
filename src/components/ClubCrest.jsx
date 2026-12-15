@@ -1,3 +1,4 @@
+// Displays the ESPN badge from a team entry at the requested size.
 export function ClubCrest({ team, size = 24 }) {
   return (
     <img

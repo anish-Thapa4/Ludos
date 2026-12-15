@@ -2,6 +2,7 @@ import { date } from "../utils/football.js";
 import { Check } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 
+// Shows the two teams, score and winner for a fixture, or a pending draw.
 export function CupTie({ match }) {
   return (
     <div className="card tie">

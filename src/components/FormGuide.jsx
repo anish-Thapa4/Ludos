@@ -1,3 +1,4 @@
+// Renders the last five results from a team’s form array.
 export function FormGuide({ team }) {
   return (
     <span className="form">

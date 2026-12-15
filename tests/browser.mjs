@@ -32,6 +32,18 @@ try {
     );
     await p.screenshot({ path: "/tmp/test" + name + ".png" });
   }
+  await p.evaluate(() => document.fonts.ready);
+  assert.match(
+    await p.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),
+    /Instrument Sans/,
+  );
+  assert.match(
+    await p
+      .locator("h3")
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontFamily),
+    /Bricolage Grotesque/,
+  );
   await shot("home");
   await p.locator(".select").first().click();
   await shot("sheet");
@@ -42,6 +54,9 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot("desktop");
+  await p.locator(".club .details button").first().click();
+  await p.waitForTimeout(650);
+  await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 390, height: 844 });
   const base = "https://example.test/ludos/";
   await p.route(base + "**", (route) => {
@@ -52,16 +67,48 @@ try {
   await p.goto(base, { waitUntil: "domcontentloaded" });
   const click = (label) =>
     p.getByRole("button", { name: label, exact: true }).first().click();
+  await click("Results");
+  await p.locator(".club").first().getByText(/^UCL /).click();
+  await p
+    .locator(".select")
+    .getByText("Champions League", { exact: true })
+    .waitFor();
+  await p.waitForTimeout(900);
+  assert(
+    await p
+      .locator("#standing-132")
+      .evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+  );
+  await p.evaluate(() => scrollTo(0, 0));
+  await p
+    .locator(".club")
+    .first()
+    .getByText(/^Bundesliga /)
+    .click();
+  await p.locator(".select").getByText("Bundesliga", { exact: true }).waitFor();
+  await p.waitForTimeout(800);
+  await p.evaluate(() => scrollTo(0, 0));
   await click("Track a club");
   await click("Arsenal");
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p.locator(".club").getByText("Arsenal", { exact: true }).waitFor();
+  await p
+    .locator(".club")
+    .getByRole("button", { name: "Arsenal", exact: true })
+    .waitFor();
   await p.locator(".row").first().click();
   await p.locator(".expanded").waitFor();
+  await p.waitForFunction(
+    () =>
+      document.querySelector(".expanded").getBoundingClientRect().bottom <=
+      innerHeight,
+  );
+  assert.equal(await p.locator(".expanded dt").count(), 8);
+  await shot("expanded");
   await click("Results");
   await shot("results");
   await click("Fixtures");
   await p.locator(".match").first().waitFor();
+  await p.evaluate(() => scrollTo(0, 0));
   await click("Cups");
   await p.locator(".select").click();
   await p.locator(".choice").first().click();
@@ -69,8 +116,7 @@ try {
   await shot("all");
   await click("Settings");
   await click("Dark");
-  await click("View source code");
-  await p.locator("pre").waitFor();
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.keyboard.press("Escape");
   await click("Leagues");
   await click("Table");

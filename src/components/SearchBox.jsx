@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Search } from "lucide-react";
 
+// Passes the current search text to the parent filter, including when cleared.
 export function SearchBox({ query, onChange, label = "Find a team" }) {
   return (
     <label className="search flex items-center gap-2">

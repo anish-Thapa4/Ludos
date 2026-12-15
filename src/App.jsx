@@ -19,6 +19,7 @@ import { Leagues } from "./pages/Leagues.jsx";
 import { Cups } from "./pages/Cups.jsx";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
@@ -52,8 +53,8 @@ export function App() {
   const clubs = Object.groupBy(
     data
       .slice(0, 5)
-      .flatMap((competition, i) =>
-        competition.table.map((team) => ({ ...team, i })),
+      .flatMap((competition, leagueIndex) =>
+        competition.table.map((team) => ({ ...team, leagueIndex })),
       ),
     (team) => team.id,
   );

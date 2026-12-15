@@ -13,6 +13,7 @@ import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
 import { Bracket } from "../components/Bracket.jsx";
 
+// Combines tracked clubs, the selected table and its match schedule.
 export function Leagues({
   trackedIds,
   clubs,
@@ -27,6 +28,18 @@ export function Leagues({
   setQuery,
   wide,
 }) {
+  function showClubInLeague(leagueIndex, clubId) {
+    select(leagueIndex);
+    requestAnimationFrame(() => {
+      document.getElementById("standing-" + clubId)?.scrollIntoView({
+        block: "center",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    });
+  }
+
   return (
     <>
       <div className="flex justify-between items-center mb-3">
@@ -42,6 +55,7 @@ export function Leagues({
               <TrackedClub
                 key={id}
                 teams={clubs[id]}
+                onLeagueSelect={showClubInLeague}
                 remove={() => track(id)}
               />
             ),
@@ -88,7 +102,7 @@ export function Leagues({
             .filter((team) => matchesSearch(team, query))
             .map((team) => (
               <StandingsRow
-                key={team.id}
+                key={league + "-" + team.id}
                 team={team}
                 tracked={trackedIds.includes(team.id) && team.id !== "132"}
               />

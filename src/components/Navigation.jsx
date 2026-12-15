@@ -12,6 +12,7 @@ import {
 
 const pages = ["Leagues", "Cups", "Learn", "Stats"],
   icons = [ListOrdered, Trophy, BookOpen, ChartColumn];
+// Switches pages and exposes refresh and settings in the full navigation bar.
 export function Navigation({
   compact,
   setCompact,

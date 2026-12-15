@@ -1,7 +1,8 @@
 import { formatPosition } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
-export function KnockoutGuide({ b }) {
+// Explains qualification bands and optionally highlights Bayern’s standing.
+export function KnockoutGuide({ bayern }) {
   return (
     <>
       <div className="card explainer">
@@ -29,10 +30,11 @@ export function KnockoutGuide({ b }) {
           </div>
         ))}
       </div>
-      {b && (
+      {bayern && (
         <div className="callout on">
-          <ClubCrest team={b} size={17} />
-          As it stands, Bayern are {formatPosition(b.stats[0])} · {b.zone}
+          <ClubCrest team={bayern} size={17} />
+          As it stands, Bayern are {formatPosition(bayern.stats[0])} ·{" "}
+          {bayern.zone}
         </div>
       )}
     </>

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect } from "react";
 
+// Wraps picker content and closes on Escape or a backdrop tap.
 export function Sheet({ title, close, children }) {
   useEffect(() => {
     let key = (e) => e.key === "Escape" && close();

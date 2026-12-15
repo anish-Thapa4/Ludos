@@ -1,48 +1,62 @@
-import { X } from "lucide-react";
+import { Fragment } from "react";
 import {
   competitionNames,
   formatPosition,
   date,
   time,
 } from "../utils/football.js";
-import { Pin, ChevronDown } from "lucide-react";
+import { Pin, ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
-export function TrackedClub({ teams, remove }) {
+// Links each of a tracked club’s standings to its competition table.
+export function TrackedClub({ teams, remove, onLeagueSelect }) {
   const [open, setOpen] = useState(false),
     team = teams[0],
     pinned = team.id === "132",
     match = team.next;
   return (
     <div className={"club " + (open ? "open" : "")}>
-      <button
-        className="flex items-center gap-3 w-full text-left"
-        onClick={() => setOpen(!open)}
-      >
+      <div className="flex items-center gap-3">
         <ClubCrest team={team} size={28} />
-        <div className="grow">
-          <strong>{team.name}</strong>
-          {pinned && <Pin className="mobile inline ml-1" size={13} />}
+        <div className="min-w-0 grow">
+          <button
+            className="mobile flex w-full items-center text-left"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <strong>{team.name}</strong>
+            {pinned && <Pin className="ml-1" size={13} />}
+            <ChevronDown
+              className={open ? "ml-auto rotate-180" : "ml-auto"}
+              size={16}
+            />
+          </button>
+          <strong className="desktop">{team.name}</strong>
           <small className="mobile">
-            {teams
-              .map(
-                (a) =>
-                  (a.i === 4 ? "UCL" : competitionNames[a.i]) +
-                  " " +
-                  formatPosition(a.stats[0]),
-              )
-              .join(" · ")}
+            {teams.map((entry, index) => (
+              <Fragment key={entry.leagueIndex}>
+                {index > 0 && " · "}
+                <button
+                  className="hover:underline focus-visible:underline"
+                  onClick={() => onLeagueSelect(entry.leagueIndex, team.id)}
+                >
+                  {entry.leagueIndex === 4
+                    ? "UCL"
+                    : competitionNames[entry.leagueIndex]}{" "}
+                  {formatPosition(entry.stats[0])}
+                </button>
+              </Fragment>
+            ))}
           </small>
         </div>
-        <ChevronDown className="mobile" size={16} />
         {pinned && (
           <small className="desktop badge">
             <Pin size={12} /> Pinned
           </small>
         )}
-      </button>
+      </div>
       {!pinned && (
         <button
           className="desktop remove"
@@ -53,14 +67,20 @@ export function TrackedClub({ teams, remove }) {
         </button>
       )}
       <div className="details">
-        {teams.map((a) => (
-          <div className="flex items-center gap-2" key={a.i}>
-            <small className="grow">{competitionNames[a.i]}</small>
+        {teams.map((entry) => (
+          <button
+            onClick={() => onLeagueSelect(entry.leagueIndex, team.id)}
+            className="group flex w-full items-center gap-2 text-left"
+            key={entry.leagueIndex}
+          >
+            <small className="grow group-hover:underline">
+              {competitionNames[entry.leagueIndex]}
+            </small>
             <b>
-              {formatPosition(a.stats[0])} · {a.stats[8]} pts
+              {formatPosition(entry.stats[0])} · {entry.stats[8]} pts
             </b>
-            <FormGuide team={a} />
-          </div>
+            <FormGuide team={entry} />
+          </button>
         ))}
         {match && (
           <small>

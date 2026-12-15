@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 
+// Renders a selectable sheet row with an optional crest and selection mark.
 export function PickerOption({ title, sub, selected, click, team }) {
   return (
     <button className={"choice " + (selected ? "chosen" : "")} onClick={click}>
