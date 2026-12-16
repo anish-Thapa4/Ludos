@@ -18,6 +18,7 @@ import { Bracket } from "../components/Bracket.jsx";
 export function Leagues({
   trackedIds,
   track,
+  showStats,
   visibleRows,
   league,
   select,
@@ -56,7 +57,7 @@ export function Leagues({
       />
       <div className={tab ? "desktop" : ""}>
         <div className="heading">
-          <div className="desktop grow">
+          <div key={league} className="desktop grow">
             <h1>{competitionNames[league]}</h1>
             <small className="mt-1">
               {competition.season} · {competition.table.length} clubs
@@ -84,6 +85,7 @@ export function Leagues({
             <span className="desktop">Form</span>
           </div>
           <StandingsList
+            showStats={showStats}
             key={league}
             teams={filtered}
             visibleRows={visibleRows}
@@ -102,7 +104,7 @@ export function Leagues({
         {[1, 2]
           .filter((i) => wide || tab === i)
           .map((i) => (
-            <div key={i} className={tab === i ? "" : "desktop"}>
+            <div key={league + "-" + i} className={tab === i ? "" : "desktop"}>
               <MatchList games={competition.games} future={i === 2} />
             </div>
           ))}

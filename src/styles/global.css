@@ -60,13 +60,7 @@ body {
 }
 button {
   @apply cursor-pointer;
-  transition:
-    transform 0.25s cubic-bezier(0.2, 1.6, 0.5, 1),
-    background 0.25s;
   -webkit-tap-highlight-color: transparent;
-}
-button:active {
-  transform: scale(0.955);
 }
 img,
 svg {
@@ -126,7 +120,6 @@ nav {
   background: color-mix(in srgb, var(--card) 82%, transparent);
   backdrop-filter: blur(24px);
   max-width: 570px;
-  transition: max-width 0.4s;
 }
 nav button,
 .circle,
@@ -153,7 +146,6 @@ nav .circle {
 nav.mini {
   max-width: 230px;
   padding: 5px 13px;
-  animation: pop 0.35s;
 }
 nav.mini button {
   @apply min-w-0 text-ink;
@@ -271,9 +263,6 @@ em {
 .chosen {
   @apply bg-canvas;
 }
-.expanded {
-  animation: pop 0.3s;
-}
 footer {
   @apply mt-13.5 border-t border-line text-muted;
   padding: 20px 0;
@@ -281,7 +270,6 @@ footer {
 .top {
   @apply fixed right-4.5 bottom-4.5 h-11.5 shadow-panel;
   padding: 0 17px;
-  animation: pop 0.3s;
 }
 
 /* Picker sheets */
@@ -296,7 +284,6 @@ footer {
   width: min(100%, 530px);
   max-height: 86dvh;
   border-radius: 26px 26px 0 0;
-  animation: slide 0.36s cubic-bezier(0.2, 0.85, 0.22, 1);
   padding-bottom: env(safe-area-inset-bottom, 8px);
   background: color-mix(in srgb, var(--card) 96%, transparent);
 }
@@ -440,8 +427,9 @@ h4 {
 }
 
 /* Learn and Stats */
-.narrow {
-  max-width: 760px;
+.narrow > :is(.page-content, footer, .sync-line) {
+  margin-inline: auto;
+  max-width: 728px;
 }
 .narrow .page-content > h2,
 .narrow .page-content > h3,
@@ -477,32 +465,6 @@ h4 {
 a {
   @apply block underline;
   margin: 8px 0;
-}
-
-/* Motion */
-@keyframes slide {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-}
-.card,
-.row {
-  animation: pop 0.38s ease-out both;
-}
-.row:nth-child(3) {
-  animation-delay: 40ms;
-}
-.row:nth-child(4) {
-  animation-delay: 80ms;
-}
-.row:nth-child(n + 5) {
-  animation-delay: 120ms;
 }
 
 /* Responsive layouts */
@@ -627,12 +589,6 @@ a {
     background: var(--soft);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 @media (max-width: 799px) {
   main {
     padding-top: 10px;
@@ -733,30 +689,6 @@ p.card {
     gap: 5px;
   }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .tie,
-    .narrow .pad,
-    .explainer > div {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-  }
-}
-@keyframes reveal {
-  from {
-    opacity: 0.25;
-    translate: 0 8px;
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    translate: 0;
-    filter: blur(0);
-  }
-}
-
 /* Brand and quick tools share the first line on phones. */
 .masthead {
   @apply flex items-center justify-between mb-3;
@@ -801,24 +733,43 @@ main:has(nav.mini) .masthead {
     display: none !important;
   }
 }
-.narrow nav:not(.mini) {
-  max-width: calc(100% - 296px);
-}
-@media (max-width: 799px) {
-  .narrow nav:not(.mini) {
-    max-width: 490px;
-  }
-}
-.narrow nav button svg.desktop {
-  display: none !important;
-}
 .row .expanded {
   background: var(--bg);
   color: var(--ink);
 }
-.row.tracked .expanded,
-.row:hover .expanded {
-  background: var(--card);
+.record-Won {
+  background: var(--ink);
+}
+.record-Drawn {
+  background: color-mix(in srgb, var(--ink) 40%, var(--card));
+}
+.record-Lost {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--card) 0 4px,
+    var(--sub) 4px 6px
+  );
+}
+.record-actions {
+  @apply mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] font-medium;
+}
+.record-actions .form {
+  margin: 0;
+  gap: 3px;
+}
+.record-actions .form i {
+  @apply size-5 text-xs leading-5;
+}
+.record-actions button {
+  @apply flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 font-semibold;
+}
+@media (min-width: 540px) {
+  .record-actions {
+    justify-content: flex-start;
+  }
+  .record-actions > div {
+    margin-right: auto;
+  }
 }
 .row.tracked {
   background: var(--soft);
@@ -845,7 +796,6 @@ main:has(nav.mini) .masthead {
 .toggle::after {
   content: "";
   @apply size-4 rounded-full bg-surface shadow-sm;
-  transition: transform 0.2s;
 }
 [aria-checked="true"] .toggle {
   background: var(--ink);
@@ -894,17 +844,6 @@ main:has(nav.mini) .masthead {
 [data-dense="true"] .team {
   padding-block: 3px;
 }
-[data-still="true"] *,
-[data-still="true"] *::before,
-[data-still="true"] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-[data-still="true"] .favorite:hover {
-  transform: none;
-}
-
 /* Design presets reuse the active light or dark palette. */
 [data-design="Frosted"] body {
   background:
@@ -972,10 +911,7 @@ nav button {
   content: "";
   @apply h-px grow bg-line;
 }
-.track-action {
-  @apply mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2.5 text-[13px] font-semibold text-ink;
-}
-.track-action[aria-pressed="true"] {
+.record-actions button[aria-pressed="true"] {
   background: var(--active);
   color: var(--inverse);
 }
@@ -1159,25 +1095,6 @@ nav button {
   border-radius: 10px;
   border: 2px solid var(--bg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes page-in {
-    from {
-      opacity: 0;
-      transform: translateY(9px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  .page-content {
-    animation: page-in 0.34s cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-  .preferences > .grid {
-    animation: page-in 0.22s ease-out;
-  }
-}
-
 /* League places remain readable when labels wrap or ranks are nonconsecutive. */
 .league-guide {
   @apply mb-5 px-4;
@@ -1224,4 +1141,18 @@ nav button {
   .select small {
     @apply mt-1;
   }
+}
+
+/* Compact competition names stay on one line at every font setting. */
+nav.mini {
+  width: fit-content;
+  max-width: 100%;
+}
+nav.mini button { white-space: nowrap; }
+@media(min-width: 900px){
+ .record-summary {display:grid;grid-template-columns:minmax(200px,1fr) auto;align-items:center;gap:clamp(20px,4vw,70px);margin-top:12px}
+ .record-summary [aria-hidden="true"] {margin-top:0}
+ .record-summary .record-actions {margin:0;gap:10px;font-size:12px}
+ .record-summary .record-actions button {padding:7px 10px}
+ .record-summary .record-actions .form i {width:16px;height:16px;font-size:10px;line-height:16px}
 }

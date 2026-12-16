@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { date } from "../utils/football.js";
 import { Check } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -5,7 +6,7 @@ import { ClubCrest } from "./ClubCrest.jsx";
 // Shows the two teams, score and winner for a fixture, or a pending draw.
 export function CupTie({ match }) {
   return (
-    <div className="card tie">
+    <div ref={revealOnEntry} className="card tie">
       {match ? (
         <>
           <small>{date(match.date)}</small>{" "}

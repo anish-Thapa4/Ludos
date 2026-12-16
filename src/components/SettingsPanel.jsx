@@ -42,9 +42,9 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             <div>
               <b>Start page</b>
               <Tabs
-                items={["Leagues", "My Clubs"]}
-                value={preferences.home === 4 ? 1 : 0}
-                onChange={(index) => change("home", index ? 4 : 0)}
+                items={["Last page", "Leagues", "My Clubs"]}
+                value={["last", 0, 4].indexOf(preferences.startPage)}
+                onChange={(index) => change("startPage", ["last", 0, 4][index])}
               />
             </div>
             <div>

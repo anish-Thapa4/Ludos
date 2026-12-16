@@ -4,7 +4,7 @@ export function UpdateStatus({ updated, refreshing, notice }) {
   const stamp = new Date(updated);
   return (
     <div className="sync-line" role="status">
-      <span>
+      <span key={refreshing ? "refresh" : notice || updated}>
         {refreshing ? (
           <RefreshCw size={13} className="animate-spin" />
         ) : (

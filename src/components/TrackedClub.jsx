@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { ChevronRight, X } from "lucide-react";
 import { competitionNames, formatPosition } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -7,7 +8,7 @@ import { FormGuide } from "./FormGuide.jsx";
 export function TrackedClub({ teams, remove, onLeagueSelect }) {
   const team = teams[0];
   return (
-    <article className="card favorite p-4">
+    <article ref={revealOnEntry} className="card favorite p-4">
       <div className="mb-3 flex items-center gap-3">
         <ClubCrest team={team} size={36} />
         <h3 className="grow">{team.name}</h3>

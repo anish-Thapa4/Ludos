@@ -1,3 +1,5 @@
+import { usePresence, scrollBehavior } from "../utils/motion.js";
+import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
 import { rounds, cupProgress, stages } from "../utils/rounds.js";
 import { useState } from "react";
@@ -21,7 +23,7 @@ function range(games) {
           : date(b, { month: "short", day: "numeric" }));
 }
 // Builds swipeable rounds from the selected cup or Champions League fixtures.
-export function Bracket({ competition, isChampionsLeague }) {
+export function Bracket({ competition, cup = 4, isChampionsLeague }) {
   let gamesByRound = rounds(competition),
     keys = Object.keys(gamesByRound),
     columns = isChampionsLeague
@@ -34,10 +36,17 @@ export function Bracket({ competition, isChampionsLeague }) {
               : 1,
           );
   let all = [...new Set([...keys, ...columns])],
-    [tab, setTab] = useState(0),
-    [selectedRound, setRound] = useState(keys.at(-1) || all[0]),
-    [sheet, setSheetOpen] = useState(false),
+    [tab, setTab] = useRemembered("bracket." + cup, 0, (value) =>
+      [0, 1].includes(value),
+    ),
+    [selectedRound, setRound] = useRemembered(
+      "round." + cup,
+      keys.at(-1) || all[0],
+      (value) => all.includes(value),
+    ),
+    [sheetOpen, setSheetOpen] = useState(false),
     [focus, setFocus] = useState(-1);
+  const { present: sheet, ref: shade, closing } = usePresence(sheetOpen);
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
@@ -57,12 +66,17 @@ export function Bracket({ competition, isChampionsLeague }) {
             click={() => setSheetOpen(true)}
           />
           {gamesByRound[selectedRound]?.map((match, i) => (
-            <CupTie key={i} match={match} />
+            <CupTie key={selectedRound + i} match={match} />
           )) || (
             <p className="card">Not drawn yet — this round is still to come.</p>
           )}
           {sheet && (
-            <Sheet title="Choose a round" close={() => setSheetOpen(false)}>
+            <Sheet
+              shade={shade}
+              closing={closing}
+              title="Choose a round"
+              close={() => setSheetOpen(false)}
+            >
               {all.map((s) => (
                 <PickerOption
                   key={s}
@@ -86,10 +100,7 @@ export function Bracket({ competition, isChampionsLeague }) {
             onChange={(i) => {
               setFocus(i);
               document.getElementById("round" + i).scrollIntoView({
-                behavior:
-                  document.documentElement.dataset.still === "true"
-                    ? "instant"
-                    : "smooth",
+                behavior: scrollBehavior(),
                 inline: "start",
                 block: "nearest",
               });

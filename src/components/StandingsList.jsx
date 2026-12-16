@@ -2,7 +2,13 @@ import { useLayoutEffect, useRef } from "react";
 import { StandingsRow } from "./StandingsRow.jsx";
 
 // Measure closed rows so wrapping, fonts and compact mode all respect the chosen count.
-export function StandingsList({ teams, visibleRows, trackedIds, track }) {
+export function StandingsList({
+  teams,
+  visibleRows,
+  trackedIds,
+  track,
+  showStats,
+}) {
   const list = useRef(null);
   const limited = visibleRows > 0 && teams.length > visibleRows;
   useLayoutEffect(() => {
@@ -40,6 +46,7 @@ export function StandingsList({ teams, visibleRows, trackedIds, track }) {
     >
       {teams.map((team) => (
         <StandingsRow
+          showStats={showStats}
           key={team.id}
           team={team}
           track={track}

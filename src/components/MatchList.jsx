@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import React from "react";
 import { date, time } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -12,7 +13,7 @@ export function MatchList({ games, future }) {
       <div className="card">
         {list.length === 0 && <p>No matches available yet.</p>}
         {list.map((match, i) => (
-          <div className="match" key={i}>
+          <div ref={revealOnEntry} className="match" key={i}>
             <div className="flex items-center gap-2">
               {match.teams.map((team, j) => (
                 <React.Fragment key={j}>

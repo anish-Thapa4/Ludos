@@ -1,3 +1,4 @@
+import { useIndicator } from "../utils/motion.js";
 import {
   Info,
   ListOrdered,
@@ -11,6 +12,23 @@ import {
 } from "lucide-react";
 import { competitionNames, scrollToTop } from "../utils/football.js";
 
+const shortNames = [
+  "PL",
+  "Bundesliga",
+  "La Liga",
+  "Serie A",
+  "UCL",
+  "FA Cup",
+  "EFL Cup",
+  "Emirates",
+  "FA Shield",
+  "DFB-Pokal",
+  "Supercup DE",
+  "Copa del Rey",
+  "Supercopa ES",
+  "Coppa Italia",
+  "Supercoppa IT",
+];
 const pages = ["Leagues", "Cups", "Learn", "Stats", "My Clubs", "About"];
 const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info];
 
@@ -25,6 +43,7 @@ export function Navigation({
   refresh,
   refreshing,
 }) {
+  const group = useIndicator(compact ? null : page);
   const CurrentIcon = icons[page];
   function visit(index) {
     navigate(index);
@@ -68,7 +87,7 @@ export function Navigation({
           </button>
         </div>
       </header>
-      <nav aria-label="Pages" className={compact ? "mini" : ""}>
+      <nav ref={group} aria-label="Pages" className={compact ? "mini" : ""}>
         {compact ? (
           <button onClick={() => setCompact(false)}>
             <span className="circle on">
@@ -76,8 +95,8 @@ export function Navigation({
             </span>
             {pages[page]}
             {page < 2 && (
-              <span className="truncate">
-                · {competitionNames[competitionIndex]}
+              <span title={competitionNames[competitionIndex]}>
+                · {shortNames[competitionIndex]}
               </span>
             )}
             <ChevronDown size={14} />
@@ -92,6 +111,9 @@ export function Navigation({
                 className={page === index ? "on" : ""}
                 onClick={() => visit(index)}
               >
+                {page === index && (
+                  <span className="indicator" aria-hidden="true" />
+                )}
                 <Icon className="desktop" size={15} />
                 {pages[index]}
               </button>

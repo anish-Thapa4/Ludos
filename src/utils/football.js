@@ -1,3 +1,5 @@
+import { scrollBehavior } from "./motion.js";
+
 const competitionNames = [
   "Premier League",
   "Bundesliga",
@@ -59,10 +61,7 @@ const matchesSearch = (team, query) =>
   scrollToTop = () =>
     window.scrollTo({
       top: 0,
-      behavior:
-        document.documentElement.dataset.still === "true"
-          ? "instant"
-          : "smooth",
+      behavior: scrollBehavior(),
     });
 
 export {

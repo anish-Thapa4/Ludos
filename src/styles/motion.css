@@ -1,0 +1,325 @@
+/* Motion follows the same rhythm on both layouts. Only short elements get blurred. */
+:root {
+  --settle: cubic-bezier(0.18, 0.84, 0.24, 1);
+  --spring: cubic-bezier(0.22, 1.38, 0.42, 1);
+}
+
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    translate: 0 8px;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.22;
+    translate: 0 6px;
+  }
+}
+@keyframes desktop-page-in {
+  from {
+    opacity: 0.22;
+    translate: 0 10px;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  65% {
+    opacity: 1;
+    scale: 1.14;
+  }
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 5px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.page-content {
+  animation: page-in 260ms var(--settle);
+}
+@media (min-width: 800px) {
+  .page-content {
+    animation: desktop-page-in 320ms var(--settle);
+  }
+}
+
+.select > div,
+.heading > .grow,
+.sync-line span,
+.stats-title,
+.profile-heading,
+.favorites > div:first-child,
+.page-content > h1,
+.preferences > .grid,
+.league-guide,
+.welcome,
+.about > .card,
+.stats-sources[open] > :is(p, div) {
+  animation: focus-in 280ms var(--settle);
+}
+[data-entry="pending"]:not(:focus-within) {
+  opacity: 0;
+}
+[data-entry="visible"] {
+  animation: focus-in 330ms var(--settle) var(--delay) backwards;
+}
+[data-entry="visible"] .form i,
+.expanded .form i {
+  animation: pop-in 260ms var(--settle)
+    calc(var(--delay, 0ms) + 65ms + var(--step, 0) * 35ms) backwards;
+}
+
+/* The highlight travels independently of the button text and hit area. */
+:is(nav:not(.mini), .tabs:not(.chips)) {
+  isolation: isolate;
+}
+.tabs:not(.chips) {
+  position: relative;
+}
+:is(nav:not(.mini), .tabs:not(.chips)) > button {
+  position: relative;
+  transition:
+    color 170ms,
+    scale 260ms var(--spring);
+}
+:is(nav:not(.mini), .tabs:not(.chips)) > button.on {
+  background: transparent !important;
+}
+.indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--active);
+  transform-origin: left center;
+}
+.chips .indicator {
+  display: none;
+}
+@keyframes compact-in {
+  from {
+    opacity: 0.2;
+    scale: 1.12 0.94;
+  }
+}
+nav.mini {
+  animation: compact-in 220ms var(--settle);
+}
+nav:not(.mini) {
+  animation: settle-in 260ms var(--settle);
+}
+nav.mini .circle,
+.choice .circle,
+.preferences .lucide-check,
+.team .lucide-star,
+.record-actions button[aria-pressed] svg,
+.favorite-emblem {
+  animation: pop-in 310ms var(--settle);
+}
+.top {
+  animation: settle-in 240ms var(--spring);
+}
+button {
+  transition:
+    scale 260ms var(--spring),
+    background-color 180ms,
+    color 180ms,
+    border-color 180ms;
+}
+button:active,
+:is(nav, .tabs) > button:active {
+  transition-duration: 80ms;
+}
+.row > button:active,
+.select:active,
+.choice:active,
+.rank-club:active {
+  background-color: var(--soft);
+}
+.row,
+.toggle,
+.search,
+body,
+.card:not(button),
+.sheet,
+.sheet header {
+  transition:
+    background-color 200ms,
+    border-color 200ms;
+}
+.columns > svg,
+.toggle::after {
+  transition: transform 280ms var(--settle);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still="true"]) button:active {
+    scale: 0.96;
+  }
+  :root:not([data-still="true"])
+    :is(.row > button, .select, .choice, .rank-club):active {
+    scale: 0.99;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rank-club svg,
+  .favorite .lucide-chevron-right,
+  .tools .lucide-settings {
+    transition: transform 250ms var(--settle);
+  }
+  :root:not([data-still="true"])
+    :is(.rank-club:hover svg, .favorite button:hover .lucide-chevron-right) {
+    transform: translateX(2px);
+  }
+  :root:not([data-still="true"]) .tools button:hover .lucide-settings {
+    transform: rotate(35deg);
+  }
+}
+
+/* Expand in flow so nearby teams move with the selected record. */
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+.disclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: unfold 260ms var(--settle);
+}
+.disclosure > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.disclosure[data-closing="true"] {
+  animation: fold 155ms ease-in both;
+}
+@keyframes fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.expanded dl > div,
+.honours-grid > div,
+.league-guide .zone-line {
+  animation: focus-in 310ms var(--settle) calc(35ms + var(--step, 0) * 42ms)
+    backwards;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(2) {
+  --step: 1;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(3) {
+  --step: 2;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(4) {
+  --step: 3;
+}
+:is(.form, .expanded dl, .league-guide .zone-list) > :nth-child(5) {
+  --step: 4;
+}
+:is(.form, .expanded dl, .league-guide .zone-list) > :nth-child(n + 6) {
+  --step: 5;
+}
+@keyframes fill-record {
+  from {
+    clip-path: inset(0 100% 0 0 round 12px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 12px);
+  }
+}
+.record-bar {
+  animation: fill-record 540ms var(--settle) 90ms backwards;
+}
+.record-actions,
+.expanded p,
+.season-positions {
+  animation: focus-in 280ms var(--settle) 140ms backwards;
+}
+
+/* A picker rises from the phone edge or settles into the desktop centre. */
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes sheet-out {
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+  }
+}
+.shade {
+  animation: fade 220ms ease-out;
+}
+.sheet {
+  animation: sheet-in 340ms var(--settle);
+}
+.shade[data-closing="true"] {
+  animation: dismiss 200ms ease-in both;
+}
+.shade[data-closing="true"] .sheet {
+  animation: sheet-out 200ms ease-in both;
+}
+@media (min-width: 800px) {
+  @keyframes dialog-out {
+    to {
+      scale: 0.96;
+      translate: 0 6px;
+    }
+  }
+  .sheet {
+    animation: settle-in 280ms var(--settle);
+  }
+  .shade[data-closing="true"] .sheet {
+    animation: dialog-out 200ms ease-in both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  [data-entry="pending"] {
+    opacity: 1 !important;
+  }
+}
+[data-still="true"] *,
+[data-still="true"] *::before,
+[data-still="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+[data-still="true"] [data-entry="pending"] {
+  opacity: 1 !important;
+}

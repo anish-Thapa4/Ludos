@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useEffect } from "react";
 
 // Wraps picker content and closes on Escape or a backdrop tap.
-export function Sheet({ title, close, children }) {
+export function Sheet({ title, close, children, shade, closing }) {
   useEffect(() => {
     let key = (e) => e.key === "Escape" && close();
     document.body.style.overflow = "hidden";
@@ -13,7 +13,13 @@ export function Sheet({ title, close, children }) {
     };
   }, []);
   return (
-    <div className="shade" onClick={close}>
+    <div
+      ref={shade}
+      className="shade"
+      data-closing={closing}
+      inert={closing}
+      onClick={close}
+    >
       <section
         role="dialog"
         aria-label={title}

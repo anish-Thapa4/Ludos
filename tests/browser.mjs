@@ -69,6 +69,52 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot("desktop");
+  await p.locator(".row > button").first().click();
+  await shot("desktopExpanded");
+  assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 215));
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.locator("nav").getByText("Stats", { exact: true }).click();
+  await p.getByLabel("Filter by league").selectOption("1");
+  await p.getByPlaceholder("Find a club").fill("Bayern");
+  await p.locator(".rank-club").first().click();
+  assert.equal(await p.locator(".honours h1").innerText(), "Bayern Munich");
+  await p.getByPlaceholder("Find a club").fill("");
+  await p.getByLabel("Filter by league").selectOption("all");
+  await p.emulateMedia({ colorScheme: "dark" });
+  for (const width of [1680, 1024, 800, 320]) {
+    await p.setViewportSize({ width, height: width === 1680 ? 980 : 800 });
+    await shot("stats" + width);
+    assert(
+      await p
+        .locator(".club-browser")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    );
+  }
+  await p.emulateMedia({ colorScheme: "light" });
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.waitForTimeout(500);
+  await p.locator(".rank-list").evaluate((el) => (el.scrollTop = 450));
+  const offset = await p.locator(".rank-list").evaluate((el) => el.scrollTop);
+  await p.locator(".rank-club").nth(11).click();
+  assert.equal(
+    await p.locator(".rank-list").evaluate((el) => el.scrollTop),
+    offset,
+  );
+  await p.locator("nav").getByText("Leagues", { exact: true }).click();
+  const navSize = () =>
+    p.locator("nav").evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+  const size = await navSize();
+  for (const name of ["Stats", "My Clubs", "Leagues"]) {
+    await p.getByRole("button", { name, exact: true }).first().click();
+    await p.waitForTimeout(480);
+    assert.deepEqual(await navSize(), size);
+    assert.equal(
+      await p
+        .locator(".page-content")
+        .evaluate((el) => getComputedStyle(el).animationName),
+      "desktop-page-in",
+    );
+  }
   await p.setViewportSize({ width: 390, height: 844 });
   const base = "https://example.test/ludos/";
   await p.route(base + "**", (route) => {
@@ -79,6 +125,37 @@ try {
   await p.goto(base, { waitUntil: "domcontentloaded" });
   const click = (label) =>
     p.getByRole("button", { name: label, exact: true }).first().click();
+  await click("Leagues");
+  await p.locator(".select").first().click();
+  await p.locator(".choice").first().click();
+  const league = await p.locator(".select").first().innerText();
+  await p.evaluate(() => scrollTo(0, 160));
+  await p.locator("nav.mini").waitFor();
+  assert.match(await p.locator("nav.mini").innerText(), /PL/);
+  await p.evaluate(() => scrollTo(0, 0));
+  await click("Fixtures");
+  await click("Cups");
+  await p.locator(".select").first().click();
+  await p.locator(".choice").first().click();
+  await click("All rounds");
+  await p.locator(".select").last().click();
+  await p.locator(".choice").first().click();
+  const cupViews = await p.locator(".select").allInnerTexts();
+  await click("Stats");
+  await click("A–Z");
+  await p.locator(".rank-club").nth(3).click();
+  const club = await p.locator(".card h1").first().innerText();
+  await p.waitForFunction(() => scrollY === 0);
+  await p.reload({ waitUntil: "domcontentloaded" });
+  assert.equal(await p.locator(".card h1").first().innerText(), club);
+  await p.locator("button.on").filter({ hasText: "A–Z" }).waitFor();
+  await click("Cups");
+  await p.locator(".select").nth(1).waitFor();
+  assert.deepEqual(await p.locator(".select").allInnerTexts(), cupViews);
+  await click("Bracket");
+  await click("Leagues");
+  assert.equal(await p.locator(".select").first().innerText(), league);
+  await p.locator("button.on").filter({ hasText: "Fixtures" }).waitFor();
   await click("About Ludos");
   await p.locator(".about h1").waitFor();
   await shot("about");
@@ -199,14 +276,23 @@ try {
   await p.locator("#standing-132 > button").click();
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".row").first().click();
+  // An outgoing row may still be folding when the next one opens.
+  await p.locator("#standing-132 .expanded").waitFor({ state: "detached" });
   await p.locator(".expanded").waitFor();
   await p.waitForFunction(
     () =>
       document.querySelector(".expanded").getBoundingClientRect().bottom <=
       innerHeight,
   );
-  assert.equal(await p.locator(".expanded dt").count(), 8);
+  assert.equal(await p.locator(".expanded dt").count(), 6);
   await shot("expanded");
+  const teamName = await p
+    .locator(".row .team > div")
+    .first()
+    .evaluate((el) => el.firstChild.textContent);
+  await click("Trophy stats");
+  assert.equal(await p.locator(".card h1").first().innerText(), teamName);
+  await click("Leagues");
   await click("Results");
   await shot("results");
   await click("Fixtures");
@@ -232,11 +318,69 @@ try {
   await p.locator("nav.mini").waitFor();
   await click("Top");
   await p.waitForFunction(() => scrollY === 0);
+  await checkMotion(p, click);
   assert.deepEqual(errors, []);
   console.log(
-    "Static subpath, navigation, persistence and theme checks passed",
+    "Static subpath, navigation, persistence, themes and motion checks passed",
   );
 } finally {
   await server.close();
   await browser.close();
+}
+
+// Check the production build with both motion preferences and interrupted transitions.
+async function checkMotion(page, click) {
+  const row = page.locator(".row > button").first();
+  const dialog = page.getByRole("dialog");
+  const waitForExit = () =>
+    page.locator(".shade").waitFor({ state: "detached" });
+  await page.evaluate(() => {
+    document.addEventListener("animationstart", (event) => {
+      window.motionLog.push(event.animationName);
+    });
+    window.motionLog = [];
+  });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => {
+      window.motionLog = [];
+    });
+    await row.click();
+    await page.waitForFunction(() => window.motionLog.includes("fill-record"));
+    await row.evaluate((button) => button.click());
+    await row.evaluate((button) => button.click());
+    await page.locator(".disclosure:not([inert]) .expanded").waitFor();
+    await row.click();
+    await page.locator(".expanded").waitFor({ state: "detached" });
+    await click("Settings");
+    await dialog.evaluate((sheet) =>
+      Promise.all(sheet.getAnimations().map((animation) => animation.finished)),
+    );
+    await page.keyboard.press("Escape");
+    await waitForExit();
+    const log = await page.evaluate(() => window.motionLog);
+    for (const name of [
+      "unfold",
+      "fold",
+      "dismiss",
+      width < 800 ? "sheet-out" : "dialog-out",
+    ])
+      assert(log.includes(name), name);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await click("Settings");
+    await dialog.waitFor();
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+    await page.keyboard.press("Escape");
+    await waitForExit();
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("Settings");
+  await page.getByRole("switch", { name: /Reduce motion/ }).click();
+  await page.keyboard.press("Escape");
+  await waitForExit();
+  await click("Stats");
+  await page.locator(".honours").waitFor();
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
 }

@@ -4,7 +4,7 @@ import { ChevronsUpDown } from "lucide-react";
 export function CompetitionSelector({ title, sub, click }) {
   return (
     <button className="card select" onClick={click}>
-      <div>
+      <div key={title}>
         <h2>{title}</h2>
         <small>{sub}</small>
       </div>

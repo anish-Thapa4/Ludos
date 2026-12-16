@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { Star, ChartNoAxesColumn, Trophy, BookOpen } from "lucide-react";
 const features = [
   [
@@ -35,7 +36,7 @@ export function About() {
       </div>
       <div className="my-5 grid gap-3 sm:grid-cols-2">
         {features.map(([Icon, title, description]) => (
-          <section className="card p-5" key={title}>
+          <section ref={revealOnEntry} className="card p-5" key={title}>
             <Icon size={20} />
             <h3 className="mt-3 mb-1">{title}</h3>
             <p>{description}</p>

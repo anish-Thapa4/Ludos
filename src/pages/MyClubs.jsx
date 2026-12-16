@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { Plus, Star } from "lucide-react";
 import { TrackedClub } from "../components/TrackedClub.jsx";
 import { ClubCrest } from "../components/ClubCrest.jsx";
@@ -82,7 +83,7 @@ export function MyClubs({
               {upcoming.map((game) => (
                 <div
                   key={game.competition + game.date + game.teams[0].id}
-                  className="p-4"
+                  ref={revealOnEntry} className="p-4"
                 >
                   <small className="mb-2">
                     {game.competition} · {date(game.date)}

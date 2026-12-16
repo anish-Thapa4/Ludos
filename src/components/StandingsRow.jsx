@@ -1,3 +1,9 @@
+import {
+  reducedMotion,
+  scrollBehavior,
+  revealOnEntry,
+} from "../utils/motion.js";
+import { Disclosure } from "./Disclosure.jsx";
 import { StandingDetails } from "./StandingDetails.jsx";
 import { color } from "../utils/football.js";
 import { ChevronDown, Star } from "lucide-react";
@@ -5,13 +11,12 @@ import { useState, useEffect, useRef } from "react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
-// Expands a team’s standing to show its season record and next opponent.
-export function StandingsRow({ team, tracked, track }) {
+// Expands a team’s standing to show its season record and form.
+export function StandingsRow({ team, tracked, track, showStats }) {
   const [open, setOpen] = useState(false);
   const row = useRef(null);
 
-  useEffect(() => {
-    if (!open) return;
+  function revealDetails() {
     const scroller = row.current.closest(".standings-scroll");
     const bottom = Math.min(
       window.innerHeight,
@@ -20,13 +25,12 @@ export function StandingsRow({ team, tracked, track }) {
     if (row.current.getBoundingClientRect().bottom > bottom) {
       row.current.scrollIntoView({
         block: "nearest",
-        behavior:
-          document.documentElement.dataset.still === "true" ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
+        behavior: scrollBehavior(),
       });
     }
+  }
+  useEffect(() => {
+    if (open && reducedMotion()) revealDetails();
   }, [open]);
   return (
     <div
@@ -39,7 +43,7 @@ export function StandingsRow({ team, tracked, track }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        <div className="columns">
+        <div className="columns" ref={revealOnEntry}>
           <span className="position">
             <em style={{ background: color(team.zone) }} />
             {team.stats[0]}
@@ -71,13 +75,14 @@ export function StandingsRow({ team, tracked, track }) {
           />
         </div>
       </button>
-      {open && (
+      <Disclosure open={open} onOpened={revealDetails}>
         <StandingDetails
+          showStats={showStats}
           team={team}
           tracked={tracked}
           onToggle={() => track(team.id)}
         />
-      )}
+      </Disclosure>
     </div>
   );
 }

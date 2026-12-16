@@ -17,6 +17,7 @@ export function Cups({ cup, competition, setModal }) {
       </div>
       <Bracket
         key={cup}
+        cup={cup}
         competition={competition}
         isChampionsLeague={cup === 4}
       />

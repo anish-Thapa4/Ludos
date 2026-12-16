@@ -1,3 +1,4 @@
+import { Disclosure } from "./Disclosure.jsx";
 import { ChevronDown, Star } from "lucide-react";
 import { useState } from "react";
 import { color } from "../utils/football.js";
@@ -77,7 +78,7 @@ export function QualificationLegend({
           }
         />
       </button>
-      {open && list}
+      <Disclosure open={open}>{list}</Disclosure>
     </section>
   );
 }

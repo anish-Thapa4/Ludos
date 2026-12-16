@@ -1,4 +1,6 @@
-import React from "react";
+import { useRemembered } from "./utils/useRemembered.js";
+import React, { useLayoutEffect } from "react";
+import { usePresence, scrollBehavior } from "./utils/motion.js";
 import { About } from "./pages/About.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import {
@@ -27,7 +29,7 @@ const defaults = {
   design: "Classic",
   dense: false,
   still: false,
-  home: 0,
+  startPage: "last",
   visibleRows: 10,
   headingFont: "Bricolage Grotesque",
   bodyFont: "Instrument Sans",
@@ -36,11 +38,12 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
   const [preferences, setPreferences] = useState(() => {
-    const { pageSize, ...saved } = JSON.parse(
+    const { pageSize, home, ...saved } = JSON.parse(
       localStorage.getItem("ludos.preferences") || "{}",
     );
     return {
       ...defaults,
+      startPage: home === 4 ? 4 : defaults.startPage,
       visibleRows: pageSize ?? defaults.visibleRows,
       ...saved,
     };
@@ -48,7 +51,7 @@ export function App() {
   function changePreference(key, value) {
     setPreferences((previous) => ({ ...previous, [key]: value }));
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.style.setProperty(
       "--heading-face",
@@ -77,12 +80,32 @@ export function App() {
         return cache?.updated > competition?.updated ? cache : competition;
       }),
     ),
-    [page, navigate] = useState(preferences.home),
-    [league, setLeague] = useState(1),
-    [cup, setCup] = useState(9),
-    [tab, setTab] = useState(0),
+    [page, navigate] = useRemembered(
+      "page",
+      preferences.startPage === 4 ? 4 : 0,
+      (value) =>
+        preferences.startPage === "last" && [0, 1, 2, 3, 4, 5].includes(value),
+    ),
+    [league, setLeague] = useRemembered(
+      "league",
+      1,
+      (i) => Number.isInteger(i) && i >= 0 && i <= 4 && data[i],
+    ),
+    [cup, setCup] = useRemembered(
+      "cup",
+      9,
+      (i) => Number.isInteger(i) && i >= 4 && data[i],
+    ),
+    [tabs, setTabs] = useRemembered(
+      "leagueTabs",
+      {},
+      (value) =>
+        typeof value === "object" &&
+        !Array.isArray(value) &&
+        Object.values(value).every((tab) => [0, 1, 2].includes(tab)),
+    ),
     [query, setQuery] = useState(""),
-    [modal, setModal] = useState(""),
+    [activeModal, setModal] = useState(""),
     [clubSearch, setClubSearch] = useState(""),
     [trackedIds, setTrackedIds] = useState(() =>
       JSON.parse(localStorage.getItem("ludos.trackedClubs") || "[]"),
@@ -92,6 +115,7 @@ export function App() {
     [top, up] = useState(false),
     [refreshing, setRefreshing] = useState(false),
     [notice, setNotice] = useState("");
+  const { present: modal, ref: shade, closing } = usePresence(activeModal);
   const clubs = Object.groupBy(
     data
       .slice(0, 5)
@@ -100,12 +124,25 @@ export function App() {
       ),
     (team) => team.id,
   );
+  const [statsClub, setStatsClub] = useRemembered(
+    "statsClub",
+    null,
+    (value) => Object.hasOwn(clubs, value) && clubs[value][0].id === value,
+  );
+  function showStats(id) {
+    setStatsClub(id);
+    setCompact(false);
+    navigate(3);
+    scrollToTop();
+  }
   const competitionIndex = page === 1 ? cup : league,
     competition = data[competitionIndex],
     close = () => {
       setModal("");
-      setClubSearch("");
     };
+  useEffect(() => {
+    if (!modal) setClubSearch("");
+  }, [modal]);
   function track(id) {
     const next = trackedIds.includes(id)
       ? trackedIds.filter((x) => x !== id)
@@ -116,14 +153,11 @@ export function App() {
   function showClubInLeague(leagueIndex, clubId) {
     navigate(0);
     select(leagueIndex);
+    setTabs((previous) => ({ ...previous, [leagueIndex]: 0 }));
     requestAnimationFrame(() =>
       document.getElementById("standing-" + clubId)?.scrollIntoView({
         block: "center",
-        behavior:
-          preferences.still ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
+        behavior: scrollBehavior(),
       }),
     );
   }
@@ -185,12 +219,11 @@ export function App() {
     else {
       setLeague(i);
       setQuery("");
-      setTab(0);
     }
     close();
   };
   return (
-    <main className={page === 2 || page === 3 || page === 5 ? "narrow" : ""}>
+    <main className={page === 2 || page === 5 ? "narrow" : ""}>
       <Navigation
         compact={compact}
         setCompact={setCompact}
@@ -210,6 +243,7 @@ export function App() {
         {page === 5 && <About />}
         {page === 0 && (
           <Leagues
+            showStats={showStats}
             track={track}
             visibleRows={preferences.visibleRows}
             trackedIds={trackedIds}
@@ -217,8 +251,10 @@ export function App() {
             select={select}
             setModal={setModal}
             competition={competition}
-            tab={tab}
-            setTab={setTab}
+            tab={tabs[league] ?? 0}
+            setTab={(tab) =>
+              setTabs((previous) => ({ ...previous, [league]: tab }))
+            }
             query={query}
             setQuery={setQuery}
             wide={wide}
@@ -231,8 +267,10 @@ export function App() {
         {page === 3 && (
           <Stats
             clubs={clubs}
-            firstClub={
-              trackedIds.find((id) => clubs[id]) || data[league].table[0].id
+            setClubId={setStatsClub}
+            id={
+              statsClub ??
+              (trackedIds.find((id) => clubs[id]) || data[league].table[0].id)
             }
           />
         )}
@@ -260,7 +298,13 @@ export function App() {
         </button>
       )}
       {modal && (
-        <Sheet title={modal} close={close}>
+        <Sheet
+          key={modal}
+          shade={shade}
+          closing={closing}
+          title={modal}
+          close={close}
+        >
           {modal === "Settings" ? (
             <SettingsPanel
               preferences={preferences}

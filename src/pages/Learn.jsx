@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import {
   competitionNames,
   statLabels,
@@ -19,7 +20,7 @@ export function Learn({ data }) {
       <h2>Reading a table</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         {statLabels.map((x, i) => (
-          <div className="card pad" key={x}>
+          <div ref={revealOnEntry} className="card pad" key={x}>
             <h1>{x}</h1>
             <p>{statDefinitions[i]}</p>
           </div>
@@ -33,7 +34,7 @@ export function Learn({ data }) {
         these lines during the season.
       </p>
       {data.slice(0, 4).map((competition, i) => (
-        <div className="card pad" key={i}>
+        <div ref={revealOnEntry} className="card pad" key={i}>
           <h3>{competitionNames[i]}</h3>
           <p>
             {competition.table.length} clubs · Each club plays the others home
