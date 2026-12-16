@@ -1,11 +1,12 @@
+import { read, save } from "../utils/storage.js";
 import { useEffect, useState } from "react";
 
 // Each mounted view owns a fixed key. Validate saved selections against current data.
 export function useRemembered(name, fallback, valid) {
-  const key = "ludos.view." + name;
+  const key = "view." + name;
   const [value, setValue] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(key));
+      const saved = read(key);
       if (saved != null && valid(saved)) return saved;
     } catch {
       // Ignore damaged or unavailable browser storage.
@@ -14,7 +15,7 @@ export function useRemembered(name, fallback, valid) {
   });
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      save(key, value);
     } catch {
       // Keep navigation usable when storage is full.
     }

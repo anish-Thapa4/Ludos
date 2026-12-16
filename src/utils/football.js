@@ -23,9 +23,10 @@ const date = (
   competition,
   o = { weekday: "short", month: "short", day: "numeric" },
 ) => new Date(competition).toLocaleString("en-US", o);
-const time = (competition) =>
-  new Date(competition).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
+const time = (competition, hour12 = false) =>
+  new Date(competition).toLocaleTimeString(hour12 ? "en-US" : "en-GB", {
+    hour12,
+    hour: hour12 ? "numeric" : "2-digit",
     minute: "2-digit",
   });
 const statLabels = ["#", "P", "W", "D", "L", "GF", "GA", "GD", "Pts"];

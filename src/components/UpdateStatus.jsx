@@ -1,6 +1,7 @@
+import { time } from "../utils/football.js";
 import { Clock3, RefreshCw } from "lucide-react";
 // Shows the local timestamp of the current snapshot and transient refresh feedback.
-export function UpdateStatus({ updated, refreshing, notice }) {
+export function UpdateStatus({ hour12, updated, refreshing, notice }) {
   const stamp = new Date(updated);
   return (
     <div className="sync-line" role="status">
@@ -20,11 +21,7 @@ export function UpdateStatus({ updated, refreshing, notice }) {
                   month: "short",
                   year: "numeric",
                 })}{" "}
-                ·{" "}
-                {stamp.toLocaleTimeString("en-GB", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                · {time(stamp, hour12)}
               </time>
             )}
       </span>

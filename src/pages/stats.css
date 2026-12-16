@@ -65,10 +65,10 @@
 }
 .stats-tools {
   @apply grid gap-2 px-3 pt-3;
-  grid-template-columns: minmax(0, 1fr) 40%;
+  grid-template-columns: minmax(0, 1fr) minmax(165px, 46%);
 }
 .stats-tools .search,
-.stats-tools select {
+.stats-tools .league-filter {
   height: 40px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -77,7 +77,7 @@
   padding: 0 11px;
   min-width: 0;
 }
-.stats-tools select {
+.stats-tools .league-filter {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
@@ -97,7 +97,7 @@
   display: grid;
   align-items: center;
   width: 100%;
-  grid-template-columns: minmax(0, 1fr) 15% 15% 16px;
+  grid-template-columns: minmax(0, 1fr) 15% 15% 20px;
   text-align: center;
   padding: 0 14px;
   font-variant-numeric: tabular-nums;
@@ -107,6 +107,7 @@
   align-items: center;
   text-align: left;
   gap: 10px;
+  padding-right: 8px;
   overflow-wrap: anywhere;
 }
 .rank-header {
@@ -161,9 +162,9 @@
   margin: 4px 0;
 }
 [data-design="Brutalism"]
-  :is(.honours-grid > div, .stats-sort, .stats-tools select),
+  :is(.honours-grid > div, .stats-sort, .stats-tools .league-filter),
 [data-design="Gazette"]
-  :is(.honours-grid > div, .stats-sort, .stats-tools select) {
+  :is(.honours-grid > div, .stats-sort, .stats-tools .league-filter) {
   border-radius: 4px;
 }
 @media (min-width: 800px) {
@@ -240,11 +241,11 @@
     height: 37px !important;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 395px) {
   .stats-tools {
     grid-template-columns: 1fr;
   }
-  .stats-tools select {
+  .stats-tools .league-filter {
     width: 100%;
   }
   .rank-grid {
@@ -256,4 +257,27 @@
   .profile-heading small {
     font-size: 11px;
   }
+}
+
+.league-filter {
+  position: relative;
+  min-width: 0;
+}
+.league-filter {
+  appearance: none;
+  width: 100%;
+  padding-inline: 14px 36px;
+  cursor: pointer;
+}
+.league-filter svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.stats-tools .league-filter {
+  padding-inline: 14px 34px;
+  text-align: left;
+  line-height: 1.12;
 }

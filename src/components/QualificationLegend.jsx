@@ -1,3 +1,4 @@
+import { read, save } from "../utils/storage.js";
 import { Disclosure } from "./Disclosure.jsx";
 import { ChevronDown, Star } from "lucide-react";
 import { useState } from "react";
@@ -24,13 +25,11 @@ export function QualificationLegend({
   tracked = false,
   wide,
 }) {
-  const [choice, setChoice] = useState(() =>
-    localStorage.getItem("ludos.leaguePlaces"),
-  );
+  const [choice, setChoice] = useState(() => read("leaguePlaces") ?? null);
   const open = choice === null ? wide : choice === "open";
   function toggle() {
     const next = open ? "closed" : "open";
-    localStorage.setItem("ludos.leaguePlaces", next);
+    save("leaguePlaces", next);
     setChoice(next);
   }
   const zones = Object.entries(

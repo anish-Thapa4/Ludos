@@ -27,7 +27,7 @@ export function About() {
   return (
     <article className="about">
       <div className="card flex flex-col items-center gap-3 px-6 py-8 text-center">
-        <img src="./arch.svg" alt="" width={58} height={58} />
+        <img src="./football.svg" alt="" width={58} height={58} />
         <h1>About Ludos</h1>
         <p className="max-w-md">
           A personal football dashboard for checking where your clubs stand, who

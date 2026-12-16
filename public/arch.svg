@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Ludos</title>
-  <rect width="64" height="64" rx="17" fill="#19191c"/>
-  <path fill="none" stroke="#fafafa" stroke-width="5" d="M12 51V31a20 20 0 0 1 40 0v20M22 51V31a10 10 0 0 1 20 0v20"/>
-  <path fill="#fafafa" d="M29 35h6v10h3v6h-9z"/>
-</svg>

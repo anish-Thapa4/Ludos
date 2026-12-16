@@ -699,9 +699,7 @@ p.card {
 .tools button {
   @apply grid size-9 place-items-center rounded-full text-muted hover:bg-canvas;
 }
-:root[data-theme="dark"] .masthead img {
-  filter: invert(1);
-}
+.masthead img { width: 40px; height: 40px; }
 nav:not(.mini) {
   max-width: 490px;
 }
@@ -1014,6 +1012,7 @@ nav button {
   border-radius: 16px;
 }
 [data-design="Terrace"] .masthead img {
+  border-radius: 50%;
   box-shadow: 0 0 0 2px var(--active);
 }
 :root[data-design="Gazette"] {
@@ -1156,3 +1155,52 @@ nav.mini button { white-space: nowrap; }
  .record-summary .record-actions button {padding:7px 10px}
  .record-summary .record-actions .form i {width:16px;height:16px;font-size:10px;line-height:16px}
 }
+
+.reminder-action {
+  @apply mt-1 inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted hover:bg-canvas hover:text-ink;
+}
+.favorites .reminder-action {
+  @apply -ml-3;
+}
+.search input, .side {
+  min-width: 0;
+}
+.search button {
+  @apply grid size-8 shrink-0 place-items-center;
+}
+.search button svg {
+  @apply size-4;
+}
+@media (max-width: 399px) {
+  .match { padding-inline: 10px; }
+  .side { gap: 5px; }
+  .score { padding-inline: 10px; font-size: 14px; }
+  .preferences .tabs button { font-size: 12px; }
+  .favorites .pill { padding-inline: 10px; font-size: 13px; }
+}
+
+.upcoming {
+  height: clamp(290px, 52dvh, 490px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.club-picker {
+  display: flex;
+  flex-direction: column;
+  height: min(720px, 86dvh);
+  max-height: 100%;
+  overflow: hidden;
+}
+.club-picker > :is(header, .search) { flex-shrink: 0; }
+.club-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.club-results .choice + p { display: none; }
+.reminder-action[aria-pressed="true"] { color: var(--ink); }
+.alert-notice {
+  @apply fixed bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold shadow-panel;
+  width: min(90%, 420px);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.score.am-pm { white-space: nowrap; font-size: 13px; padding-inline: 9px; }

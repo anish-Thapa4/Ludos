@@ -58,7 +58,7 @@ export function Navigation({
           aria-label="About Ludos"
           onClick={() => visit(5)}
         >
-          <img src="./arch.svg" width="38" height="38" alt="" />
+          <img src="./football.svg" width="38" height="38" alt="" />
           Ludos
         </button>
         <div className="tools" role="group" aria-label="Tools">

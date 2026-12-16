@@ -82,19 +82,19 @@
 }
 
 /* The highlight travels independently of the button text and hit area. */
-:is(nav:not(.mini), .tabs:not(.chips)) {
+:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) {
   isolation: isolate;
 }
-.tabs:not(.chips) {
+.tabs:not(.chips:not(.league-tabs)) {
   position: relative;
 }
-:is(nav:not(.mini), .tabs:not(.chips)) > button {
+:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) > button {
   position: relative;
   transition:
     color 170ms,
     scale 260ms var(--spring);
 }
-:is(nav:not(.mini), .tabs:not(.chips)) > button.on {
+:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) > button.on {
   background: transparent !important;
 }
 .indicator {
@@ -106,7 +106,7 @@
   background: var(--active);
   transform-origin: left center;
 }
-.chips .indicator {
+.chips:not(.league-tabs) .indicator {
   display: none;
 }
 @keyframes compact-in {
@@ -322,4 +322,22 @@ body,
 }
 [data-still="true"] [data-entry="pending"] {
   opacity: 1 !important;
+}
+
+.league-tabs button.on .indicator { inset: -1px; }
+.alert-notice { animation: fade 180ms ease-out; }
+.reminder-action[aria-pressed="true"] svg { animation: fade 170ms ease-out; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-still="true"]) {
+    .tools button:enabled .lucide-refresh-cw,
+    .tools .lucide-book-open, .top svg, .favorites .pill svg {
+      transition: transform 260ms var(--settle);
+    }
+    .tools button:enabled:hover .lucide-refresh-cw { transform: rotate(100deg); }
+    .tools button:hover .lucide-book-open { transform: scaleX(1.1); }
+    .favorites .pill:hover svg { transform: scale(1.16); }
+    .top:hover svg { transform: translateY(-2px); }
+    nav:not(.mini) button:not(.on):hover { color: var(--ink); }
+    .reminder-action:hover { background: var(--soft); }
+  }
 }

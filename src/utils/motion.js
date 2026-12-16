@@ -41,7 +41,7 @@ export function useIndicator(selection) {
     const from = previous.current;
     previous.current = active;
     if (
-      group.current.classList.contains("chips") ||
+      group.current.matches(".chips:not(.league-tabs)") ||
       !active ||
       !from?.isConnected ||
       from === active ||

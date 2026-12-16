@@ -74,12 +74,15 @@ try {
   assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 215));
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator("nav").getByText("Stats", { exact: true }).click();
-  await p.getByLabel("Filter by league").selectOption("1");
+  await p.getByRole("button",{name:"Filter by league"}).click();
+  await p.getByRole("dialog").getByText("Bundesliga").click();
+  await p.locator(".shade").waitFor({state:"detached"});
   await p.getByPlaceholder("Find a club").fill("Bayern");
   await p.locator(".rank-club").first().click();
   assert.equal(await p.locator(".honours h1").innerText(), "Bayern Munich");
   await p.getByPlaceholder("Find a club").fill("");
-  await p.getByLabel("Filter by league").selectOption("all");
+  await p.getByRole("button",{name:"Filter by league"}).click();
+  await p.getByRole("dialog").getByText("All leagues").click();
   await p.emulateMedia({ colorScheme: "dark" });
   for (const width of [1680, 1024, 800, 320]) {
     await p.setViewportSize({ width, height: width === 1680 ? 980 : 800 });

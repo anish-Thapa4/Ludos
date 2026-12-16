@@ -27,6 +27,10 @@ export function normalize(c, y, a, b, s) {
       const m = e.competitions[0];
       return {
         date: e.date,
+        timeTBD:
+          m.timeValid === false ||
+          /postponed|cancelled|suspended/i.test(e.status.type.name) ||
+          undefined,
         round: e.season.slug,
         done: e.status.type.completed,
         note: m.notes?.[0]?.headline,

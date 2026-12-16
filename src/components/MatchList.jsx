@@ -1,10 +1,11 @@
 import { revealOnEntry } from "../utils/motion.js";
+import { Reminder } from "./Reminder.jsx";
 import React from "react";
 import { date, time } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
 // Filters the selected competition’s games into results or upcoming fixtures.
-export function MatchList({ games, future }) {
+export function MatchList({ hour12, games, future, competition }) {
   let list = games.filter((g) => g.done !== future);
   if (!future) list.reverse();
   return (
@@ -18,9 +19,13 @@ export function MatchList({ games, future }) {
               {match.teams.map((team, j) => (
                 <React.Fragment key={j}>
                   {j === 1 && (
-                    <b className="score on">
+                    <b
+                      className={
+                        "score on" + (future && hour12 ? " am-pm" : "")
+                      }
+                    >
                       {future
-                        ? time(match.date)
+                        ? time(match.date, hour12)
                         : match.teams.map((x) => x.score).join(":")}
                     </b>
                   )}
@@ -37,6 +42,7 @@ export function MatchList({ games, future }) {
               ))}
             </div>
             <small>{date(match.date)}</small>
+            {future && <Reminder game={match} competition={competition} />}
           </div>
         ))}
       </div>

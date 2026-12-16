@@ -48,6 +48,14 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
               />
             </div>
             <div>
+              <b>Clock format</b>
+              <Tabs
+                items={["24-hour", "12-hour"]}
+                value={Number(preferences.hour12)}
+                onChange={(index) => change("hour12", index === 1)}
+              />
+            </div>
+            <div>
               <b>Visible standings rows</b>
               <Tabs
                 items={["All", "5", "10", "15"]}

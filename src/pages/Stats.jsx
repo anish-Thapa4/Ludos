@@ -1,3 +1,4 @@
+import { LeagueFilter } from "../components/LeagueFilter.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import trophyRecords from "../data/records.json";
@@ -153,18 +154,7 @@ export function Stats({ clubs, id, setClubId }) {
         <section className="card club-browser" aria-label="Club rankings">
           <div className="stats-tools">
             <SearchBox query={query} label="Find a club" onChange={setQuery} />
-            <select
-              aria-label="Filter by league"
-              value={league}
-              onChange={(event) => setLeague(event.target.value)}
-            >
-              <option value="all">All leagues</option>
-              {competitionNames.slice(0, 5).map((name, index) => (
-                <option key={name} value={index}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <LeagueFilter league={league} setLeague={setLeague} />
           </div>
           <Tabs
             className="stats-sort"
@@ -186,7 +176,8 @@ export function Stats({ clubs, id, setClubId }) {
             {results.map((team) => (
               <button
                 key={team.id}
-                ref={revealOnEntry} className="rank-grid rank-club"
+                ref={revealOnEntry}
+                className="rank-grid rank-club"
                 aria-pressed={team.id === teams[0].id}
                 onClick={() => selectClub(team)}
               >

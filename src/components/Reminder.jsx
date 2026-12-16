@@ -1,0 +1,137 @@
+import { createContext, useContext, useEffect, useState, useRef } from "react";
+import { Bell, BellRing } from "lucide-react";
+import { read, save } from "../utils/storage.js";
+
+const Alerts = createContext(null);
+const lead = 15 * 60 * 1000;
+
+// Mobile browsers may require persistent notifications via a service worker.
+async function notify(message, tag) {
+  if (window.Notification?.permission !== "granted") return;
+  const options = {
+    tag,
+    icon: new URL("./football.svg", document.baseURI).href,
+  };
+  try {
+    if ("serviceWorker" in navigator) {
+      const worker = await navigator.serviceWorker.getRegistration();
+      if (worker?.active)
+        return await worker.showNotification(message, options);
+    }
+    new Notification(message, options);
+  } catch {
+    /* The in-app banner remains available. */
+  }
+}
+
+// Recheck on resume because a background tab can suspend its timers.
+export function ReminderProvider({ children }) {
+  const [alerts, setAlerts] = useState(() => read("reminders") || {});
+  const [message, setMessage] = useState("");
+  const timer = useRef();
+  function announce(text) {
+    setMessage(text);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMessage(""), 8000);
+  }
+  useEffect(() => {
+    save("reminders", alerts);
+    const ids = Object.keys(alerts);
+    if (!ids.length) return;
+    function check() {
+      const now = Date.now();
+      const due = ids.filter((id) => alerts[id].at - lead <= now);
+      if (!due.length) return;
+      const messages = [];
+      const next = { ...alerts };
+      for (const id of due) {
+        const { title, at } = alerts[id];
+        delete next[id];
+        if (at <= now) continue;
+        const text =
+          title + " kicks off in " + Math.ceil((at - now) / 60000) + " min";
+        messages.push(text);
+        notify(text, id);
+      }
+      setAlerts(next);
+      if (messages.length) announce(messages.join(" · "));
+    }
+    check();
+    const interval = setInterval(check, 15000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [alerts]);
+  async function toggle(id, title, at) {
+    if (alerts[id]) {
+      const next = { ...alerts };
+      delete next[id];
+      setAlerts(next);
+      announce("Reminder removed");
+      return;
+    }
+    try {
+      if (window.Notification?.permission === "default")
+        await Notification.requestPermission();
+      if (
+        window.Notification?.permission === "granted" &&
+        "serviceWorker" in navigator
+      )
+        navigator.serviceWorker.register("./alerts.js").catch(() => {});
+    } catch {
+      /* Permission unavailable. Use in-app reminders. */
+    }
+    setAlerts((current) => ({ ...current, [id]: { title, at } }));
+    announce(
+      window.Notification?.permission === "granted"
+        ? "Reminder set. Keep Ludos open for alerts."
+        : "In-app reminder set. Keep Ludos visible for alerts.",
+    );
+  }
+  return (
+    <Alerts.Provider value={{ alerts, toggle }}>
+      {children}
+      {message && (
+        <button className="alert-notice" onClick={() => setMessage("")}>
+          <span role="status">{message}</span>
+        </button>
+      )}
+    </Alerts.Provider>
+  );
+}
+
+export function Reminder({ game, competition }) {
+  const { alerts, toggle } = useContext(Alerts);
+  const at = Date.parse(game.date);
+  const title = game.teams.map((team) => team.name).join(" vs ");
+  const id = [
+    competition,
+    game.date,
+    ...game.teams.map((team) => team.id),
+  ].join("-");
+  const active = !!alerts[id];
+  if (
+    game.done ||
+    game.timeTBD ||
+    game.teams.length !== 2 ||
+    (!active && !(at > Date.now() + lead))
+  )
+    return null;
+  const Icon = active ? BellRing : Bell;
+  return (
+    <button
+      className="reminder-action"
+      aria-pressed={active}
+      aria-label={
+        (active ? "Cancel reminder for " : "Remind me 15 minutes before ") +
+        title
+      }
+      onClick={() => toggle(id, title, at)}
+    >
+      <Icon size={15} />
+      {active ? "Reminder set" : "Remind me"}
+    </button>
+  );
+}

@@ -1,4 +1,5 @@
 import { revealOnEntry } from "../utils/motion.js";
+import { Reminder } from "../components/Reminder.jsx";
 import { Plus, Star } from "lucide-react";
 import { TrackedClub } from "../components/TrackedClub.jsx";
 import { ClubCrest } from "../components/ClubCrest.jsx";
@@ -6,6 +7,8 @@ import { competitionNames, date, time } from "../utils/football.js";
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
+  hour12,
+  changes,
   name,
   clubs,
   trackedIds,
@@ -26,8 +29,7 @@ export function MyClubs({
         )
         .map((game) => ({ ...game, competition: competitionNames[index] })),
     )
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
+    .sort((a, b) => a.date.localeCompare(b.date));
   const add = (
     <button className="pill on" onClick={openPicker}>
       <Plus size={15} />
@@ -52,6 +54,31 @@ export function MyClubs({
         </div>
         {saved.length > 0 && add}
       </div>
+      {changes.length > 0 && (
+        <details className="card mb-5 px-4">
+          <summary className="cursor-pointer py-4 font-display text-base font-bold">
+            Since your last visit · {changes.length}
+          </summary>
+          {changes.map((change) => (
+            <div
+              key={change.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"
+            >
+              <div>
+                <b>{change.name}</b>
+                <small>
+                  {change.league} ·{" "}
+                  {date(change.from, { month: "short", day: "numeric" })} –{" "}
+                  {date(change.to, { month: "short", day: "numeric" })}
+                </small>
+              </div>
+              <b className="tabular-nums">
+                {change.rank} · {change.points}
+              </b>
+            </div>
+          ))}
+        </details>
+      )}
       {!saved.length ? (
         <div className="card welcome">
           <div className="favorite-emblem">
@@ -78,12 +105,23 @@ export function MyClubs({
           </div>
           <div>
             <h3 className="mb-3">Up next</h3>
-            <div className="card divide-y divide-line">
+            {upcoming.length > 0 && (
+              <small className="mb-3">
+                Alerts run while Ludos is open, 15 minutes before kickoff.
+              </small>
+            )}
+            <div
+              className="card upcoming divide-y divide-line"
+              role="region"
+              tabIndex={0}
+              aria-label="Upcoming matches"
+            >
               {!upcoming.length && <p>No upcoming matches scheduled.</p>}
               {upcoming.map((game) => (
                 <div
                   key={game.competition + game.date + game.teams[0].id}
-                  ref={revealOnEntry} className="p-4"
+                  ref={revealOnEntry}
+                  className="p-4"
                 >
                   <small className="mb-2">
                     {game.competition} · {date(game.date)}
@@ -101,9 +139,10 @@ export function MyClubs({
                       ))}
                     </div>
                     <time className="shrink-0 rounded-full bg-canvas px-3 py-1.5 font-bold tabular-nums">
-                      {time(game.date)}
+                      {time(game.date, hour12)}
                     </time>
                   </div>
+                  <Reminder game={game} competition={game.competition} />
                 </div>
               ))}
             </div>
