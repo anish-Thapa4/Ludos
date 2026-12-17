@@ -1,3 +1,4 @@
+import { accents } from "./utils/appearance.js";
 import { read, save } from "./utils/storage.js";
 import { useRemembered } from "./utils/useRemembered.js";
 import React, { useLayoutEffect } from "react";
@@ -30,6 +31,7 @@ import { MyClubs } from "./pages/MyClubs.jsx";
 const defaults = {
   name: "",
   design: "Classic",
+  accent: "purple",
   hour12: false,
   dense: false,
   still: false,
@@ -63,6 +65,8 @@ export function App() {
       "--body-face",
       '"' + preferences.bodyFont + ' Variable"',
     );
+    root.style.setProperty("--accent", accents[preferences.accent] ?? accents.purple);
+    root.style.setProperty("--accent-ink", preferences.accent === "mono" ? "var(--card)" : "#09090b");
     root.dataset.design = preferences.design;
     root.dataset.dense = preferences.dense;
     root.dataset.still = preferences.still;

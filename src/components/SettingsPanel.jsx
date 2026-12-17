@@ -1,3 +1,4 @@
+import { accents, fonts } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Tabs } from "./Tabs.jsx";
@@ -10,11 +11,6 @@ const designs = [
   ["Gazette", "Newsprint tones and fine rules"],
 ];
 const sizes = [0, 5, 10, 15];
-const fonts = {
-  headingFont: ["Bricolage Grotesque", "Manrope", "Source Serif 4"],
-  bodyFont: ["Instrument Sans", "DM Sans", "Inter"],
-};
-
 // Group local preferences so a phone can preview each style without a long scroll.
 export function SettingsPanel({ theme, setTheme, preferences, change }) {
   const [section, setSection] = useState(0);
@@ -98,6 +94,24 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
               />
             </div>
             <div>
+              <b>Accent</b>
+              <div className="mt-2 flex justify-between" role="group" aria-label="Accent">
+                {Object.entries(accents).map(([name, color]) => (
+                  <button
+                    key={name}
+                    aria-label={name}
+                    title={name}
+                    aria-pressed={preferences.accent === name}
+                    onClick={() => change("accent", name)}
+                    className="grid size-10 place-items-center rounded-full"
+                    style={{ background: color, color: "var(--accent-ink)" }}
+                  >
+                    {preferences.accent === name && <Check size={19} />}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
               <b>Theme</b>
               <div className="mt-2 grid gap-2">
                 {designs.map(([label, description]) => (
@@ -137,11 +151,11 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
                 next.
               </p>
             </div>
-            {Object.entries(fonts).map(([key, choices]) => (
-              <div key={key}>
+            {["headingFont", "bodyFont"].map((key) => (
+              <div key={key} role="group" aria-label={key === "headingFont" ? "Headings" : "Body"}>
                 <b>{key === "headingFont" ? "Headings" : "Body"}</b>
                 <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line">
-                  {choices.map((font) => (
+                  {fonts.map((font) => (
                     <button
                       key={font}
                       style={{ fontFamily: '"' + font + ' Variable"' }}

@@ -138,6 +138,12 @@ nav button {
 nav .circle {
   @apply w-9.5 h-9.5 border border-line bg-surface;
 }
+/* The moving indicator inherits the selected control's accent. */
+.on,
+.record-actions button[aria-pressed="true"] {
+  --active: var(--accent);
+  --inverse: var(--accent-ink);
+}
 .on {
   background: var(--active) !important;
   color: var(--inverse) !important;
@@ -786,6 +792,7 @@ main:has(nav.mini) .masthead {
 }
 .design-option[aria-pressed="true"] {
   @apply border-ink ring-1 ring-ink;
+  background: color-mix(in srgb, var(--accent) 20%, var(--card));
 }
 .toggle {
   @apply flex w-11 shrink-0 rounded-full p-1;

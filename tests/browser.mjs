@@ -174,10 +174,12 @@ try {
   await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
   await click("10");
   await click("Fonts");
-  await click("Source Serif 4");
-  await click("DM Sans");
+  await p.getByRole("group", { name: "Headings", exact: true }).getByRole("button", { name: "Source Serif 4" }).click();
+  await p.getByRole("group", { name: "Body", exact: true }).getByRole("button", { name: "DM Sans" }).click();
   await shot("fonts");
   await click("Design");
+  await p.getByRole("button", { name: "blue", exact: true }).click();
+  assert.equal(await p.locator("html").evaluate(el => el.style.getPropertyValue("--accent")), "#3b82f6");
   for (const design of ["Terrace", "Gazette"]) {
     await click(design);
     for (const mode of ["Dark", "Light"]) {
