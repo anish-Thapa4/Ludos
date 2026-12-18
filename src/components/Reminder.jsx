@@ -1,3 +1,4 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { read, save } from "../utils/storage.js";
@@ -94,9 +95,9 @@ export function ReminderProvider({ children }) {
     <Alerts.Provider value={{ alerts, toggle }}>
       {children}
       {message && (
-        <button className="alert-notice" onClick={() => setMessage("")}>
+        <FormaAction className="alert-notice" onClick={() => setMessage("")}>
           <span role="status">{message}</span>
-        </button>
+        </FormaAction>
       )}
     </Alerts.Provider>
   );
@@ -121,8 +122,8 @@ export function Reminder({ game, competition }) {
     return null;
   const Icon = active ? BellRing : Bell;
   return (
-    <button
-      className="reminder-action"
+    <FormaAction
+      className="reminder-action" tooltip={active ? "Cancel reminder" : "Remind me"}
       aria-pressed={active}
       aria-label={
         (active ? "Cancel reminder for " : "Remind me 15 minutes before ") +
@@ -132,6 +133,6 @@ export function Reminder({ game, competition }) {
     >
       <Icon size={15} />
       {active ? "Reminder set" : "Remind me"}
-    </button>
+    </FormaAction>
   );
 }

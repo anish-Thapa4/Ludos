@@ -1,11 +1,12 @@
 [
   {
-    "club": "1. FC Union Berlin",
+    "club": "Union Berlin",
     "espnId": "598",
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "1. FC Union Berlin"
   },
   {
     "club": "AC Milan",
@@ -13,7 +14,8 @@
     "leagueTitles": 19,
     "domesticCups": 5,
     "championsLeague": 7,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "AC Milan"
   },
   {
     "club": "AEK Athens",
@@ -21,7 +23,8 @@
     "leagueTitles": 14,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "AEK Athens F.C."
   },
   {
     "club": "AFC Bournemouth",
@@ -29,7 +32,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "AFC Bournemouth"
   },
   {
     "club": "AS Roma",
@@ -37,7 +41,8 @@
     "leagueTitles": 3,
     "domesticCups": 9,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "AS Roma"
   },
   {
     "club": "Alavés",
@@ -45,7 +50,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Deportivo Alavés"
   },
   {
     "club": "Arsenal",
@@ -53,7 +59,8 @@
     "leagueTitles": 14,
     "domesticCups": 14,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Arsenal F.C."
   },
   {
     "club": "Aston Villa",
@@ -61,7 +68,8 @@
     "leagueTitles": 7,
     "domesticCups": 7,
     "championsLeague": 1,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Aston Villa F.C."
   },
   {
     "club": "Atalanta",
@@ -69,7 +77,8 @@
     "leagueTitles": 0,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Atalanta BC"
   },
   {
     "club": "Athletic Club",
@@ -77,7 +86,8 @@
     "leagueTitles": 8,
     "domesticCups": 24,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Athletic Bilbao"
   },
   {
     "club": "Atlético Madrid",
@@ -85,7 +95,8 @@
     "leagueTitles": 11,
     "domesticCups": 10,
     "championsLeague": 0,
-    "europaLeague": 3
+    "europaLeague": 3,
+    "wiki": "Atlético Madrid"
   },
   {
     "club": "Barcelona",
@@ -93,7 +104,8 @@
     "leagueTitles": 29,
     "domesticCups": 32,
     "championsLeague": 5,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "FC Barcelona"
   },
   {
     "club": "Bayer Leverkusen",
@@ -101,7 +113,8 @@
     "leagueTitles": 1,
     "domesticCups": 2,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Bayer 04 Leverkusen"
   },
   {
     "club": "Bayern Munich",
@@ -109,7 +122,8 @@
     "leagueTitles": 35,
     "domesticCups": 21,
     "championsLeague": 6,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "FC Bayern Munich"
   },
   {
     "club": "Bodo/Glimt",
@@ -117,7 +131,8 @@
     "leagueTitles": 5,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "FK Bodø/Glimt"
   },
   {
     "club": "Bologna",
@@ -125,7 +140,8 @@
     "leagueTitles": 7,
     "domesticCups": 3,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Bologna FC 1909"
   },
   {
     "club": "Borussia Dortmund",
@@ -133,7 +149,8 @@
     "leagueTitles": 8,
     "domesticCups": 5,
     "championsLeague": 1,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Borussia Dortmund"
   },
   {
     "club": "Borussia Mönchengladbach",
@@ -141,7 +158,8 @@
     "leagueTitles": 5,
     "domesticCups": 3,
     "championsLeague": 0,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Borussia Mönchengladbach"
   },
   {
     "club": "Brentford",
@@ -149,7 +167,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Brentford F.C."
   },
   {
     "club": "Brighton & Hove Albion",
@@ -157,7 +176,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Brighton & Hove Albion F.C."
   },
   {
     "club": "Cagliari",
@@ -165,7 +185,8 @@
     "leagueTitles": 1,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Cagliari Calcio"
   },
   {
     "club": "Celta Vigo",
@@ -173,7 +194,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "RC Celta de Vigo"
   },
   {
     "club": "Chelsea",
@@ -181,7 +203,8 @@
     "leagueTitles": 6,
     "domesticCups": 8,
     "championsLeague": 2,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Chelsea F.C."
   },
   {
     "club": "Club Brugge",
@@ -189,7 +212,8 @@
     "leagueTitles": 20,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Club Brugge KV"
   },
   {
     "club": "Como",
@@ -197,7 +221,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Como 1907"
   },
   {
     "club": "Coventry City",
@@ -205,7 +230,8 @@
     "leagueTitles": 0,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Coventry City F.C."
   },
   {
     "club": "Crystal Palace",
@@ -213,7 +239,8 @@
     "leagueTitles": 0,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Crystal Palace F.C."
   },
   {
     "club": "Deportivo",
@@ -221,7 +248,8 @@
     "leagueTitles": 1,
     "domesticCups": 2,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Deportivo de La Coruña"
   },
   {
     "club": "Eintracht Frankfurt",
@@ -229,7 +257,8 @@
     "leagueTitles": 1,
     "domesticCups": 5,
     "championsLeague": 0,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Eintracht Frankfurt"
   },
   {
     "club": "Elche",
@@ -237,7 +266,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Elche CF"
   },
   {
     "club": "Espanyol",
@@ -245,7 +275,8 @@
     "leagueTitles": 0,
     "domesticCups": 4,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "RCD Espanyol"
   },
   {
     "club": "Everton",
@@ -253,7 +284,8 @@
     "leagueTitles": 9,
     "domesticCups": 5,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Everton F.C."
   },
   {
     "club": "FC Augsburg",
@@ -261,7 +293,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "FC Augsburg"
   },
   {
     "club": "FC Cologne",
@@ -269,7 +302,8 @@
     "leagueTitles": 3,
     "domesticCups": 4,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "1. FC Köln"
   },
   {
     "club": "FC Porto",
@@ -277,7 +311,8 @@
     "leagueTitles": 31,
     "domesticCups": null,
     "championsLeague": 2,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "FC Porto"
   },
   {
     "club": "Fenerbahce",
@@ -285,7 +320,8 @@
     "leagueTitles": 19,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Fenerbahçe S.K. (football)"
   },
   {
     "club": "Feyenoord Rotterdam",
@@ -293,7 +329,8 @@
     "leagueTitles": 16,
     "domesticCups": null,
     "championsLeague": 1,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Feyenoord"
   },
   {
     "club": "Fiorentina",
@@ -301,7 +338,8 @@
     "leagueTitles": 2,
     "domesticCups": 6,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "ACF Fiorentina"
   },
   {
     "club": "Frosinone",
@@ -309,7 +347,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Frosinone Calcio"
   },
   {
     "club": "Fulham",
@@ -317,7 +356,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Fulham F.C."
   },
   {
     "club": "Galatasaray",
@@ -325,7 +365,8 @@
     "leagueTitles": 26,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Galatasaray S.K. (football)"
   },
   {
     "club": "Genoa",
@@ -333,7 +374,8 @@
     "leagueTitles": 9,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Genoa CFC"
   },
   {
     "club": "Getafe",
@@ -341,7 +383,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Getafe CF"
   },
   {
     "club": "Hamburg SV",
@@ -349,7 +392,8 @@
     "leagueTitles": 6,
     "domesticCups": 3,
     "championsLeague": 1,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Hamburger SV"
   },
   {
     "club": "Hull City",
@@ -357,7 +401,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Hull City A.F.C."
   },
   {
     "club": "Internazionale",
@@ -365,7 +410,8 @@
     "leagueTitles": 21,
     "domesticCups": 10,
     "championsLeague": 3,
-    "europaLeague": 3
+    "europaLeague": 3,
+    "wiki": "Inter Milan"
   },
   {
     "club": "Ipswich Town",
@@ -373,7 +419,8 @@
     "leagueTitles": 1,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Ipswich Town F.C."
   },
   {
     "club": "Juventus",
@@ -381,7 +428,8 @@
     "leagueTitles": 36,
     "domesticCups": 15,
     "championsLeague": 2,
-    "europaLeague": 3
+    "europaLeague": 3,
+    "wiki": "Juventus FC"
   },
   {
     "club": "LASK Linz",
@@ -389,7 +437,8 @@
     "leagueTitles": 2,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "LASK"
   },
   {
     "club": "Lazio",
@@ -397,7 +446,8 @@
     "leagueTitles": 2,
     "domesticCups": 7,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SS Lazio"
   },
   {
     "club": "Lecce",
@@ -405,7 +455,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "US Lecce"
   },
   {
     "club": "Leeds United",
@@ -413,7 +464,8 @@
     "leagueTitles": 3,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Leeds United F.C."
   },
   {
     "club": "Lens",
@@ -421,7 +473,8 @@
     "leagueTitles": 1,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "RC Lens"
   },
   {
     "club": "Levante",
@@ -429,7 +482,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Levante UD"
   },
   {
     "club": "Lille",
@@ -437,7 +491,8 @@
     "leagueTitles": 5,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Lille OSC"
   },
   {
     "club": "Liverpool",
@@ -445,7 +500,8 @@
     "leagueTitles": 20,
     "domesticCups": 8,
     "championsLeague": 6,
-    "europaLeague": 3
+    "europaLeague": 3,
+    "wiki": "Liverpool F.C."
   },
   {
     "club": "Mainz",
@@ -453,7 +509,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "1. FSV Mainz 05"
   },
   {
     "club": "Manchester City",
@@ -461,7 +518,8 @@
     "leagueTitles": 10,
     "domesticCups": 8,
     "championsLeague": 1,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Manchester City F.C."
   },
   {
     "club": "Manchester United",
@@ -469,7 +527,8 @@
     "leagueTitles": 20,
     "domesticCups": 13,
     "championsLeague": 3,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Manchester United F.C."
   },
   {
     "club": "Monza",
@@ -477,7 +536,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "AC Monza"
   },
   {
     "club": "Málaga",
@@ -485,7 +545,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Málaga CF"
   },
   {
     "club": "Napoli",
@@ -493,7 +554,8 @@
     "leagueTitles": 4,
     "domesticCups": 6,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "SSC Napoli"
   },
   {
     "club": "Newcastle United",
@@ -501,7 +563,8 @@
     "leagueTitles": 4,
     "domesticCups": 6,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Newcastle United F.C."
   },
   {
     "club": "Nottingham Forest",
@@ -509,7 +572,8 @@
     "leagueTitles": 1,
     "domesticCups": 2,
     "championsLeague": 2,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Nottingham Forest F.C."
   },
   {
     "club": "Osasuna",
@@ -517,7 +581,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "CA Osasuna"
   },
   {
     "club": "PSV Eindhoven",
@@ -525,7 +590,8 @@
     "leagueTitles": 27,
     "domesticCups": null,
     "championsLeague": 1,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "PSV Eindhoven"
   },
   {
     "club": "Paris Saint-Germain",
@@ -533,7 +599,8 @@
     "leagueTitles": 14,
     "domesticCups": null,
     "championsLeague": 2,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Paris Saint-Germain FC"
   },
   {
     "club": "Parma",
@@ -541,7 +608,8 @@
     "leagueTitles": 0,
     "domesticCups": 3,
     "championsLeague": 0,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Parma Calcio 1913"
   },
   {
     "club": "RB Leipzig",
@@ -549,7 +617,8 @@
     "leagueTitles": 0,
     "domesticCups": 2,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "RB Leipzig"
   },
   {
     "club": "Racing Santander",
@@ -557,7 +626,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Racing de Santander"
   },
   {
     "club": "Rayo Vallecano",
@@ -565,7 +635,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Rayo Vallecano"
   },
   {
     "club": "Real Betis",
@@ -573,7 +644,8 @@
     "leagueTitles": 1,
     "domesticCups": 3,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Real Betis"
   },
   {
     "club": "Real Madrid",
@@ -581,7 +653,8 @@
     "leagueTitles": 36,
     "domesticCups": 20,
     "championsLeague": 15,
-    "europaLeague": 2
+    "europaLeague": 2,
+    "wiki": "Real Madrid CF"
   },
   {
     "club": "Real Sociedad",
@@ -589,7 +662,8 @@
     "leagueTitles": 2,
     "domesticCups": 3,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Real Sociedad"
   },
   {
     "club": "SC Freiburg",
@@ -597,7 +671,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SC Freiburg"
   },
   {
     "club": "SC Paderborn 07",
@@ -605,7 +680,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SC Paderborn 07"
   },
   {
     "club": "SV Elversberg",
@@ -613,7 +689,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SV Elversberg"
   },
   {
     "club": "Sabah FK",
@@ -621,7 +698,8 @@
     "leagueTitles": 1,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Sabah FC (Azerbaijan)"
   },
   {
     "club": "Sassuolo",
@@ -629,7 +707,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "US Sassuolo Calcio"
   },
   {
     "club": "Schalke 04",
@@ -637,7 +716,8 @@
     "leagueTitles": 7,
     "domesticCups": 5,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "FC Schalke 04"
   },
   {
     "club": "Sevilla",
@@ -645,7 +725,8 @@
     "leagueTitles": 1,
     "domesticCups": 5,
     "championsLeague": 0,
-    "europaLeague": 7
+    "europaLeague": 7,
+    "wiki": "Sevilla FC"
   },
   {
     "club": "Shakhtar Donetsk",
@@ -653,7 +734,8 @@
     "leagueTitles": 16,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "FC Shakhtar Donetsk"
   },
   {
     "club": "Slavia Prague",
@@ -661,7 +743,8 @@
     "leagueTitles": 22,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SK Slavia Prague"
   },
   {
     "club": "Slovan Bratislava",
@@ -669,7 +752,8 @@
     "leagueTitles": 32,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "ŠK Slovan Bratislava"
   },
   {
     "club": "Sporting CP",
@@ -677,7 +761,8 @@
     "leagueTitles": 21,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Sporting CP"
   },
   {
     "club": "Sunderland",
@@ -685,7 +770,8 @@
     "leagueTitles": 6,
     "domesticCups": 2,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Sunderland A.F.C."
   },
   {
     "club": "TSG Hoffenheim",
@@ -693,7 +779,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "TSG 1899 Hoffenheim"
   },
   {
     "club": "Torino",
@@ -701,7 +788,8 @@
     "leagueTitles": 7,
     "domesticCups": 5,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Torino FC"
   },
   {
     "club": "Tottenham Hotspur",
@@ -709,7 +797,8 @@
     "leagueTitles": 2,
     "domesticCups": 8,
     "championsLeague": 0,
-    "europaLeague": 3
+    "europaLeague": 3,
+    "wiki": "Tottenham Hotspur F.C."
   },
   {
     "club": "Udinese",
@@ -717,7 +806,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Udinese Calcio"
   },
   {
     "club": "Valencia",
@@ -725,7 +815,8 @@
     "leagueTitles": 6,
     "domesticCups": 8,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Valencia CF"
   },
   {
     "club": "Venezia",
@@ -733,7 +824,8 @@
     "leagueTitles": 0,
     "domesticCups": 1,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Venezia FC"
   },
   {
     "club": "VfB Stuttgart",
@@ -741,7 +833,8 @@
     "leagueTitles": 5,
     "domesticCups": 4,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "VfB Stuttgart"
   },
   {
     "club": "Viking FK",
@@ -749,7 +842,8 @@
     "leagueTitles": 9,
     "domesticCups": null,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "Viking FK"
   },
   {
     "club": "Villarreal",
@@ -757,7 +851,8 @@
     "leagueTitles": 0,
     "domesticCups": 0,
     "championsLeague": 0,
-    "europaLeague": 1
+    "europaLeague": 1,
+    "wiki": "Villarreal CF"
   },
   {
     "club": "Werder Bremen",
@@ -765,6 +860,7 @@
     "leagueTitles": 4,
     "domesticCups": 6,
     "championsLeague": 0,
-    "europaLeague": 0
+    "europaLeague": 0,
+    "wiki": "SV Werder Bremen"
   }
 ]

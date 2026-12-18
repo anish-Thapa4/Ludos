@@ -1,3 +1,6 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Accordion } from "@anish-thapa4/forma";
+import { ClubMatches } from "../components/ClubMatches.jsx";
 import { LeagueFilter } from "../components/LeagueFilter.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
@@ -66,9 +69,21 @@ const categories = [
 ];
 
 // Show the same totals and current competition positions for every selected club.
-function ClubHonours({ teams }) {
+function ClubHonours({ teams, data, hour12 }) {
   const team = teams[0];
   const record = records[team.id];
+  const matches = data
+    .flatMap((feed, i) =>
+      feed.games
+        .filter((game) => game.teams.some((t) => t.id === team.id))
+        .map((game) => ({ ...game, competition: competitionNames[i] })),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const wiki = record?.wiki
+    ? "https://en.wikipedia.org/wiki/" +
+      encodeURIComponent(record.wiki.replaceAll(" ", "_"))
+    : "https://en.wikipedia.org/wiki/Special:Search?search=" +
+      encodeURIComponent(team.name + " football club");
   const total = categories.reduce(
     (sum, [field]) => sum + (record?.[field] ?? 0),
     0,
@@ -111,12 +126,22 @@ function ClubHonours({ teams }) {
           </div>
         ))}
       </div>
+      <a
+        className="mt-3 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold"
+        href={wiki}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <BookOpen size={17} /> {team.name} on Wikipedia{" "}
+        <ChevronRight className="ml-auto" size={16} />
+      </a>
+      <ClubMatches team={team} games={matches} hour12={hour12} />
     </aside>
   );
 }
 
 // Preserve the selected club while the user searches or reorders the standings.
-export function Stats({ clubs, id, setClubId }) {
+export function Stats({ data, hour12, clubs, id, setClubId }) {
   const [query, setQuery] = useState("");
   const [league, setLeague] = useState("all");
   const [sort, setSort] = useRemembered("statsSort", 0, (value) =>
@@ -150,7 +175,7 @@ export function Stats({ clubs, id, setClubId }) {
         <small>Checked 15 December 2026</small>
       </div>
       <div className="stats-layout">
-        <ClubHonours key={id} teams={teams} />
+        <ClubHonours data={data} hour12={hour12} key={id} teams={teams} />
         <section className="card club-browser" aria-label="Club rankings">
           <div className="stats-tools">
             <SearchBox query={query} label="Find a club" onChange={setQuery} />
@@ -174,7 +199,8 @@ export function Stats({ clubs, id, setClubId }) {
             key={JSON.stringify([query, league, sort])}
           >
             {results.map((team) => (
-              <button
+              <FormaAction
+                tooltip={team.name}
                 key={team.id}
                 ref={revealOnEntry}
                 className="rank-grid rank-club"
@@ -188,12 +214,12 @@ export function Stats({ clubs, id, setClubId }) {
                 <span>{records[team.id]?.leagueTitles ?? "—"}</span>
                 <span>{records[team.id]?.championsLeague ?? "—"}</span>
                 <ChevronRight size={15} />
-              </button>
+              </FormaAction>
             ))}
             {!results.length && (
               <div className="p-6 text-center">
                 <p>No matching clubs.</p>
-                <button
+                <FormaAction
                   className="mt-2 font-semibold underline"
                   onClick={() => {
                     setQuery("");
@@ -201,30 +227,41 @@ export function Stats({ clubs, id, setClubId }) {
                   }}
                 >
                   Clear filters
-                </button>
+                </FormaAction>
               </div>
             )}
           </div>
         </section>
       </div>
-      <details className="stats-sources">
-        <summary>
-          <BookOpen size={16} />
-          Sources and counting rules
-        </summary>
-        <p>
-          Totals include the four competitions shown. A dash means the count is
-          unavailable. Domestic cup counts cover England, Germany, Spain and
-          Italy. Supercups and smaller cups are excluded.
-        </p>
-        <div>
-          {sources.map((source) => (
-            <a key={source} href={"https://en.wikipedia.org/wiki/" + source}>
-              {source.replaceAll("_", " ")}
-            </a>
-          ))}
-        </div>
-      </details>
+      <section className="stats-sources">
+        <Accordion
+          items={[
+            {
+              title: "Sources and counting rules",
+              content: (
+                <>
+                  <p>
+                    Totals include the four competitions shown. A dash means the
+                    count is unavailable. Domestic cup counts cover England,
+                    Germany, Spain and Italy. Supercups and smaller cups are
+                    excluded.
+                  </p>
+                  <div className="source-links">
+                    {sources.map((source) => (
+                      <a
+                        key={source}
+                        href={"https://en.wikipedia.org/wiki/" + source}
+                      >
+                        {source.replaceAll("_", " ")}
+                      </a>
+                    ))}
+                  </div>
+                </>
+              ),
+            },
+          ]}
+        />
+      </section>
     </section>
   );
 }

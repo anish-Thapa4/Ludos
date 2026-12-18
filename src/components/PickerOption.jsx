@@ -1,10 +1,15 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Check } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 
 // Renders a selectable sheet row with an optional crest and selection mark.
 export function PickerOption({ title, sub, selected, click, team }) {
   return (
-    <button className={"choice " + (selected ? "chosen" : "")} onClick={click}>
+    <FormaAction
+      tooltip={title}
+      className={"choice " + (selected ? "chosen" : "")}
+      onClick={click}
+    >
       {team && <ClubCrest team={team} />}
       <div>
         {title}
@@ -15,6 +20,6 @@ export function PickerOption({ title, sub, selected, click, team }) {
           <Check size={15} />
         </span>
       )}
-    </button>
+    </FormaAction>
   );
 }

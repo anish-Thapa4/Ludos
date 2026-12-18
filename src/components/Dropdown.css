@@ -1,0 +1,41 @@
+.ludos-picker {
+  min-width: 0;
+}
+.ludos-picker .forma-dropdown > span {
+  display: none;
+}
+.ludos-picker .picker-trigger.field {
+  margin: 0;
+  border-radius: var(--pill);
+  padding-inline: 14px;
+  font-weight: 600;
+  background: var(--card);
+}
+.ludos-picker .picker-trigger.field:is(:hover, [aria-expanded="true"]) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.ludos-picker.select {
+  display: block;
+  padding: 8px 14px;
+  min-height: 0;
+}
+.select .picker-trigger.field {
+  border: 0;
+  font-size: 17px;
+  padding: 0 8px;
+  min-height: 34px;
+}
+.select small {
+  padding-left: 8px;
+}
+.match-tools .ludos-picker {
+  width: min(64%, 230px);
+}
+.stats-tools .ludos-picker.league-filter {
+  padding: 0;
+  border: 0;
+}
+.forma-menu {
+  min-width: min(210px, calc(100vw - 16px));
+}

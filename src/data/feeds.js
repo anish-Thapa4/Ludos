@@ -32,3 +32,20 @@ export async function update(i) {
     ...(await Promise.all([get(y), get(y + 1), i < 5 ? get(0) : null])),
   );
 }
+
+// Apply the same display names and match history to bundled, cached and live feeds.
+export function prepareCompetition(feed) {
+  if (!feed) return feed;
+  const club = (team) =>
+    team.id === "598" ? { ...team, name: "Union Berlin" } : team;
+  const games = feed.games.map((game) => ({
+    ...game,
+    teams: game.teams.map(club),
+  }));
+  const table = feed.table?.map((team) => ({
+    ...club(team),
+    next: team.next && { ...team.next, teams: team.next.teams.map(club) },
+    matches: games.filter((game) => game.teams.some((t) => t.id === team.id)),
+  }));
+  return { ...feed, games, table };
+}

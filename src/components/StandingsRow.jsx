@@ -1,3 +1,4 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
 import {
   reducedMotion,
   scrollBehavior,
@@ -12,19 +13,25 @@ import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
 // Expands a team’s standing to show its season record and form.
-export function StandingsRow({ team, tracked, track, showStats }) {
+export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
   const [open, setOpen] = useState(false);
   const row = useRef(null);
 
   function revealDetails() {
     const scroller = row.current.closest(".standings-scroll");
     const bottom = Math.min(
-      window.innerHeight,
+      window.innerHeight -
+        (document.querySelector(".ludos-footer")?.offsetHeight ?? 0),
       scroller?.getBoundingClientRect().bottom ?? Infinity,
     );
     if (row.current.getBoundingClientRect().bottom > bottom) {
       row.current.scrollIntoView({
-        block: "nearest",
+        // Keep tall details reachable when only a few table rows are visible.
+        block:
+          row.current.offsetHeight >
+          (scroller?.clientHeight ?? window.innerHeight)
+            ? "start"
+            : "end",
         behavior: scrollBehavior(),
       });
     }
@@ -36,9 +43,10 @@ export function StandingsRow({ team, tracked, track, showStats }) {
     <div
       ref={row}
       id={"standing-" + team.id}
-      className={"row scroll-mb-5 " + (tracked ? "tracked" : "")}
+      className={"row scroll-mt-20 scroll-mb-5 " + (tracked ? "tracked" : "")}
     >
-      <button
+      <FormaAction
+        tooltip={team.name}
         className="block w-full"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -74,9 +82,10 @@ export function StandingsRow({ team, tracked, track, showStats }) {
             style={{ transform: open ? "rotate(180deg)" : "" }}
           />
         </div>
-      </button>
+      </FormaAction>
       <Disclosure open={open} onOpened={revealDetails}>
         <StandingDetails
+          hour12={hour12}
           showStats={showStats}
           team={team}
           tracked={tracked}

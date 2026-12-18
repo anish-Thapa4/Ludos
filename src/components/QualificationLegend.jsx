@@ -1,6 +1,5 @@
-import { read, save } from "../utils/storage.js";
-import { Disclosure } from "./Disclosure.jsx";
-import { ChevronDown, Star } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Dialog, Action } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { color } from "../utils/football.js";
 
@@ -19,19 +18,8 @@ function positionRanges(entries) {
 }
 
 // Both the league guide and Learn use the complete table, even when a search is active.
-export function QualificationLegend({
-  table,
-  places = false,
-  tracked = false,
-  wide,
-}) {
-  const [choice, setChoice] = useState(() => read("leaguePlaces") ?? null);
-  const open = choice === null ? wide : choice === "open";
-  function toggle() {
-    const next = open ? "closed" : "open";
-    save("leaguePlaces", next);
-    setChoice(next);
-  }
+export function QualificationLegend({ table, places = false }) {
+  const [open, setOpen] = useState(false);
   const zones = Object.entries(
     Object.groupBy(
       table.filter((team) => team.zone),
@@ -54,30 +42,22 @@ export function QualificationLegend({
   );
   if (places) return list;
   return (
-    <section className="card league-guide">
-      <button
-        className="flex w-full items-center gap-2 text-left"
-        aria-expanded={open}
-        onClick={toggle}
+    <>
+      <Action
+        className="places-help"
+        aria-label="League places"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
       >
-        <span className="font-display text-base font-bold tracking-tight">
-          League places
-        </span>
-        <span className="grow" />
-        {tracked && (
-          <span className="flex items-center gap-1 text-xs text-muted">
-            <Star size={12} fill="currentColor" />
-            Tracked
-          </span>
+        ?
+      </Action>
+      {open &&
+        createPortal(
+          <Dialog title="League places" close={() => setOpen(false)}>
+            {list}
+          </Dialog>,
+          document.body,
         )}
-        <ChevronDown
-          size={16}
-          className={
-            "text-muted transition-transform " + (open ? "rotate-180" : "")
-          }
-        />
-      </button>
-      <Disclosure open={open}>{list}</Disclosure>
-    </section>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { Segments } from "@anish-thapa4/forma";
 import { reducedMotion } from "../utils/motion.js";
 import { useLayoutEffect, useRef, useMemo } from "react";
 import {
@@ -24,7 +25,7 @@ export function Leagues({
   visibleRows,
   league,
   select,
-  setModal,
+  data,
   competition,
   tab,
   setTab,
@@ -53,18 +54,25 @@ export function Leagues({
   );
   return (
     <>
-      <Tabs
-        className="chips league-tabs desktop"
-        items={competitionNames.slice(0, 5)}
-        value={league}
-        onChange={select}
-      />
-      <div className="mobile">
+      {wide && (
+        <div className="league-tabs">
+          <Segments
+            shortTooltip
+            label="League"
+            values={competitionNames.slice(0, 5)}
+            value={competitionNames[league]}
+            onChange={(name) => select(competitionNames.indexOf(name))}
+          />
+        </div>
+      )}
+      <div className="mobile league-title">
         <CompetitionSelector
-          title={competitionNames[league]}
           sub={competition.season + " · " + competition.table.length + " clubs"}
-          click={() => setModal("Choose a league")}
+
+          league={league}
+          select={select}
         />
+        {!wide && <QualificationLegend table={competition.table} />}{" "}
       </div>{" "}
       <Tabs
         className="mobile"
@@ -76,20 +84,16 @@ export function Leagues({
         <div className={tab ? "desktop" : ""}>
           <div className="heading">
             <div key={league} className="desktop grow">
-              <h1>{competitionNames[league]}</h1>
+              <div className="league-title">
+                <h1>{competitionNames[league]}</h1>
+                {wide && <QualificationLegend table={competition.table} />}
+              </div>
               <small className="mt-1">
                 {competition.season} · {competition.table.length} clubs
               </small>
             </div>
             <SearchBox query={query} onChange={setQuery} />
           </div>
-          <QualificationLegend
-            wide={wide}
-            table={competition.table}
-            tracked={competition.table.some((team) =>
-              trackedIds.includes(team.id),
-            )}
-          />
           <div id="league-table" className="card scroll-mt-20">
             <div className="columns labels">
               <span>#</span>
@@ -103,6 +107,7 @@ export function Leagues({
               <span className="desktop">Form</span>
             </div>
             <StandingsList
+              hour12={hour12}
               showStats={showStats}
               key={league}
               teams={filtered}

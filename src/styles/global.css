@@ -1,3 +1,5 @@
+@layer theme, base, forma, components, utilities;
+@import "@anish-thapa4/forma/styles.css" layer(forma);
 @import "tailwindcss" source(none);
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/bricolage-grotesque";
@@ -6,6 +8,11 @@
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/inter";
 @source "../**/*.jsx";
+
+/* Ludos cards set their own spacing, including edge-to-edge match lists. */
+@layer components {
+  .card { padding: 0; }
+}
 
 /* Theme tokens */
 @theme inline {
@@ -21,6 +28,8 @@
 :root {
   --bg: #f4f4f5;
   --card: #fff;
+  --surface: var(--card);
+  --muted: var(--sub);
   --ink: #18181b;
   --sub: #52525b;
   --line: #e4e4e7;
@@ -257,13 +266,13 @@ em {
   @apply font-sans text-[10px] leading-4 font-bold not-italic text-white w-4 h-4 text-center rounded-full;
 }
 .W {
-  background: #07943e;
+  background: #087738;
 }
 .D {
-  background: #81878b;
+  background: #58616b;
 }
 .L {
-  background: #f12617;
+  background: #c9322b;
 }
 .tracked,
 .chosen {
@@ -341,17 +350,35 @@ h4 {
   @apply text-center;
   padding: 12px 17px;
 }
-.side {
-  @apply flex items-center gap-2 flex-1 min-w-0;
-  justify-content: end;
+.scoreline {
+  @apply grid items-center gap-2;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
 }
-.side:last-child {
-  @apply flex-row-reverse;
+.scoreline .side {
+  @apply flex flex-col items-center gap-1 text-xs text-balance;
+  overflow-wrap: anywhere;
 }
-.score {
-  @apply rounded-full;
-  padding: 6px 16px;
-  font-size: 16px;
+.scoreline .score {
+  @apply rounded-xl px-3 py-2 text-sm tabular-nums whitespace-nowrap;
+  grid-area: 1 / 2;
+}
+.tracked-list {
+  @apply grid gap-3 min-w-0;
+  scroll-snap-type: y proximity;
+}
+.favorite {scroll-snap-align:start;}
+.match-tools {
+  @apply flex items-center justify-between gap-2 mb-3;
+}
+.match-tools h3 { margin:0; }
+.day-strip {
+  @apply relative flex flex-1 gap-1 overflow-x-auto;
+  scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+}
+.day-strip button {
+  @apply shrink-0 rounded-2xl px-3 py-2 font-bold text-sm;
+  scroll-snap-align:center;
 }
 .match small {
   margin-top: 5px;
@@ -439,7 +466,7 @@ h4 {
 }
 .narrow .page-content > h2,
 .narrow .page-content > h3,
-.games h3,
+
 .page-content > div > h2 {
   margin: 28px 0 12px;
 }
@@ -519,6 +546,14 @@ a {
   .tabs.desktop {
     display: flex !important;
   }
+  .league-tabs {
+    @apply mx-auto mt-5 rounded-full border border-line bg-surface shadow-panel;
+    max-width: 900px;
+  }
+  .league-tabs .segments { --active: var(--accent); --on-active: var(--accent-ink); background:transparent; }
+  .league-tabs button {
+    font-size: clamp(13px, 1.6vw, 15px);
+  }
   .chips button {
     @apply font-semibold;
     height: 39px;
@@ -576,10 +611,8 @@ a {
     @apply grid gap-4.5;
     grid-template-columns: 1fr 1fr;
   }
-  .games .card {
-    @apply overflow-auto;
-    max-height: 580px;
-  }
+  .games > div { min-width: 0; }
+  .games { margin-top: 24px; }
   .shade {
     @apply items-center;
   }
@@ -667,12 +700,6 @@ a {
   .labels > span.desktop {
     @apply font-semibold;
   }
-}
-.W {
-  background: #13853b;
-}
-.L {
-  background: #ea2a1b;
 }
 p.card {
   @apply p-6;
@@ -803,9 +830,10 @@ main:has(nav.mini) .masthead {
   @apply size-4 rounded-full bg-surface shadow-sm;
 }
 [aria-checked="true"] .toggle {
-  background: var(--ink);
+  background: var(--accent);
 }
 [aria-checked="true"] .toggle::after {
+  background: var(--accent-ink);
   transform: translateX(20px);
 }
 .welcome {
@@ -858,7 +886,7 @@ main:has(nav.mini) .masthead {
   min-height: 100dvh;
 }
 [data-design="Frosted"]
-  :is(.card, .sheet, nav, .tools, .pill, .search, .preferences .tabs) {
+  :is(.card, .sheet, nav, .tools, .pill, .search, .preferences .tabs, .league-tabs) {
   background: color-mix(in srgb, var(--card) 63%, transparent);
   border-color: #ffffff55;
   backdrop-filter: blur(22px) saturate(145%);
@@ -882,6 +910,7 @@ main:has(nav.mini) .masthead {
     .pill,
     .search,
     .design-option,
+    .league-tabs,
     .chips button
   ) {
   border: 2px solid var(--ink);
@@ -1142,7 +1171,7 @@ nav button {
 }
 @media (max-width: 799px) {
   .page-content .select {
-    @apply min-h-21 px-5;
+    @apply min-h-14 px-4;
   }
   .select small {
     @apply mt-1;
@@ -1186,8 +1215,8 @@ nav.mini button { white-space: nowrap; }
   .favorites .pill { padding-inline: 10px; font-size: 13px; }
 }
 
-.upcoming {
-  height: clamp(290px, 52dvh, 490px);
+.tracked-list, .day-games {
+  max-height: clamp(280px, 49dvh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1211,3 +1240,112 @@ nav.mini button { white-space: nowrap; }
 }
 
 .score.am-pm { white-space: nowrap; font-size: 13px; padding-inline: 9px; }
+
+.honours > a {
+  display: flex;
+  text-decoration: none;
+  margin-top: 14px;
+}
+.honours > a:hover { text-decoration: underline; }
+
+.forma-accordion > div > button { min-height:52px; gap:14px; font-size:15px; }
+.forma-accordion > div > button[aria-expanded=true] { color: var(--ink); }
+.forma-accordion .forma-chevron { padding:5px; width:26px; height:26px; border-radius:50%; background:var(--soft); }
+.forma-accordion button[aria-expanded=true] .forma-chevron {background:var(--accent);color:var(--accent-ink)}
+.forma-accordion-content {line-height:1.65}
+.club-matches {min-width:0}
+.match-cards {display:grid;grid-auto-flow:column;grid-auto-columns:max(136px,calc((100% - 32px)/5));gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-block:7px}
+.club-game {display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.honours .club-game {background:var(--bg)}
+.club-game time {font-weight:600}
+.club-game small {font-size:11px;line-height:1.25}
+.opponent,.game-value {display:flex;align-items:center;gap:6px;font-weight:600;overflow-wrap:anywhere}
+.game-value {margin-top:auto;font-size:14px;justify-content:space-between;font-variant-numeric:tabular-nums}
+.game-value > span {font-size:11px}
+.recent-games {margin-top:7px}
+@media(min-width:1040px){
+.row .expanded {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
+.expanded .club-matches {grid-area:1/2/4/3;margin:0;padding:0;border:none}
+.expanded dl {grid-template-columns:repeat(3,minmax(0,1fr))}
+.expanded .record-summary {display:block}
+.expanded .record-actions {margin-top:16px}
+}
+.games .match-panel {
+  display:flex;
+  flex-direction:column;
+  height:clamp(280px, 42dvh, 380px);
+}
+.match-panel > :first-child { flex-shrink:0; }
+.match-panel .day-games {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  max-height:none;
+}
+.match-panel .match {
+  flex:1 0 auto;
+  display:grid;
+  align-content:center;
+  justify-items:center;
+}
+.match-panel .scoreline {width:100%}
+.match-panel .match:only-child .side {font-size:14px;gap:10px}
+.match-panel .match:only-child img {scale:1.35;margin:6px}
+.match-panel .match:only-child .score {font-size:16px}
+@media (min-width:1040px) {
+  .expanded .match-cards {grid-auto-columns:calc((100% - 24px)/5);gap:6px}
+  .expanded .club-game {padding:8px 4px;text-align:center}
+  .expanded .opponent {flex-direction:column;line-height:1.2;text-wrap:balance}
+  .expanded .game-value {justify-content:center;gap:5px;font-size:13px}
+}
+
+/* Shared Forma controls */
+.forma-nav,.segments {--active:var(--accent);--on-active:var(--accent-ink)}
+.forma-nav .btn {padding-inline:4px;min-width:0;white-space:nowrap}
+.forma-nav .btn[aria-current],.segments button[aria-pressed=true] {color:var(--accent-ink)}
+.segments button {font-weight:600;min-width:0;padding-inline:4px}
+.ludos-segments {margin-block:12px}
+.ludos-segments.chips .segments {flex-wrap:wrap;gap:3px}
+.ludos-segments.chips button {flex:1 0 auto;border:none;background:transparent;padding-inline:9px}
+.league-tabs {padding:6px;margin-bottom:24px}
+.league-tabs .segments {gap:5px}
+.league-tabs .segments button {min-height:40px}
+.league-title {display:flex;align-items:center;gap:10px}
+.mobile.league-title {margin-bottom:14px}
+.league-title .select {flex:1;margin:0}
+.places-help {width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--sub);border:1px solid var(--line);font-weight:700;flex:none}
+.places-help:hover {background:var(--accent);color:var(--accent-ink)}
+dialog.forma-dialog {background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--panel);padding:20px;overflow:auto;overscroll-behavior:contain}
+body:has(dialog[open]) {overflow:hidden}
+dialog.preferences-dialog,dialog.club-dialog {width:min(480px,100% - 20px);max-height:90dvh;margin:auto}
+.preferences-dialog > div:first-child,.club-dialog > div:first-child {margin-bottom:12px}
+.preferences .settings-sections {margin:0 0 14px}
+.settings-body {display:grid;gap:15px;overflow-y:auto;max-height:calc(88dvh - 205px);padding:4px 5px 8px;scrollbar-width:thin}
+.settings-body .ludos-segments {margin:6px 0 0}
+.settings-body .segments {background:var(--bg)}
+.settings-body .segments button {min-height:35px}
+.settings-body .design-option {padding:9px 12px}
+.settings-body .forma-dropdown {font-weight:600}
+.club-dialog .club-results {max-height:calc(80dvh - 146px)}
+.club-dialog .choice {min-height:48px;padding:9px}
+.club-dialog .search {margin-bottom:10px;width:100%}
+.forma-search.search {display:flex;align-items:center;gap:8px;min-width:0}
+.forma-search.search input {min-width:0}
+main {padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.top {bottom:calc(88px + env(safe-area-inset-bottom))}
+html {scroll-padding-bottom:95px}
+@media(max-width:799px){
+.forma-nav .btn {font-size:12px}
+.forma-nav .btn svg.desktop {display:none!important}
+}
+@media(max-width:799px){
+ .expanded dl > div {padding:6px 8px;gap:0}
+ .expanded dd {font-size:19px}
+ .expanded .record-actions {margin-top:10px;gap:6px}
+ .expanded .club-matches {margin-top:10px;padding-top:8px}
+ .expanded .match-cards {grid-auto-columns:156px;padding-block:4px}
+ .expanded .club-game {padding:7px;gap:3px}
+ .expanded .opponent {line-height:1.2}
+ .expanded .recent-games {margin-top:4px}
+}

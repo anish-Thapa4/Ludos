@@ -1,3 +1,4 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
 import { ChevronRight, X } from "lucide-react";
 import { competitionNames, formatPosition } from "../utils/football.js";
@@ -12,16 +13,17 @@ export function TrackedClub({ teams, remove, onLeagueSelect }) {
       <div className="mb-3 flex items-center gap-3">
         <ClubCrest team={team} size={36} />
         <h3 className="grow">{team.name}</h3>
-        <button
+        <FormaAction
           className="circle"
           aria-label={"Remove " + team.name}
           onClick={remove}
         >
           <X size={16} />
-        </button>
+        </FormaAction>
       </div>
       {teams.map((entry) => (
-        <button
+        <FormaAction
+          tooltip={competitionNames[entry.leagueIndex]}
           key={entry.leagueIndex}
           className="flex w-full items-center gap-2 border-t border-line py-3 text-left last:pb-0"
           onClick={() => onLeagueSelect(entry.leagueIndex, team.id)}
@@ -34,7 +36,7 @@ export function TrackedClub({ teams, remove, onLeagueSelect }) {
           </span>
           <FormGuide team={entry} />
           <ChevronRight size={15} className="text-muted" />
-        </button>
+        </FormaAction>
       ))}
     </article>
   );

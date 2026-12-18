@@ -144,18 +144,7 @@
 .stats-sources {
   @apply mt-5 border-t border-line text-[13px];
 }
-.stats-sources summary {
-  @apply flex cursor-pointer items-center gap-2 py-4 font-semibold;
-}
-.stats-sources summary::after {
-  content: "+";
-  margin-left: auto;
-  font-size: 18px;
-}
-.stats-sources[open] summary::after {
-  content: "−";
-}
-.stats-sources div {
+.source-links {
   @apply mt-3 grid gap-x-5 sm:grid-cols-2;
 }
 .stats-sources a {
@@ -259,25 +248,7 @@
   }
 }
 
-.league-filter {
-  position: relative;
-  min-width: 0;
-}
-.league-filter {
-  appearance: none;
-  width: 100%;
-  padding-inline: 14px 36px;
-  cursor: pointer;
-}
-.league-filter svg {
-  position: absolute;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.stats-tools .league-filter {
-  padding-inline: 14px 34px;
-  text-align: left;
-  line-height: 1.12;
+.stats-tools .league-filter:is(:hover,[aria-expanded=true]){
+ background:var(--accent);
+ color:var(--accent-ink);
 }

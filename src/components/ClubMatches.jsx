@@ -1,0 +1,94 @@
+import { date, time } from "../utils/football.js";
+import { ClubCrest } from "./ClubCrest.jsx";
+
+// The competition feed and the merged club schedule are both oldest first.
+export function ClubMatches({ team, games = team.matches, hour12 }) {
+  const now = Date.now();
+  const next = games
+    .filter((game) => !game.done && Date.parse(game.date) > now)
+    .slice(0, 5);
+  const recent = games
+    .filter((game) => game.done)
+    .slice(-5)
+    .reverse();
+  return (
+    <div className="club-matches mt-4 border-t border-line pt-3 text-xs">
+      <MatchGroup team={team} games={next} hour12={hour12} upcoming />
+      <MatchGroup team={team} games={recent} />
+    </div>
+  );
+}
+
+function MatchGroup({ team, games, hour12, upcoming }) {
+  const title = upcoming ? "Next fixtures" : "Recent results";
+  return (
+    <section
+      className={upcoming ? "next-games" : "recent-games"}
+      aria-label={title}
+    >
+      <div className="flex justify-between gap-2 font-semibold">
+        {title}
+        <span className="text-muted">
+          {upcoming ? "Local time" : "Club score first"}
+        </span>
+      </div>
+      {!games.length && (
+        <small>
+          {upcoming
+            ? "No upcoming fixtures scheduled."
+            : "No completed matches yet."}
+        </small>
+      )}
+      <div className="match-cards">
+        {games.map(({ teams, date: at, competition, timeTBD }) => {
+          const home = teams[0].id === team.id;
+          const [club, other] = home ? teams : [teams[1], teams[0]];
+          const result = club.win ? "W" : other.win ? "L" : "D";
+          return (
+            <div key={at + other.id + competition} className="club-game">
+              <time dateTime={at} className="text-muted">
+                {date(at, { month: "short", day: "numeric" })}
+              </time>
+              <div className="opponent">
+                <ClubCrest team={other} size={21} />
+                <span className="min-w-0">
+                  {other.name}{" "}
+                  <span className="text-muted" title={home ? "Home" : "Away"}>
+                    ({home ? "H" : "A"})
+                  </span>
+                </span>
+              </div>
+              {competition && <small>{competition}</small>}
+              <div className="game-value">
+                {upcoming ? (
+                  <b className="whitespace-nowrap tabular-nums">
+                    {timeTBD ? "TBD" : time(at, hour12)}
+                  </b>
+                ) : (
+                  <>
+                    <b className="whitespace-nowrap tabular-nums">
+                      {club.score} – {other.score}
+                      {club.pens != null && (
+                        <small>
+                          {club.pens}–{other.pens} pens
+                        </small>
+                      )}
+                    </b>
+                    <span
+                      className={
+                        result +
+                        " rounded-full text-center text-white font-bold size-5 shrink-0 leading-5"
+                      }
+                    >
+                      {result}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

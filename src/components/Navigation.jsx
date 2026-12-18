@@ -1,4 +1,5 @@
-import { useIndicator } from "../utils/motion.js";
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
 import {
   Info,
   ListOrdered,
@@ -10,7 +11,7 @@ import {
   ChevronDown,
   Star,
 } from "lucide-react";
-import { competitionNames, scrollToTop } from "../utils/football.js";
+import { scrollToTop } from "../utils/football.js";
 
 const shortNames = [
   "PL",
@@ -43,7 +44,7 @@ export function Navigation({
   refresh,
   refreshing,
 }) {
-  const group = useIndicator(compact ? null : page);
+  const order = [4, 0, 1, 3];
   const CurrentIcon = icons[page];
   function visit(index) {
     navigate(index);
@@ -53,74 +54,61 @@ export function Navigation({
   return (
     <>
       <header className="masthead">
-        <button
+        <FormaAction
           className="flex items-center gap-2 font-display text-[25px] font-bold tracking-tight"
           aria-label="About Ludos"
           onClick={() => visit(5)}
         >
           <img src="./football.svg" width="38" height="38" alt="" />
           Ludos
-        </button>
+        </FormaAction>
         <div className="tools" role="group" aria-label="Tools">
-          <button
+          <FormaAction
             className={page === 2 ? "on" : ""}
-            title="Learn"
             aria-label="Learn"
             onClick={() => visit(2)}
           >
             <BookOpen size={17} />
-          </button>
-          <button
-            title="Settings"
+          </FormaAction>
+          <FormaAction
             aria-label="Settings"
             onClick={() => setModal("Settings")}
           >
             <Settings size={17} />
-          </button>
-          <button
-            title="Refresh"
+          </FormaAction>
+          <FormaAction
             aria-label="Refresh"
             disabled={refreshing}
             onClick={refresh}
           >
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-          </button>
+          </FormaAction>
         </div>
       </header>
-      <nav ref={group} aria-label="Pages" className={compact ? "mini" : ""}>
-        {compact ? (
-          <button onClick={() => setCompact(false)}>
+      {compact ? (
+        <nav className="mini" aria-label="Pages">
+          <FormaAction tooltip={pages[page]} onClick={() => setCompact(false)}>
             <span className="circle on">
               <CurrentIcon size={15} />
             </span>
             {pages[page]}
-            {page < 2 && (
-              <span title={competitionNames[competitionIndex]}>
-                · {shortNames[competitionIndex]}
-              </span>
-            )}
+            {page < 2 && <span>· {shortNames[competitionIndex]}</span>}
             <ChevronDown size={14} />
-          </button>
-        ) : (
-          [4, 0, 1, 3].map((index) => {
-            const Icon = icons[index];
-            return (
-              <button
-                key={index}
-                aria-current={page === index ? "page" : undefined}
-                className={page === index ? "on" : ""}
-                onClick={() => visit(index)}
-              >
-                {page === index && (
-                  <span className="indicator" aria-hidden="true" />
-                )}
-                <Icon className="desktop" size={15} />
-                {pages[index]}
-              </button>
-            );
-          })
-        )}
-      </nav>
+          </FormaAction>
+        </nav>
+      ) : (
+        <FormaNavigation
+          shortTooltip
+          label="Pages"
+          values={order.map((i) => pages[i])}
+          value={pages[page]}
+          onChange={(name) => visit(pages.indexOf(name))}
+          icons={order.map((i) => {
+            const Icon = icons[i];
+            return <Icon key={i} size={15} className="desktop" />;
+          })}
+        />
+      )}
     </>
   );
 }

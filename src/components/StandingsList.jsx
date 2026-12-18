@@ -4,6 +4,7 @@ import { StandingsRow } from "./StandingsRow.jsx";
 // Measure closed rows so wrapping, fonts and compact mode all respect the chosen count.
 export function StandingsList({
   teams,
+  hour12,
   visibleRows,
   trackedIds,
   track,
@@ -46,6 +47,7 @@ export function StandingsList({
     >
       {teams.map((team) => (
         <StandingsRow
+          hour12={hour12}
           showStats={showStats}
           key={team.id}
           team={team}

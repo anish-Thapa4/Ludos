@@ -1,8 +1,15 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Check, Star, Trophy } from "lucide-react";
-import { FormGuide } from "./FormGuide.jsx";
+import { ClubMatches } from "./ClubMatches.jsx";
 
 // Keep the six metrics in one line on wide screens and two rows on phones.
-export function StandingDetails({ team, tracked, onToggle, showStats }) {
+export function StandingDetails({
+  team,
+  tracked,
+  onToggle,
+  showStats,
+  hour12,
+}) {
   const [, played, won, drawn, lost, scored, conceded, , points] = team.stats;
   const outcomes = [
     ["Won", won],
@@ -56,24 +63,20 @@ export function StandingDetails({ team, tracked, onToggle, showStats }) {
           </div>
         </div>
         <div className="record-actions">
-          {team.form.length > 0 && (
-            <div className="flex items-center gap-2 text-muted">
-              Last five <FormGuide team={team} />
-            </div>
-          )}
-          <button onClick={() => showStats(team.id)}>
+          <FormaAction onClick={() => showStats(team.id)}>
             <Trophy size={15} /> Trophy stats
-          </button>
-          <button
+          </FormaAction>
+          <FormaAction
             aria-label={tracked ? "Remove from My Clubs" : "Add to My Clubs"}
             aria-pressed={tracked}
             onClick={onToggle}
           >
             {tracked ? <Check size={16} /> : <Star size={15} />}
             {tracked ? "In My Clubs" : "Add to My Clubs"}
-          </button>
+          </FormaAction>
         </div>
       </div>
+      <ClubMatches team={team} hour12={hour12} />
       {(+played > 0 || team.zone) && (
         <p className="mt-3 text-[13px] leading-relaxed text-muted sm:text-xs">
           Right now: {team.zone && team.zone + ". "}

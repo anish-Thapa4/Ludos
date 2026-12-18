@@ -1,20 +1,34 @@
 import { competitionNames } from "../utils/football.js";
-import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
+import { Dropdown } from "../components/Dropdown.jsx";
+import { cupProgress } from "../utils/rounds.js";
 import { Bracket } from "../components/Bracket.jsx";
 
 // Shows the selected cup and its bracket, including Champions League play-offs.
-export function Cups({ cup, competition, setModal }) {
+export function Cups({ cup, data, select }) {
+  const competition = data[cup];
   return (
     <>
-      <div>
-        <CompetitionSelector
-          title={
-            cup === 4 ? "Champions League knockout" : competitionNames[cup]
-          }
-          sub={competition.season}
-          click={() => setModal("Choose a cup")}
-        />
-      </div>
+      <Dropdown
+        className="select card"
+        label="Choose a cup"
+        value={cup}
+        onChange={select}
+        sub={competition.season}
+        options={data.flatMap((feed, id) =>
+          id < 4 || !feed
+            ? []
+            : [
+                {
+                  id,
+                  name:
+                    id === 4
+                      ? "Champions League knockout"
+                      : competitionNames[id],
+                  sub: cupProgress(feed),
+                },
+              ],
+        )}
+      />
       <Bracket
         key={cup}
         cup={cup}

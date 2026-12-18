@@ -82,19 +82,19 @@
 }
 
 /* The highlight travels independently of the button text and hit area. */
-:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) {
+:is(nav:not(.mini), .tabs:not(.chips)) {
   isolation: isolate;
 }
-.tabs:not(.chips:not(.league-tabs)) {
+.tabs:not(.chips) {
   position: relative;
 }
-:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) > button {
+:is(nav:not(.mini), .tabs:not(.chips)) > button {
   position: relative;
   transition:
     color 170ms,
     scale 260ms var(--spring);
 }
-:is(nav:not(.mini), .tabs:not(.chips:not(.league-tabs))) > button.on {
+:is(nav:not(.mini), .tabs:not(.chips)) > button.on {
   background: transparent !important;
 }
 .indicator {
@@ -106,7 +106,7 @@
   background: var(--active);
   transform-origin: left center;
 }
-.chips:not(.league-tabs) .indicator {
+.chips .indicator {
   display: none;
 }
 @keyframes compact-in {
@@ -324,7 +324,6 @@ body,
   opacity: 1 !important;
 }
 
-.league-tabs button.on .indicator { inset: -1px; }
 .alert-notice { animation: fade 180ms ease-out; }
 .reminder-action[aria-pressed="true"] svg { animation: fade 170ms ease-out; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

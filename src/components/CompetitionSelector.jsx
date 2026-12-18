@@ -1,16 +1,14 @@
-import { ChevronsUpDown } from "lucide-react";
-
-// Opens the competition or round picker from its current title and subtitle.
-export function CompetitionSelector({ title, sub, click }) {
+import { Dropdown } from "./Dropdown.jsx";
+import { competitionNames } from "../utils/football.js";
+export function CompetitionSelector({ sub, league, select }) {
   return (
-    <button className="card select" onClick={click}>
-      <div key={title}>
-        <h2>{title}</h2>
-        <small>{sub}</small>
-      </div>
-      <span className="circle">
-        <ChevronsUpDown size={17} />
-      </span>
-    </button>
+    <Dropdown
+      className="select card"
+      label="Choose a league"
+      sub={sub}
+      value={league}
+      onChange={select}
+      options={competitionNames.slice(0, 5).map((name, id) => ({ name, id }))}
+    />
   );
 }

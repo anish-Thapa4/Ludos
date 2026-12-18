@@ -1,8 +1,10 @@
-import { accents } from "./utils/appearance.js";
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { LudosFooter } from "./components/LudosFooter.jsx";
+import { apply } from "@anish-thapa4/forma";
 import { read, save } from "./utils/storage.js";
 import { useRemembered } from "./utils/useRemembered.js";
-import React, { useLayoutEffect } from "react";
-import { usePresence, scrollBehavior } from "./utils/motion.js";
+import { useLayoutEffect } from "react";
+import { scrollBehavior } from "./utils/motion.js";
 import { About } from "./pages/About.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import {
@@ -10,8 +12,8 @@ import {
   matchesSearch,
   scrollToTop,
 } from "./utils/football.js";
-import { cupProgress } from "./utils/rounds.js";
-import { initial, update } from "./data/feeds.js";
+
+import { initial, update, prepareCompetition } from "./data/feeds.js";
 import { ArrowUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SearchBox } from "./components/SearchBox.jsx";
@@ -55,23 +57,6 @@ export function App() {
   function changePreference(key, value) {
     setPreferences((previous) => ({ ...previous, [key]: value }));
   }
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty(
-      "--heading-face",
-      '"' + preferences.headingFont + ' Variable"',
-    );
-    root.style.setProperty(
-      "--body-face",
-      '"' + preferences.bodyFont + ' Variable"',
-    );
-    root.style.setProperty("--accent", accents[preferences.accent] ?? accents.purple);
-    root.style.setProperty("--accent-ink", preferences.accent === "mono" ? "var(--card)" : "#09090b");
-    root.dataset.design = preferences.design;
-    root.dataset.dense = preferences.dense;
-    root.dataset.still = preferences.still;
-    save("preferences", preferences);
-  }, [preferences]);
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
     const sync = () => setWide(innerWidth >= 800);
@@ -81,7 +66,9 @@ export function App() {
   const [data, setData] = useState(() =>
       initial.map((competition, i) => {
         const cache = read("snapshot" + i);
-        return cache?.updated > competition?.updated ? cache : competition;
+        return prepareCompetition(
+          cache?.updated > competition?.updated ? cache : competition,
+        );
       }),
     ),
     [page, navigate] = useRemembered(
@@ -117,7 +104,7 @@ export function App() {
     [top, up] = useState(false),
     [refreshing, setRefreshing] = useState(false),
     [notice, setNotice] = useState("");
-  const { present: modal, ref: shade, closing } = usePresence(activeModal);
+  const modal = activeModal;
   const changes = useClubChanges(data, trackedIds, page === 4);
   const clubs = Object.groupBy(
     data
@@ -151,11 +138,11 @@ export function App() {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k")
         return;
       event.preventDefault();
-      if (document.querySelector(".club-picker input")) {
-        document.querySelector(".club-picker input").select();
+      if (document.querySelector(".club-dialog input")) {
+        document.querySelector(".club-dialog input").select();
         return;
       }
-      if (document.querySelector('[role="dialog"]') && !activeModal) return;
+      if (document.querySelector("dialog[open]") && !activeModal) return;
       setClubSearch("");
       setModal("Search clubs");
     }
@@ -199,7 +186,9 @@ export function App() {
               save("snapshot" + i, res);
             } catch {}
             setData((old) =>
-              old.map((competition, j) => (i === j ? res : competition)),
+              old.map((competition, j) =>
+                i === j ? prepareCompetition(res) : competition,
+              ),
             );
           } catch {
             failed = true;
@@ -211,10 +200,19 @@ export function App() {
     setNotice(failed ? "Some feeds unavailable. Kept saved data." : "Updated");
     setTimeout(() => setNotice(""), 5000);
   }
-  useEffect(() => {
-    document.documentElement.dataset.theme = ["system", "light", "dark"][theme];
-    save("theme", theme);
-  }, [theme]);
+  useLayoutEffect(() => {
+    const mode = ["system", "light", "dark"][theme];
+    const root = document.documentElement;
+    root.dataset.theme = mode;
+    root.dataset.dense = preferences.dense;
+    const sync = () => apply({ ...preferences, mode });
+    sync();
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    system.addEventListener("change", sync);
+    return () => system.removeEventListener("change", sync);
+  }, [theme, preferences]);
+  useEffect(() => save("preferences", preferences), [preferences]);
+  useEffect(() => save("theme", theme), [theme]);
   useEffect(() => {
     let last = 0;
     function scroll() {
@@ -223,7 +221,7 @@ export function App() {
         setCompact(y > 90 && y > last);
         last = y;
       }
-      up(y > 450);
+      up(y > Math.min(240, innerHeight * 0.25));
     }
     window.addEventListener("scroll", scroll);
     if (
@@ -273,7 +271,7 @@ export function App() {
               trackedIds={trackedIds}
               league={league}
               select={select}
-              setModal={setModal}
+              data={data}
               competition={competition}
               tab={tabs[league] ?? 0}
               setTab={(tab) =>
@@ -284,12 +282,12 @@ export function App() {
               wide={wide}
             />
           )}
-          {page === 1 && (
-            <Cups cup={cup} competition={competition} setModal={setModal} />
-          )}{" "}
+          {page === 1 && <Cups cup={cup} data={data} select={select} />}{" "}
           {page === 2 && <Learn data={data} />}
           {page === 3 && (
             <Stats
+              hour12={preferences.hour12}
+              data={data}
               clubs={clubs}
               setClubId={setStatsClub}
               id={
@@ -312,25 +310,21 @@ export function App() {
             />
           )}
         </div>
-        <footer>
-          Tables, cups, results and fixtures from ESPN. Refreshes weekly,
-          whenever you hit Refresh, and when the page opens on stale data.
-          Kickoffs in your timezone, {preferences.hour12 ? 12 : 24}-hour clock.
-        </footer>
+        <LudosFooter
+          navigate={navigate}
+          setCompact={setCompact}
+          setModal={setModal}
+          updated={competition.updated}
+          hour12={preferences.hour12}
+        />
         {top && (
-          <button className="on pill top" onClick={scrollToTop}>
+          <FormaAction className="on pill top" onClick={scrollToTop}>
             <ArrowUp size={16} />
             Top
-          </button>
+          </FormaAction>
         )}
         {modal && (
-          <Sheet
-            key={modal}
-            shade={shade}
-            closing={closing}
-            title={modal}
-            close={close}
-          >
+          <Sheet key={modal} title={modal} close={close}>
             {modal === "Settings" ? (
               <SettingsPanel
                 preferences={preferences}
@@ -338,7 +332,7 @@ export function App() {
                 theme={theme}
                 setTheme={setTheme}
               />
-            ) : modal === "Track a club" || modal === "Search clubs" ? (
+            ) : (
               <>
                 <SearchBox
                   autoFocus={modal === "Search clubs"}
@@ -375,37 +369,6 @@ export function App() {
                   <p className="p-5">No matching clubs.</p>
                 </div>
               </>
-            ) : (
-              competitionNames.map((x, i) => {
-                if (!data[i] || (page === 0 ? i > 4 : i < 4)) return null;
-                let leader = data[i].table?.[0],
-                  group =
-                    page === 1 &&
-                    {
-                      4: "Europe",
-                      5: "England",
-                      9: "Germany",
-                      11: "Spain",
-                      13: "Italy",
-                    }[i];
-                return (
-                  <React.Fragment key={i}>
-                    {group && <h4>{group}</h4>}
-                    <PickerOption
-                      title={
-                        i === 4 && page === 1 ? "Champions League knockout" : x
-                      }
-                      sub={
-                        page === 1
-                          ? cupProgress(data[i])
-                          : leader.name + " lead · " + leader.stats[8] + " pts"
-                      }
-                      selected={competitionIndex === i}
-                      click={() => select(i)}
-                    />
-                  </React.Fragment>
-                );
-              })
             )}
           </Sheet>
         )}

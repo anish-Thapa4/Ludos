@@ -1,3 +1,5 @@
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
 import { accents, fonts } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
@@ -15,20 +17,20 @@ const sizes = [0, 5, 10, 15];
 export function SettingsPanel({ theme, setTheme, preferences, change }) {
   const [section, setSection] = useState(0);
   return (
-    <div className="preferences p-4 sm:p-5">
+    <div className="preferences">
       <Tabs
         className="settings-sections"
         items={["General", "Design", "Fonts"]}
         value={section}
         onChange={setSection}
       />
-      <div className="grid gap-5" key={section}>
+      <div className="settings-body" key={section}>
         {section === 0 && (
           <>
             <label className="grid gap-2 font-semibold">
               Display name
               <input
-                className="rounded-xl border border-line bg-canvas px-3 py-2.5 text-base font-normal"
+                className="field text-base font-normal"
                 placeholder="Your name in My Clubs"
                 maxLength={32}
                 value={preferences.name}
@@ -67,19 +69,21 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
                 "Turn off entrance and scroll effects.",
               ],
             ].map(([key, label, description]) => (
-              <button
+              <div
                 key={key}
-                className="flex items-center justify-between gap-3 text-left"
-                role="switch"
-                aria-checked={preferences[key]}
-                onClick={() => change(key, !preferences[key])}
+                className="flex justify-between items-center gap-2"
               >
                 <span>
                   <b>{label}</b>
                   <small>{description}</small>
                 </span>
-                <span className="toggle" />
-              </button>
+                <Toggle
+                  shortTooltip
+                  label={label}
+                  value={preferences[key]}
+                  onChange={(v) => change(key, v)}
+                />
+              </div>
             ))}
           </>
         )}
@@ -95,19 +99,22 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             </div>
             <div>
               <b>Accent</b>
-              <div className="mt-2 flex justify-between" role="group" aria-label="Accent">
+              <div
+                className="mt-2 flex justify-between"
+                role="group"
+                aria-label="Accent"
+              >
                 {Object.entries(accents).map(([name, color]) => (
-                  <button
+                  <FormaAction
                     key={name}
                     aria-label={name}
-                    title={name}
                     aria-pressed={preferences.accent === name}
                     onClick={() => change("accent", name)}
                     className="grid size-10 place-items-center rounded-full"
                     style={{ background: color, color: "var(--accent-ink)" }}
                   >
                     {preferences.accent === name && <Check size={19} />}
-                  </button>
+                  </FormaAction>
                 ))}
               </div>
             </div>
@@ -115,7 +122,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
               <b>Theme</b>
               <div className="mt-2 grid gap-2">
                 {designs.map(([label, description]) => (
-                  <button
+                  <FormaAction
                     key={label}
                     aria-label={label}
                     aria-pressed={preferences.design === label}
@@ -135,7 +142,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
                       <small>{description}</small>
                     </span>
                     {preferences.design === label && <Check size={17} />}
-                  </button>
+                  </FormaAction>
                 ))}
               </div>
             </div>
@@ -152,26 +159,21 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
               </p>
             </div>
             {["headingFont", "bodyFont"].map((key) => (
-              <div key={key} role="group" aria-label={key === "headingFont" ? "Headings" : "Body"}>
-                <b>{key === "headingFont" ? "Headings" : "Body"}</b>
-                <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line">
-                  {fonts.map((font) => (
-                    <button
-                      key={font}
-                      style={{ fontFamily: '"' + font + ' Variable"' }}
-                      className="flex w-full items-center justify-between px-4 py-3 text-base aria-pressed:bg-canvas"
-                      aria-pressed={preferences[key] === font}
-                      onClick={() => change(key, font)}
-                    >
-                      {font}
-                      {preferences[key] === font && <Check size={16} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <Dropdown
+                shortTooltip
+                key={key}
+                label={key === "headingFont" ? "Headings" : "Body"}
+                values={fonts}
+                value={preferences[key]}
+                onChange={(v) => change(key, v)}
+              />
             ))}
           </>
         )}
+      </div>
+      <div className="flex justify-between items-center pt-3">
+        <small>Saved automatically on this device</small>
+        <Badge>{preferences.design}</Badge>
       </div>
     </div>
   );

@@ -1,19 +1,14 @@
-import { useIndicator } from "../utils/motion.js";
-// Displays labeled options and reports the selected index to the parent.
-export function Tabs({ items, value, onChange, className = "" }) {
-  const group = useIndicator(value);
+import { Segments } from "@anish-thapa4/forma";
+export function Tabs({ items, value, onChange, label, className = "" }) {
   return (
-    <div ref={group} className={"tabs justify-center " + className}>
-      {items.map((x, i) => (
-        <button
-          key={x}
-          className={value === i ? "on" : ""}
-          onClick={() => onChange(i)}
-        >
-          {value === i && <span className="indicator" aria-hidden="true" />}
-          {x}
-        </button>
-      ))}
+    <div className={"ludos-segments " + className}>
+      <Segments
+        shortTooltip
+        label={label || items.join(" / ")}
+        values={items}
+        value={items[value] ?? ""}
+        onChange={(name) => onChange(items.indexOf(name))}
+      />
     </div>
   );
 }

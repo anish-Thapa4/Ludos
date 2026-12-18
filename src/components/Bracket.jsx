@@ -1,12 +1,10 @@
-import { usePresence, scrollBehavior } from "../utils/motion.js";
+import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
 import { rounds, cupProgress, stages } from "../utils/rounds.js";
 import { useState } from "react";
 import { Tabs } from "./Tabs.jsx";
-import { CompetitionSelector } from "./CompetitionSelector.jsx";
-import { Sheet } from "./Sheet.jsx";
-import { PickerOption } from "./PickerOption.jsx";
+import { Dropdown } from "./Dropdown.jsx";
 import { KnockoutGuide } from "./KnockoutGuide.jsx";
 import { CupTie } from "./CupTie.jsx";
 
@@ -44,9 +42,7 @@ export function Bracket({ competition, cup = 4, isChampionsLeague }) {
       keys.at(-1) || all[0],
       (value) => all.includes(value),
     ),
-    [sheetOpen, setSheetOpen] = useState(false),
     [focus, setFocus] = useState(-1);
-  const { present: sheet, ref: shade, closing } = usePresence(sheetOpen);
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
@@ -56,39 +52,22 @@ export function Bracket({ competition, cup = 4, isChampionsLeague }) {
       )}
       {tab ? (
         <>
-          <CompetitionSelector
-            title={selectedRound}
+          <Dropdown
+            className="select card"
+            label="Choose a round"
+            value={selectedRound}
+            options={all.map((name) => ({ id: name, name }))}
+            onChange={setRound}
             sub={
               gamesByRound[selectedRound]
                 ? date(gamesByRound[selectedRound][0].date)
                 : "Not drawn yet"
             }
-            click={() => setSheetOpen(true)}
           />
           {gamesByRound[selectedRound]?.map((match, i) => (
             <CupTie key={selectedRound + i} match={match} />
           )) || (
             <p className="card">Not drawn yet — this round is still to come.</p>
-          )}
-          {sheet && (
-            <Sheet
-              shade={shade}
-              closing={closing}
-              title="Choose a round"
-              close={() => setSheetOpen(false)}
-            >
-              {all.map((s) => (
-                <PickerOption
-                  key={s}
-                  title={s}
-                  selected={s === selectedRound}
-                  click={() => {
-                    setRound(s);
-                    setSheetOpen(false);
-                  }}
-                />
-              ))}
-            </Sheet>
           )}
         </>
       ) : (
