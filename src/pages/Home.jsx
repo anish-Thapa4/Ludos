@@ -14,7 +14,14 @@ import { FootballOverview, YourMatchday } from "../components/Matchday.jsx";
 import { Skeleton } from "../components/Skeleton.jsx";
 import { UpdateStatus } from "../components/UpdateStatus.jsx";
 import { read, save } from "../utils/storage.js";
-import { kickoff, localDay, scheduleFor } from "../utils/matchday.mjs";
+import {
+  matchLabel,
+  scored,
+  pending,
+  freshness,
+  localDay,
+  scheduleFor,
+} from "../utils/matchday.mjs";
 import "./home.css";
 
 const views = ["Standings", "Results", "Fixtures"];
@@ -43,11 +50,13 @@ function PreviewGames({ games, hour12, future }) {
               <div className="demo-team" key={team.id} data-win={team.win}>
                 <ClubCrest team={team} size={18} />
                 <span>{team.name}</span>
-                {!future && <b>{team.score}</b>}
+                {scored(game) && <b>{team.score}</b>}
               </div>
             ))}
           </div>
-          <Badge>{future ? kickoff(game, hour12) : "FT"}</Badge>
+          <Badge>
+            <span data-state={game.state}>{matchLabel(game, hour12)}</span>
+          </Badge>
           {game.note && <small>{game.note}</small>}
         </div>
       ))}
@@ -67,6 +76,7 @@ export function Home({
   clubs,
   changes,
   openPicker,
+  active,
   refreshing,
   notice,
   dismiss,
@@ -108,31 +118,19 @@ export function Home({
     feed?.games.filter((g) => !g.status && localDay(g.date) === localDay(now));
   const tab =
     chosen ??
-    (today?.length
-      ? today.some((g) => !g.done && Date.parse(g.date) > now)
-        ? 2
-        : 1
-      : 0);
+    (today?.length ? (today.some((g) => pending(g, now)) ? 2 : 1) : 0);
   const table = feed?.table ?? [];
   const rows = table.filter(
     (team, i) => i < 5 || (!past && trackedIds.includes(team.id)),
   );
-  const updated = Math.min(
-    ...data
-      .filter(
-        (feed, i) =>
-          i === id || schedule.some((game) => game.competitionIndex === i),
-      )
-      .map((feed) => feed.updated),
-  );
-
+  const { updated, stale } = freshness(data, active, now, [
+    ...new Set([id, ...schedule.map((g) => g.competitionIndex)]),
+  ]);
   const future = tab === 2;
   const games =
     tab && feed
       ? feed.games
-          .filter((g) =>
-            future ? !g.done && Date.parse(g.date) > now : g.done,
-          )
+          .filter((g) => (future ? pending(g, now) : g.done))
           .sort((a, b) => (future ? 1 : -1) * a.date.localeCompare(b.date))
       : [];
   const path = competitionPath(id, year);
@@ -275,7 +273,7 @@ export function Home({
           )}
         </section>
       </div>
-      <UpdateStatus {...{ hour12, updated, refreshing, notice }} />
+      <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
       <div className="welcome-links">
         {[
           [Trophy, "Cups", "Follow the road to the final.", "cups"],

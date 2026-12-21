@@ -14,6 +14,9 @@ import {
   gameKey,
   involves,
   kickoff,
+  matchLabel,
+  scored,
+  score,
   localDay,
   nextGame,
   nextMatchday,
@@ -24,8 +27,6 @@ import { Reminder } from "./Reminder.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
 function MatchRow({ game, hour12, now }) {
-  const waiting =
-    !game.done && !game.status && !game.timeTBD && Date.parse(game.date) <= now;
   return (
     <div className="day-row">
       <div>
@@ -36,12 +37,12 @@ function MatchRow({ game, hour12, now }) {
           <div key={team.id} className="demo-team" data-win={team.win}>
             <ClubCrest team={team} size={20} />
             <span>{team.name}</span>
-            {game.done && <b>{team.score}</b>}
+            {scored(game) && <b>{team.score}</b>}
           </div>
         ))}
       </div>
-      <div className="day-time">
-        {game.done ? "FT" : waiting ? "Awaiting result" : kickoff(game, hour12)}
+      <div className="day-time" data-state={game.state}>
+        {matchLabel(game, hour12, now)}
         {!game.done && <Reminder game={game} competition={game.competition} />}
       </div>
     </div>
@@ -146,8 +147,14 @@ function Feature({ game, now, hour12 }) {
           </div>
         ))}
         <div className="feature-time">
-          <time dateTime={game.date}>{kickoff(game, hour12)}</time>
-          <span>{countdown(game, now)}</span>
+          <time dateTime={game.date}>
+            {scored(game) ? score(game) : kickoff(game, hour12)}
+          </time>
+          <span data-state={game.state}>
+            {scored(game)
+              ? matchLabel(game, hour12, now)
+              : countdown(game, now)}
+          </span>
         </div>
       </div>
       <Reminder game={game} competition={game.competition} />
@@ -197,7 +204,7 @@ function ClubSummary({ team, changes, result }) {
         {result ? (
           <div>
             <b className={outcome}>{outcome}</b>
-            {own.score} – {other.score} vs {other.name}
+            {own.score} – {other.score} vs {other.name} · {matchLabel(result)}
             {own.pens != null && " (" + own.pens + "–" + other.pens + " pens)"}
           </div>
         ) : (

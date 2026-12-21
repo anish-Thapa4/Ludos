@@ -1,6 +1,6 @@
 import { Badge, Segments } from "@anish-thapa4/forma";
 import { useState } from "react";
-import { kickoff } from "../utils/matchday.mjs";
+import { pending, matchLabel, score } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
@@ -12,9 +12,7 @@ export function ClubMatches({
   compact = false,
 }) {
   const now = Date.now();
-  const next = games
-    .filter((game) => !game.done && Date.parse(game.date) > now)
-    .slice(0, 5);
+  const next = games.filter((game) => pending(game, now)).slice(0, 5);
   const recent = games
     .filter((game) => game.done)
     .slice(-5)
@@ -68,7 +66,8 @@ function MatchGroup({ team, games, hour12, upcoming }) {
         </small>
       )}
       <div className="match-cards">
-        {games.map(({ teams, date: at, competition, timeTBD, status }) => {
+        {games.map((game) => {
+          const { teams, date: at, competition } = game;
           const home = teams[0].id === team.id;
           const [club, other] = home ? teams : [teams[1], teams[0]];
           const result = club.win ? "W" : other.win ? "L" : "D";
@@ -92,13 +91,18 @@ function MatchGroup({ team, games, hour12, upcoming }) {
               {competition && <small>{competition}</small>}
               <div className="game-value">
                 {upcoming ? (
-                  <b className="whitespace-nowrap tabular-nums">
-                    {kickoff({ date: at, timeTBD, status }, hour12)}
+                  <b className="tabular-nums" data-state={game.state}>
+                    {game.state === "live" &&
+                      score(game, [club, other]) + " · "}
+                    {matchLabel(game, hour12)}
                   </b>
                 ) : (
                   <>
                     <b className="whitespace-nowrap tabular-nums">
-                      {club.score} – {other.score}
+                      {club.score} – {other.score}{" "}
+                      <span className="text-xs text-muted">
+                        {matchLabel(game)}
+                      </span>
                       {club.pens != null && (
                         <small>
                           {club.pens}–{other.pens} pens

@@ -27,7 +27,9 @@ import { Toast } from "./components/Toast.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import { competitionNames, scrollToTop } from "./utils/football.js";
 
-import { initial, update, prepareCompetition } from "./data/feeds.js";
+import { useRefresh } from "./utils/useRefresh.js";
+import { freshness } from "./utils/matchday.mjs";
+import { initial, prepareCompetition } from "./data/feeds.js";
 import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
 import { SearchBox } from "./components/SearchBox.jsx";
@@ -86,7 +88,7 @@ const defaults = {
   headingFont: "Bricolage Grotesque",
   bodyFont: "Instrument Sans",
 };
-const DAY_MS = 24 * 60 * 60 * 1000;
+
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
   const [preferences, setPreferences] = useState(() => {
@@ -154,9 +156,13 @@ export function App() {
     [trackedIds, setTrackedIds] = useState(() => read("trackedClubs") || []),
     [theme, setTheme] = useState(+read("theme") || 0),
     [compact, setCompact] = useState(false),
-    [top, up] = useState(false),
-    [refreshing, setRefreshing] = useState(false),
-    [notice, setNotice] = useState("");
+    [top, up] = useState(false);
+  const { refresh, refreshing, notice, active, now } = useRefresh(
+    data,
+    setData,
+    preferences.autoRefresh,
+    trackedIds,
+  );
   const modal = activeModal;
   const [feedback, setFeedback] = useState(null);
   const dismiss = useCallback(() => setFeedback(null), []);
@@ -222,9 +228,12 @@ export function App() {
         }}
       />
     ),
-    updated = [3, 4, 6].includes(page)
-      ? Math.min(...data.map((feed) => feed.updated))
-      : data[competitionIndex].updated,
+    { updated, stale } = freshness(
+      data,
+      active,
+      now,
+      [3, 4, 6].includes(page) ? codes.map((_, i) => i) : [competitionIndex],
+    ),
     close = () => {
       setModal("");
     };
@@ -291,39 +300,6 @@ export function App() {
     setTabs((previous) => ({ ...previous, [leagueIndex]: 0 }));
     setFocusClub(clubId);
   }
-  async function refresh() {
-    if (refreshing) return;
-    setRefreshing(true);
-    let failed = false;
-    let jobs = data
-      .map((competition, i) => (competition ? i : null))
-      .filter((i) => i != null);
-    await Promise.all(
-      Array.from({ length: 3 }, async () => {
-        while (jobs.length) {
-          let i = jobs.shift();
-          try {
-            let res = await update(i);
-            if (res.year !== current)
-              throw Error("New season requires a site refresh");
-            try {
-              save("snapshot" + i, res);
-            } catch {}
-            setData((old) =>
-              old.map((competition, j) =>
-                i === j ? prepareCompetition(res, codes[i]) : competition,
-              ),
-            );
-          } catch {
-            failed = true;
-          }
-        }
-      }),
-    );
-    setRefreshing(false);
-    setNotice(failed ? "Some feeds unavailable. Kept saved data." : "Updated");
-    setTimeout(() => setNotice(""), 5000);
-  }
   useLayoutEffect(() => {
     const mode = ["system", "light", "dark"][theme];
     const root = document.documentElement;
@@ -358,14 +334,6 @@ export function App() {
       up(y > Math.min(240, innerHeight * 0.25));
     }
     window.addEventListener("scroll", scroll);
-    if (
-      preferences.autoRefresh &&
-      data.some(
-        (competition) =>
-          competition && Date.now() - competition.updated > DAY_MS,
-      )
-    )
-      refresh();
     return () => window.removeEventListener("scroll", scroll);
   }, []);
   const select = (i) => {
@@ -378,6 +346,7 @@ export function App() {
   };
   return (
     <ReminderProvider
+      hour12={hour12}
       minutes={preferences.minutes}
       matchdays={preferences.matchdays}
     >
@@ -404,6 +373,7 @@ export function App() {
               <UpdateStatus
                 hour12={hour12}
                 updated={updated}
+                stale={stale}
                 refreshing={refreshing}
                 notice={notice}
                 archive={historical ? year : null}
@@ -443,6 +413,7 @@ export function App() {
                     track,
                     clubs,
                     changes,
+                    active,
                     refreshing,
                     notice,
                     dismiss,

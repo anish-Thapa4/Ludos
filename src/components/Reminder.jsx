@@ -28,7 +28,12 @@ async function notify(message, tag) {
 }
 
 // Recheck on resume because a background tab can suspend its timers.
-export function ReminderProvider({ children, minutes = 15, matchdays = 3 }) {
+export function ReminderProvider({
+  children,
+  hour12,
+  minutes = 15,
+  matchdays = 3,
+}) {
   const lead = minutes * 60000;
   const [alerts, setAlerts] = useState(() => read("reminders") || {});
   const [message, setMessage] = useState("");
@@ -95,7 +100,9 @@ export function ReminderProvider({ children, minutes = 15, matchdays = 3 }) {
     );
   }
   return (
-    <Alerts.Provider value={{ alerts, toggle, lead, minutes, matchdays }}>
+    <Alerts.Provider
+      value={{ alerts, toggle, lead, minutes, matchdays, hour12 }}
+    >
       {children}
       {message && (
         <FormaAction className="alert-notice" onClick={() => setMessage("")}>
@@ -118,6 +125,7 @@ export function Reminder({ game, competition }) {
   const active = !!alerts[id];
   if (
     game.done ||
+    game.state === "live" ||
     game.timeTBD ||
     game.status ||
     game.teams.length !== 2 ||

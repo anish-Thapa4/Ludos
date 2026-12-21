@@ -29,7 +29,7 @@ export const read = (c) => {
     return null;
   }
 };
-export async function refresh(c, seed = false) {
+export async function refresh(c, seed = false, persist = true) {
   const y = new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
   const fetchPart = (n) =>
     seed ? JSON.parse(fs.readFileSync("raw/" + c + n)) : get(c, n, y);
@@ -40,7 +40,7 @@ export async function refresh(c, seed = false) {
     league ? fetchPart(0) : null,
   ]);
   const d = normalize(c, y, a, b, s);
-  fs.writeFileSync(dir + "/" + c + ".json", JSON.stringify(d));
+  if (persist) fs.writeFileSync(dir + "/" + c + ".json", JSON.stringify(d));
   return d;
 }
 if (process.argv.includes("--seed"))

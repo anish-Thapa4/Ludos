@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { matchState, normalize, withState } from "../src/data/normalize.mjs";
 import { competitionPath } from "../src/data/routes.mjs";
 import {
+  matchLabel,
+  inWindow,
+  activeFeeds,
+  freshness,
   countdown,
   kickoff,
   nextGame,
@@ -27,6 +32,88 @@ assert.equal(
 );
 assert.deepEqual(nextMatchday([], now), []);
 assert.deepEqual(nextMatchday([game], now), [game]);
+
+for (const [type, state, detail] of [
+  [{ name: "STATUS_SCHEDULED", state: "pre" }, "scheduled"],
+  [
+    { name: "STATUS_IN_PROGRESS", state: "in", shortDetail: "23'" },
+    "live",
+    "23'",
+  ],
+  [{ name: "STATUS_HALFTIME", state: "in" }, "live", "HT"],
+  [
+    { name: "STATUS_SECOND_HALF", state: "in", shortDetail: "67'" },
+    "live",
+    "67'",
+  ],
+  [{ name: "STATUS_FULL_TIME", completed: true }, "final"],
+  [
+    { name: "STATUS_FINAL_PEN", completed: true, detail: "After penalties" },
+    "final",
+    "pens",
+  ],
+  [{ name: "STATUS_FINAL_AET", completed: true }, "final", "AET"],
+  [{ name: "STATUS_POSTPONED" }, "postponed"],
+  [{ name: "STATUS_SUSPENDED", state: "in" }, "suspended"],
+  [{ name: "STATUS_CANCELED" }, "cancelled"],
+]) {
+  const result = matchState({ type });
+  assert.equal(result.state, state);
+  assert.equal(result.detail, detail);
+  assert.equal(withState(result).done, state === "final");
+}
+assert.equal(withState(postponed).state, "postponed");
+assert.equal(withState({ ...game, done: true }).state, "final");
+assert.equal(
+  matchState({ type: { state: "in" }, displayClock: "69'" }).detail,
+  "69'",
+);
+const at = Date.parse(game.date);
+assert.equal(
+  matchLabel(game, false, at + 1),
+  kickoff(game, false) + " · Score updating…",
+);
+assert.equal(countdown(game, at + 1), "Score updating…");
+assert.equal(matchLabel({ ...game, state: "live", detail: "HT" }), "LIVE · HT");
+assert.equal(inWindow(game, at - 900001), false);
+assert.equal(inWindow(game, at + 10800001), false);
+const mock = [
+  { games: [game], updated: at - 120000 },
+  { games: [postponed], updated: at },
+];
+assert.deepEqual(activeFeeds(mock, [], at), [0]);
+assert(freshness(mock, [0], at, [0]).stale);
+const event = {
+  date: "2026-05-17T19:00Z",
+  season: { year: 2025, slug: "league" },
+  status: { type: { name: "STATUS_ABANDONED" } },
+  competitions: [
+    { competitors: game.teams.map((t) => ({ team: t, score: "0" })) },
+  ],
+};
+const historic = normalize(
+  "fra.1",
+  2025,
+  {
+    events: [
+      event,
+      { ...event, status: { type: { name: "STATUS_CANCELLED" } } },
+    ],
+  },
+  { events: [] },
+  {
+    children: [
+      {
+        standings: {
+          entries: [{ team: { ...game.teams[0], logos: [{}] }, stats: [] }],
+        },
+      },
+    ],
+  },
+  true,
+);
+assert.equal(historic.games.length, 1);
+assert.equal(historic.games[0].state, "final");
 
 const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({ channel: "chrome" });

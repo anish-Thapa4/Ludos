@@ -1,4 +1,4 @@
-import { codes, normalize } from "./normalize.mjs";
+import { codes, normalize, withState } from "./normalize.mjs";
 import { leagues } from "./competitions.mjs";
 import { unpack } from "./pack.mjs";
 import snapshots from "virtual:snapshots";
@@ -41,10 +41,12 @@ export function prepareCompetition(feed, code) {
   if (!feed) return feed;
   const club = (team) =>
     team.id === "598" ? { ...team, name: "Union Berlin" } : team;
-  const games = feed.games.map((game) => ({
-    ...game,
-    teams: game.teams.map(club),
-  }));
+  const games = feed.games
+    .filter((g) => g.state !== "cancelled")
+    .map((game) => ({
+      ...withState(game),
+      teams: game.teams.map(club),
+    }));
   const table = feed.table?.map((team) => ({
     ...club(team),
     archived: feed.archived,

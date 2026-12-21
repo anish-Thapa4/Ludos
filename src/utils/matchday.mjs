@@ -10,14 +10,51 @@ export const localDay = (value) => new Date(value).toDateString();
 export const involves = (game, id) => game.teams.some((team) => team.id === id);
 export const gameKey = (game) =>
   [game.competition, game.date, ...game.teams.map((t) => t.id)].join("-");
+export const inWindow = (game, now) => {
+  const elapsed = now - Date.parse(game.date);
+  return (
+    !game.done &&
+    !game.timeTBD &&
+    !game.status &&
+    elapsed >= -900000 &&
+    elapsed <= 10800000
+  );
+};
+export const pending = (g, now = Date.now()) =>
+  !g.done &&
+  (g.state === "live" ||
+    Date.parse(g.date) > now ||
+    inWindow(g, now) ||
+    localDay(g.date) === localDay(now));
+export const scored = (g) => g.done || g.state === "live";
+export const score = (g, teams = g.teams) =>
+  teams.map((t) => t.score ?? "–").join(" – ");
+export const updating = (game, now = Date.now()) =>
+  !scored(game) &&
+  !game.status &&
+  !game.timeTBD &&
+  Date.parse(game.date) <= now;
+export function matchLabel(game, hour12, now = Date.now()) {
+  if (game.state === "live")
+    return ["LIVE", game.detail].filter(Boolean).join(" · ");
+  if (game.done)
+    return [
+      "FT",
+      game.detail || (game.teams.some((t) => t.pens != null) ? "pens" : ""),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const label = kickoff(game, hour12);
+  return updating(game, now) ? label + " · Score updating…" : label;
+}
 export function kickoff(game, hour12) {
   return game.status || (game.timeTBD ? "TBD" : time(game.date, hour12));
 }
 
 export function countdown(game, now) {
-  if (game.status || game.timeTBD || game.done) return "";
+  if (game.status || game.timeTBD || scored(game)) return "";
   const minutes = Math.ceil((Date.parse(game.date) - now) / 60000);
-  if (minutes <= 0) return "Awaiting result";
+  if (minutes <= 0) return "Score updating…";
   // Local calendar days stay consistent across daylight savings changes.
   const days = Math.round(
     (Date.parse(localDay(game.date)) - Date.parse(localDay(now))) / 86400000,
@@ -49,16 +86,41 @@ export function scheduleFor(data, ids) {
 }
 
 export function nextGame(games, now) {
-  const upcoming = games.filter((g) => !g.done && Date.parse(g.date) > now);
-  return upcoming.find((g) => !g.status) ?? upcoming[0];
+  const upcoming = games.filter((g) => pending(g, now));
+  return (
+    upcoming.find((g) => g.state === "live") ??
+    upcoming.find((g) => !g.status) ??
+    upcoming[0]
+  );
 }
 
 export function nextMatchday(games, now) {
   const today = localDay(now);
   const first =
-    games.find((g) => localDay(g.date) === today && !g.status) ??
-    nextGame(games, now);
+    games.find((g) => localDay(g.date) === today) ?? nextGame(games, now);
   return first
     ? games.filter((g) => localDay(g.date) === localDay(first.date))
     : [];
+}
+
+export const minute = 60000;
+export function activeFeeds(data, tracked, now) {
+  return data.flatMap(({ games }, id) =>
+    games.some(
+      (g) =>
+        inWindow(g, now) &&
+        (localDay(g.date) === localDay(now) ||
+          g.state === "live" ||
+          g.teams.some((t) => tracked.includes(t.id))),
+    )
+      ? [id]
+      : [],
+  );
+}
+export function freshness(data, active, now, ids) {
+  const relevant = active.filter((i) => ids.includes(i));
+  const updated = Math.min(
+    ...(relevant.length ? relevant : ids).map((i) => data[i].updated),
+  );
+  return { updated, stale: relevant.length > 0 && now - updated > minute };
 }

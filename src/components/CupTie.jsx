@@ -1,3 +1,5 @@
+import { matchLabel, scored } from "../utils/matchday.mjs";
+import { useMatchOptions } from "./Reminder.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { date } from "../utils/football.js";
 import { Check } from "lucide-react";
@@ -5,6 +7,7 @@ import { ClubCrest } from "./ClubCrest.jsx";
 
 // Shows the two teams, score and winner for a fixture, or a pending draw.
 export function CupTie({ match }) {
+  const { hour12 } = useMatchOptions();
   return (
     <div ref={revealOnEntry} className="card tie">
       {match ? (
@@ -30,7 +33,7 @@ export function CupTie({ match }) {
               <ClubCrest team={team} size={22} />
               <span className="grow">{team.name}</span>
               {team.win && <Check size={15} />}
-              {match.done && (
+              {scored(match) && (
                 <b>
                   {team.score}
                   {!match.note && team.pens != null
@@ -40,7 +43,7 @@ export function CupTie({ match }) {
               )}
             </div>
           ))}
-          {match.status && <small>{match.status}</small>}
+          <small data-state={match.state}>{matchLabel(match, hour12)}</small>
           {match.note && <small>{match.note}</small>}
         </>
       ) : (

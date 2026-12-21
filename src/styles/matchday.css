@@ -551,9 +551,15 @@ main .forma-nav .btn:has(.nav-my) {
   font-size: 12px;
   margin-top: 2px;
 }
+[data-state="live"],
+.sync-line[data-stale="true"] time {
+  color: var(--ink);
+  font-weight: 800;
+}
 .club-cups strong {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
+  max-width: 44%;
   font-size: 12px;
 }
 .cup-links {

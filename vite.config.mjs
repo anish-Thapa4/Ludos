@@ -14,7 +14,7 @@ function install(server) {
     const c = req.url.slice(1);
     if (!codes.includes(c)) return res.writeHead(404).end();
     try {
-      res.end(JSON.stringify(await refresh(c)));
+      res.end(JSON.stringify(await refresh(c, false, false)));
     } catch {
       res.writeHead(503).end();
     }

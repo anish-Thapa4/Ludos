@@ -4,7 +4,14 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { scrollBehavior } from "../utils/motion.js";
 import { Reminder, useMatchOptions } from "./Reminder.jsx";
-import { kickoff } from "../utils/matchday.mjs";
+import {
+  matchLabel,
+  kickoff,
+  pending,
+  score,
+  scored,
+  updating,
+} from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
@@ -128,12 +135,17 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
                   ))}
                   <b className="score">
                     <Badge>
-                      {future
-                        ? kickoff(match, hour12)
-                        : match.teams.map((t) => t.score).join(" – ")}
+                      {scored(match) ? score(match) : kickoff(match, hour12)}
                     </Badge>
                   </b>
                 </div>
+                {(scored(match) || updating(match)) && (
+                  <small data-state={match.state}>
+                    {scored(match)
+                      ? matchLabel(match, hour12)
+                      : "Score updating…"}
+                  </small>
+                )}
                 {match.note && <small>{match.note}</small>}
                 {future && (
                   <Reminder
@@ -170,9 +182,7 @@ export function MatchList({
     : future
       ? "Fixtures"
       : "Results";
-  const list = games.filter((g) =>
-    future ? !g.done && Date.parse(g.date) > Date.now() : g.done,
-  );
+  const list = games.filter((g) => (future ? pending(g) : g.done));
   const options =
     clubs ||
     Object.values(

@@ -7,7 +7,7 @@ import { revealOnEntry } from "../utils/motion.js";
 import { CalendarDays, ChevronDown, ChevronRight, Pin, X } from "lucide-react";
 import { clubPath } from "../data/routes.mjs";
 import { coverage, europeOnly } from "../utils/clubs.js";
-import { kickoff } from "../utils/matchday.mjs";
+import { matchLabel, score } from "../utils/matchday.mjs";
 import { competitionNames, formatPosition, date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
@@ -72,7 +72,9 @@ export function TrackedClub({
           {opponent ? (
             <>
               <small>
-                {next.competition} · {date(next.date)} · {kickoff(next, hour12)}
+                {next.competition} · {date(next.date)} ·{" "}
+                {(next.state === "live" ? score(next) + " · " : "") +
+                  matchLabel(next, hour12)}
               </small>
               {next.teams[0].id === team.id ? "Home vs " : "Away at "}
               {opponent.name}

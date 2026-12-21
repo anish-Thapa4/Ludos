@@ -1,3 +1,4 @@
+import { pending } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import {
   Dropdown,
@@ -100,9 +101,7 @@ export function Leagues({
     [filtered],
   );
   const title = competitionNames[league];
-  const noFixtures =
-    archived ||
-    !games.some((game) => !game.done && Date.parse(game.date) > Date.now());
+  const noFixtures = archived || !games.some((game) => pending(game));
   const matches = archived || (wide && noFixtures) ? [1] : [1, 2];
   const tableProps = { hour12, showStats, visibleRows, trackedIds, track };
   return (

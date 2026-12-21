@@ -1,3 +1,5 @@
+import { matchLabel, score } from "../utils/matchday.mjs";
+import { useMatchOptions } from "./Reminder.jsx";
 import { createContext, useContext, useMemo } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
 import { competitionNames, cups } from "../data/competitions.mjs";
@@ -13,7 +15,7 @@ const CupContext = createContext({});
 function cupIndex(data) {
   const byTeam = {};
   for (const id of cups) {
-    if (data[id].year !== current) continue;
+    if (data[id]?.year !== current) continue;
     for (const [round, games] of Object.entries(rounds(data[id]))) {
       for (const game of games) {
         for (const team of game.teams) {
@@ -21,6 +23,7 @@ function cupIndex(data) {
           const previous = ties[id]?.game;
           if (
             !previous ||
+            game.state === "live" ||
             (previous.done
               ? !game.done || game.date > previous.date
               : !game.done && game.date < previous.date)
@@ -40,6 +43,7 @@ export function CupProvider({ data, children }) {
 
 export function ClubCups({ team, compact = false }) {
   const index = useContext(CupContext);
+  const { hour12 } = useMatchOptions();
   const ties = Object.values(index[team.id] ?? {}).sort(
     (a, b) =>
       Number(a.game.done) - Number(b.game.done) ||
@@ -61,12 +65,16 @@ export function ClubCups({ team, compact = false }) {
         const [club, opponent] =
           team.id === home.id ? [home, away] : [away, home];
         const result = game.done
-          ? (round === "Final" && club.win ? "Won" : "FT") +
+          ? (round === "Final" && club.win ? "Won" : matchLabel(game)) +
             " " +
             club.score +
             "–" +
             opponent.score
-          : game.status || date(game.date, { month: "short", day: "numeric" });
+          : (game.state === "live"
+              ? score(game, [club, opponent])
+              : date(game.date, { month: "short", day: "numeric" })) +
+            " · " +
+            matchLabel(game, hour12);
         const detail = round + " · " + result + " vs " + opponent.name;
         return (
           <a key={id} href={competitionPath(id, current, true)} title={detail}>
@@ -74,6 +82,7 @@ export function ClubCups({ team, compact = false }) {
               <>
                 <Trophy size={13} />
                 {competitionNames[id]}
+                {game.state === "live" && " · " + result}
               </>
             ) : (
               <>
@@ -84,7 +93,7 @@ export function ClubCups({ team, compact = false }) {
                   </small>
                   {game.done && game.note && <small>{game.note}</small>}
                 </span>
-                <strong>{result}</strong>
+                <strong data-state={game.state}>{result}</strong>
                 <ChevronRight size={15} />
               </>
             )}

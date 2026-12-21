@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { update, prepareCompetition } from "../data/feeds.js";
+import { codes } from "../data/competitions.mjs";
+import { current } from "../data/season.js";
+import { save } from "./storage.js";
+import { activeFeeds, minute } from "./matchday.mjs";
+
+export function useRefresh(data, setData, enabled, trackedIds) {
+  const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [now, tick] = useState(Date.now);
+  const attempts = useRef(new Map());
+  const busy = useRef(false);
+  const banner = useRef();
+  const run = useCallback(
+    async (jobs, automatic = false) => {
+      if (busy.current || !jobs.length) return;
+      busy.current = true;
+      clearTimeout(banner.current);
+      setRefreshing(true);
+      let failed = false;
+      await Promise.all(
+        Array.from({ length: 3 }, async () => {
+          while (jobs.length && !(automatic && document.hidden)) {
+            const i = jobs.shift();
+            const last = attempts.current.get(i);
+            try {
+              const res = await update(i);
+              if (res.year !== current || !res.games?.length)
+                throw Error("Invalid season");
+              const feed = prepareCompetition(res, codes[i]);
+              save("snapshot" + i, res);
+              setData((old) =>
+                old.map((competition, j) => (j === i ? feed : competition)),
+              );
+              attempts.current.set(i, {
+                after: Date.now() + minute,
+                delay: minute,
+              });
+            } catch {
+              failed = true;
+              const delay = Math.min((last?.delay ?? minute) * 2, 8 * minute);
+              attempts.current.set(i, { after: Date.now() + delay, delay });
+            }
+          }
+        }),
+      );
+      busy.current = false;
+      setRefreshing(false);
+      setNotice(
+        failed
+          ? "Refresh failed. Showing saved scores."
+          : automatic
+            ? ""
+            : "Updated",
+      );
+      banner.current = setTimeout(() => setNotice(""), 6000);
+    },
+    [setData],
+  );
+  useEffect(() => () => clearTimeout(banner.current), []);
+  useEffect(() => {
+    let timer;
+    function check() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const at = Date.now();
+      tick(at);
+      let delay = minute;
+      if (enabled) {
+        const jobs = [];
+        for (const i of activeFeeds(data, trackedIds, at)) {
+          const wait =
+            Math.max(
+              data[i].updated + minute,
+              attempts.current.get(i)?.after ?? 0,
+            ) - at;
+          if (wait <= 0) jobs.push(i);
+          else delay = Math.min(delay, wait);
+        }
+        run(jobs, true);
+      }
+      timer = setTimeout(check, delay);
+    }
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [run, enabled, data, trackedIds]);
+  const active = activeFeeds(data, trackedIds, now);
+  return {
+    refresh: () => run(codes.map((_, i) => i)),
+    refreshing,
+    notice,
+    active,
+    now,
+  };
+}

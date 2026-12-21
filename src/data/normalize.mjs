@@ -1,5 +1,50 @@
 import { codes, leagues, domestic, seasonLabel } from "./competitions.mjs";
 export { codes };
+// ESPN exposes both specific statuses and the broader pre/in/post state.
+export function matchState({ type = {}, displayClock, clock, period } = {}) {
+  const { name = "", state, completed, shortDetail, detail } = type;
+  if (/CANCEL/.test(name)) return { state: "cancelled" };
+  if (/POSTPONED/.test(name))
+    return { state: "postponed", status: "Postponed" };
+  if (/SUSPENDED|ABANDONED|INTERRUPTED/.test(name))
+    return { state: "suspended", status: "Suspended" };
+  const info = [name, shortDetail, detail].join(" ");
+  if (completed || state === "post" || /FINAL|FULL_TIME/.test(name)) {
+    return {
+      state: "final",
+      detail: /PENAL|SHOOTOUT|\bpens?\b/i.test(info)
+        ? "pens"
+        : /EXTRA_TIME|extra time|AET/i.test(info)
+          ? "AET"
+          : undefined,
+    };
+  }
+  if (
+    state === "in" ||
+    /IN_PROGRESS|HALFTIME|HALF_TIME|FIRST_HALF|SECOND_HALF/.test(name)
+  ) {
+    const minute = shortDetail?.match(/\d+(?:\+\d+)?['′]/)?.[0];
+    return {
+      state: "live",
+      detail: /half[ _-]?time|\bHT\b/i.test(info)
+        ? "HT"
+        : minute ||
+          displayClock ||
+          (clock
+            ? Math.ceil(clock / 60) + "'"
+            : shortDetail || detail || (period ? "Period " + period : "")),
+    };
+  }
+  return { state: "scheduled" };
+}
+
+export function withState(game) {
+  const state =
+    game.state ??
+    (game.done ? "final" : game.status?.toLowerCase() || "scheduled");
+  return { ...game, state, done: state === "final" };
+}
+
 export function normalize(c, y, a, b, s, archive = false) {
   const league = leagues.includes(codes.indexOf(c));
   const domesticLeague = domestic.includes(codes.indexOf(c));
@@ -7,34 +52,32 @@ export function normalize(c, y, a, b, s, archive = false) {
     .filter(
       (e) =>
         e.season.year === y &&
-        !/CANCELLED|CANCELED/.test(e.status.type.name) &&
+        matchState(e.status).state !== "cancelled" &&
         // Paris FC and Lyon were both disqualified after the abandoned tie.
         !(c === "fra.coupe_de_france" && e.date === "2021-12-17T20:00Z") &&
         (!c.startsWith("uefa.") || !/qualifying|^playoff/.test(e.season.slug)),
     )
     .map((e) => {
       const m = e.competitions[0];
+      // Some historical winners still have a scheduled status. Ligue 1
+      // confirmed the interrupted Nantes–Toulouse draw on 27 May 2026.
+      const historicalFinal =
+        archive &&
+        (m.competitors.some((t) => t.winner) ||
+          (c === "fra.1" &&
+            e.date === "2026-05-17T19:00Z" &&
+            e.status.type.name === "STATUS_ABANDONED"));
+      const mapped = matchState(e.status);
+      const result =
+        historicalFinal && mapped.state !== "final"
+          ? { state: "final" }
+          : mapped;
       return {
         date: e.date,
-        status: /POSTPONED/.test(e.status.type.name)
-          ? "Postponed"
-          : /SUSPENDED/.test(e.status.type.name)
-            ? "Suspended"
-            : undefined,
-        timeTBD:
-          m.timeValid === false ||
-          /postponed|cancelled|suspended/i.test(e.status.type.name) ||
-          undefined,
+        ...result,
+        timeTBD: m.timeValid === false || !!result.status || undefined,
         round: e.season.slug,
-        // Some completed historical games still have ESPN's "scheduled" status.
-        // Ligue 1 confirmed the interrupted Nantes–Toulouse 0–0 on 27 May 2026.
-        done:
-          e.status.type.completed ||
-          (archive &&
-            (m.competitors.some((t) => t.winner) ||
-              (c === "fra.1" &&
-                e.date === "2026-05-17T19:00Z" &&
-                e.status.type.name === "STATUS_ABANDONED"))),
+        done: result.state === "final",
         note: m.notes?.[0]?.headline,
         teams: m.competitors.map((t, i) => ({
           id: t.team.id,

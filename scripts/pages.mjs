@@ -137,11 +137,23 @@ function matches(games) {
     .map(
       (g) =>
         "<p>" +
-        escape(g.date.slice(0, 10)) +
+        escape(
+          g.date.slice(0, 10) +
+            " · " +
+            (g.done
+              ? "FT"
+              : g.state === "live"
+                ? "LIVE " + (g.detail || "")
+                : g.status ||
+                  (g.timeTBD ? "TBD" : g.date.slice(11, 16) + " UTC")),
+        ) +
         " · " +
         escape(
           g.teams
-            .map((t) => t.name + (g.done ? " " + t.score : ""))
+            .map(
+              (t) =>
+                t.name + (g.done || g.state === "live" ? " " + t.score : ""),
+            )
             .join(" – "),
         ) +
         "</p>",
