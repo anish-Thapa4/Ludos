@@ -1,7 +1,5 @@
 .ludos-footer {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 6;
+  margin-top: 36px;
   background: var(--card);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -9,13 +7,13 @@
 /* Keep Forma's footer layout and links out of Ludos's sticky nav and
    article-link rules, which are in the unlayered app stylesheet. */
 .ludos-footer .forma-footer,
-main .ludos-footer footer.forma-footer nav,
+.ludos-footer footer.forma-footer nav,
 .ludos-footer .forma-footer a {
   all: revert-layer;
 }
 
 .ludos-footer footer.forma-footer {
-  padding-inline: max(16px, calc((100% - 1114px) / 2));
+  padding-inline: max(16px, calc((100% - 1280px) / 2));
 }
 
 @media (max-width: 799px) {

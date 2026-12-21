@@ -1,0 +1,99 @@
+import { competitionPath } from "../data/routes.mjs";
+import { Action } from "@anish-thapa4/forma";
+import { Dropdown } from "./Dropdown.jsx";
+import { useState } from "react";
+import { Share2, Check, ChevronDown, Archive } from "lucide-react";
+import { current, yearsFor } from "../data/season.js";
+import {
+  competitionNames,
+  leagues,
+  cups,
+  seasonLabel,
+} from "../data/competitions.mjs";
+
+export function SeasonPicker({ id, year, change }) {
+  return (
+    <Dropdown
+      label="Season"
+      className="season-picker"
+      value={year}
+      onChange={change}
+      options={yearsFor(id).map((y) => ({
+        id: y,
+        name: seasonLabel(y),
+        sub: y === current ? "Current season" : "Archive",
+      }))}
+    />
+  );
+}
+
+export function Share({ path }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = new URL("./" + path, document.baseURI).href;
+    try {
+      if (navigator.share)
+        return await navigator.share({ title: document.title, url });
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      if (error.name !== "AbortError") window.prompt("Copy this link", url);
+    }
+  }
+  return (
+    <Action className="share-link" onClick={share} aria-live="polite">
+      {copied ? <Check size={14} /> : <Share2 size={14} />}{" "}
+      {copied ? "Copied" : "Share"}
+    </Action>
+  );
+}
+
+export function SeasonLinks({ id, year, knockout }) {
+  return (
+    <details className="archive-links">
+      <summary>
+        <Archive size={16} />
+        Season archive
+        <ChevronDown size={16} />
+      </summary>
+      <section>
+        <h3>{competitionNames[id]}</h3>
+        <div>
+          {yearsFor(id).map((y) => (
+            <a
+              key={y}
+              aria-current={year === y ? "page" : undefined}
+              href={"./" + competitionPath(id, y, knockout)}
+            >
+              {seasonLabel(y)}
+            </a>
+          ))}
+        </div>
+        {[
+          [leagues, "Leagues"],
+          [cups, "Cups"],
+        ].map(([ids, name]) => (
+          <div key={name}>
+            <b>{name}</b>
+            {ids.map((i) => (
+              <a
+                key={i}
+                href={
+                  "./" +
+                  competitionPath(
+                    i,
+                    yearsFor(i).includes(year) ? year : current,
+                    name === "Cups",
+                  )
+                }
+              >
+                {competitionNames[i]}
+              </a>
+            ))}
+          </div>
+        ))}
+      </section>
+    </details>
+  );
+}

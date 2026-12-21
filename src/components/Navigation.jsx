@@ -2,6 +2,7 @@ import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
 import {
   Info,
+  ArrowUpRight,
   ListOrdered,
   Trophy,
   BookOpen,
@@ -11,6 +12,7 @@ import {
   ChevronDown,
   Star,
 } from "lucide-react";
+import { pages as routes } from "../data/routes.mjs";
 import { scrollToTop } from "../utils/football.js";
 
 const shortNames = [
@@ -29,9 +31,14 @@ const shortNames = [
   "Supercopa ES",
   "Coppa Italia",
   "Supercoppa IT",
+  "Ligue 1",
+  "UEL",
+  "UECL",
+  "Coupe de France",
+  "Trophée FR",
 ];
-const pages = ["Leagues", "Cups", "Learn", "Stats", "My Clubs", "About"];
-const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info];
+const pages = routes.map(([label]) => label);
+const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, Info];
 
 // The brand and utility buttons sit outside the sticky page switcher.
 export function Navigation({
@@ -54,14 +61,19 @@ export function Navigation({
   return (
     <>
       <header className="masthead">
-        <FormaAction
-          className="flex items-center gap-2 font-display text-[25px] font-bold tracking-tight"
-          aria-label="About Ludos"
-          onClick={() => visit(5)}
-        >
-          <img src="./football.svg" width="38" height="38" alt="" />
-          Ludos
-        </FormaAction>
+        <div className="brand-copy">
+          <a
+            className="brand-home font-display"
+            href="./"
+            aria-label="Ludos home"
+          >
+            <img src="./football.svg" width="38" height="38" alt="" />
+            Ludos
+          </a>
+          <a className="brand-about" href="./about/" aria-label="About Ludos">
+            About <ArrowUpRight size={12} />
+          </a>
+        </div>
         <div className="tools" role="group" aria-label="Tools">
           <FormaAction
             className={page === 2 ? "on" : ""}

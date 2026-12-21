@@ -1,27 +1,16 @@
-export const codes = [
-  "eng.1",
-  "ger.1",
-  "esp.1",
-  "ita.1",
-  "uefa.champions",
-  "eng.fa",
-  "eng.league_cup",
-  "friendly.emirates_cup",
-  "eng.charity",
-  "ger.dfb_pokal",
-  "ger.super_cup",
-  "esp.copa_del_rey",
-  "esp.super_cup",
-  "ita.coppa_italia",
-  "ita.super_cup",
-];
-export function normalize(c, y, a, b, s) {
-  const league = codes.indexOf(c) < 5;
+import { codes, leagues, domestic, seasonLabel } from "./competitions.mjs";
+export { codes };
+export function normalize(c, y, a, b, s, archive = false) {
+  const league = leagues.includes(codes.indexOf(c));
+  const domesticLeague = domestic.includes(codes.indexOf(c));
   const games = [...a.events, ...b.events]
     .filter(
       (e) =>
         e.season.year === y &&
-        (c !== "uefa.champions" || !/qualifying|^playoff/.test(e.season.slug)),
+        (!archive || !/CANCELED/.test(e.status.type.name)) &&
+        // Paris FC and Lyon were both disqualified after the abandoned tie.
+        !(c === "fra.coupe_de_france" && e.date === "2021-12-17T20:00Z") &&
+        (!c.startsWith("uefa.") || !/qualifying|^playoff/.test(e.season.slug)),
     )
     .map((e) => {
       const m = e.competitions[0];
@@ -32,58 +21,96 @@ export function normalize(c, y, a, b, s) {
           /postponed|cancelled|suspended/i.test(e.status.type.name) ||
           undefined,
         round: e.season.slug,
-        done: e.status.type.completed,
+        // Some completed historical games still have ESPN's "scheduled" status.
+        // Ligue 1 confirmed the interrupted Nantes–Toulouse 0–0 on 27 May 2026.
+        done:
+          e.status.type.completed ||
+          (archive &&
+            (m.competitors.some((t) => t.winner) ||
+              (c === "fra.1" &&
+                e.date === "2026-05-17T19:00Z" &&
+                e.status.type.name === "STATUS_ABANDONED"))),
         note: m.notes?.[0]?.headline,
-        teams: m.competitors.map((t) => ({
+        teams: m.competitors.map((t, i) => ({
           id: t.team.id,
           name: t.team.displayName,
           logo: t.team.logo,
           score: t.score,
-          win: t.winner,
+          win:
+            archive && domesticLeague
+              ? Number(t.score) > Number(m.competitors[1 - i].score)
+              : t.winner,
           pens: t.shootoutScore,
         })),
       };
     })
     .sort((a, b) => a.date.localeCompare(b.date));
-  const group = s?.children[0];
-  const table = group?.standings.entries.map(({ team, stats, note }) => {
-    const values = Object.fromEntries(
-      stats.map((x) => [x.name, x.displayValue]),
-    );
-    const matches = games.filter((m) => m.teams.some((t) => t.id === team.id));
-    return {
-      id: team.id,
-      name: team.displayName,
-      logo: team.logos[0].href,
-      zone: note?.description,
-      stats: [
-        "rank",
-        "gamesPlayed",
-        "wins",
-        "ties",
-        "losses",
-        "pointsFor",
-        "pointsAgainst",
-        "pointDifferential",
-        "points",
-      ].map((k) => values[k]),
-      form: matches
-        .filter((m) => m.done)
-        .slice(-5)
-        .map((m) => {
-          let w = m.teams.find((t) => t.win);
-          return !w ? "D" : w.id === team.id ? "W" : "L";
-        }),
-      next: matches.find((m) => !m.done),
-    };
+  const groups = s?.children;
+  const table = groups?.flatMap((group) => {
+    if (group.standings.season != null && Number(group.standings.season) !== y)
+      throw Error("Wrong season");
+
+    return group.standings.entries
+      .map(({ team, stats, note }) => {
+        const values = Object.fromEntries(
+          stats.map((x) => [x.name, x.displayValue]),
+        );
+        // The ESPN final table omitted the confirmed draw, moving Toulouse below Lorient.
+        // https://www.fcnantes.com/articles/20252026/classement.php
+        if (archive && c === "fra.1" && y === 2025) {
+          if (["165", "179"].includes(team.id) && values.gamesPlayed === "33") {
+            values.gamesPlayed = "34";
+            values.ties = String(Number(values.ties) + 1);
+            values.points = String(Number(values.points) + 1);
+          }
+          if (team.id === "179") values.rank = "9";
+          if (team.id === "273") values.rank = "10";
+        }
+        const matches = games.filter((m) =>
+          m.teams.some((t) => t.id === team.id),
+        );
+        return {
+          id: team.id,
+          group: groups.length > 1 ? group.name : undefined,
+          name: team.displayName,
+          logo: team.logos[0].href,
+          zone: note?.description,
+          stats: [
+            "rank",
+            "gamesPlayed",
+            "wins",
+            "ties",
+            "losses",
+            "pointsFor",
+            "pointsAgainst",
+            "pointDifferential",
+            "points",
+          ].map((k) => values[k]),
+          form: matches
+            .filter(
+              (m) =>
+                m.done &&
+                (!c.startsWith("uefa.") ||
+                  ["league-phase", "group-stage"].includes(m.round)) &&
+                m.round !== "relegation-playoff",
+            )
+            .slice(-5)
+            .map((m) => {
+              let w = m.teams.find((t) => t.win);
+              return !w ? "D" : w.id === team.id ? "W" : "L";
+            }),
+          next: matches.find((m) => !m.done),
+        };
+      })
+      .sort((a, b) => Number(a.stats[0]) - Number(b.stats[0]));
   });
+  if (archive && games.some((game) => !game.done))
+    throw Error("Unfinished archive");
   if (!games.length || (league && !table?.length)) throw Error("Empty feed");
   const d = {
     updated: Date.now(),
-    season:
-      c === "uefa.champions"
-        ? a.leagues[0].season.displayName
-        : group?.name || a.leagues[0].season?.displayName,
+    year: y,
+    season: seasonLabel(y),
     table,
     games,
   };

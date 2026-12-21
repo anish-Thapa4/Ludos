@@ -16,6 +16,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(4000);
   await p.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
+  await p.locator(".ludos-home .demo-more").click();
   await p.waitForSelector(".row", { timeout: 8000 });
   async function shot(name) {
     await p.waitForTimeout(450);
@@ -50,10 +51,12 @@ try {
   await shot("home");
   const footer=p.locator("footer.forma-footer");
   assert.equal(await footer.locator("nav a").count(),3);
+  assert(await footer.evaluate(el=>el.getBoundingClientRect().top>innerHeight && getComputedStyle(el.parentElement).position==="static"));
   await footer.getByRole("link",{name:"Preferences"}).click();
   await p.getByRole("dialog",{name:"Settings"}).waitFor();
   await p.keyboard.press("Escape");
   await p.locator("dialog").waitFor({state:"detached"});
+  await p.evaluate(()=>scrollTo(0,0));
   async function checkTip(button,label){
     await button.hover();
     await p.getByRole("tooltip",{name:label,exact:true}).waitFor();
@@ -78,7 +81,7 @@ try {
   await p.setViewportSize({ width: 800, height: 844 });
   await segments.locator(".segments").waitFor();
   assert(!await mobileLeague.isVisible());
-  assert.equal(await segments.locator("button").count(), 5);
+  assert.equal(await segments.locator("button").count(), 6);
   assert(await segments.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await checkTip(segments.getByText("La Liga",{exact:true}),"La Liga");
   await segments.getByText("La Liga", { exact: true }).click();
@@ -171,7 +174,7 @@ try {
   await p.route(base + "**", (route) => {
     const file =
       new URL(route.request().url()).pathname.slice(7) || "index.html";
-    return route.fulfill({ path: path.resolve("dist", file) });
+    return route.fulfill({ path: path.resolve("dist", file.endsWith("/")?file+"index.html":file) });
   });
   await p.goto(base, { waitUntil: "domcontentloaded" });
   async function click(label) {
@@ -212,7 +215,7 @@ try {
   await click("Leagues");
   assert.equal(await p.locator(".select .picker-trigger").first().innerText(), league);
   await p.locator('button[aria-pressed="true"]').filter({ hasText: "Fixtures" }).waitFor();
-  await click("About Ludos");
+  await p.getByRole("link",{name:"About Ludos"}).click();
   await p.locator(".about h1").waitFor();
   await shot("about");
   await click("My Clubs");
@@ -230,19 +233,20 @@ try {
   await p.getByRole("button",{name:/^Headings,/}).click();
   await p.getByRole("option",{name:"Source Serif 4"}).click();
   await p.getByRole("button",{name:/^Body,/}).click();
-  await p.getByRole("option",{name:"DM Sans"}).click();
+  await p.getByRole("option",{name:"Bricolage Grotesque"}).click();
   await shot("fonts");
   await click("Design");
+  assert.equal(await p.getByRole("group",{name:"Accent",exact:true}).getByRole("button").count(),4);
   for (const [accent, ink] of Object.entries({
-    purple: "#09090b", green: "#09090b", orange: "#09090b",
-    mono: "var(--surface)", red: "#ffffff", blue: "#ffffff",
+    purple: "#09090b", green: "#09090b",
+    mono: "var(--surface)", blue: "#ffffff",
   })) {
     await p.getByRole("button", { name: accent, exact: true }).click();
     assert.equal(await p.locator("html").evaluate(el => el.style.getPropertyValue("--accent-ink")), ink);
   }
   assert.equal(await p.locator("html").evaluate(el => el.style.getPropertyValue("--accent")), "#2563eb");
   assert.equal(await p.locator("html").evaluate(el => el.style.getPropertyValue("--accent-ink")), "#ffffff");
-  for (const design of ["Terrace", "Gazette"]) {
+  for (const design of ["Terrace", "Classic"]) {
     await click(design);
     for (const mode of ["Dark", "Light"]) {
       await click(mode);
@@ -261,7 +265,7 @@ try {
   assert.equal(await p.locator(".favorite").count(), 2);
   assert.match(
     await p.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),
-    /DM Sans/,
+    /Bricolage Grotesque/,
   );
   assert.match(
     await p
@@ -290,6 +294,7 @@ try {
       ),
   );
   await p.evaluate(() => scrollTo(0, 0));
+  await p.locator("nav.forma-nav").waitFor();
   await click("My Clubs");
   await click("Remove Bayern Munich");
   await click("Remove Arsenal");
@@ -372,7 +377,7 @@ try {
   assert(await p.locator(".forma-menu").evaluate(el=>el.offsetHeight<=320 && el.scrollHeight>el.clientHeight));
   await p.getByRole("option",{name:"Bayern Munich"}).click();
   const resultHeight=await p.locator(".match-panel").evaluate(el=>el.offsetHeight);
-  await p.locator(".match").getByText("Bayern Munich").waitFor();
+  await p.locator(".match").getByText("Bayern Munich").first().waitFor();
   await shot("results");
   await click("Fixtures");
   await p.locator(".match").first().waitFor();
@@ -387,7 +392,7 @@ try {
   await click("Settings");
   await p.getByRole("switch").first().click();
   await click("Design");
-  await click("Brutalism");
+  await click("Terrace");
   await click("Dark");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.keyboard.press("Escape");
@@ -484,7 +489,14 @@ async function checkSchedule(container) {
   }
   const a = await next.boundingBox();
   const b = await recent.boundingBox();
-  assert(a.y + a.height <= b.y + 1);
+  if (!b) {
+    await container.getByRole("button",{name:"Recent results",exact:true}).click();
+    assert(await recent.isVisible());
+    assert(!await next.isVisible());
+    await container.getByRole("button",{name:"Next fixtures",exact:true}).click();
+  } else {
+    assert(a.y + a.height <= b.y + 1 || a.x + a.width <= b.x + 1);
+  }
 }
 
 async function checkAccordion(page) {

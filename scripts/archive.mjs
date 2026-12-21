@@ -1,0 +1,44 @@
+import fs from "node:fs";
+import { get } from "./refresh.mjs";
+import { normalize } from "../src/data/normalize.mjs";
+import { codes, leagues, seasonYears } from "../src/data/competitions.mjs";
+import { pack } from "../src/data/pack.mjs";
+
+const date = new Date();
+const current = date.getFullYear() - Number(date.getMonth() < 6);
+const cache = process.env.ESPN_CACHE;
+for (const [id, code] of codes.entries()) {
+  const years = new Map();
+  function load(y, standings = false) {
+    const key = code + "-" + y + (standings ? "-s" : "");
+    if (!years.has(key))
+      years.set(
+        key,
+        cache
+          ? JSON.parse(fs.readFileSync(cache + "/" + key))
+          : get(code, standings ? 0 : y, y),
+      );
+    return years.get(key);
+  }
+  for (const year of seasonYears(current)) {
+    const archive = year !== current;
+    const dir = archive ? "public/archive/" + year : "snapshots";
+    const path = dir + "/" + code + ".json";
+    if (!archive && !process.argv.includes("--current")) continue;
+    if (
+      archive &&
+      ((fs.existsSync(path) && !process.argv.includes("--rebuild")) ||
+        (year === 2021 && code === "friendly.emirates_cup"))
+    )
+      continue;
+    const inputs = await Promise.all([
+      load(year),
+      load(year + 1),
+      leagues.includes(id) ? load(year, true) : null,
+    ]);
+    const feed = normalize(code, year, ...inputs, archive);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path, JSON.stringify(archive ? pack(feed) : feed));
+    console.log(path, feed.games.length);
+  }
+}

@@ -1,39 +1,36 @@
+import { cups, european } from "../data/competitions.mjs";
 import { competitionNames } from "../utils/football.js";
 import { Dropdown } from "../components/Dropdown.jsx";
-import { cupProgress } from "../utils/rounds.js";
+
 import { Bracket } from "../components/Bracket.jsx";
 
-// Shows the selected cup and its bracket, including Champions League play-offs.
-export function Cups({ cup, data, select }) {
-  const competition = data[cup];
+// Shows the selected cup and its bracket, including European play-offs.
+export function Cups({ cup, competition, picker, select }) {
   return (
     <>
-      <Dropdown
-        className="select card"
-        label="Choose a cup"
-        value={cup}
-        onChange={select}
-        sub={competition.season}
-        options={data.flatMap((feed, id) =>
-          id < 4 || !feed
-            ? []
-            : [
-                {
-                  id,
-                  name:
-                    id === 4
-                      ? "Champions League knockout"
-                      : competitionNames[id],
-                  sub: cupProgress(feed),
-                },
-              ],
-        )}
-      />
+      <h1 className="sr-only">
+        {competitionNames[cup]} {competition.season} knockout bracket
+      </h1>
+      <div className="cup-controls">
+        <Dropdown
+          className="select card"
+          label="Choose a cup"
+          value={cup}
+          onChange={select}
+          options={cups.map((id) => ({
+            id,
+            name: european.includes(id)
+              ? competitionNames[id] + " knockout"
+              : competitionNames[id],
+          }))}
+        />
+        {picker}
+      </div>
       <Bracket
-        key={cup}
+        key={cup + "-" + competition.year}
         cup={cup}
         competition={competition}
-        isChampionsLeague={cup === 4}
+        isEuropean={european.includes(cup)}
       />
     </>
   );

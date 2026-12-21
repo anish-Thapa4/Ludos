@@ -1,10 +1,18 @@
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { accents, designs, fonts } from "./utils/appearance.js";
+import { pages, clubPath } from "./data/routes.mjs";
+import {
+  Badge,
+  Loading,
+  Notice,
+  Action as FormaAction,
+} from "@anish-thapa4/forma";
 import { LudosFooter } from "./components/LudosFooter.jsx";
 import { apply } from "@anish-thapa4/forma";
 import { read, save } from "./utils/storage.js";
 import { useRemembered } from "./utils/useRemembered.js";
 import { useLayoutEffect } from "react";
 import { scrollBehavior } from "./utils/motion.js";
+import { Home } from "./pages/Home.jsx";
 import { About } from "./pages/About.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import {
@@ -14,6 +22,7 @@ import {
 } from "./utils/football.js";
 
 import { initial, update, prepareCompetition } from "./data/feeds.js";
+import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SearchBox } from "./components/SearchBox.jsx";
@@ -37,25 +46,57 @@ const defaults = {
   hour12: false,
   dense: false,
   still: false,
-  startPage: "last",
+  startLeague: "last",
+  minutes: 15,
+  matchdays: 3,
+  fixturesFirst: false,
+  autoRefresh: true,
+  showForm: true,
+  showZones: true,
+  collapse: true,
+  startPage: 6,
   visibleRows: 10,
   headingFont: "Bricolage Grotesque",
   bodyFont: "Instrument Sans",
 };
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+import { current, useArchive, yearsFor } from "./data/season.js";
+import { codes, leagues } from "./data/competitions.mjs";
+import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
+const DAY_MS = 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
   const [preferences, setPreferences] = useState(() => {
     const { pageSize, home, ...saved } = read("preferences") || {};
     return {
       ...defaults,
-      startPage: home === 4 ? 4 : defaults.startPage,
       visibleRows: pageSize ?? defaults.visibleRows,
       ...saved,
+      startPage:
+        saved.startPage === "last"
+          ? 6
+          : (saved.startPage ?? (home === 4 ? 4 : 6)),
+      accent: Object.hasOwn(accents, saved.accent)
+        ? saved.accent
+        : defaults.accent,
+      design: designs.some(([name]) => name === saved.design)
+        ? saved.design
+        : defaults.design,
+      headingFont: fonts.headingFont.includes(saved.headingFont)
+        ? saved.headingFont
+        : defaults.headingFont,
+      bodyFont: fonts.bodyFont.includes(saved.bodyFont)
+        ? saved.bodyFont
+        : defaults.bodyFont,
     };
   });
   function changePreference(key, value) {
-    setPreferences((previous) => ({ ...previous, [key]: value }));
+    setPreferences((previous) => ({
+      ...previous,
+      [key]: value,
+      ...(key === "bodyFont" && value === "Gamja Flower"
+        ? { headingFont: "Gaegu" }
+        : {}),
+    }));
   }
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
@@ -67,25 +108,13 @@ export function App() {
       initial.map((competition, i) => {
         const cache = read("snapshot" + i);
         return prepareCompetition(
-          cache?.updated > competition?.updated ? cache : competition,
+          cache?.year === competition.year &&
+            cache.updated > competition.updated
+            ? cache
+            : competition,
+          codes[i],
         );
       }),
-    ),
-    [page, navigate] = useRemembered(
-      "page",
-      preferences.startPage === 4 ? 4 : 0,
-      (value) =>
-        preferences.startPage === "last" && [0, 1, 2, 3, 4, 5].includes(value),
-    ),
-    [league, setLeague] = useRemembered(
-      "league",
-      1,
-      (i) => Number.isInteger(i) && i >= 0 && i <= 4 && data[i],
-    ),
-    [cup, setCup] = useRemembered(
-      "cup",
-      9,
-      (i) => Number.isInteger(i) && i >= 4 && data[i],
     ),
     [tabs, setTabs] = useRemembered(
       "leagueTabs",
@@ -105,28 +134,51 @@ export function App() {
     [refreshing, setRefreshing] = useState(false),
     [notice, setNotice] = useState("");
   const modal = activeModal;
+  const {
+    page,
+    league,
+    cup,
+    year,
+    path,
+    club: statsClub,
+    navigate,
+  } = useRouter(preferences, () => {
+    setModal("");
+    setQuery("");
+    setCompact(false);
+  });
   const changes = useClubChanges(data, trackedIds, page === 4);
   const clubs = Object.groupBy(
-    data
-      .slice(0, 5)
-      .flatMap((competition, leagueIndex) =>
-        competition.table.map((team) => ({ ...team, leagueIndex })),
-      ),
+    leagues.flatMap((leagueIndex) =>
+      data[leagueIndex].table.map((team) => ({ ...team, leagueIndex })),
+    ),
     (team) => team.id,
   );
-  const [statsClub, setStatsClub] = useRemembered(
-    "statsClub",
-    null,
-    (value) => Object.hasOwn(clubs, value) && clubs[value][0].id === value,
-  );
+
+  const statsId =
+    statsClub ??
+    (trackedIds.find((id) => clubs[id]) || data[league].table[0].id);
+  const setSeason = (year) => navigate(page, { year });
   function showStats(id) {
-    setStatsClub(id);
     setCompact(false);
-    navigate(3);
+    navigate(3, { club: id });
     scrollToTop();
   }
   const competitionIndex = page === 1 ? cup : league,
-    competition = data[competitionIndex],
+    archive = useArchive(competitionIndex, year),
+    historical = year !== current,
+    competition = historical ? archive.feed : data[competitionIndex],
+    picker = (
+      <SeasonPicker
+        id={competitionIndex}
+        year={year}
+        change={(next) => {
+          setQuery("");
+          setSeason(next);
+        }}
+      />
+    ),
+    updated = data[competitionIndex].updated,
     close = () => {
       setModal("");
     };
@@ -157,8 +209,7 @@ export function App() {
     save("trackedClubs", next);
   }
   function showClubInLeague(leagueIndex, clubId) {
-    navigate(0);
-    setLeague(leagueIndex);
+    navigate(0, { id: leagueIndex, year: current });
     setQuery("");
     close();
     setTabs((previous) => ({ ...previous, [leagueIndex]: 0 }));
@@ -182,12 +233,14 @@ export function App() {
           let i = jobs.shift();
           try {
             let res = await update(i);
+            if (res.year !== current)
+              throw Error("New season requires a site refresh");
             try {
               save("snapshot" + i, res);
             } catch {}
             setData((old) =>
               old.map((competition, j) =>
-                i === j ? prepareCompetition(res) : competition,
+                i === j ? prepareCompetition(res, codes[i]) : competition,
               ),
             );
           } catch {
@@ -205,7 +258,17 @@ export function App() {
     const root = document.documentElement;
     root.dataset.theme = mode;
     root.dataset.dense = preferences.dense;
-    const sync = () => apply({ ...preferences, mode });
+    root.dataset.form = preferences.showForm;
+    root.dataset.zones = preferences.showZones;
+    root.dataset.fixturesFirst = preferences.fixturesFirst;
+    const sync = () => {
+      apply({ ...preferences, mode });
+      // Forma appends "Variable" to its bundled faces. These are static fonts.
+      if (preferences.bodyFont === "Gamja Flower")
+        root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');
+      if (preferences.headingFont === "Gaegu")
+        root.style.setProperty("--heading-face", '"Gaegu", sans-serif');
+    };
     sync();
     const system = matchMedia("(prefers-color-scheme: dark)");
     system.addEventListener("change", sync);
@@ -225,27 +288,31 @@ export function App() {
     }
     window.addEventListener("scroll", scroll);
     if (
+      preferences.autoRefresh &&
       data.some(
         (competition) =>
-          competition && Date.now() - competition.updated > WEEK_MS,
+          competition && Date.now() - competition.updated > DAY_MS,
       )
     )
       refresh();
     return () => window.removeEventListener("scroll", scroll);
   }, []);
   const select = (i) => {
-    if (page === 1) setCup(i);
-    else {
-      setLeague(i);
-      setQuery("");
-    }
+    navigate(page, {
+      id: i,
+      year: yearsFor(i).includes(year) ? year : current,
+    });
+    setQuery("");
     close();
   };
   return (
-    <ReminderProvider>
+    <ReminderProvider
+      minutes={preferences.minutes}
+      matchdays={preferences.matchdays}
+    >
       <main className={page === 2 || page === 5 ? "narrow" : ""}>
         <Navigation
-          compact={compact}
+          compact={compact && preferences.collapse}
           setCompact={setCompact}
           page={page}
           competitionIndex={competitionIndex}
@@ -254,26 +321,75 @@ export function App() {
           refresh={refresh}
           refreshing={refreshing}
         />{" "}
-        <UpdateStatus
-          hour12={preferences.hour12}
-          updated={competition.updated}
-          refreshing={refreshing}
-          notice={notice}
-        />
+        {page !== 6 && (
+          <div className="status-bar">
+            <div className="page-label">
+              <Badge>{pages[page][0]}</Badge>
+            </div>
+            {page === 5 || page === 2 ? (
+              <span className="grow border-b border-line" />
+            ) : (
+              <UpdateStatus
+                hour12={preferences.hour12}
+                updated={updated}
+                refreshing={refreshing}
+                notice={notice}
+                archive={historical ? year : null}
+              />
+            )}
+            {page !== 4 && (
+              <Share
+                key={path}
+                path={page === 3 ? clubPath(clubs[statsId][0]) : path}
+              />
+            )}
+          </div>
+        )}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {pages[page][0]} {page < 2 ? competitionNames[competitionIndex] : ""}
+        </span>
         <div key={page} className="page-content">
+          {page === 6 && (
+            <Home
+              hour12={preferences.hour12}
+              openTab={(id, tab) => setTabs((old) => ({ ...old, [id]: tab }))}
+              {...{ data, league, trackedIds, track }}
+            />
+          )}
           {page === 5 && <About />}
-          {page === 0 && (
+          {page < 2 && !competition && (
+            <div role="status" className="card p-5">
+              {archive.error ? (
+                <Notice title="Couldn’t load this season.">
+                  {" "}
+                  <button className="underline" onClick={archive.retry}>
+                    Retry
+                  </button>{" "}
+                  ·{" "}
+                  <button
+                    className="underline"
+                    onClick={() => setSeason(current)}
+                  >
+                    Current season
+                  </button>
+                </Notice>
+              ) : (
+                <Loading label="Loading season…" />
+              )}
+            </div>
+          )}
+          {page === 0 && competition && (
             <Leagues
               hour12={preferences.hour12}
-              showStats={showStats}
+              picker={picker}
+              showStats={historical ? null : showStats}
               track={track}
               visibleRows={preferences.visibleRows}
               trackedIds={trackedIds}
               league={league}
               select={select}
-              data={data}
               competition={competition}
-              tab={tabs[league] ?? 0}
+              tab={historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)}
               setTab={(tab) =>
                 setTabs((previous) => ({ ...previous, [league]: tab }))
               }
@@ -282,18 +398,25 @@ export function App() {
               wide={wide}
             />
           )}
-          {page === 1 && <Cups cup={cup} data={data} select={select} />}{" "}
+          {page === 1 && competition && (
+            <Cups
+              cup={cup}
+              competition={competition}
+              picker={picker}
+              select={select}
+            />
+          )}{" "}
           {page === 2 && <Learn data={data} />}
           {page === 3 && (
             <Stats
+              trackedIds={trackedIds}
               hour12={preferences.hour12}
               data={data}
               clubs={clubs}
-              setClubId={setStatsClub}
-              id={
-                statsClub ??
-                (trackedIds.find((id) => clubs[id]) || data[league].table[0].id)
-              }
+              setClubId={(club) => navigate(3, { club })}
+              id={statsId}
+              track={track}
+              tracked={trackedIds.includes(statsId)}
             />
           )}
           {page === 4 && (
@@ -310,69 +433,79 @@ export function App() {
             />
           )}
         </div>
-        <LudosFooter
-          navigate={navigate}
-          setCompact={setCompact}
-          setModal={setModal}
-          updated={competition.updated}
-          hour12={preferences.hour12}
-        />
-        {top && (
-          <FormaAction className="on pill top" onClick={scrollToTop}>
-            <ArrowUp size={16} />
-            Top
-          </FormaAction>
-        )}
-        {modal && (
-          <Sheet key={modal} title={modal} close={close}>
-            {modal === "Settings" ? (
-              <SettingsPanel
-                preferences={preferences}
-                change={changePreference}
-                theme={theme}
-                setTheme={setTheme}
-              />
-            ) : (
-              <>
-                <SearchBox
-                  autoFocus={modal === "Search clubs"}
-                  query={clubSearch}
-                  onChange={setClubSearch}
-                  label="Find a club"
-                />
-                <div className="club-results" key={clubSearch}>
-                  {Object.values(clubs)
-                    .map((a) => a[0])
-                    .filter((team) => matchesSearch(team, clubSearch))
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .map((team) => (
-                      <PickerOption
-                        key={team.id}
-                        team={team}
-                        title={team.name}
-                        sub={
-                          modal === "Search clubs"
-                            ? competitionNames[team.leagueIndex]
-                            : undefined
-                        }
-                        selected={
-                          modal === "Track a club" &&
-                          trackedIds.includes(team.id)
-                        }
-                        click={() =>
-                          modal === "Search clubs"
-                            ? showClubInLeague(team.leagueIndex, team.id)
-                            : track(team.id)
-                        }
-                      />
-                    ))}
-                  <p className="p-5">No matching clubs.</p>
-                </div>
-              </>
-            )}
-          </Sheet>
+        {page < 2 && (
+          <SeasonLinks
+            id={competitionIndex}
+            year={year}
+            knockout={page === 1}
+          />
         )}
       </main>
+      <LudosFooter
+        navigate={navigate}
+        setCompact={setCompact}
+        setModal={setModal}
+        updated={historical ? null : updated}
+        hour12={preferences.hour12}
+      />
+      {top && (
+        <FormaAction className="on pill top" onClick={scrollToTop}>
+          <ArrowUp size={16} />
+          Top
+        </FormaAction>
+      )}
+      {modal && (
+        <Sheet key={modal} title={modal} close={close}>
+          {modal === "Settings" ? (
+            <SettingsPanel
+              preferences={preferences}
+              change={changePreference}
+              reset={() => {
+                setPreferences(defaults);
+                setTheme(0);
+              }}
+              theme={theme}
+              setTheme={setTheme}
+            />
+          ) : (
+            <>
+              <SearchBox
+                autoFocus={modal === "Search clubs"}
+                query={clubSearch}
+                onChange={setClubSearch}
+                label="Find a club"
+              />
+              <div className="club-results" key={clubSearch}>
+                {Object.values(clubs)
+                  .map((a) => a[0])
+                  .filter((team) => matchesSearch(team, clubSearch))
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((team) => (
+                    <PickerOption
+                      key={team.id}
+                      team={team}
+                      title={team.name}
+                      sub={
+                        modal === "Search clubs"
+                          ? competitionNames[team.leagueIndex]
+                          : undefined
+                      }
+                      selected={
+                        modal === "Track a club" && trackedIds.includes(team.id)
+                      }
+                      click={() =>
+                        modal === "Search clubs"
+                          ? showClubInLeague(team.leagueIndex, team.id)
+                          : track(team.id)
+                      }
+                    />
+                  ))}
+                <p className="p-5">No matching clubs.</p>
+              </div>
+            </>
+          )}
+        </Sheet>
+      )}
     </ReminderProvider>
   );
 }

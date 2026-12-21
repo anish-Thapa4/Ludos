@@ -1,8 +1,15 @@
+import { Badge, Segments } from "@anish-thapa4/forma";
+import { useState } from "react";
 import { date, time } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
 // The competition feed and the merged club schedule are both oldest first.
-export function ClubMatches({ team, games = team.matches, hour12 }) {
+export function ClubMatches({
+  team,
+  games = team.matches,
+  hour12,
+  compact = false,
+}) {
   const now = Date.now();
   const next = games
     .filter((game) => !game.done && Date.parse(game.date) > now)
@@ -11,9 +18,29 @@ export function ClubMatches({ team, games = team.matches, hour12 }) {
     .filter((game) => game.done)
     .slice(-5)
     .reverse();
+  const [tab, setTab] = useState("Next fixtures");
+  const single = team.archived || (!next.length && recent.length > 0);
   return (
-    <div className="club-matches mt-4 border-t border-line pt-3 text-xs">
-      <MatchGroup team={team} games={next} hour12={hour12} upcoming />
+    <div
+      className={
+        "club-matches text-xs " +
+        (compact ? "match-summary" : "mt-4 border-t border-line pt-3")
+      }
+      data-view={single ? "Recent results" : tab}
+    >
+      {compact && !single && (
+        <div className="mobile">
+          <Segments
+            label="Club matches"
+            values={["Next fixtures", "Recent results"]}
+            value={tab}
+            onChange={setTab}
+          />
+        </div>
+      )}
+      {!(compact && single) && (
+        <MatchGroup team={team} games={next} hour12={hour12} upcoming />
+      )}
       <MatchGroup team={team} games={recent} />
     </div>
   );
@@ -52,8 +79,11 @@ function MatchGroup({ team, games, hour12, upcoming }) {
               <div className="opponent">
                 <ClubCrest team={other} size={21} />
                 <span className="min-w-0">
-                  {other.name}{" "}
-                  <span className="text-muted" title={home ? "Home" : "Away"}>
+                  <span>{other.name}</span>{" "}
+                  <span
+                    className="venue text-muted"
+                    title={home ? "Home" : "Away"}
+                  >
                     ({home ? "H" : "A"})
                   </span>
                 </span>
@@ -80,7 +110,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
                         " rounded-full text-center text-white font-bold size-5 shrink-0 leading-5"
                       }
                     >
-                      {result}
+                      <Badge>{result}</Badge>
                     </span>
                   </>
                 )}

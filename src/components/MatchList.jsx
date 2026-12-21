@@ -1,9 +1,9 @@
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { EmptyState, Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
-import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { scrollBehavior } from "../utils/motion.js";
-import { Reminder } from "./Reminder.jsx";
+import { Reminder, useMatchOptions } from "./Reminder.jsx";
 import { date, time } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
@@ -15,20 +15,37 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
       ? 0
       : days.length - 1;
   const day = days[index];
+  const { matchdays } = useMatchOptions();
+  const visible = future
+    ? days.slice(index, index + matchdays)
+    : days.slice(Math.max(0, index - matchdays + 1), index + 1).reverse();
   const rail = useRef(null);
   useLayoutEffect(() => {
     const strip = rail.current;
     if (!strip) return;
     const item = strip.children[index];
-    strip.scrollTo({
-      left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2,
-      behavior: strip.dataset.ready ? scrollBehavior() : "instant",
-    });
-    strip.dataset.ready = "true";
-  }, [index]);
+    function center() {
+      strip.scrollTo({
+        left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2,
+        behavior: strip.dataset.ready ? scrollBehavior() : "instant",
+      });
+      strip.dataset.ready = "true";
+    }
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [index, day]);
   if (!day)
     return (
-      <p>{future ? "No upcoming matches scheduled." : "No results yet."}</p>
+      <EmptyState
+        icon={<CalendarDays size={24} />}
+        title={future ? "No upcoming matches" : "No results yet"}
+      >
+        {future
+          ? "New fixtures will appear here once scheduled."
+          : "Completed scores will appear here."}
+      </EmptyState>
     );
   return (
     <>
@@ -44,7 +61,8 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
         <div className="day-strip" ref={rail}>
           {days.map((key, i) => (
             <FormaAction
-              key={key} tooltip={date(key)}
+              key={key}
+              tooltip={date(key)}
               className={i === index ? "on" : ""}
               aria-pressed={i === index}
               onClick={() => choose(key)}
@@ -72,43 +90,61 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
         aria-label={title + " · " + date(day)}
         tabIndex={0}
       >
-        {groups[day].map((match) => (
-          <div
-            className="match"
-            key={[match.competition, match.date, match.teams[0].id].join("-")}
-          >
-            {match.competition && (
-              <small className="mb-3">{match.competition}</small>
+        {visible.map((key, i) => (
+          <Fragment key={key}>
+            {i > 0 && (
+              <div className="match-date">
+                {date(key, {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </div>
             )}
-            <div className="scoreline">
-              {match.teams.map((team) => (
-                <div
-                  key={team.id}
-                  className={
-                    "side " +
-                    (team.win ? "font-bold" : match.done ? "muted" : "")
-                  }
-                >
-                  <ClubCrest team={team} size={25} />
-                  <span>{team.name}</span>
+            {groups[key].map((match) => (
+              <div
+                className="match"
+                key={[match.competition, match.date, match.teams[0].id].join(
+                  "-",
+                )}
+              >
+                {match.competition && (
+                  <small className="mb-3">{match.competition}</small>
+                )}
+                <div className="scoreline">
+                  {match.teams.map((team) => (
+                    <div
+                      key={team.id}
+                      className={
+                        "side " +
+                        (team.win ? "font-bold" : match.done ? "muted" : "")
+                      }
+                    >
+                      <ClubCrest team={team} size={25} />
+                      <span>{team.name}</span>
+                    </div>
+                  ))}
+                  <b className="score">
+                    <Badge>
+                      {future
+                        ? match.timeTBD
+                          ? "TBD"
+                          : time(match.date, hour12)
+                        : match.teams.map((t) => t.score).join(" – ")}
+                    </Badge>
+                  </b>
                 </div>
-              ))}
-              <b className="score on">
-                {future
-                  ? match.timeTBD
-                    ? "TBD"
-                    : time(match.date, hour12)
-                  : match.teams.map((t) => t.score).join(" – ")}
-              </b>
-            </div>
-            {match.note && <small>{match.note}</small>}
-            {future && (
-              <Reminder
-                game={match}
-                competition={match.competition || competition}
-              />
-            )}
-          </div>
+                {match.note && <small>{match.note}</small>}
+                {future && (
+                  <Reminder
+                    game={match}
+                    competition={match.competition || competition}
+                  />
+                )}
+              </div>
+            ))}
+          </Fragment>
         ))}
       </div>
     </>
@@ -116,6 +152,7 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
 }
 
 export function MatchList({ hour12, games, future, competition, clubs }) {
+  const { minutes } = useMatchOptions();
   const [filter, setFilter] = useState("");
   const title = clubs
     ? future
@@ -124,7 +161,9 @@ export function MatchList({ hour12, games, future, competition, clubs }) {
     : future
       ? "Fixtures"
       : "Results";
-  const list = games.filter((g) => g.done !== future);
+  const list = games.filter((g) =>
+    future ? !g.done && Date.parse(g.date) > Date.now() : g.done,
+  );
   const options =
     clubs ||
     Object.values(
@@ -144,15 +183,17 @@ export function MatchList({ hour12, games, future, competition, clubs }) {
     <section className="min-w-0">
       <div className="match-tools">
         <h3>{title}</h3>
-        <Dropdown
-          label={"Filter " + title + " by club"}
-          value={active}
-          onChange={setFilter}
-          options={[
-            { id: "", name: "All clubs" },
-            ...[...options].sort((a, b) => a.name.localeCompare(b.name)),
-          ]}
-        />
+        {options.length > 0 && (
+          <Dropdown
+            label={"Filter " + title + " by club"}
+            value={active}
+            onChange={setFilter}
+            options={[
+              { id: "", name: "All clubs" },
+              ...[...options].sort((a, b) => a.name.localeCompare(b.name)),
+            ]}
+          />
+        )}
       </div>
       <div className={clubs ? "card" : "card match-panel"}>
         <MatchDay
@@ -162,7 +203,7 @@ export function MatchList({ hour12, games, future, competition, clubs }) {
       </div>
       {clubs && future && matches.length > 0 && (
         <small className="mt-3">
-          Alerts run while Ludos is open, 15 minutes before kickoff.
+          Alerts run while Ludos is open, {minutes} minutes before kickoff.
         </small>
       )}
     </section>

@@ -1,22 +1,6 @@
 import { scrollBehavior } from "./motion.js";
 
-const competitionNames = [
-  "Premier League",
-  "Bundesliga",
-  "La Liga",
-  "Serie A",
-  "Champions League",
-  "FA Cup",
-  "Carabao Cup",
-  "Emirates Cup",
-  "Community Shield",
-  "DFB-Pokal",
-  "German Supercup",
-  "Copa del Rey",
-  "Supercopa de España",
-  "Coppa Italia",
-  "Supercoppa Italiana",
-];
+import { competitionNames } from "../data/competitions.mjs";
 const formatPosition = (n) =>
   n + ([, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
 const date = (
@@ -57,13 +41,30 @@ const color = (z) =>
               : /Conference/.test(z)
                 ? "#16bc60"
                 : "#367aff";
-const matchesSearch = (team, query) =>
-    team.name.toLowerCase().includes(query.trim().toLowerCase()),
-  scrollToTop = () =>
-    window.scrollTo({
-      top: 0,
-      behavior: scrollBehavior(),
-    });
+const simplify = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{Letter}\p{Number}]/gu, "");
+const aliases = {
+  160: "PSG",
+  360: "Man United Man Utd",
+  382: "Man City",
+  132: "Bayern München",
+};
+const matchesSearch = (team, query) => {
+  const key = simplify(query);
+  return (
+    simplify(team.name).includes(key) ||
+    simplify(aliases[team.id] || "").includes(key)
+  );
+};
+const scrollToTop = () =>
+  window.scrollTo({
+    top: 0,
+    behavior: scrollBehavior(),
+  });
 
 export {
   competitionNames,

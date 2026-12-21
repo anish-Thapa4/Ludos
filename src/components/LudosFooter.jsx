@@ -4,9 +4,9 @@ import { scrollToTop } from "../utils/football.js";
 import "./LudosFooter.css";
 
 const links = [
-  { label: "About", href: "#about" },
-  { label: "Learn", href: "#learn" },
-  { label: "Preferences", href: "#preferences" },
+  { label: "About", href: "./about/" },
+  { label: "Learn", href: "./learn/" },
+  { label: "Preferences", href: "./#preferences" },
 ];
 
 // Forma renders real links. Consume the fragment once, including in a new tab,
@@ -21,7 +21,7 @@ export function LudosFooter({
   useEffect(() => {
     function followLink() {
       const hash = window.location.hash;
-      if (!links.some(({ href }) => href === hash)) return;
+      if (!["#learn", "#about", "#preferences"].includes(hash)) return;
       history.replaceState(
         history.state,
         "",
@@ -41,19 +41,33 @@ export function LudosFooter({
   }, [navigate, setCompact, setModal]);
 
   return (
-    <div className="ludos-footer">
+    <div
+      className="ludos-footer"
+      onClick={(event) => {
+        if (
+          event.target.closest("a")?.hash === "#preferences" &&
+          !event.metaKey &&
+          !event.ctrlKey
+        ) {
+          event.preventDefault();
+          setModal("Settings");
+        }
+      }}
+    >
       <Footer links={links}>
         Ludos · ESPN
-        <span className="footer-update">
-          {" "}
-          · Updated{" "}
-          {new Date(updated).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}{" "}
-          · Local kickoffs ({hour12 ? 12 : 24}h)
-        </span>
+        {updated && (
+          <span className="footer-update">
+            {" "}
+            · Updated{" "}
+            {new Date(updated).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}{" "}
+            · Local kickoffs ({hour12 ? 12 : 24}h)
+          </span>
+        )}
       </Footer>
     </div>
   );

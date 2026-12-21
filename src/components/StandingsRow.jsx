@@ -20,8 +20,7 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
   function revealDetails() {
     const scroller = row.current.closest(".standings-scroll");
     const bottom = Math.min(
-      window.innerHeight -
-        (document.querySelector(".ludos-footer")?.offsetHeight ?? 0),
+      window.innerHeight,
       scroller?.getBoundingClientRect().bottom ?? Infinity,
     );
     if (row.current.getBoundingClientRect().bottom > bottom) {
@@ -69,12 +68,15 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
             </div>
           </div>
           {team.stats.slice(1, 8).map((x, i) => (
-            <span key={i} className="desktop">
+            <span
+              key={i}
+              className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+            >
               {x}
             </span>
           ))}
           <strong>{team.stats[8]}</strong>
-          <span className="desktop">
+          <span className="desktop form-column">
             <FormGuide team={team} />
           </span>
           <ChevronDown

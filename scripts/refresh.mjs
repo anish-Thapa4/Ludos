@@ -1,15 +1,18 @@
+import { leagues } from "../src/data/competitions.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fs from "node:fs";
 import { codes, normalize } from "../src/data/normalize.mjs";
 export { codes };
-export async function get(code, year) {
+export async function get(code, year, season) {
   const url =
     "https://site.api.espn.com/apis/" +
     (year ? "site/" : "") +
     "v2/sports/soccer/" +
     code +
-    (year ? "/scoreboard?dates=" + year + "&limit=1000" : "/standings");
+    (year
+      ? "/scoreboard?dates=" + year + "&limit=1000"
+      : "/standings" + (season ? "?season=" + season : ""));
   const { stdout } = await promisify(execFile)(
     "curl",
     ["-fsSL", "--max-time", "40", url],
@@ -29,8 +32,8 @@ export const read = (c) => {
 export async function refresh(c, seed = false) {
   const y = new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
   const fetchPart = (n) =>
-    seed ? JSON.parse(fs.readFileSync("raw/" + c + n)) : get(c, n);
-  const league = codes.indexOf(c) < 5;
+    seed ? JSON.parse(fs.readFileSync("raw/" + c + n)) : get(c, n, y);
+  const league = leagues.includes(codes.indexOf(c));
   const [a, b, s] = await Promise.all([
     fetchPart(y),
     fetchPart(y + 1),

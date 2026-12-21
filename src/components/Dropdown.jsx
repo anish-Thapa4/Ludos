@@ -16,6 +16,11 @@ export function Dropdown({
       <FormaDropdown
         shortTooltip
         label={label}
+        descriptions={Object.fromEntries(
+          options
+            .filter((item) => item.sub)
+            .map((item) => [item.name, item.sub]),
+        )}
         values={options.map((item) => item.name)}
         value={selected?.name || ""}
         onChange={(name) =>

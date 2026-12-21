@@ -1,56 +1,86 @@
-import { revealOnEntry } from "../utils/motion.js";
-import { Star, ChartNoAxesColumn, Trophy, BookOpen } from "lucide-react";
-const features = [
-  [
-    Star,
-    "My Clubs",
-    "Expand a team in any table and tap the star. Its results, form and upcoming matches are gathered in My Clubs.",
-  ],
-  [
-    ChartNoAxesColumn,
-    "Leagues",
-    "Follow the Premier League, Bundesliga, La Liga, Serie A and Champions League. The colour key above each table explains the qualifying places.",
-  ],
-  [
-    Trophy,
-    "Cups and Stats",
-    "Follow knockout rounds from the draw to the final, then compare the trophies clubs have won over the years.",
-  ],
-  [
-    BookOpen,
-    "Learn",
-    "Open the book in the toolbar for a guide to standings, qualification and tournament formats.",
-  ],
-];
-// A short introduction reached from the arch in the header.
+import * as about from "../data/content.mjs";
+import { Accordion, Badge } from "@anish-thapa4/forma";
+import { ArrowUpRight, ArrowRight, Star } from "lucide-react";
+import "./about.css";
+
+import { Stadium } from "./Stadium.jsx";
+import {
+  domestic,
+  european,
+  cups,
+  seasonYears,
+} from "../data/competitions.mjs";
+import { current } from "../data/season.js";
+
 export function About() {
   return (
     <article className="about">
-      <div className="card flex flex-col items-center gap-3 px-6 py-8 text-center">
-        <img src="./football.svg" alt="" width={58} height={58} />
-        <h1>About Ludos</h1>
-        <p className="max-w-md">
-          A personal football dashboard for checking where your clubs stand, who
-          they play next and what they’ve won.
-        </p>
-      </div>
-      <div className="my-5 grid gap-3 sm:grid-cols-2">
-        {features.map(([Icon, title, description]) => (
-          <section ref={revealOnEntry} className="card p-5" key={title}>
-            <Icon size={20} />
-            <h3 className="mt-3 mb-1">{title}</h3>
-            <p>{description}</p>
-          </section>
+      <header className="about-hero card">
+        <Stadium />
+        <div className="about-copy">
+          <span>About Ludos</span>
+          <h1>{about.headline}</h1>
+          <p>{about.intro}</p>
+          <a href="./leagues/">
+            Explore leagues <ArrowRight size={17} />
+          </a>
+        </div>
+      </header>
+      <dl className="about-numbers" aria-label="Coverage">
+        {[
+          [domestic.length, "Leagues"],
+          [european.length, "European competitions"],
+          [cups.length - european.length, "Other cups"],
+          [seasonYears(current).length, "Seasons"],
+        ].map(([count, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{count}</dd>
+          </div>
         ))}
+      </dl>
+      <div className="about-columns">
+        <section>
+          <Badge>Our story</Badge>
+          <h2>Why Ludos?</h2>
+          <p>{about.purpose}</p>
+          <p>{about.clubs}</p>
+          <a href="./my-clubs/">
+            <Star size={16} /> My Clubs <ArrowUpRight size={16} />
+          </a>
+        </section>
+        <section>
+          <Badge>FAQ</Badge>
+          <h2>Behind the scores</h2>
+          <Accordion
+            items={[
+              {
+                title: "Where do the numbers come from?",
+                content: <p>{about.sources}</p>,
+              },
+              {
+                title: "How are trophies and standings counted?",
+                content: (
+                  <p>
+                    Club honours are checked separately.{" "}
+                    <a href="./stats/">Stats</a> lists the sources and
+                    competitions included. For points, tie-breakers and European
+                    qualification, visit <a href="./learn/">Learn</a>.
+                  </p>
+                ),
+              },
+              {
+                title: "What happens to my saved clubs?",
+                content: <p>{about.privacy}</p>,
+              },
+            ]}
+          />
+        </section>
       </div>
-      <h3>Data and privacy</h3>
-      <p className="mt-2">
-        ESPN supplies tables, fixtures and crests. Ludos refreshes weekly and
-        keeps the last saved data if a feed fails. Trophy records are checked
-        separately and linked on Stats. Your saved clubs and preferences stay in
-        this browser.
-      </p>
-      <p className="mt-3">Built with React, Tailwind CSS and Vite.</p>
+      <small className="about-credit">
+        <a href="./">Home</a> · Built with React and Forma. Football data from
+        ESPN.
+      </small>
     </article>
   );
 }

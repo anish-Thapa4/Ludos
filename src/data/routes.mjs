@@ -1,0 +1,118 @@
+import {
+  competitionNames,
+  leagues,
+  cups,
+  seasonLabel,
+  seasonYears,
+  fileName,
+  titleFor,
+} from "./competitions.mjs";
+export const pages = [
+  [
+    "Leagues",
+    "leagues/",
+    "League standings, fixtures & results",
+    "Browse five domestic leagues and three European competitions, with six seasons of tables and match results.",
+  ],
+  [
+    "Cups",
+    "cups/",
+    "Football cup brackets & results",
+    "Explore knockout rounds, scores and winners in domestic and European cups.",
+  ],
+  [
+    "Learn",
+    "learn/",
+    "Football rules and standings explained",
+    "Learn how league points, goal difference, European qualification and knockout rounds work. Try a score to see how points change.",
+  ],
+  [
+    "Stats",
+    "stats/",
+    "Club stats, trophies & fixtures",
+    "Compare club honours, league positions and recent form, or find your team’s next match.",
+  ],
+  [
+    "My Clubs",
+    "my-clubs/",
+    "My Clubs",
+    "Save your clubs in this browser and see their upcoming matches and results together.",
+  ],
+  [
+    "About",
+    "about/",
+    "About Ludos",
+    "Learn why Ludos exists, where its football results come from and how it stores your preferences and favourite clubs.",
+  ],
+  [
+    "Home",
+    "",
+    "Football Tables, Fixtures & Cup Results",
+    "Follow your clubs, compare standings and check upcoming matches across Europe.",
+  ],
+];
+export const slug = (name) =>
+  name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+export const clubPath = (team) =>
+  "stats/" +
+  slug(team.id === "598" ? "Union Berlin" : team.name) +
+  "-" +
+  team.id +
+  "/";
+export function competitionPath(id, year, knockout = false) {
+  return (
+    (knockout ? "cups/" : "leagues/") +
+    slug(competitionNames[id]) +
+    "/" +
+    seasonLabel(year).replace("–", "-") +
+    "/"
+  );
+}
+export function pageMeta(page, team) {
+  if (team)
+    return {
+      title: team.name + " Stats, Fixtures & Results | Ludos",
+      description:
+        "See " +
+        team.name +
+        " standings, recent scores, upcoming matches and club honours across competitions.",
+      path: clubPath(team),
+    };
+  const [, path, title, description] = pages[page];
+  return { title: page === 5 ? title : title + " | Ludos", description, path };
+}
+export function competitionMeta(id, year, current, knockout) {
+  const name = competitionNames[id] + " " + seasonLabel(year);
+  return {
+    path: competitionPath(id, year, knockout),
+    title: titleFor(id, year, current, knockout),
+    description: knockout
+      ? "Explore the " +
+        name +
+        " bracket, round-by-round matches and scores on Ludos."
+      : "View the " +
+        name +
+        (year === current ? " table, fixtures" : " final standings") +
+        " and results. Compare points, goal difference and recent form.",
+  };
+}
+export function routeMap(current, available, teams) {
+  const routes = new Map(pages.map(([, path], page) => [path, { page }]));
+  for (const [page, ids] of [leagues, cups].entries()) {
+    for (const id of ids)
+      for (const year of seasonYears(current)) {
+        if (!available(id, year)) continue;
+        const route = { page, id, year };
+        routes.set(competitionPath(id, year, page === 1), route);
+        routes.set(fileName(id, year, page === 1), route);
+      }
+  }
+  for (const team of teams)
+    routes.set(clubPath(team), { page: 3, club: team.id });
+  return routes;
+}

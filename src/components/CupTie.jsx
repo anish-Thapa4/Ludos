@@ -9,7 +9,16 @@ export function CupTie({ match }) {
     <div ref={revealOnEntry} className="card tie">
       {match ? (
         <>
-          <small>{date(match.date)}</small>{" "}
+          <small>
+            <time dateTime={match.date}>
+              {date(match.date, {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
+          </small>{" "}
           {match.teams.map((team) => (
             <div
               key={team.id}

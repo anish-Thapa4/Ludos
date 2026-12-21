@@ -1,5 +1,5 @@
 import { Dropdown } from "./Dropdown.jsx";
-import { competitionNames } from "../utils/football.js";
+import { leagueOptions } from "../data/competitions.mjs";
 export function CompetitionSelector({ sub, league, select }) {
   return (
     <Dropdown
@@ -8,7 +8,7 @@ export function CompetitionSelector({ sub, league, select }) {
       sub={sub}
       value={league}
       onChange={select}
-      options={competitionNames.slice(0, 5).map((name, id) => ({ name, id }))}
+      options={leagueOptions}
     />
   );
 }

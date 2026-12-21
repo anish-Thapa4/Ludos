@@ -4,7 +4,9 @@ import { Bell, BellRing } from "lucide-react";
 import { read, save } from "../utils/storage.js";
 
 const Alerts = createContext(null);
-const lead = 15 * 60 * 1000;
+export function useMatchOptions() {
+  return useContext(Alerts);
+}
 
 // Mobile browsers may require persistent notifications via a service worker.
 async function notify(message, tag) {
@@ -26,7 +28,8 @@ async function notify(message, tag) {
 }
 
 // Recheck on resume because a background tab can suspend its timers.
-export function ReminderProvider({ children }) {
+export function ReminderProvider({ children, minutes = 15, matchdays = 3 }) {
+  const lead = minutes * 60000;
   const [alerts, setAlerts] = useState(() => read("reminders") || {});
   const [message, setMessage] = useState("");
   const timer = useRef();
@@ -64,7 +67,7 @@ export function ReminderProvider({ children }) {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [alerts]);
+  }, [alerts, lead]);
   async function toggle(id, title, at) {
     if (alerts[id]) {
       const next = { ...alerts };
@@ -92,7 +95,7 @@ export function ReminderProvider({ children }) {
     );
   }
   return (
-    <Alerts.Provider value={{ alerts, toggle }}>
+    <Alerts.Provider value={{ alerts, toggle, lead, minutes, matchdays }}>
       {children}
       {message && (
         <FormaAction className="alert-notice" onClick={() => setMessage("")}>
@@ -104,7 +107,7 @@ export function ReminderProvider({ children }) {
 }
 
 export function Reminder({ game, competition }) {
-  const { alerts, toggle } = useContext(Alerts);
+  const { alerts, toggle, lead, minutes } = useContext(Alerts);
   const at = Date.parse(game.date);
   const title = game.teams.map((team) => team.name).join(" vs ");
   const id = [
@@ -123,16 +126,18 @@ export function Reminder({ game, competition }) {
   const Icon = active ? BellRing : Bell;
   return (
     <FormaAction
-      className="reminder-action" tooltip={active ? "Cancel reminder" : "Remind me"}
+      className="reminder-action"
+      tooltip={active ? "Cancel reminder" : "Remind me"}
       aria-pressed={active}
       aria-label={
-        (active ? "Cancel reminder for " : "Remind me 15 minutes before ") +
-        title
+        (active
+          ? "Cancel reminder for "
+          : "Remind me " + minutes + " minutes before ") + title
       }
       onClick={() => toggle(id, title, at)}
     >
       <Icon size={15} />
-      {active ? "Reminder set" : "Remind me"}
+      <span>{active ? "Reminder set" : "Remind me"}</span>
     </FormaAction>
   );
 }

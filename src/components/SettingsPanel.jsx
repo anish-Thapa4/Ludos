@@ -1,26 +1,24 @@
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
-import { accents, fonts } from "../utils/appearance.js";
+import { accents, fonts, designs } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Tabs } from "./Tabs.jsx";
 
-const designs = [
-  ["Classic", "Clean, rounded and monochrome"],
-  ["Frosted", "Translucent panels and soft colour"],
-  ["Brutalism", "Bold borders and sharp corners"],
-  ["Terrace", "Pitch greens and warm ivory"],
-  ["Gazette", "Newsprint tones and fine rules"],
-];
+import { Dropdown as Picker } from "./Dropdown.jsx";
+import { leagueOptions } from "../data/competitions.mjs";
+const intervals = [5, 15, 30, 60];
+const days = [1, 3, 5, 7];
 const sizes = [0, 5, 10, 15];
 // Group local preferences so a phone can preview each style without a long scroll.
-export function SettingsPanel({ theme, setTheme, preferences, change }) {
+export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
+  const [confirming, confirmReset] = useState(false);
   const [section, setSection] = useState(0);
   return (
     <div className="preferences">
       <Tabs
         className="settings-sections"
-        items={["General", "Design", "Fonts"]}
+        items={["General", "Matches", "Design", "Fonts"]}
         value={section}
         onChange={setSection}
       />
@@ -40,17 +38,23 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             <div>
               <b>Start page</b>
               <Tabs
-                items={["Last page", "Leagues", "My Clubs"]}
-                value={["last", 0, 4].indexOf(preferences.startPage)}
-                onChange={(index) => change("startPage", ["last", 0, 4][index])}
+                items={["Home", "Last", "Leagues", "My Clubs"]}
+                value={[6, "recent", 0, 4].indexOf(preferences.startPage)}
+                onChange={(index) =>
+                  change("startPage", [6, "recent", 0, 4][index])
+                }
               />
             </div>
             <div>
-              <b>Clock format</b>
-              <Tabs
-                items={["24-hour", "12-hour"]}
-                value={Number(preferences.hour12)}
-                onChange={(index) => change("hour12", index === 1)}
+              <b>Starting league</b>
+              <Picker
+                label="Starting league"
+                value={preferences.startLeague}
+                options={[
+                  { id: "last", name: "Last league" },
+                  ...leagueOptions,
+                ]}
+                onChange={(v) => change("startLeague", v)}
               />
             </div>
             <div>
@@ -63,6 +67,26 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             </div>
             {[
               ["dense", "Compact standings", "Fit more clubs on the screen."],
+              [
+                "showForm",
+                "Recent form",
+                "Show the last five results beside each club.",
+              ],
+              [
+                "showZones",
+                "Qualification colours",
+                "Mark promotion, European places and relegation.",
+              ],
+              [
+                "autoRefresh",
+                "Automatic updates",
+                "Refresh day-old data when you open Ludos.",
+              ],
+              [
+                "collapse",
+                "Collapse navigation",
+                "Use a smaller menu when scrolling down.",
+              ],
               [
                 "still",
                 "Reduce motion",
@@ -85,9 +109,76 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
                 />
               </div>
             ))}
+            <div className="reset-options">
+              {confirming ? (
+                <>
+                  <small>
+                    Restore default settings? Saved clubs and reminders will
+                    stay.
+                  </small>
+                  <FormaAction
+                    onClick={() => {
+                      reset();
+                      confirmReset(false);
+                    }}
+                  >
+                    Restore defaults
+                  </FormaAction>{" "}
+                  <FormaAction onClick={() => confirmReset(false)}>
+                    Cancel
+                  </FormaAction>
+                </>
+              ) : (
+                <FormaAction onClick={() => confirmReset(true)}>
+                  Reset settings
+                </FormaAction>
+              )}
+            </div>
           </>
         )}
         {section === 1 && (
+          <>
+            <div>
+              <b>Clock format</b>
+              <Tabs
+                items={["24-hour", "12-hour"]}
+                value={Number(preferences.hour12)}
+                onChange={(index) => change("hour12", index === 1)}
+              />
+            </div>
+
+            <div>
+              <b>Matchdays per list</b>
+              <small>
+                Include earlier results and later fixtures from the selected
+                date.
+              </small>
+              <Tabs
+                items={days.map(String)}
+                value={days.indexOf(preferences.matchdays)}
+                onChange={(i) => change("matchdays", days[i])}
+              />
+            </div>
+            <div>
+              <b>Kickoff reminders</b>
+              <small>Applies to all reminders while Ludos is open.</small>
+              <Tabs
+                items={intervals.map((n) => n + " min")}
+                value={intervals.indexOf(preferences.minutes)}
+                onChange={(i) => change("minutes", intervals[i])}
+              />
+            </div>
+            <div>
+              <b>Desktop match order</b>
+              <Tabs
+                items={["Results first", "Fixtures first"]}
+                value={Number(preferences.fixturesFirst)}
+                onChange={(i) => change("fixturesFirst", !!i)}
+              />
+            </div>
+          </>
+        )}
+        {section === 2 && (
           <>
             <div>
               <b>Appearance</b>
@@ -99,21 +190,19 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             </div>
             <div>
               <b>Accent</b>
-              <div
-                className="mt-2 flex justify-between"
-                role="group"
-                aria-label="Accent"
-              >
+              <div className="accent-options" role="group" aria-label="Accent">
                 {Object.entries(accents).map(([name, color]) => (
                   <FormaAction
                     key={name}
                     aria-label={name}
                     aria-pressed={preferences.accent === name}
                     onClick={() => change("accent", name)}
-                    className="grid size-10 place-items-center rounded-full"
-                    style={{ background: color, color: "var(--accent-ink)" }}
+                    className="accent-choice"
                   >
-                    {preferences.accent === name && <Check size={19} />}
+                    <span style={{ background: color }}>
+                      {preferences.accent === name && <Check size={16} />}
+                    </span>
+                    {name}
                   </FormaAction>
                 ))}
               </div>
@@ -148,7 +237,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
             </div>
           </>
         )}
-        {section === 2 && (
+        {section === 3 && (
           <>
             <div className="rounded-2xl border border-line bg-canvas p-5">
               <small>Preview</small>
@@ -163,7 +252,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change }) {
                 shortTooltip
                 key={key}
                 label={key === "headingFont" ? "Headings" : "Body"}
-                values={fonts}
+                values={fonts[key]}
                 value={preferences[key]}
                 onChange={(v) => change(key, v)}
               />

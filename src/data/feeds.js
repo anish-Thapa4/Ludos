@@ -1,11 +1,8 @@
 import { codes, normalize } from "./normalize.mjs";
-const files = import.meta.glob("../../snapshots/*.json", {
-  eager: true,
-  import: "default",
-});
-export const initial = codes.map(
-  (c) => files["../../snapshots/" + c + ".json"],
-);
+import { leagues } from "./competitions.mjs";
+import { unpack } from "./pack.mjs";
+import snapshots from "virtual:snapshots";
+export const initial = snapshots.map(unpack);
 export const local = import.meta.env.DEV;
 export async function update(i) {
   const c = codes[i];
@@ -22,19 +19,25 @@ export async function update(i) {
           (year ? "site/" : "") +
           "v2/sports/soccer/" +
           c +
-          (year ? "/scoreboard?dates=" + year + "&limit=1000" : "/standings"),
+          (year
+            ? "/scoreboard?dates=" + year + "&limit=1000"
+            : "/standings?season=" + y),
         { signal: AbortSignal.timeout(30000) },
       )
     ).json();
   return normalize(
     c,
     y,
-    ...(await Promise.all([get(y), get(y + 1), i < 5 ? get(0) : null])),
+    ...(await Promise.all([
+      get(y),
+      get(y + 1),
+      leagues.includes(i) ? get(0) : null,
+    ])),
   );
 }
 
 // Apply the same display names and match history to bundled, cached and live feeds.
-export function prepareCompetition(feed) {
+export function prepareCompetition(feed, code) {
   if (!feed) return feed;
   const club = (team) =>
     team.id === "598" ? { ...team, name: "Union Berlin" } : team;
@@ -44,8 +47,8 @@ export function prepareCompetition(feed) {
   }));
   const table = feed.table?.map((team) => ({
     ...club(team),
-    next: team.next && { ...team.next, teams: team.next.teams.map(club) },
+    archived: feed.archived,
     matches: games.filter((game) => game.teams.some((t) => t.id === team.id)),
   }));
-  return { ...feed, games, table };
+  return { ...feed, code, games, table };
 }

@@ -1,7 +1,8 @@
+import { seasonLabel } from "../data/competitions.mjs";
 import { time } from "../utils/football.js";
 import { Clock3, RefreshCw } from "lucide-react";
 // Shows the local timestamp of the current snapshot and transient refresh feedback.
-export function UpdateStatus({ hour12, updated, refreshing, notice }) {
+export function UpdateStatus({ hour12, updated, refreshing, notice, archive }) {
   const stamp = new Date(updated);
   return (
     <div className="sync-line" role="status">
@@ -13,7 +14,10 @@ export function UpdateStatus({ hour12, updated, refreshing, notice }) {
         )}
         {refreshing
           ? "Refreshing…"
-          : notice || (
+          : notice ||
+            (archive ? (
+              seasonLabel(archive) + " · Season archive"
+            ) : (
               <time dateTime={stamp.toISOString()}>
                 Updated{" "}
                 {stamp.toLocaleDateString("en-GB", {
@@ -23,7 +27,7 @@ export function UpdateStatus({ hour12, updated, refreshing, notice }) {
                 })}{" "}
                 · {time(stamp, hour12)}
               </time>
-            )}
+            ))}
       </span>
     </div>
   );

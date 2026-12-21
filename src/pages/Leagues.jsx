@@ -1,22 +1,68 @@
-import { Segments } from "@anish-thapa4/forma";
-import { reducedMotion } from "../utils/motion.js";
-import { useLayoutEffect, useRef, useMemo } from "react";
+import {
+  Dropdown,
+  Badge,
+  Segments,
+  Action,
+  EmptyState,
+} from "@anish-thapa4/forma";
+import { ChevronsUpDown, ChevronUp } from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   competitionNames,
   statLabels,
+  statDefinitions,
   matchesSearch,
 } from "../utils/football.js";
-
+import { domestic, european } from "../data/competitions.mjs";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
-
 import { StandingsList } from "../components/StandingsList.jsx";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
-import { Bracket } from "../components/Bracket.jsx";
+import { competitionPath } from "../data/routes.mjs";
 
-// Shows standings, results and fixtures for the selected league.
+function Table({ teams, visibleRows, ...props }) {
+  const [expanded, expand] = useState(false);
+  const limited = visibleRows > 0 && teams.length > visibleRows;
+  return (
+    <div className="card standings-card">
+      <div className="columns labels">
+        <span>#</span>
+        <span>Team</span>
+        {statLabels.slice(1, 8).map((f, i) => (
+          <span
+            title={statDefinitions[i + 1]}
+            className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+            key={f}
+          >
+            {f}
+          </span>
+        ))}
+        <span>Pts</span>
+        <span className="desktop form-column">Form</span>
+      </div>
+      <StandingsList
+        {...props}
+        teams={teams}
+        visibleRows={expanded ? 0 : visibleRows}
+      />
+      {limited && (
+        <Action
+          className="expand-table"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded ? <ChevronUp size={15} /> : <ChevronsUpDown size={15} />}
+          {expanded
+            ? "Show fewer clubs"
+            : "Show all " + teams.length + " clubs"}
+        </Action>
+      )}
+    </div>
+  );
+}
+
 export function Leagues({
   hour12,
   trackedIds,
@@ -25,7 +71,7 @@ export function Leagues({
   visibleRows,
   league,
   select,
-  data,
+  picker,
   competition,
   tab,
   setTab,
@@ -33,25 +79,22 @@ export function Leagues({
   setQuery,
   wide,
 }) {
-  const previous = useRef(league);
-  const panel = useRef(null);
-  useLayoutEffect(() => {
-    const direction = Math.sign(league - previous.current);
-    previous.current = league;
-    if (!wide || !direction || reducedMotion()) return;
-    const animation = panel.current.animate(
-      [
-        { opacity: 0.25, transform: "translateX(" + direction * 32 + "px)" },
-        { opacity: 1, transform: "translateX(0)" },
-      ],
-      { duration: 320, easing: "cubic-bezier(.18,.84,.24,1)" },
-    );
-    return () => animation.cancel();
-  }, [league, wide]);
+  const { table, archived, games, year } = competition;
   const filtered = useMemo(
-    () => competition.table.filter((team) => matchesSearch(team, query)),
-    [competition.table, query],
+    () => table.filter((team) => matchesSearch(team, query)),
+    [table, query],
   );
+  const grouped = !!table[0].group;
+  const groups = useMemo(
+    () => Object.groupBy(filtered, (t) => t.group || ""),
+    [filtered],
+  );
+  const title = competitionNames[league];
+  const noFixtures =
+    archived ||
+    !games.some((game) => !game.done && Date.parse(game.date) > Date.now());
+  const matches = archived || (wide && noFixtures) ? [1] : [1, 2];
+  const tableProps = { hour12, showStats, visibleRows, trackedIds, track };
   return (
     <>
       {wide && (
@@ -59,88 +102,111 @@ export function Leagues({
           <Segments
             shortTooltip
             label="League"
-            values={competitionNames.slice(0, 5)}
-            value={competitionNames[league]}
+            values={domestic.map((id) => competitionNames[id])}
+            value={domestic.includes(league) ? title : ""}
             onChange={(name) => select(competitionNames.indexOf(name))}
           />
-        </div>
-      )}
-      <div className="mobile league-title">
-        <CompetitionSelector
-          sub={competition.season + " · " + competition.table.length + " clubs"}
-
-          league={league}
-          select={select}
-        />
-        {!wide && <QualificationLegend table={competition.table} />}{" "}
-      </div>{" "}
-      <Tabs
-        className="mobile"
-        items={["Table", "Results", "Fixtures"]}
-        value={tab}
-        onChange={setTab}
-      />
-      <div ref={panel}>
-        <div className={tab ? "desktop" : ""}>
-          <div className="heading">
-            <div key={league} className="desktop grow">
-              <div className="league-title">
-                <h1>{competitionNames[league]}</h1>
-                {wide && <QualificationLegend table={competition.table} />}
-              </div>
-              <small className="mt-1">
-                {competition.season} · {competition.table.length} clubs
-              </small>
-            </div>
-            <SearchBox query={query} onChange={setQuery} />
-          </div>
-          <div id="league-table" className="card scroll-mt-20">
-            <div className="columns labels">
-              <span>#</span>
-              <span>Team</span>
-              {statLabels.slice(1, 8).map((f) => (
-                <span className="desktop" key={f}>
-                  {f}
-                </span>
-              ))}
-              <span>Pts</span>
-              <span className="desktop">Form</span>
-            </div>
-            <StandingsList
-              hour12={hour12}
-              showStats={showStats}
-              key={league}
-              teams={filtered}
-              visibleRows={visibleRows}
-              trackedIds={trackedIds}
-              track={track}
+          <div
+            className={
+              "europe-menu" + (european.includes(league) ? " active" : "")
+            }
+          >
+            <Dropdown
+              label="European competitions"
+              shortTooltip
+              values={european.map((id) => competitionNames[id])}
+              value={european.includes(league) ? title : "Europe"}
+              onChange={(name) => select(competitionNames.indexOf(name))}
             />
           </div>
-          {league === 4 && (
-            <>
-              <h2>Champions League knockout</h2>
-              <Bracket competition={competition} isChampionsLeague />
-            </>
+        </div>
+      )}
+      <div className="competition-head">
+        <div className="league-title">
+          <h1 className={wide ? "" : "sr-only"}>
+            {title}
+            <span className="sr-only"> {competition.season} standings</span>
+          </h1>
+          {!wide && <CompetitionSelector league={league} select={select} />}
+          {wide && <Badge>{table.length} clubs</Badge>}
+          {wide && archived && (
+            <Badge>{grouped ? "Group stage" : "Final table"}</Badge>
           )}
         </div>
+        {picker}
+        {wide && <SearchBox query={query} onChange={setQuery} />}
+      </div>
+      {!wide && (
+        <Tabs
+          items={
+            archived ? ["Table", "Results"] : ["Table", "Results", "Fixtures"]
+          }
+          value={tab}
+          onChange={setTab}
+        />
+      )}
+      <div
+        key={league + "-" + year}
+        className={"league-layout" + (noFixtures ? " past-season" : "")}
+      >
+        {(wide || !tab) && (
+          <div id="league-table" className="min-w-0 scroll-mt-20">
+            <div className="table-heading">
+              {wide ? (
+                <h2>{grouped ? "Group standings" : "Standings"}</h2>
+              ) : (
+                <SearchBox query={query} onChange={setQuery} />
+              )}
+              <QualificationLegend
+                table={grouped ? table.slice(0, 4) : table}
+              />
+            </div>
+            {!filtered.length && (
+              <div className="card p-5">
+                <EmptyState
+                  title="No matching teams."
+                  action={
+                    <Action className="pill" onClick={() => setQuery("")}>
+                      Clear search
+                    </Action>
+                  }
+                >
+                  Try a different club name.
+                </EmptyState>
+              </div>
+            )}
+            {Object.entries(groups).map(([group, teams]) => (
+              <section key={group}>
+                {group && (
+                  <h3 className="group-label">
+                    <Badge>{group}</Badge>
+                  </h3>
+                )}
+                <Table {...tableProps} teams={teams} />
+              </section>
+            ))}
+          </div>
+        )}
         <div className="games">
-          {[1, 2]
+          {matches
             .filter((i) => wide || tab === i)
             .map((i) => (
-              <div
-                key={league + "-" + i}
-                className={tab === i ? "" : "desktop"}
-              >
+              <div key={i}>
                 <MatchList
                   hour12={hour12}
-                  competition={competitionNames[league]}
-                  games={competition.games}
+                  competition={title}
+                  games={games}
                   future={i === 2}
                 />
               </div>
             ))}
         </div>
       </div>
+      {european.includes(league) && (wide || !tab) && (
+        <a className="knockout-link" href={competitionPath(league, year, true)}>
+          View {title} knockout rounds in Cups <span aria-hidden="true">→</span>
+        </a>
+      )}
     </>
   );
 }

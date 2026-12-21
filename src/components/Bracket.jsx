@@ -1,3 +1,5 @@
+import { Trophy } from "lucide-react";
+import { Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
@@ -20,12 +22,15 @@ function range(games) {
           ? b.getDate()
           : date(b, { month: "short", day: "numeric" }));
 }
-// Builds swipeable rounds from the selected cup or Champions League fixtures.
-export function Bracket({ competition, cup = 4, isChampionsLeague }) {
+// Builds swipeable rounds from the selected cup or European fixtures.
+export function Bracket({ competition, cup = 4, isEuropean }) {
+  const grouped = !!competition.table?.[0]?.group;
   let gamesByRound = rounds(competition),
     keys = Object.keys(gamesByRound),
-    columns = isChampionsLeague
-      ? stages
+    columns = isEuropean
+      ? grouped && !keys.includes(stages[0])
+        ? stages.slice(1)
+        : stages
       : keys.length === 1 && keys[0] === "Final"
         ? ["Final"]
         : stages.slice(
@@ -34,21 +39,41 @@ export function Bracket({ competition, cup = 4, isChampionsLeague }) {
               : 1,
           );
   let all = [...new Set([...keys, ...columns])],
-    [tab, setTab] = useRemembered("bracket." + cup, 0, (value) =>
-      [0, 1].includes(value),
+    [tab, setTab] = useRemembered(
+      "bracket." + cup,
+      !isEuropean && keys.length && !columns.some((c) => keys.includes(c))
+        ? 1
+        : 0,
+      (value) => [0, 1].includes(value),
     ),
     [selectedRound, setRound] = useRemembered(
-      "round." + cup,
+      "round." + cup + "." + competition.year,
       keys.at(-1) || all[0],
       (value) => all.includes(value),
     ),
     [focus, setFocus] = useState(-1);
+  if (keys.length === 1 && gamesByRound.Final?.length === 1) {
+    const match = gamesByRound.Final[0];
+    const winner = match.teams.find((t) => t.win);
+    return (
+      <section className="cup-final">
+        <div className="final-heading">
+          <Trophy size={21} />
+          <h2>Final</h2>
+          {winner && <Badge>Winners: {winner.name}</Badge>}
+        </div>
+        <CupTie match={match} />
+      </section>
+    );
+  }
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
-      {isChampionsLeague && <KnockoutGuide />}
+      {isEuropean && !grouped && <KnockoutGuide />}
       {cupProgress(competition).startsWith("Winners") && (
-        <h3>{cupProgress(competition)}</h3>
+        <h3>
+          <Badge>{cupProgress(competition)}</Badge>
+        </h3>
       )}
       {tab ? (
         <>
@@ -64,11 +89,15 @@ export function Bracket({ competition, cup = 4, isChampionsLeague }) {
                 : "Not drawn yet"
             }
           />
-          {gamesByRound[selectedRound]?.map((match, i) => (
-            <CupTie key={selectedRound + i} match={match} />
-          )) || (
-            <p className="card">Not drawn yet — this round is still to come.</p>
-          )}
+          <div className="round-games">
+            {gamesByRound[selectedRound]?.map((match, i) => (
+              <CupTie key={selectedRound + i} match={match} />
+            )) || (
+              <p className="card">
+                Not drawn yet — this round is still to come.
+              </p>
+            )}
+          </div>
         </>
       ) : (
         <>

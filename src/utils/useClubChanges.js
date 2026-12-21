@@ -1,3 +1,4 @@
+import { leagues } from "../data/competitions.mjs";
 import { read, save } from "../utils/storage.js";
 import { useEffect, useMemo, useRef } from "react";
 import { competitionNames, formatPosition } from "./football.js";
@@ -18,7 +19,8 @@ export function useClubChanges(data, trackedIds, viewing) {
   const saved = useRef({ ...previous.current });
   const positions = useMemo(() => {
     const next = {};
-    data.slice(0, 5).forEach(({ table, updated, season }, league) => {
+    leagues.forEach((league) => {
+      const { table, updated, season } = data[league];
       for (const team of table) {
         if (!trackedIds.includes(team.id)) continue;
         const rank = Number(team.stats[0]),

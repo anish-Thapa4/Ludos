@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 8 * * 1'
+    - cron: '17 8 * * *'
 permissions:
   contents: read
   pages: write
@@ -28,10 +28,15 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: snapshots
-          key: snapshots-${{ github.run_id }}
-          restore-keys: snapshots-
+          key: snapshots-v2-${{ github.run_id }}
+          restore-keys: snapshots-v2-
       - run: npm run refresh
+      - run: npm run archive
+      - uses: actions/configure-pages@v5
+        id: pages
       - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

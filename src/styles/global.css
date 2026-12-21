@@ -3,10 +3,7 @@
 @import "tailwindcss" source(none);
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/manrope";
 @import "@fontsource-variable/source-serif-4";
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/inter";
 @source "../**/*.jsx";
 
 /* Ludos cards set their own spacing, including edge-to-edge match lists. */
@@ -107,7 +104,7 @@ p {
 main {
   @apply m-auto;
   max-width: 1140px;
-  padding: 12px 13px 65px;
+  padding: 12px 13px 0;
 }
 .desktop {
   display: none !important;
@@ -534,7 +531,7 @@ a {
     display: inline !important;
   }
   main {
-    padding: 12px 16px 80px;
+    padding: 12px 16px 0;
   }
   nav {
     @apply h-14;
@@ -764,44 +761,6 @@ main:has(nav.mini) .masthead {
     display: none !important;
   }
 }
-.row .expanded {
-  background: var(--bg);
-  color: var(--ink);
-}
-.record-Won {
-  background: var(--ink);
-}
-.record-Drawn {
-  background: color-mix(in srgb, var(--ink) 40%, var(--card));
-}
-.record-Lost {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--card) 0 4px,
-    var(--sub) 4px 6px
-  );
-}
-.record-actions {
-  @apply mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] font-medium;
-}
-.record-actions .form {
-  margin: 0;
-  gap: 3px;
-}
-.record-actions .form i {
-  @apply size-5 text-xs leading-5;
-}
-.record-actions button {
-  @apply flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 font-semibold;
-}
-@media (min-width: 540px) {
-  .record-actions {
-    justify-content: flex-start;
-  }
-  .record-actions > div {
-    margin-right: auto;
-  }
-}
 .row.tracked {
   background: var(--soft);
 }
@@ -897,40 +856,6 @@ main:has(nav.mini) .masthead {
 [data-design="Frosted"] .sheet {
   background: color-mix(in srgb, var(--card) 90%, transparent);
 }
-[data-design="Brutalism"] {
-  --line: var(--ink);
-  --shadow: 3px 3px 0 var(--ink);
-}
-[data-design="Brutalism"]
-  :is(
-    .card,
-    .sheet,
-    nav,
-    .tools,
-    .pill,
-    .search,
-    .design-option,
-    .league-tabs,
-    .chips button
-  ) {
-  border: 2px solid var(--ink);
-  border-radius: 5px;
-  box-shadow: var(--shadow);
-  backdrop-filter: none;
-  background: var(--card);
-}
-[data-design="Brutalism"]
-  :is(button, .on, .tabs, .stat, .expanded, .circle, .preferences input) {
-  border-radius: 4px;
-}
-[data-design="Brutalism"] :is(h1, h2, h3) {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-[data-design="Brutalism"] .row {
-  border-top: 1px solid var(--ink);
-}
-
 /* Navigation and snapshot status */
 nav button {
   @apply font-display font-bold;
@@ -976,35 +901,12 @@ nav button {
 .sample.sample-Frosted i {
   background: #ffffffcc;
 }
-.sample.sample-Brutalism {
-  border: 2px solid #151515;
-  box-shadow: 2px 2px #151515;
-  border-radius: 2px;
-}
-.sample.sample-Brutalism i {
-  background: #151515;
-  border-radius: 0;
-}
 .sample.sample-Terrace {
   background: repeating-linear-gradient(90deg, #125c46 0 8px, #17674e 8px 16px);
 }
 .sample.sample-Terrace i {
   background: #fff6db;
 }
-.sample.sample-Gazette {
-  border-radius: 1px;
-  background: #f5efde;
-  border-block: 2px solid #33291d;
-}
-.sample.sample-Gazette i {
-  background: #6f5745;
-  border-radius: 0;
-}
-.sample.sample-Gazette i:first-child {
-  background: #a33822;
-}
-
-/* Terrace draws on a football pitch. Gazette uses warm paper and ink. */
 :root[data-design="Terrace"] {
   --bg: #edf3ed;
   --card: #fffef6;
@@ -1050,70 +952,6 @@ nav button {
 [data-design="Terrace"] .masthead img {
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--active);
-}
-:root[data-design="Gazette"] {
-  --bg: #f0eadc;
-  --card: #fcf8ee;
-  --ink: #30241b;
-  --sub: #675747;
-  --line: #d5c8b3;
-  --active: #95351e;
-  --inverse: #fffaf0;
-  --soft: #e9dfcd;
-  --shadow: none;
-}
-:root[data-design="Gazette"][data-theme="dark"] {
-  --bg: #201c19;
-  --card: #2c2621;
-  --ink: #fcf3e4;
-  --sub: #d2c1ac;
-  --line: #594b3e;
-  --active: #ffae8f;
-  --inverse: #2a1712;
-  --soft: #40342c;
-  --shadow: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-design="Gazette"][data-theme="system"] {
-    --bg: #201c19;
-    --card: #2c2621;
-    --ink: #fcf3e4;
-    --sub: #d2c1ac;
-    --line: #594b3e;
-    --active: #ffae8f;
-    --inverse: #2a1712;
-    --soft: #40342c;
-    --shadow: none;
-  }
-}
-[data-design="Gazette"]
-  :is(
-    nav,
-    .card,
-    .sheet,
-    .pill,
-    .search,
-    .tools,
-    .tabs,
-    .tabs button,
-    nav button,
-    .design-option,
-    .stat,
-    .expanded
-  ) {
-  border-radius: 6px;
-}
-[data-design="Gazette"] .card {
-  border-top: 2px solid var(--ink);
-}
-[data-design="Gazette"] .sync-line::after {
-  height: 4px;
-  border-block: 1px solid var(--sub);
-  background: none;
-}
-[data-design="Gazette"] .labels {
-  color: var(--active);
-  letter-spacing: 0.08em;
 }
 
 * {
@@ -1184,14 +1022,6 @@ nav.mini {
   max-width: 100%;
 }
 nav.mini button { white-space: nowrap; }
-@media(min-width: 900px){
- .record-summary {display:grid;grid-template-columns:minmax(200px,1fr) auto;align-items:center;gap:clamp(20px,4vw,70px);margin-top:12px}
- .record-summary [aria-hidden="true"] {margin-top:0}
- .record-summary .record-actions {margin:0;gap:10px;font-size:12px}
- .record-summary .record-actions button {padding:7px 10px}
- .record-summary .record-actions .form i {width:16px;height:16px;font-size:10px;line-height:16px}
-}
-
 .reminder-action {
   @apply mt-1 inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted hover:bg-canvas hover:text-ink;
 }
@@ -1263,13 +1093,6 @@ nav.mini button { white-space: nowrap; }
 .game-value {margin-top:auto;font-size:14px;justify-content:space-between;font-variant-numeric:tabular-nums}
 .game-value > span {font-size:11px}
 .recent-games {margin-top:7px}
-@media(min-width:1040px){
-.row .expanded {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
-.expanded .club-matches {grid-area:1/2/4/3;margin:0;padding:0;border:none}
-.expanded dl {grid-template-columns:repeat(3,minmax(0,1fr))}
-.expanded .record-summary {display:block}
-.expanded .record-actions {margin-top:16px}
-}
 .games .match-panel {
   display:flex;
   flex-direction:column;
@@ -1293,13 +1116,6 @@ nav.mini button { white-space: nowrap; }
 .match-panel .match:only-child .side {font-size:14px;gap:10px}
 .match-panel .match:only-child img {scale:1.35;margin:6px}
 .match-panel .match:only-child .score {font-size:16px}
-@media (min-width:1040px) {
-  .expanded .match-cards {grid-auto-columns:calc((100% - 24px)/5);gap:6px}
-  .expanded .club-game {padding:8px 4px;text-align:center}
-  .expanded .opponent {flex-direction:column;line-height:1.2;text-wrap:balance}
-  .expanded .game-value {justify-content:center;gap:5px;font-size:13px}
-}
-
 /* Shared Forma controls */
 .forma-nav,.segments {--active:var(--accent);--on-active:var(--accent-ink)}
 .forma-nav .btn {padding-inline:4px;min-width:0;white-space:nowrap}
@@ -1332,20 +1148,8 @@ dialog.preferences-dialog,dialog.club-dialog {width:min(480px,100% - 20px);max-h
 .club-dialog .search {margin-bottom:10px;width:100%}
 .forma-search.search {display:flex;align-items:center;gap:8px;min-width:0}
 .forma-search.search input {min-width:0}
-main {padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.top {bottom:calc(88px + env(safe-area-inset-bottom))}
-html {scroll-padding-bottom:95px}
+.top {bottom:calc(58px + env(safe-area-inset-bottom))}
 @media(max-width:799px){
 .forma-nav .btn {font-size:12px}
 .forma-nav .btn svg.desktop {display:none!important}
-}
-@media(max-width:799px){
- .expanded dl > div {padding:6px 8px;gap:0}
- .expanded dd {font-size:19px}
- .expanded .record-actions {margin-top:10px;gap:6px}
- .expanded .club-matches {margin-top:10px;padding-top:8px}
- .expanded .match-cards {grid-auto-columns:156px;padding-block:4px}
- .expanded .club-game {padding:7px;gap:3px}
- .expanded .opponent {line-height:1.2}
- .expanded .recent-games {margin-top:4px}
 }

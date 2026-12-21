@@ -471,7 +471,7 @@
     "club": "Lens",
     "espnId": "175",
     "leagueTitles": 1,
-    "domesticCups": null,
+    "domesticCups": 1,
     "championsLeague": 0,
     "europaLeague": 0,
     "wiki": "RC Lens"
@@ -488,8 +488,8 @@
   {
     "club": "Lille",
     "espnId": "166",
-    "leagueTitles": 5,
-    "domesticCups": null,
+    "leagueTitles": 4,
+    "domesticCups": 6,
     "championsLeague": 0,
     "europaLeague": 0,
     "wiki": "Lille OSC"
@@ -597,7 +597,7 @@
     "club": "Paris Saint-Germain",
     "espnId": "160",
     "leagueTitles": 14,
-    "domesticCups": null,
+    "domesticCups": 16,
     "championsLeague": 2,
     "europaLeague": 0,
     "wiki": "Paris Saint-Germain FC"
@@ -862,5 +862,140 @@
     "championsLeague": 0,
     "europaLeague": 0,
     "wiki": "SV Werder Bremen"
+  },
+  {
+    "club": "Marseille",
+    "espnId": "176",
+    "leagueTitles": 9,
+    "domesticCups": 10,
+    "championsLeague": 1,
+    "europaLeague": 0,
+    "wiki": "Olympique de Marseille"
+  },
+  {
+    "club": "Paris FC",
+    "espnId": "6851",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Paris FC"
+  },
+  {
+    "club": "Lyon",
+    "espnId": "167",
+    "leagueTitles": 7,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Olympique Lyonnais"
+  },
+  {
+    "club": "AS Monaco",
+    "espnId": "174",
+    "leagueTitles": 8,
+    "domesticCups": 5,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "AS Monaco FC"
+  },
+  {
+    "club": "Stade Rennais",
+    "espnId": "169",
+    "leagueTitles": 0,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Stade Rennais FC"
+  },
+  {
+    "club": "Lorient",
+    "espnId": "273",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "FC Lorient"
+  },
+  {
+    "club": "Brest",
+    "espnId": "6997",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Stade Brestois 29"
+  },
+  {
+    "club": "Nice",
+    "espnId": "2502",
+    "leagueTitles": 4,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "OGC Nice"
+  },
+  {
+    "club": "Toulouse",
+    "espnId": "179",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Toulouse FC"
+  },
+  {
+    "club": "Le Mans",
+    "espnId": "2697",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Le Mans FC"
+  },
+  {
+    "club": "Troyes",
+    "espnId": "170",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "ES Troyes AC"
+  },
+  {
+    "club": "Strasbourg",
+    "espnId": "180",
+    "leagueTitles": 1,
+    "domesticCups": 3,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "RC Strasbourg Alsace"
+  },
+  {
+    "club": "AJ Auxerre",
+    "espnId": "172",
+    "leagueTitles": 1,
+    "domesticCups": 4,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "AJ Auxerre"
+  },
+  {
+    "club": "Angers",
+    "espnId": "7868",
+    "leagueTitles": 0,
+    "domesticCups": 0,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Angers SCO"
+  },
+  {
+    "club": "Le Havre AC",
+    "espnId": "3236",
+    "leagueTitles": 0,
+    "domesticCups": 1,
+    "championsLeague": 0,
+    "europaLeague": 0,
+    "wiki": "Le Havre AC"
   }
 ]
