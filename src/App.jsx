@@ -1,3 +1,4 @@
+import { CupProvider } from "./components/ClubCups.jsx";
 import { accents, designs, fonts } from "./utils/appearance.js";
 import { pages, clubPath } from "./data/routes.mjs";
 import {
@@ -19,7 +20,7 @@ import {
   useMemo,
   useLayoutEffect,
 } from "react";
-import { clubIndex, clubGroups } from "./utils/clubs.js";
+import { clubIndex, clubGroups, coverage } from "./utils/clubs.js";
 import { Skeleton } from "./components/Skeleton.jsx";
 import { Toast } from "./components/Toast.jsx";
 
@@ -72,6 +73,7 @@ const defaults = {
   dense: false,
   still: false,
   startLeague: "last",
+  clubSearchOrder: "popular",
   minutes: 15,
   matchdays: 3,
   fixturesFirst: false,
@@ -418,112 +420,121 @@ export function App() {
         <span className="sr-only" aria-live="polite" aria-atomic="true">
           {pages[page][0]} {page < 2 ? competitionNames[competitionIndex] : ""}
         </span>
-        <div key={page} className="page-content">
-          <Suspense
-            fallback={
-              <Skeleton page={page} label={"Loading " + pages[page][0]} />
-            }
-          >
-            {page === 6 && (
-              <Home
-                hour12={hour12}
-                openTab={(id, tab) => setTabs((old) => ({ ...old, [id]: tab }))}
-                name={preferences.name}
-                trackedIds={saved}
-                openPicker={() => setModal("Track a club")}
-                {...{
-                  data,
-                  league,
-                  track,
-                  clubs,
-                  changes,
-                  refreshing,
-                  notice,
-                  dismiss,
-                }}
-              />
-            )}
-            {page === 5 && <About />}
-            {page < 2 && !competition && (
-              <div role="status" className="card p-5">
-                {archive.error ? (
-                  <Notice title="Couldn’t load this season.">
-                    {" "}
-                    <button className="underline" onClick={archive.retry}>
-                      Retry
-                    </button>{" "}
-                    ·{" "}
-                    <button
-                      className="underline"
-                      onClick={() => setSeason(current)}
-                    >
-                      Current season
-                    </button>
-                  </Notice>
-                ) : (
-                  <Skeleton page={page} label="Loading season…" />
-                )}
-              </div>
-            )}
-            {page === 0 && competition && (
-              <Leagues
-                focusClub={focusClub}
-                setFocusClub={setFocusClub}
-                hour12={hour12}
-                picker={picker}
-                showStats={historical ? null : showStats}
-                track={track}
-                visibleRows={preferences.visibleRows}
-                trackedIds={trackedIds}
-                league={league}
-                select={select}
-                competition={competition}
-                tab={historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)}
-                setTab={(tab) =>
-                  setTabs((previous) => ({ ...previous, [league]: tab }))
-                }
-                query={query}
-                setQuery={setQuery}
-                wide={wide}
-              />
-            )}
-            {page === 1 && competition && (
-              <Cups
-                cup={cup}
-                competition={competition}
-                picker={picker}
-                select={select}
-              />
-            )}{" "}
-            {page === 2 && <Learn data={data} />}
-            {page === 3 && (
-              <Stats
-                trackedIds={trackedIds}
-                hour12={hour12}
-                data={data}
-                clubs={clubs}
-                setClubId={(club) => navigate(3, { club })}
-                id={statsId}
-                track={track}
-                tracked={trackedIds.includes(statsId)}
-              />
-            )}
-            {page === 4 && (
-              <MyClubs
-                hour12={hour12}
-                changes={changes}
-                choosePrimary={choosePrimary}
-                name={preferences.name}
-                clubs={clubs}
-                trackedIds={saved}
-                data={data}
-                track={track}
-                openPicker={() => setModal("Track a club")}
-                onLeagueSelect={showClubInLeague}
-              />
-            )}
-          </Suspense>
-        </div>
+        <CupProvider data={data}>
+          <div key={page} className="page-content">
+            <Suspense
+              fallback={
+                <Skeleton page={page} label={"Loading " + pages[page][0]} />
+              }
+            >
+              {page === 6 && (
+                <Home
+                  clubSearchOrder={preferences.clubSearchOrder}
+                  hour12={hour12}
+                  openTab={(id, tab) =>
+                    setTabs((old) => ({ ...old, [id]: tab }))
+                  }
+                  name={preferences.name}
+                  trackedIds={saved}
+                  openPicker={() => setModal("Track a club")}
+                  {...{
+                    data,
+                    league,
+                    track,
+                    clubs,
+                    changes,
+                    refreshing,
+                    notice,
+                    dismiss,
+                  }}
+                />
+              )}
+              {page === 5 && <About />}
+              {page < 2 && !competition && (
+                <div role="status" className="card p-5">
+                  {archive.error ? (
+                    <Notice title="Couldn’t load this season.">
+                      {" "}
+                      <button className="underline" onClick={archive.retry}>
+                        Retry
+                      </button>{" "}
+                      ·{" "}
+                      <button
+                        className="underline"
+                        onClick={() => setSeason(current)}
+                      >
+                        Current season
+                      </button>
+                    </Notice>
+                  ) : (
+                    <Skeleton page={page} label="Loading season…" />
+                  )}
+                </div>
+              )}
+              {page === 0 && competition && (
+                <Leagues
+                  focusClub={focusClub}
+                  setFocusClub={setFocusClub}
+                  hour12={hour12}
+                  picker={picker}
+                  showStats={historical ? null : showStats}
+                  track={track}
+                  visibleRows={preferences.visibleRows}
+                  trackedIds={trackedIds}
+                  league={league}
+                  select={select}
+                  competition={competition}
+                  tab={
+                    historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)
+                  }
+                  setTab={(tab) =>
+                    setTabs((previous) => ({ ...previous, [league]: tab }))
+                  }
+                  query={query}
+                  setQuery={setQuery}
+                  wide={wide}
+                />
+              )}
+              {page === 1 && competition && (
+                <Cups
+                  cup={cup}
+                  competition={competition}
+                  picker={picker}
+                  select={select}
+                />
+              )}{" "}
+              {page === 2 && <Learn data={data} />}
+              {page === 3 && (
+                <Stats
+                  clubSearchOrder={preferences.clubSearchOrder}
+                  trackedIds={trackedIds}
+                  hour12={hour12}
+                  data={data}
+                  clubs={clubs}
+                  setClubId={(club) => navigate(3, { club })}
+                  id={statsId}
+                  track={track}
+                  tracked={trackedIds.includes(statsId)}
+                />
+              )}
+              {page === 4 && (
+                <MyClubs
+                  clubSearchOrder={preferences.clubSearchOrder}
+                  hour12={hour12}
+                  changes={changes}
+                  choosePrimary={choosePrimary}
+                  name={preferences.name}
+                  clubs={clubs}
+                  trackedIds={saved}
+                  data={data}
+                  track={track}
+                  openPicker={() => setModal("Track a club")}
+                  onLeagueSelect={showClubInLeague}
+                />
+              )}
+            </Suspense>
+          </div>
+        </CupProvider>
         {page < 2 && (
           <SeasonLinks
             id={competitionIndex}
@@ -568,29 +579,31 @@ export function App() {
                 label="Find a club"
               />
               <div className="club-results" key={clubSearch}>
-                {clubGroups(clubs, clubSearch).map(([label, teams]) => (
-                  <Fragment key={label}>
-                    <h4>{label}</h4>
-                    {teams.map((team) => (
-                      <PickerOption
-                        key={team.id}
-                        team={team}
-                        title={team.name}
-                        sub={label}
-                        tracking={modal === "Track a club"}
-                        selected={
-                          modal === "Track a club" &&
-                          trackedIds.includes(team.id)
-                        }
-                        click={() =>
-                          modal === "Search clubs"
-                            ? showClubInLeague(team.leagueIndex, team.id)
-                            : track(team.id)
-                        }
-                      />
-                    ))}
-                  </Fragment>
-                ))}
+                {clubGroups(clubs, clubSearch, preferences.clubSearchOrder).map(
+                  ([label, teams]) => (
+                    <Fragment key={label}>
+                      <h4>{label}</h4>
+                      {teams.map((team) => (
+                        <PickerOption
+                          key={team.id}
+                          team={team}
+                          title={team.name}
+                          sub={coverage(team)}
+                          tracking={modal === "Track a club"}
+                          selected={
+                            modal === "Track a club" &&
+                            trackedIds.includes(team.id)
+                          }
+                          click={() =>
+                            modal === "Search clubs"
+                              ? showClubInLeague(team.leagueIndex, team.id)
+                              : track(team.id)
+                          }
+                        />
+                      ))}
+                    </Fragment>
+                  ),
+                )}
                 <p className="p-5">No matching clubs.</p>
               </div>
               {modal === "Track a club" && toast}

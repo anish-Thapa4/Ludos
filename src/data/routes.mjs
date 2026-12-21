@@ -24,7 +24,7 @@ export const pages = [
     "Learn",
     "learn/",
     "Football rules and standings explained",
-    "Learn how league points, goal difference, European qualification and knockout rounds work. Try a score to see how points change.",
+    "Explore football positions and formations on an interactive pitch. Learn the rules, follow a match and see how scores change the table.",
   ],
   [
     "Stats",

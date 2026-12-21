@@ -1,0 +1,96 @@
+import { createContext, useContext, useMemo } from "react";
+import { ChevronRight, Trophy } from "lucide-react";
+import { competitionNames, cups } from "../data/competitions.mjs";
+import { competitionPath } from "../data/routes.mjs";
+import { current } from "../data/season.js";
+import { rounds } from "../utils/rounds.js";
+import { date } from "../utils/football.js";
+
+const CupContext = createContext({});
+
+// Keep one tie per club per competition, preferring the next scheduled tie.
+// Use the same round labels and phase exclusions as the bracket.
+function cupIndex(data) {
+  const byTeam = {};
+  for (const id of cups) {
+    if (data[id].year !== current) continue;
+    for (const [round, games] of Object.entries(rounds(data[id]))) {
+      for (const game of games) {
+        for (const team of game.teams) {
+          const ties = (byTeam[team.id] ??= {});
+          const previous = ties[id]?.game;
+          if (
+            !previous ||
+            (previous.done
+              ? !game.done || game.date > previous.date
+              : !game.done && game.date < previous.date)
+          )
+            ties[id] = { id, round, game };
+        }
+      }
+    }
+  }
+  return byTeam;
+}
+
+export function CupProvider({ data, children }) {
+  const index = useMemo(() => cupIndex(data), [data]);
+  return <CupContext value={index}>{children}</CupContext>;
+}
+
+export function ClubCups({ team, compact = false }) {
+  const index = useContext(CupContext);
+  const ties = Object.values(index[team.id] ?? {}).sort(
+    (a, b) =>
+      Number(a.game.done) - Number(b.game.done) ||
+      (a.game.done ? -1 : 1) * a.game.date.localeCompare(b.game.date),
+  );
+  if (team.archived || !ties.length) return null;
+  return (
+    <section
+      className={compact ? "cup-links" : "club-cups"}
+      aria-label={team.name + " cup ties"}
+    >
+      {!compact && (
+        <h4>
+          <Trophy size={15} /> Cup ties this season
+        </h4>
+      )}
+      {ties.map(({ id, round, game }) => {
+        const [home, away] = game.teams;
+        const [club, opponent] =
+          team.id === home.id ? [home, away] : [away, home];
+        const result = game.done
+          ? (round === "Final" && club.win ? "Won" : "FT") +
+            " " +
+            club.score +
+            "–" +
+            opponent.score
+          : game.status || date(game.date, { month: "short", day: "numeric" });
+        const detail = round + " · " + result + " vs " + opponent.name;
+        return (
+          <a key={id} href={competitionPath(id, current, true)} title={detail}>
+            {compact ? (
+              <>
+                <Trophy size={13} />
+                {competitionNames[id]}
+              </>
+            ) : (
+              <>
+                <span>
+                  <b>{competitionNames[id]}</b>
+                  <small>
+                    {round} · {opponent.name}
+                  </small>
+                  {game.done && game.note && <small>{game.note}</small>}
+                </span>
+                <strong>{result}</strong>
+                <ChevronRight size={15} />
+              </>
+            )}
+          </a>
+        );
+      })}
+    </section>
+  );
+}

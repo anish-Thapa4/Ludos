@@ -1,3 +1,4 @@
+import { ClubCups } from "./ClubCups.jsx";
 import { useState } from "react";
 import { StandingDetails } from "./StandingDetails.jsx";
 import { Disclosure } from "./Disclosure.jsx";
@@ -119,6 +120,7 @@ export function TrackedClub({
           </div>
         );
       })}
+      <ClubCups team={team} />
     </article>
   );
 }

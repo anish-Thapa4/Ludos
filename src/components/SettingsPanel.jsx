@@ -58,6 +58,17 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
               />
             </div>
             <div>
+              <b>Club search</b>
+              <Tabs
+                label="Club search"
+                items={["Popular first", "By league"]}
+                value={Number(preferences.clubSearchOrder === "league")}
+                onChange={(i) =>
+                  change("clubSearchOrder", i ? "league" : "popular")
+                }
+              />
+            </div>
+            <div>
               <b>Visible standings rows</b>
               <Tabs
                 items={["All", "5", "10", "15"]}

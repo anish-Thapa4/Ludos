@@ -1,20 +1,14 @@
+import { FootballGuide, GuideReader, jumpToGuide } from "./FootballGuide.jsx";
 import { domestic, leagueOptions } from "../data/competitions.mjs";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Dropdown } from "../components/Dropdown.jsx";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Accordion } from "@anish-thapa4/forma";
 import { statLabels, statDefinitions } from "../utils/football.js";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { KnockoutGuide } from "../components/KnockoutGuide.jsx";
 
-import {
-  ArrowUpRight,
-  ArrowRight,
-  BookOpen,
-  ListOrdered,
-  Trophy,
-  MapPin,
-} from "lucide-react";
+import { ArrowUpRight, ArrowRight, BookOpen } from "lucide-react";
 import { competitionPath } from "../data/routes.mjs";
 import { current } from "../data/season.js";
 import "./learn.css";
@@ -26,7 +20,6 @@ function ScoreExample() {
   const diff = home - away;
   return (
     <section className="card score-example">
-      <h2>Try a score</h2>
       <small>Change either side to see how league points work.</small>
       <div className="my-4 grid grid-cols-2 divide-x divide-line">
         {[
@@ -57,7 +50,7 @@ function ScoreExample() {
           </div>
         ))}
       </div>
-      <div className="score-outcome" aria-live="polite">
+      <div key={home + "-" + away} className="score-outcome" aria-live="polite">
         <b>
           {!diff
             ? "Draw · 1 point each"
@@ -147,7 +140,85 @@ function TacticsBoard() {
 }
 
 export function Learn({ data }) {
+  const guide = useRef(null);
+  const reference = useRef(null);
   const [league, setLeague] = useState(0);
+  const topics = {
+    "Try a score": <ScoreExample />,
+    "Reading the table": (
+      <>
+        <p>
+          In the five domestic leagues, clubs face each other home and away. The
+          team with the most points wins. Tie-breakers vary by league.
+        </p>
+        <dl className="learn-glossary">
+          {statLabels.map((label, i) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{statDefinitions[i]}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="form-example">
+          <span className="form">
+            {["W", "D", "L", "W", "W"].map((r, i) => (
+              <i key={i} className={r}>
+                {r}
+              </i>
+            ))}
+          </span>
+          <small>
+            Read form from left to right. The latest result is on the right.
+          </small>
+        </div>
+      </>
+    ),
+    "Where each finish leads": (
+      <>
+        <p>
+          High finishes can earn a place in Europe. Relegation sends a club down
+          a division. A play-off can decide who stays up. Cup results can change
+          qualifying places.
+        </p>
+        <Dropdown
+          label="League places"
+          value={league}
+          onChange={setLeague}
+          options={leagueOptions.filter((option) =>
+            domestic.includes(option.id),
+          )}
+        />
+        <QualificationLegend key={league} table={data[league].table} places />
+        <a href={competitionPath(league, current)}>
+          See the full table <ArrowRight size={15} />
+        </a>
+      </>
+    ),
+    "European competitions": (
+      <>
+        <p>
+          In the league phase, 36 clubs share one table. Each plays eight
+          opponents in the Champions League and Europa League, or six in the
+          Conference League. Before 2024–25, clubs started in eight groups of
+          four.
+        </p>
+        <KnockoutGuide />
+        <a href={competitionPath(4, current, true)}>
+          Explore the knockout bracket <ArrowRight size={15} />
+        </a>
+      </>
+    ),
+    "Watching a match": (
+      <>
+        <Accordion
+          items={questions.map(([title, answer]) => ({
+            title,
+            content: <p>{answer}</p>,
+          }))}
+        />
+      </>
+    ),
+  };
   return (
     <article className="learn">
       <header className="learn-hero card">
@@ -156,102 +227,26 @@ export function Learn({ data }) {
             <BookOpen size={16} /> The Ludos guide
           </span>
           <h1>Football basics</h1>
-          <p>
-            Two teams, 11 players each. A goal counts when the whole ball
-            crosses the line between the posts and under the bar without an
-            offence. Score more than your opponent to win.
-          </p>
+          <p>Follow a match, explore the pitch or learn to read the table.</p>
+          <div className="guide-jumps">
+            <FormaAction onClick={() => jumpToGuide(reference)}>
+              Quick reference <ArrowRight size={16} />
+            </FormaAction>
+            <FormaAction onClick={() => jumpToGuide(guide)}>
+              Football handout <ArrowRight size={16} />
+            </FormaAction>
+          </div>
         </div>
         <TacticsBoard />
       </header>
-      <div className="learn-grid">
-        <div className="learn-column">
-          <ScoreExample />
-          <section className="learn-module card">
-            <h2>
-              <BookOpen /> Watching a match
-            </h2>
-            <Accordion
-              items={questions.map(([title, answer]) => ({
-                title,
-                content: <p>{answer}</p>,
-              }))}
-            />
-          </section>
-          <section className="learn-module card">
-            <h2>
-              <Trophy /> European competitions
-            </h2>
-            <p>
-              In the league phase, 36 clubs share one table. Each plays eight
-              opponents in the Champions League and Europa League, or six in the
-              Conference League. Before 2024–25, clubs started in eight groups
-              of four.
-            </p>
-            <KnockoutGuide />
-            <a href={competitionPath(4, current, true)}>
-              Explore the knockout bracket <ArrowRight size={15} />
-            </a>
-          </section>
-        </div>
-        <div className="learn-column">
-          <section className="learn-module card">
-            <h2>
-              <ListOrdered /> Reading the table
-            </h2>
-            <p>
-              In the five domestic leagues, clubs face each other home and away.
-              The team with the most points wins. Tie-breakers vary by league.
-            </p>
-            <dl className="learn-glossary">
-              {statLabels.map((label, i) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{statDefinitions[i]}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="form-example">
-              <span className="form">
-                {["W", "D", "L", "W", "W"].map((r, i) => (
-                  <i key={i} className={r}>
-                    {r}
-                  </i>
-                ))}
-              </span>
-              <small>
-                Read form from left to right. The latest result is on the right.
-              </small>
-            </div>
-          </section>
-          <section className="learn-module card">
-            <h2>
-              <MapPin /> Where each finish leads
-            </h2>
-            <p>
-              High finishes can earn a place in Europe. Relegation sends a club
-              down a division. A play-off can decide who stays up. Cup results
-              can change qualifying places.
-            </p>
-            <Dropdown
-              label="League places"
-              value={league}
-              onChange={setLeague}
-              options={leagueOptions.filter((option) =>
-                domestic.includes(option.id),
-              )}
-            />
-            <QualificationLegend
-              key={league}
-              table={data[league].table}
-              places
-            />
-            <a href={competitionPath(league, current)}>
-              See the full table <ArrowRight size={15} />
-            </a>
-          </section>
-        </div>
-      </div>
+      <GuideReader
+        label="Quick reference"
+        chapters={Object.keys(topics)}
+        guide={reference}
+      >
+        {(chapter) => topics[chapter]}
+      </GuideReader>
+      <FootballGuide guide={guide} />
       <a
         className="laws-link"
         target="_blank"

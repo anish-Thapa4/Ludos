@@ -75,7 +75,7 @@ const entries = new IntersectionObserver((changes) => {
 });
 
 export function revealOnEntry(node) {
-  if (reducedMotion()) return;
+  if (!node || reducedMotion()) return;
   node.dataset.entry = "pending";
   entries.observe(node);
   return () => entries.unobserve(node);

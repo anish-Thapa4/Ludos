@@ -14,6 +14,7 @@ export function Dropdown({
   return (
     <div className={"ludos-picker " + className}>
       <FormaDropdown
+        variant="Compact menu"
         shortTooltip
         label={label}
         descriptions={Object.fromEntries(

@@ -56,6 +56,7 @@ function PreviewGames({ games, hour12, future }) {
 }
 
 export function Home({
+  clubSearchOrder,
   data,
   league,
   trackedIds,
@@ -138,7 +139,9 @@ export function Home({
   return (
     <article className="ludos-home">
       {onboarding && (
-        <ClubPicker {...{ clubs, trackedIds, track, finish, openPicker }} />
+        <ClubPicker
+          {...{ clubs, trackedIds, track, finish, openPicker, clubSearchOrder }}
+        />
       )}
       <div className="matchday-layout">
         {personal ? (

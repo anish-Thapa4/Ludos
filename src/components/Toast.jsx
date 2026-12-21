@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Action } from "@anish-thapa4/forma";
-import { X } from "lucide-react";
+import { Action, Notice } from "@anish-thapa4/forma";
+import { ArrowRight, Undo2 } from "lucide-react";
 
 // Render inside an open dialog so announcements and actions remain accessible.
 export function Toast({ notice, dismiss }) {
@@ -21,22 +21,28 @@ export function Toast({ notice, dismiss }) {
       onFocus={() => setPaused(true)}
       onBlur={(e) => setPaused(e.currentTarget.matches(":hover"))}
     >
-      <span role="status" aria-atomic="true">
-        {notice.message}
-      </span>
-      {notice.action && (
-        <Action
-          onClick={() => {
-            dismiss();
-            notice.action();
-          }}
-        >
-          {notice.label}
-        </Action>
-      )}
-      <Action aria-label="Dismiss confirmation" onClick={dismiss}>
-        <X size={16} />
-      </Action>
+      <Notice
+        title={
+          <span role="status" aria-atomic="true">
+            {notice.message}
+          </span>
+        }
+        onDismiss={dismiss}
+      >
+        {notice.action && (
+          <Action
+            className="notice-action"
+            onClick={() => {
+              dismiss();
+              notice.action();
+            }}
+          >
+            {notice.label === "Undo" && <Undo2 size={15} />}
+            {notice.label}
+            {notice.label === "View" && <ArrowRight size={15} />}
+          </Action>
+        )}
+      </Notice>
     </div>
   );
 }

@@ -77,6 +77,22 @@ try {
   await layout(p, "start");
   await p.setViewportSize({ width: 1440, height: 900 });
   await layout(p, "wide");
+  const statsLink = p.locator(".welcome-links a").filter({ hasText: "Stats" });
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await statsLink.hover();
+  assert.equal(
+    await statsLink
+      .locator("svg:first-child path")
+      .evaluateAll(
+        (paths) =>
+          paths.filter(
+            (path) => getComputedStyle(path).animationName === "chart-rise",
+          ).length,
+      ),
+    3,
+  );
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 360, height: 760 });
   await p.getByPlaceholder("Find your club").fill("Bayern München");
   await button(p, "Bayern Munich").press("Enter");
@@ -106,7 +122,11 @@ try {
     await dialog.locator("h4").last().innerText(),
     "European competitions only",
   );
+  assert.equal(await dialog.locator("h4").first().innerText(), "Popular clubs");
+  assert.equal(await button(dialog, "Arsenal").count(), 1);
   await button(dialog, "Arsenal").click();
+  await dialog.locator(".forma-notice").waitFor();
+  await p.screenshot({ path: "/tmp/ludos-notice.png" });
   await dialog.getByText("Arsenal added to My Clubs").waitFor();
   await button(dialog, "View").click();
   await button(p, "Make Arsenal primary").click();
@@ -114,6 +134,16 @@ try {
   await button(p, "Undo").click();
   assert.equal((await stored(p)).primaryClub, "359");
   await layout(p, "clubs");
+  const arsenalCup = p
+    .locator(".favorite")
+    .first()
+    .locator(".club-cups a")
+    .filter({ hasText: "FA Cup" });
+  assert.equal(
+    await arsenalCup.getAttribute("href"),
+    competitionPath(5, feed.year, true),
+  );
+  assert.match(await arsenalCup.innerText(), /Third Round.*Bradford City/);
   await button(p, "Arsenal Premier League details").click();
   await p.locator(".favorite .record-bar").waitFor();
   await layout(p, "detail");
@@ -133,9 +163,88 @@ try {
   await layout(p, "learn");
   await p.setViewportSize({ width: 360, height: 760 });
   await layout(p, "learn-mobile");
+  assert.deepEqual(await p.locator(".guide-jumps button").allInnerTexts(), [
+    "Quick reference",
+    "Football handout",
+  ]);
+  await button(p, "Quick reference").click();
+  const reference = p.locator('section[aria-label="Quick reference"]');
+  const handout = p.locator('section[aria-label="Football handout"]');
+  await reference.getByRole("heading", { name: "Try a score" }).waitFor();
+  await button(reference, "Next").click();
+  await reference
+    .getByText("Reading the table", { exact: true })
+    .filter({ visible: true })
+    .last()
+    .waitFor();
+  await button(reference, "Increase text size").click();
+  assert.equal(
+    await reference
+      .locator(".lesson")
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "18px",
+  );
+  await button(p, "Football handout").click();
+  await button(p, /^Football handout,/).click();
+  await p.getByRole("option", { name: "Positions & formations" }).click();
+  const pitch = p.getByRole("group", { name: "Starting eleven" });
+  await pitch.waitFor();
+  await p.locator("nav.mini").waitFor();
+  const mini = await p.locator("nav.mini").boundingBox();
+  assert(mini.width >= 260 && Math.abs(mini.x + mini.width / 2 - 180) < 1);
+  for (const shape of ["4–4–2", "4–2–3–1", "4–3–3", "3–5–2"]) {
+    await button(p, shape).click();
+    assert.equal(await pitch.locator("button").count(), 11);
+  }
+  await button(pitch, /Wing-back/)
+    .first()
+    .click();
+  assert.equal(await p.locator(".role-copy h3").innerText(), "Wing-back");
+  await p.screenshot({ path: "/tmp/ludos-formation.png" });
+  await p.setViewportSize({ width: 1280, height: 950 });
+  await p.screenshot({ path: "/tmp/ludos-formation-wide.png" });
+  await p.setViewportSize({ width: 320, height: 760 });
+  await button(handout, "Increase text size").click();
+  assert.equal(
+    await handout
+      .locator(".lesson")
+      .evaluate((el) => getComputedStyle(el).fontSize),
+    "18px",
+  );
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await button(handout, "Next").click();
+  await button(p, "overlap").click();
+  await p.getByRole("dialog", { name: "overlap" }).waitFor();
+  await p.keyboard.press("Escape");
+  await p.getByRole("dialog").waitFor({ state: "detached" });
+  await p.getByText("The holding midfielder", { exact: true }).click();
+  await p.getByText(/Correct\./).waitFor();
+  await p.setViewportSize({ width: 360, height: 760 });
+  await p.evaluate(() => scrollTo(0, 0));
   await button(p, "Stats").click();
   await p.locator(".stats-tools").waitFor();
   await layout(p, "stats");
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  const sort = p.locator(".sort-direction");
+  for (const direction of ["3px", "-3px"]) {
+    await sort.hover();
+    assert.deepEqual(
+      await sort
+        .locator("svg")
+        .evaluate((el) => [
+          getComputedStyle(el).animationName,
+          getComputedStyle(el).getPropertyValue("--sort-offset").trim(),
+        ]),
+      ["sort-bounce", direction],
+    );
+    await sort.click();
+  }
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.getByPlaceholder("Find a club").focus();
+  await button(p.locator(".club-shortcuts"), "Arsenal").click();
+  await p.locator(".honours .club-cups").getByText("FA Cup").waitFor();
   await p.getByPlaceholder("Find a club").fill("Arsenal");
   for (const [label, amount] of [
     ["Domestic cups", 14],
@@ -159,6 +268,35 @@ try {
     .filter({ hasText: "Bayern Munich" })
     .waitFor();
   await p.close();
+
+  const empty = await visit("my-clubs/", {
+    preferences: { design: "Frosted" },
+    theme: 2,
+  });
+  await empty.locator(".club-grid").waitFor();
+  await layout(empty, "empty-dark");
+  await button(empty, "Settings").click();
+  await button(empty, "By league").click();
+  await empty.keyboard.press("Escape");
+  await empty.reload({ waitUntil: "domcontentloaded" });
+  await button(empty, /^Browse by league,/).click();
+  await empty.getByRole("option", { name: "Bundesliga", exact: true }).click();
+  await layout(empty, "empty-league");
+  await button(empty, "Track a club").click();
+  const picker = empty.getByRole("dialog");
+  await picker.locator("h4").first().waitFor();
+  assert.equal(
+    await picker.locator("h4").first().innerText(),
+    "Premier League",
+  );
+  await button(picker, "Arsenal").click();
+  await button(picker, "View").click();
+  await button(empty, "Remove Arsenal").click();
+  await empty.screenshot({ path: "/tmp/ludos-undo.png" });
+  await button(empty, "Undo").click();
+  await empty.locator(".club-cups a").filter({ hasText: "FA Cup" }).click();
+  await button(empty, /^Choose a cup, FA Cup/).waitFor();
+  await empty.close();
 
   const skip = await visit();
   await button(skip, "Just exploring").click();

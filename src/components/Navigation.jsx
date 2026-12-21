@@ -2,6 +2,7 @@ import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
 import {
   House,
+  ArrowUpRight,
   Info,
   ListOrdered,
   Trophy,
@@ -74,7 +75,12 @@ export function Navigation({
             aria-label="About Ludos"
           >
             <img src="./football.svg" width="38" height="38" alt="" />
-            Ludos
+            <span className="leading-none">
+              Ludos
+              <span className="flex items-center gap-0.5 text-xs font-semibold tracking-normal text-muted underline underline-offset-2">
+                About <ArrowUpRight size={12} />
+              </span>
+            </span>
           </a>
         </div>
         <div className="tools" role="group" aria-label="Tools">
@@ -108,7 +114,11 @@ export function Navigation({
             </span>
             {pages[page]}
             {page === 4 && badge}
-            {page < 2 && <span>· {shortNames[competitionIndex]}</span>}
+            {page < 2 && (
+              <span className="mini-competition">
+                · {shortNames[competitionIndex]}
+              </span>
+            )}
             <ChevronDown size={14} />
           </FormaAction>
         </nav>

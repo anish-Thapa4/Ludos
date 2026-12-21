@@ -1,5 +1,6 @@
+import { ClubCups } from "../components/ClubCups.jsx";
 import { scheduleFor } from "../utils/matchday.mjs";
-import { coverage } from "../utils/clubs.js";
+import { coverage, popularClubs } from "../utils/clubs.js";
 import { clubPath } from "../data/routes.mjs";
 import { Dropdown } from "../components/Dropdown.jsx";
 import {
@@ -206,6 +207,7 @@ function ClubHonours({ focusRef, teams, data, hour12, tracked, track }) {
         <BookOpen size={17} /> {team.name} on Wikipedia{" "}
         <ChevronRight className="ml-auto" size={16} />
       </a>
+      <ClubCups team={team} />
       <ClubMatches team={team} games={matches} hour12={hour12} />
     </aside>
   );
@@ -213,6 +215,7 @@ function ClubHonours({ focusRef, teams, data, hour12, tracked, track }) {
 
 // Preserve the selected club while the user searches or reorders the standings.
 export function Stats({
+  clubSearchOrder,
   trackedIds,
   data,
   hour12,
@@ -341,6 +344,31 @@ export function Stats({
               <SlidersHorizontal size={19} />
             </FormaAction>
           </div>
+          {browsing && !expanded && !activeFilters && !query.trim() && (
+            <div className="club-shortcuts">
+              {clubSearchOrder === "league" ? (
+                <LeagueFilter {...{ league, setLeague }} />
+              ) : (
+                <>
+                  <small>Popular clubs</small>
+                  <div>
+                    {popularClubs
+                      .map((id) => clubs[id]?.[0])
+                      .filter(Boolean)
+                      .map((team) => (
+                        <FormaAction
+                          key={team.id}
+                          onClick={() => selectClub(team)}
+                        >
+                          <ClubCrest team={team} size={20} />
+                          {team.name}
+                        </FormaAction>
+                      ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           <div id="stats-filters" hidden={!expanded}>
             <div className="extra-filters">
               <Tabs
@@ -467,7 +495,7 @@ export function Stats({
               </a>
             ))}
             {!results.length && (
-              <div className="p-6 text-center">
+              <div className="p-6 text-center search-miss">
                 <p>
                   {savedOnly && !trackedIds.length
                     ? "You haven’t followed any clubs yet."

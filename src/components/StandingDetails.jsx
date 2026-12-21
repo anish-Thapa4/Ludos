@@ -1,3 +1,4 @@
+import { ClubCups } from "./ClubCups.jsx";
 import { Action, Badge } from "@anish-thapa4/forma";
 import { Check, Star, Trophy } from "lucide-react";
 import { ClubMatches } from "./ClubMatches.jsx";
@@ -82,6 +83,7 @@ export function StandingDetails({
           ))}
         </div>
       </div>
+      {showStats && <ClubCups team={team} compact />}
       <ClubMatches team={team} hour12={hour12} compact />
     </div>
   );

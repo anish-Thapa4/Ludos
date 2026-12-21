@@ -3,7 +3,8 @@ import { Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 import { Segments } from "@anish-thapa4/forma";
 import { useRef, useState } from "react";
-import { Plus, Star } from "lucide-react";
+import { Plus } from "lucide-react";
+import { ClubPicker } from "../components/ClubPicker.jsx";
 import { TrackedClub } from "../components/TrackedClub.jsx";
 
 import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
@@ -12,6 +13,7 @@ import { date } from "../utils/football.js";
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
+  clubSearchOrder,
   hour12,
   changes,
   name,
@@ -106,17 +108,12 @@ export function MyClubs({
         </section>
       )}
       {!saved.length ? (
-        <div className="card welcome">
-          <div className="favorite-emblem">
-            <Star size={33} strokeWidth={1.6} />
-          </div>
-          <h2>Who do you support?</h2>
-          <p>
-            Pick your clubs to see their form, league positions and upcoming
-            matches together.
-          </p>
-          {add}
-        </div>
+        <ClubPicker
+          personal
+          clubs={clubs}
+          trackedIds={saved}
+          {...{ track, openPicker, clubSearchOrder }}
+        />
       ) : (
         <div className="club-layout">
           <div

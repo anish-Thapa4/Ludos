@@ -106,9 +106,17 @@ try {
   for (const name of ["Cups", "Stats", "Learn", "Leagues"]) {
     await p.getByRole("button", { name, exact: true }).first().click();
     if (name === "Learn") {
+      const topics = p.getByRole("button",{name:/^Quick reference,/});
+      await topics.click();
+      await p.getByRole("option",{name:"Watching a match"}).click();
+      await p.locator("dialog").waitFor({state:"detached"});
       await checkAccordion(p);
+      await topics.click();
+      await p.getByRole("option",{name:"Try a score"}).click();
       await p.getByLabel("Add Away goal").click();
       await p.getByText("Draw · 1 point each").waitFor();
+      await topics.click();
+      await p.getByRole("option",{name:"Where each finish leads"}).click();
       await p.getByLabel("League places").click();
       await p.getByRole("option", {name:"Bundesliga"}).click();
       await p.evaluate(() => scrollTo(0,0));
@@ -130,7 +138,7 @@ try {
   await p.getByPlaceholder("Find a club").fill("Union Berlin");
   await p.locator(".rank-club").click();
   assert.equal(await p.locator(".honours h1").innerText(), "Union Berlin");
-  assert.match(await p.locator(".honours a").getAttribute("href"), /Union_Berlin/);
+  assert.match(await p.locator(".honours a[target=_blank]").getAttribute("href"), /Union_Berlin/);
   await checkSchedule(p.locator(".honours"));
   await p.getByPlaceholder("Find a club").fill("Bayern");
   await p.locator(".rank-club").first().click();
@@ -230,8 +238,9 @@ try {
   await p.getByText("Who do you support?").waitFor();
   await shot("empty");
   await click("Track a club");
-  await click("Bayern Munich");
-  await click("Arsenal");
+  for (const name of ["Bayern Munich", "Arsenal"]) {
+    await p.getByRole("dialog").getByRole("button", {name, exact:true}).click();
+  }
   await p.keyboard.press("Escape");
   await click("Settings");
   await p.getByLabel("Display name").fill("Alex");

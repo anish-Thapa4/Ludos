@@ -322,3 +322,28 @@
 .club-browser {
   container-type: inline-size;
 }
+.club-shortcuts {
+  padding: 10px 14px 0;
+}
+.club-shortcuts > small {
+  margin-bottom: 6px;
+}
+.club-shortcuts > div:not(.league-filter),
+.club-shortcuts button:not(.picker-trigger) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+.club-shortcuts button:not(.picker-trigger) {
+  flex: none;
+  background: var(--soft);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: var(--pill);
+}
+.club-shortcuts button:not(.picker-trigger):hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}

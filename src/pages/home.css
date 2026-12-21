@@ -239,7 +239,8 @@ main .ludos-home .league-demo.card {
     padding-inline: 8px;
   }
 }
-.ludos-home {
+.ludos-home,
+.favorites .start-clubs {
   --wash: color-mix(in srgb, var(--accent) 23%, var(--card));
   --tint: color-mix(in srgb, var(--accent) 12%, var(--card));
   --control: color-mix(in srgb, var(--accent) 38%, var(--ink));
@@ -255,7 +256,11 @@ main .ludos-home .league-demo.card {
 .overview.card {
   padding: clamp(18px, 2.3vw, 30px);
 }
-.ludos-home .start-clubs.card {
+.start-clubs.card > .forma-dropdown {
+  margin-top: 16px;
+  max-width: 290px;
+}
+.start-clubs.card {
   margin-bottom: 22px;
   background:
     repeating-radial-gradient(
@@ -298,7 +303,7 @@ main .ludos-home .league-demo.card {
   flex-wrap: wrap;
   gap: 18px;
 }
-.picker-heading h1,
+.picker-heading :is(h1, h2),
 .day-heading :is(h1, h2) {
   font-size: clamp(29px, 3.5vw, 43px);
   letter-spacing: -0.048em;
@@ -673,7 +678,8 @@ main .ludos-home .league-demo.card {
     height: 12px;
   }
   .club-grid button > span {
-    padding-right: 9px;
+    padding-right: 4px;
+    hyphens: auto;
   }
   .club-grid button img {
     width: 24px !important;

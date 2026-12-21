@@ -795,30 +795,6 @@ main:has(nav.mini) .masthead {
   background: var(--accent-ink);
   transform: translateX(20px);
 }
-.welcome {
-  @apply relative isolate flex flex-col items-center px-5 py-14 text-center;
-}
-.welcome:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: repeating-radial-gradient(
-    circle at 50% 29%,
-    transparent 0 32px,
-    var(--line) 33px 34px
-  );
-  mask-image: linear-gradient(black, transparent 63%);
-}
-.favorite-emblem {
-  @apply grid size-20 place-items-center rounded-full bg-ink text-surface mb-6;
-  box-shadow:
-    0 0 0 8px var(--card),
-    0 0 0 9px var(--line);
-}
-.welcome p {
-  @apply mt-2 mb-5 max-w-xs;
-}
 .favorites .pill {
   height: 40px;
   padding: 0 16px;

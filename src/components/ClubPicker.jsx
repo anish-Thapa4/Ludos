@@ -1,35 +1,63 @@
 import { useState } from "react";
-import { Action } from "@anish-thapa4/forma";
+import { Action, Dropdown } from "@anish-thapa4/forma";
 import { ArrowRight, ChevronDown, Star } from "lucide-react";
-import { coverage, matchingClubs, popularClubs } from "../utils/clubs.js";
+import { coverage, clubGroups } from "../utils/clubs.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { SearchBox } from "./SearchBox.jsx";
 
-export function ClubPicker({ clubs, trackedIds, track, finish, openPicker }) {
+import "../pages/home.css";
+
+export function ClubPicker({
+  clubs,
+  trackedIds,
+  track,
+  finish,
+  openPicker,
+  clubSearchOrder,
+  personal,
+}) {
   const [query, search] = useState("");
   const [more, expand] = useState(false);
   const filtering = !!query.trim();
+  const [league, chooseLeague] = useState("");
+  const groups = clubGroups(clubs, query, clubSearchOrder);
+  const byLeague = clubSearchOrder === "league" && !filtering;
+  const group =
+    (byLeague && groups.find(([label]) => label === league)) || groups[0];
   const choices = filtering
-    ? matchingClubs(clubs, query)
-    : popularClubs.map((id) => clubs[id]?.[0]).filter(Boolean);
+    ? groups.flatMap(([, teams]) => teams)
+    : (group?.[1] ?? []);
+  const Heading = personal ? "h2" : "h1";
   const count = trackedIds.length;
   return (
     <section className="start-clubs card">
       <div className="picker-heading">
         <div>
           <span className="kicker">
-            <Star size={14} fill="currentColor" /> Welcome to Ludos
+            <Star size={14} fill="currentColor" />{" "}
+            {personal ? "Your matchday" : "Welcome to Ludos"}
           </span>
-          <h1>Which clubs do you follow?</h1>
+          <Heading>
+            {personal ? "Who do you support?" : "Which clubs do you follow?"}
+          </Heading>
           <p>
-            Pick your teams to see their next match, latest score and league
-            position.
+            {personal
+              ? "Star a club to bring its fixtures, cup ties and form into one calendar."
+              : "Pick your teams to see their next match, latest score and league position."}
           </p>
         </div>
         <SearchBox label="Find your club" query={query} onChange={search} />
       </div>
+      {byLeague && group && (
+        <Dropdown
+          label="Browse by league"
+          values={groups.map(([name]) => name)}
+          value={group[0]}
+          onChange={chooseLeague}
+        />
+      )}
       <div className="club-grid" data-more={more || filtering}>
-        {choices.slice(0, 12).map((team) => {
+        {choices.map((team) => {
           const selected = trackedIds.includes(team.id);
           return (
             <Action
@@ -54,26 +82,32 @@ export function ClubPicker({ clubs, trackedIds, track, finish, openPicker }) {
         <p role="status">No matching clubs. Try a different name.</p>
       )}
       <div className="picker-actions">
-        {!filtering && !more && (
+        {!filtering && !more && choices.length > 6 && (
           <Action className="more-popular" onClick={() => expand(true)}>
             More clubs <ChevronDown size={15} />
           </Action>
         )}
-        <Action className="browse-clubs" onClick={openPicker}>
-          Browse all clubs <ArrowRight size={15} />
-        </Action>
         <Action
-          className={count ? "finish-picker" : "skip-picker"}
-          onClick={finish}
+          className={personal ? "finish-picker" : "browse-clubs"}
+          onClick={openPicker}
         >
-          {count ? (
-            <>
-              See my matchday ({count}) <ArrowRight size={16} />
-            </>
-          ) : (
-            "Just exploring"
-          )}
+          {personal ? "Track a club" : "Browse all clubs"}{" "}
+          <ArrowRight size={15} />
         </Action>
+        {!personal && (
+          <Action
+            className={count ? "finish-picker" : "skip-picker"}
+            onClick={finish}
+          >
+            {count ? (
+              <>
+                See my matchday ({count}) <ArrowRight size={16} />
+              </>
+            ) : (
+              "Just exploring"
+            )}
+          </Action>
+        )}
       </div>
     </section>
   );
