@@ -48,6 +48,10 @@ Ludos uses the React package from [Forma](https://github.com/anish-thapa4/Forma)
 
 To update Forma, run `npm pack` in the versioned Forma checkout. Copy the new archive to `vendor/`, install it via `npm install ./vendor/<archive>.tgz` and commit the archive with the dependency files. The production build includes the styles locally.
 
+## Saved data
+
+Preferences, tracked clubs, the primary club, reminders, onboarding and cached scores stay in the browser. The versioned `ludos` record accepts earlier saves, including separate keys. Invalid fields fall back to defaults without clearing the rest of the record. Competition IDs, page IDs and the order of stored standings columns must stay stable. Run `npm run typecheck` to check the data modules with the pinned TypeScript compiler via npm.
+
 ## Release checks
 
 Both scheduled and manual Pages builds run the same verification job as pushes. Only a successful main build can upload and deploy the tested artifact. Run `npm run lint`, `npm run format:check` and `npm test` locally with Chrome installed. The test script builds the site, then runs seasons, matchday and browser tests. Keep the existing ESLint per-file counts in eslint-suppressions.json shrinking with `npm run lint -- --prune-suppressions` after fixes. Remove legacy .prettierignore entries as those files are formatted. Do not regenerate a larger baseline.

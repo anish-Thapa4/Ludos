@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
 import { useState } from "react";
 import { StandingDetails } from "./StandingDetails.jsx";
@@ -97,7 +98,8 @@ export function TrackedClub({
                 <span>
                   <b>{title}</b>
                   <small>
-                    {formatPosition(entry.stats[0])} · {entry.stats[8]} pts
+                    {formatPosition(standing.rank(entry))} ·{" "}
+                    {standing.points(entry)} pts
                   </small>
                 </span>
                 <ChevronRight size={14} />

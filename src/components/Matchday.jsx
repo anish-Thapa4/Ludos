@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { useState } from "react";
 import { ArrowRight, CalendarDays, ChevronRight, Plus } from "lucide-react";
 import { Action } from "@anish-thapa4/forma";
@@ -182,7 +183,7 @@ function ClubSummary({ team, changes, result }) {
         <span>
           <small>{competitionNames[team.leagueIndex]}</small>
           <span className="rank-place" style={{ "--zone": color(team.zone) }}>
-            {formatPosition(team.stats[0])} · {team.stats[8]} pts
+            {formatPosition(standing.rank(team))} · {standing.points(team)} pts
           </span>
         </span>
         <FormGuide team={team} />

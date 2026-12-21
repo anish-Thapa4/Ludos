@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { useState, useEffect, useMemo } from "react";
 import { current, useArchive } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
@@ -242,7 +243,7 @@ export function Home({
                           role="row"
                           data-followed={!past && saved}
                         >
-                          <small role="cell">{team.stats[0]}</small>
+                          <small role="cell">{standing.rank(team)}</small>
                           <div role="cell" className="grow min-w-0">
                             <Team
                               className="demo-club"
@@ -252,7 +253,7 @@ export function Home({
                               {team.name}
                             </Team>
                           </div>
-                          <b role="cell">{team.stats[8]}</b>
+                          <b role="cell">{standing.points(team)}</b>
                           {!past && (
                             <div role="cell">
                               <Action

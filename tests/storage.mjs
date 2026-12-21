@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { migrate, schemaVersion } from "../src/data/migrate.mjs";
+import { Page } from "../src/data/routes.mjs";
+import feed from "../snapshots/eng.1.json" with { type: "json" };
+
+const legacy = {
+  trackedClubs: ["359", "132"],
+  primaryClub: "132",
+  preferences: {
+    pageSize: 5,
+    home: Page.myClubs,
+    design: "Frosted",
+    autoRefresh: false,
+    hour12: false,
+    startLeague: 0,
+    name: "Alex",
+  },
+  theme: 2,
+  reminders: { derby: { title: "Kickoff", at: feed.updated + 86400000 } },
+  onboarded: true,
+  snapshot0: feed,
+  "view.league": 0,
+};
+
+test("older saves keep club order, primary club, preferences, reminders and snapshots", () => {
+  const next = migrate(legacy);
+  const { pageSize, home, ...preferences } = legacy.preferences;
+  assert.deepEqual(next, {
+    ...legacy,
+    preferences: { ...preferences, visibleRows: pageSize, startPage: home },
+    schemaVersion,
+  });
+  assert.deepEqual(migrate(next), next);
+  assert.equal(
+    migrate({ preferences: { startPage: "last" } }).preferences.startPage,
+    Page.home,
+  );
+});
+
+test("invalid fields do not erase other settings", () => {
+  for (const input of [null, [], 123, "bad"])
+    assert.deepEqual(migrate(input), migrate({}));
+  const next = migrate({
+    ...legacy,
+    snapshot0: { ...feed, games: [{ teams: [null] }] },
+    reminders: { ...legacy.reminders, bad: null },
+    preferences: { name: [], visibleRows: 42, hour12: true, startPage: 100 },
+    trackedClubs: [359, "359", null, {}, 132],
+  });
+  assert.equal(next.snapshot0, undefined);
+  assert.deepEqual(next.trackedClubs, legacy.trackedClubs);
+  assert.deepEqual(next.reminders, legacy.reminders);
+  assert.deepEqual(next.preferences, { hour12: true });
+});
+
+test("separate legacy keys survive a failed write and consolidate on retry", async () => {
+  const store = {
+    ludos: "{",
+    "ludos.trackedClubs": JSON.stringify(legacy.trackedClubs),
+    "ludos.primaryClub": JSON.stringify(legacy.primaryClub),
+    "ludos.preferences": JSON.stringify(legacy.preferences),
+    "ludos.reminders": JSON.stringify(legacy.reminders),
+    "ludos.onboarded": "true",
+    "ludos.view.league": "0",
+    theme: "2",
+    snapshot0: JSON.stringify(feed),
+    getItem(key) {
+      return this[key] ?? null;
+    },
+    setItem() {
+      throw Error("quota");
+    },
+    removeItem(key) {
+      delete this[key];
+    },
+  };
+  globalThis.window = { addEventListener() {} };
+  globalThis.localStorage = store;
+  const { read } = await import("../src/utils/storage.js?quota");
+  assert.deepEqual(read("trackedClubs"), legacy.trackedClubs);
+  assert.ok(store["ludos.trackedClubs"]);
+  store.setItem = (key, value) => {
+    store[key] = value;
+  };
+  await import("../src/utils/storage.js?retry");
+  assert.equal(store["ludos.trackedClubs"], undefined);
+  const saved = JSON.parse(store.ludos);
+  assert.deepEqual(saved, migrate(legacy));
+});

@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { leagues } from "../data/competitions.mjs";
 import { read, save } from "../utils/storage.js";
 import { useEffect, useMemo, useRef } from "react";
@@ -23,8 +24,8 @@ export function useClubChanges(data, trackedIds, viewing) {
       const { table, updated, season } = data[league];
       for (const team of table) {
         if (!trackedIds.includes(team.id)) continue;
-        const rank = Number(team.stats[0]),
-          points = Number(team.stats[8]);
+        const rank = Number(standing.rank(team)),
+          points = Number(standing.points(team));
         if (!rank || !Number.isFinite(points)) continue;
         next[league + "-" + team.id] = { rank, points, season, updated };
       }

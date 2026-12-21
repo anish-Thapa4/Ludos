@@ -1,11 +1,18 @@
+import { migrate } from "../data/migrate.mjs";
 // Consolidate old keys only after the combined record has been written successfully.
 const key = "ludos";
 function load() {
   try {
-    const state = JSON.parse(localStorage.getItem(key) || "{}");
+    let state = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || "{}");
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) state = raw;
+    } catch {
+      /* Legacy keys may still be intact. */
+    }
     const legacy = Object.keys(localStorage).filter(
       (name) =>
-        /^(ludos\.(view\..+|preferences|clubPositions|leaguePlaces|trackedClubs)|snapshot\d+)$/.test(
+        /^(ludos\.(view\..+|preferences|clubPositions|leaguePlaces|trackedClubs|primaryClub|theme|reminders|onboarded)|snapshot\d+)$/.test(
           name,
         ) ||
         (name === "theme" && /^[012]$/.test(localStorage.theme)),
@@ -20,17 +27,18 @@ function load() {
         /* Skip malformed legacy entries. */
       }
     }
-    if (legacy.length) {
+    const migrated = migrate(state);
+    if (legacy.length || state.schemaVersion !== migrated.schemaVersion) {
       try {
-        localStorage.setItem(key, JSON.stringify(state));
+        localStorage.setItem(key, JSON.stringify(migrated));
         legacy.forEach((name) => localStorage.removeItem(name));
       } catch {
         /* Keep originals when space is limited. */
       }
     }
-    return state;
+    return migrated;
   } catch {
-    return {};
+    return migrate({});
   }
 }
 let state = load();

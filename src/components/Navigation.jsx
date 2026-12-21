@@ -13,7 +13,7 @@ import {
   ChevronDown,
   Star,
 } from "lucide-react";
-import { pages as routes } from "../data/routes.mjs";
+import { Page, isCompetition, pages as routes } from "../data/routes.mjs";
 import { scrollToTop } from "../utils/football.js";
 
 const shortNames = [
@@ -53,7 +53,7 @@ export function Navigation({
   refresh,
   refreshing,
 }) {
-  const order = [6, 4, 0, 1, 3];
+  const order = [Page.home, Page.myClubs, Page.leagues, Page.cups, Page.stats];
   const badge = count > 0 && (
     <span key={count} className="nav-count" aria-hidden="true">
       {count}
@@ -81,9 +81,9 @@ export function Navigation({
         </div>
         <div className="tools" role="group" aria-label="Tools">
           <FormaAction
-            className={page === 2 ? "on" : ""}
+            className={page === Page.learn ? "on" : ""}
             aria-label="Learn"
-            onClick={() => visit(2)}
+            onClick={() => visit(Page.learn)}
           >
             <BookOpen size={17} />
           </FormaAction>
@@ -109,8 +109,8 @@ export function Navigation({
               <CurrentIcon size={15} />
             </span>
             {pages[page]}
-            {page === 4 && badge}
-            {page < 2 && (
+            {page === Page.myClubs && badge}
+            {isCompetition(page) && (
               <span className="mini-competition">
                 · {shortNames[competitionIndex]}
               </span>
@@ -135,7 +135,7 @@ export function Navigation({
                 }
               >
                 <Icon size={17} />
-                {i === 4 && badge}
+                {i === Page.myClubs && badge}
               </span>
             );
           })}

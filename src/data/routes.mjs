@@ -7,6 +7,18 @@ import {
   fileName,
   titleFor,
 } from "./competitions.mjs";
+// These IDs are persisted. Each entry corresponds to a row in pages below.
+export const Page = Object.freeze({
+  leagues: 0,
+  cups: 1,
+  learn: 2,
+  stats: 3,
+  myClubs: 4,
+  about: 5,
+  home: 6,
+});
+export const isCompetition = (page) =>
+  page === Page.leagues || page === Page.cups;
 export const pages = [
   [
     "Leagues",
@@ -84,7 +96,11 @@ export function pageMeta(page, team) {
       path: clubPath(team),
     };
   const [, path, title, description] = pages[page];
-  return { title: page === 5 ? title : title + " | Ludos", description, path };
+  return {
+    title: page === Page.about ? title : title + " | Ludos",
+    description,
+    path,
+  };
 }
 export function competitionMeta(id, year, current, knockout) {
   const name = competitionNames[id] + " " + seasonLabel(year);
@@ -102,17 +118,23 @@ export function competitionMeta(id, year, current, knockout) {
   };
 }
 export function routeMap(current, available, teams) {
+  /** @type {Map<string,{page:number,id?:number,year?:number,club?:string}>} */
   const routes = new Map(pages.map(([, path], page) => [path, { page }]));
-  for (const [page, ids] of [leagues, cups].entries()) {
+  /** @type {[number,number[]][]} */
+  const competitions = [
+    [Page.leagues, leagues],
+    [Page.cups, cups],
+  ];
+  for (const [page, ids] of competitions) {
     for (const id of ids)
       for (const year of seasonYears(current)) {
         if (!available(id, year)) continue;
         const route = { page, id, year };
-        routes.set(competitionPath(id, year, page === 1), route);
-        routes.set(fileName(id, year, page === 1), route);
+        routes.set(competitionPath(id, year, page === Page.cups), route);
+        routes.set(fileName(id, year, page === Page.cups), route);
       }
   }
   for (const team of teams)
-    routes.set(clubPath(team), { page: 3, club: team.id });
+    routes.set(clubPath(team), { page: Page.stats, club: team.id });
   return routes;
 }

@@ -1,3 +1,4 @@
+import * as standing from "../src/data/stats.mjs";
 import { competitionPath } from "../src/data/routes.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -43,7 +44,7 @@ for (const [id, code] of codes.entries()) {
         );
         assert.equal(
           games.length,
-          Number(team.stats[1]),
+          Number(standing.played(team)),
           code + year + team.name,
         );
         const record = games.reduce(
@@ -59,7 +60,7 @@ for (const [id, code] of codes.entries()) {
         );
         assert.deepEqual(
           record,
-          team.stats.slice(2, 7).map(Number),
+          standing.record(team).map(Number),
           code + year + team.name,
         );
       }

@@ -3,7 +3,14 @@ import { read, save } from "./storage.js";
 import { leagues, cups } from "../data/competitions.mjs";
 import { initial } from "../data/feeds.js";
 import { current, yearsFor } from "../data/season.js";
-import { competitionMeta, pageMeta, pages, routeMap } from "../data/routes.mjs";
+import {
+  Page,
+  isCompetition,
+  competitionMeta,
+  pageMeta,
+  pages,
+  routeMap,
+} from "../data/routes.mjs";
 
 const teams = new Map(
   leagues.flatMap((id) => initial[id].table.map((t) => [t.id, t])),
@@ -28,9 +35,10 @@ const match = (url) =>
     : undefined;
 function resolve(view, route) {
   const page = route.page;
-  const league = page === 0 && route.id != null ? route.id : view.league;
-  const cup = page === 1 && route.id != null ? route.id : view.cup;
-  const id = page === 1 ? cup : league;
+  const league =
+    page === Page.leagues && route.id != null ? route.id : view.league;
+  const cup = page === Page.cups && route.id != null ? route.id : view.cup;
+  const id = page === Page.cups ? cup : league;
   const year = route.year ?? view.year;
   return {
     page,
@@ -43,12 +51,14 @@ function resolve(view, route) {
 function start(preferences) {
   const last = read("view.page");
   const page =
-    preferences.startPage === "recent" ? (last ?? 6) : preferences.startPage;
+    preferences.startPage === "recent"
+      ? (last ?? Page.home)
+      : preferences.startPage;
   const savedLeague = read("view.league");
   const savedCup = read("view.cup");
   const club = read("view.statsClub");
   const view = {
-    page: Number.isInteger(page) && pages[page] ? page : 0,
+    page: Number.isInteger(page) && pages[page] ? page : Page.leagues,
     league: leagues.includes(preferences.startLeague)
       ? preferences.startLeague
       : leagues.includes(savedLeague)
@@ -64,14 +74,17 @@ function start(preferences) {
   );
 }
 function meta(view) {
-  if (view.page < 2)
+  if (isCompetition(view.page))
     return competitionMeta(
-      view.page === 1 ? view.cup : view.league,
+      view.page === Page.cups ? view.cup : view.league,
       view.year,
       current,
-      view.page === 1,
+      view.page === Page.cups,
     );
-  return pageMeta(view.page, view.page === 3 ? teams.get(view.club) : null);
+  return pageMeta(
+    view.page,
+    view.page === Page.stats ? teams.get(view.club) : null,
+  );
 }
 function urlFor(view) {
   return new URL(meta(view).path, root);
@@ -120,11 +133,12 @@ export function useRouter(preferences, primaryLeague, onBack) {
         document.querySelector("meta[" + selector + "]").content = content;
       }
       document.querySelector('meta[name="robots"]').content =
-        page === 4 ? "noindex,follow" : "index,follow";
+        page === Page.myClubs ? "noindex,follow" : "index,follow";
     }
     save("view.page", page);
-    if (page === 0 && selection.league != null) save("view.league", league);
-    if (page === 1 && selection.cup != null) save("view.cup", cup);
+    if (page === Page.leagues && selection.league != null)
+      save("view.league", league);
+    if (page === Page.cups && selection.cup != null) save("view.cup", cup);
     if (club) save("view.statsClub", club);
   }, [selection, league, cup, title, description, path]);
   useEffect(() => {
@@ -167,5 +181,10 @@ export function useRouter(preferences, primaryLeague, onBack) {
       document.removeEventListener("click", click);
     };
   });
-  return { ...view, year: page < 2 ? year : current, navigate, path };
+  return {
+    ...view,
+    year: isCompetition(page) ? year : current,
+    navigate,
+    path,
+  };
 }

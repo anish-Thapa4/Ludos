@@ -52,6 +52,7 @@ for (const [type, state, detail] of [
     "final",
     "pens",
   ],
+  [{ name: "STATUS_FINAL_PEN", completed: true }, "final", "pens"],
   [{ name: "STATUS_FINAL_AET", completed: true }, "final", "AET"],
   [{ name: "STATUS_POSTPONED" }, "postponed"],
   [{ name: "STATUS_SUSPENDED", state: "in" }, "suspended"],
@@ -130,7 +131,9 @@ async function visit(path = "", state, locale = "en-US") {
   page.on("pageerror", (e) => errors.push(e.message));
   if (state)
     await page.addInitScript((data) => {
-      if (!localStorage.ludos) localStorage.ludos = JSON.stringify(data);
+      if (!localStorage.ludos)
+        localStorage.ludos =
+          typeof data === "string" ? data : JSON.stringify(data);
     }, state);
   await page.goto(base + path, { waitUntil: "domcontentloaded" });
   return page;
@@ -458,6 +461,26 @@ try {
       );
       await page.close();
     }
+  }
+  for (const damaged of [
+    "{",
+    {
+      trackedClubs: {},
+      preferences: { name: 42 },
+      reminders: { bad: null },
+      snapshot0: { games: [null] },
+      "view.league": [],
+    },
+  ]) {
+    const recovered = await visit("", damaged);
+    await recovered.locator(".start-clubs").waitFor();
+    await button(recovered, "Settings").click();
+    await recovered.getByRole("dialog").waitFor();
+    const state = await stored(recovered);
+    assert.equal(state.schemaVersion, 1);
+    assert.deepEqual(state.trackedClubs, []);
+    assert.equal(state.preferences.name, "");
+    await recovered.close();
   }
   assert.deepEqual(errors, []);
   console.log(

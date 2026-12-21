@@ -1,12 +1,7 @@
 import { CupProvider } from "./components/ClubCups.jsx";
-import { accents, designs, fonts } from "./utils/appearance.js";
-import { pages, clubPath } from "./data/routes.mjs";
-import {
-  apply,
-  Badge,
-  Notice,
-  Action as FormaAction,
-} from "@anish-thapa4/forma";
+import { defaults, usePreferences } from "./utils/usePreferences.js";
+import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
+import { Badge, Notice, Action as FormaAction } from "@anish-thapa4/forma";
 import { LudosFooter } from "./components/LudosFooter.jsx";
 import { read, save } from "./utils/storage.js";
 import { useRemembered } from "./utils/useRemembered.js";
@@ -18,7 +13,6 @@ import {
   lazy,
   useCallback,
   useMemo,
-  useLayoutEffect,
 } from "react";
 import { clubIndex, clubGroups, coverage } from "./utils/clubs.js";
 import { Skeleton } from "./components/Skeleton.jsx";
@@ -30,7 +24,7 @@ import { competitionNames, scrollToTop } from "./utils/football.js";
 import { useRefresh } from "./utils/useRefresh.js";
 import { freshness } from "./utils/matchday.mjs";
 import { startingFeeds, useCurrent } from "./data/useCurrent.js";
-import { loadFonts } from "./utils/fonts.js";
+
 import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
 import { SearchBox } from "./components/SearchBox.jsx";
@@ -72,63 +66,10 @@ const Leagues = lazy(() =>
 const Home = lazy(() =>
   import("./pages/Home.jsx").then((m) => ({ default: m.Home })),
 );
-const defaults = {
-  name: "",
-  design: "Classic",
-  accent: "purple",
-  hour12: "auto",
-  dense: false,
-  still: false,
-  startLeague: "last",
-  clubSearchOrder: "popular",
-  minutes: 15,
-  matchdays: 3,
-  fixturesFirst: false,
-  autoRefresh: true,
-  showForm: true,
-  showZones: true,
-  collapse: true,
-  startPage: 6,
-  visibleRows: 10,
-  headingFont: "Bricolage Grotesque",
-  bodyFont: "Instrument Sans",
-};
-
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
-  const [preferences, setPreferences] = useState(() => {
-    const { pageSize, home, ...saved } = read("preferences") || {};
-    return {
-      ...defaults,
-      visibleRows: pageSize ?? defaults.visibleRows,
-      ...saved,
-      startPage:
-        saved.startPage === "last"
-          ? 6
-          : (saved.startPage ?? (home === 4 ? 4 : 6)),
-      accent: Object.hasOwn(accents, saved.accent)
-        ? saved.accent
-        : defaults.accent,
-      design: designs.some(([name]) => name === saved.design)
-        ? saved.design
-        : defaults.design,
-      headingFont: fonts.headingFont.includes(saved.headingFont)
-        ? saved.headingFont
-        : defaults.headingFont,
-      bodyFont: fonts.bodyFont.includes(saved.bodyFont)
-        ? saved.bodyFont
-        : defaults.bodyFont,
-    };
-  });
-  function changePreference(key, value) {
-    setPreferences((previous) => ({
-      ...previous,
-      [key]: value,
-      ...(key === "bodyFont" && value === "Gamja Flower"
-        ? { headingFont: "Gaegu" }
-        : {}),
-    }));
-  }
+  const { preferences, setPreferences, changePreference, theme, setTheme } =
+    usePreferences();
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
     const sync = () => setWide(innerWidth >= 800);
@@ -149,7 +90,6 @@ export function App() {
     [activeModal, setModal] = useState(""),
     [clubSearch, setClubSearch] = useState(""),
     [trackedIds, setTrackedIds] = useState(() => read("trackedClubs") || []),
-    [theme, setTheme] = useState(+read("theme") || 0),
     [compact, setCompact] = useState(false),
     [top, up] = useState(false);
   const { refresh, refreshing, notice, active, now } = useRefresh(
@@ -199,15 +139,19 @@ export function App() {
     setQuery("");
     setCompact(false);
   });
-  const changes = useClubChanges(data, trackedIds, page === 4 || page === 6);
+  const changes = useClubChanges(
+    data,
+    trackedIds,
+    page === Page.myClubs || page === Page.home,
+  );
   const statsId = clubs[statsClub]
     ? statsClub
     : (primaryId ?? data[league].table[0].id);
   const requested =
-    page === 6
+    page === Page.home
       ? (preview ?? league)
-      : page < 2 && year === current
-        ? page === 1
+      : isCompetition(page) && year === current
+        ? page === Page.cups
           ? cup
           : league
         : null;
@@ -215,18 +159,22 @@ export function App() {
     data,
     setData,
     requested,
-    page === 3 ? [statsId] : [4, 6].includes(page) ? saved : [],
+    page === Page.stats
+      ? [statsId]
+      : [Page.myClubs, Page.home].includes(page)
+        ? saved
+        : [],
   );
   useEffect(() => {
-    if (page !== 6) setPreview(null);
+    if (page !== Page.home) setPreview(null);
   }, [page]);
   const setSeason = (year) => navigate(page, { year });
   function showStats(id) {
     setCompact(false);
-    navigate(3, { club: id });
+    navigate(Page.stats, { club: id });
     scrollToTop();
   }
-  const competitionIndex = page === 1 ? cup : league,
+  const competitionIndex = page === Page.cups ? cup : league,
     archive = useArchive(competitionIndex, year),
     historical = year !== current,
     competition = historical ? archive.feed : data[competitionIndex],
@@ -244,7 +192,9 @@ export function App() {
       data,
       active,
       now,
-      [3, 4, 6].includes(page) ? codes.map((_, i) => i) : [competitionIndex],
+      [Page.stats, Page.myClubs, Page.home].includes(page)
+        ? codes.map((_, i) => i)
+        : [competitionIndex],
     ),
     close = () => {
       setModal("");
@@ -280,8 +230,8 @@ export function App() {
     storeClubs(next);
     save("onboarded", true);
     // Removing the default club on Stats should keep its profile on screen.
-    if (page === 3 && !statsClub && remove && statsId === id)
-      navigate(3, { club: id });
+    if (page === Page.stats && !statsClub && remove && statsId === id)
+      navigate(Page.stats, { club: id });
     if (remove && id === primaryId)
       choosePrimary(next.find((x) => clubs[x]) ?? null);
     setFeedback({
@@ -296,7 +246,7 @@ export function App() {
           }
         : () => {
             close();
-            navigate(4);
+            navigate(Page.myClubs);
             setCompact(false);
             scrollToTop();
           },
@@ -306,37 +256,12 @@ export function App() {
     <Toast key={feedback.message} notice={feedback} dismiss={dismiss} />
   );
   function showClubInLeague(leagueIndex, clubId) {
-    navigate(0, { id: leagueIndex, year: current });
+    navigate(Page.leagues, { id: leagueIndex, year: current });
     setQuery("");
     close();
     setTabs((previous) => ({ ...previous, [leagueIndex]: 0 }));
     setFocusClub(clubId);
   }
-  useLayoutEffect(() => {
-    const mode = ["system", "light", "dark"][theme];
-    const root = document.documentElement;
-    root.dataset.theme = mode;
-    root.dataset.dense = preferences.dense;
-    root.dataset.form = preferences.showForm;
-    root.dataset.zones = preferences.showZones;
-    root.dataset.fixturesFirst = preferences.fixturesFirst;
-    const sync = () => {
-      if (preferences.design === "Frosted") import("./styles/glass.css");
-      loadFonts(preferences);
-      apply({ ...preferences, mode });
-      // Forma appends "Variable" to its bundled faces. These are static fonts.
-      if (preferences.bodyFont === "Gamja Flower")
-        root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');
-      if (preferences.headingFont === "Gaegu")
-        root.style.setProperty("--heading-face", '"Gaegu", sans-serif');
-    };
-    sync();
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    system.addEventListener("change", sync);
-    return () => system.removeEventListener("change", sync);
-  }, [theme, preferences]);
-  useEffect(() => save("preferences", preferences), [preferences]);
-  useEffect(() => save("theme", theme), [theme]);
   useEffect(() => {
     let last = 0;
     let keyboard = false;
@@ -383,7 +308,9 @@ export function App() {
       minutes={preferences.minutes}
       matchdays={preferences.matchdays}
     >
-      <main className={page === 2 || page === 5 ? "narrow" : ""}>
+      <main
+        className={page === Page.learn || page === Page.about ? "narrow" : ""}
+      >
         <Navigation
           count={saved.length}
           compact={compact && preferences.collapse}
@@ -395,12 +322,12 @@ export function App() {
           refresh={refresh}
           refreshing={refreshing}
         />{" "}
-        {page !== 6 && (
+        {page !== Page.home && (
           <div className="status-bar">
             <div className="page-label">
               <Badge>{pages[page][0]}</Badge>
             </div>
-            {page === 5 || page === 2 ? (
+            {page === Page.about || page === Page.learn ? (
               <span className="grow border-b border-line" />
             ) : (
               <UpdateStatus
@@ -412,16 +339,17 @@ export function App() {
                 archive={historical ? year : null}
               />
             )}
-            {page !== 4 && (
+            {page !== Page.myClubs && (
               <Share
                 key={path}
-                path={page === 3 ? clubPath(clubs[statsId][0]) : path}
+                path={page === Page.stats ? clubPath(clubs[statsId][0]) : path}
               />
             )}
           </div>
         )}
         <span className="sr-only" aria-live="polite" aria-atomic="true">
-          {pages[page][0]} {page < 2 ? competitionNames[competitionIndex] : ""}
+          {pages[page][0]}{" "}
+          {isCompetition(page) ? competitionNames[competitionIndex] : ""}
         </span>
         <CupProvider data={data}>
           <div key={page} className="page-content">
@@ -437,11 +365,11 @@ export function App() {
                     Retry
                   </button>
                 </div>
-              ) : needs.loading && page !== 6 && page !== 3 ? (
+              ) : needs.loading && page !== Page.home && page !== Page.stats ? (
                 <Skeleton page={page} label="Loading matches…" />
               ) : (
                 <>
-                  {page === 6 && (
+                  {page === Page.home && (
                     <Home
                       loading={needs.loading}
                       preview={preview}
@@ -467,8 +395,8 @@ export function App() {
                       }}
                     />
                   )}
-                  {page === 5 && <About />}
-                  {page < 2 && !competition && (
+                  {page === Page.about && <About />}
+                  {isCompetition(page) && !competition && (
                     <div role="status" className="card p-5">
                       {archive.error ? (
                         <Notice title="Couldn’t load this season.">
@@ -489,7 +417,7 @@ export function App() {
                       )}
                     </div>
                   )}
-                  {page === 0 && competition && (
+                  {page === Page.leagues && competition && (
                     <Leagues
                       focusClub={focusClub}
                       setFocusClub={setFocusClub}
@@ -515,7 +443,7 @@ export function App() {
                       wide={wide}
                     />
                   )}
-                  {page === 1 && competition && (
+                  {page === Page.cups && competition && (
                     <Cups
                       cup={cup}
                       competition={competition}
@@ -523,8 +451,8 @@ export function App() {
                       select={select}
                     />
                   )}{" "}
-                  {page === 2 && <Learn data={data} />}
-                  {page === 3 && (
+                  {page === Page.learn && <Learn data={data} />}
+                  {page === Page.stats && (
                     <Stats
                       loading={needs.loading}
                       clubSearchOrder={preferences.clubSearchOrder}
@@ -532,13 +460,13 @@ export function App() {
                       hour12={hour12}
                       data={data}
                       clubs={clubs}
-                      setClubId={(club) => navigate(3, { club })}
+                      setClubId={(club) => navigate(Page.stats, { club })}
                       id={statsId}
                       track={track}
                       tracked={trackedIds.includes(statsId)}
                     />
                   )}
-                  {page === 4 && (
+                  {page === Page.myClubs && (
                     <MyClubs
                       clubSearchOrder={preferences.clubSearchOrder}
                       hour12={hour12}
@@ -558,11 +486,11 @@ export function App() {
             </Suspense>
           </div>
         </CupProvider>
-        {page < 2 && (
+        {isCompetition(page) && (
           <SeasonLinks
             id={competitionIndex}
             year={year}
-            knockout={page === 1}
+            knockout={page === Page.cups}
           />
         )}
       </main>

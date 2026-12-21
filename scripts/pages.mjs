@@ -1,6 +1,8 @@
+import * as standing from "../src/data/stats.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
 import {
+  Page,
   clubPath,
   competitionPath,
   pages,
@@ -115,7 +117,13 @@ function standings(table) {
           .map(
             (t) =>
               "<tr>" +
-              [t.stats[0], t.name, t.stats[1], t.stats[7], t.stats[8]]
+              [
+                standing.rank(t),
+                t.name,
+                standing.played(t),
+                standing.goalDifference(t),
+                standing.points(t),
+              ]
                 .map(
                   (v, i) =>
                     "<td>" +
@@ -163,18 +171,18 @@ function matches(games) {
 write(
   "",
   "Football Tables, Fixtures & Cup Results | Ludos",
-  pageMeta(6).description,
+  pageMeta(Page.home).description,
   "<h1>Ludos football tables and results</h1>" + directory,
 );
 for (const [i] of pages.entries()) {
-  if (i === 6) continue;
+  if (i === Page.home) continue;
   const { path, title, description } = pageMeta(i);
   const list =
-    i === 2
+    i === Page.learn
       ? content.questions
           .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
           .join("")
-      : i === 5
+      : i === Page.about
         ? [
             content.intro,
             content.purpose,
@@ -184,12 +192,12 @@ for (const [i] of pages.entries()) {
           ]
             .map((p) => "<p>" + escape(p) + "</p>")
             .join("")
-        : i === 3
+        : i === Page.stats
           ? [...clubs.values()]
               .sort((a, b) => a.name.localeCompare(b.name))
               .map((team) => link(clubPath(team), team.name))
               .join(" · ")
-          : i === 4
+          : i === Page.myClubs
             ? ""
             : directory;
   write(
@@ -197,16 +205,16 @@ for (const [i] of pages.entries()) {
     title,
     description,
     "<h1>" +
-      escape(i === 5 ? content.headline : title.split(" | ")[0]) +
+      escape(i === Page.about ? content.headline : title.split(" | ")[0]) +
       "</h1><p>" +
       escape(description) +
       "</p>" +
       list,
-    i === 4,
+    i === Page.myClubs,
   );
 }
 for (const team of clubs.values()) {
-  const { path, title, description } = pageMeta(3, team);
+  const { path, title, description } = pageMeta(Page.stats, team);
   const tables = leagues.flatMap((id) => {
     const entry = feeds[id].table.find((t) => t.id === team.id);
     if (!entry) return [];
@@ -214,11 +222,11 @@ for (const team of clubs.values()) {
       "<p>" +
       link(competitionPath(id, current), competitionNames[id]) +
       " · Position " +
-      escape(entry.stats[0]) +
+      escape(standing.rank(entry)) +
       " · " +
-      escape(entry.stats[8]) +
+      escape(standing.points(entry)) +
       " points from " +
-      escape(entry.stats[1]) +
+      escape(standing.played(entry)) +
       " games</p>"
     );
   });

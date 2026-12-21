@@ -1,3 +1,4 @@
+import { Page } from "../data/routes.mjs";
 import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
@@ -31,7 +32,7 @@ export function LudosFooter({
         setModal("Settings");
         return;
       }
-      navigate(hash === "#about" ? 5 : 2);
+      navigate(hash === "#about" ? Page.about : Page.learn);
       setCompact(false);
       scrollToTop();
     }

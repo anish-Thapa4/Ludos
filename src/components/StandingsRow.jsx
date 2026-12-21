@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import {
   reducedMotion,
@@ -47,7 +48,7 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
       <div className="columns" role="row" ref={revealOnEntry}>
         <span role="cell" className="position">
           <em style={{ background: color(team.zone) }} />
-          {team.stats[0]}
+          {standing.rank(team)}
         </span>
         <div role="cell" className="team">
           <ClubCrest team={team} />
@@ -68,7 +69,7 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
             </span>
           </div>
         </div>
-        {team.stats.slice(1, 8).map((x, i) => (
+        {standing.columns(team).map((x, i) => (
           <span
             key={i}
             role="cell"
@@ -77,7 +78,7 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
             {x}
           </span>
         ))}
-        <strong role="cell">{team.stats[8]}</strong>
+        <strong role="cell">{standing.points(team)}</strong>
         <span role="cell" className="desktop form-column">
           <FormGuide team={team} />
         </span>

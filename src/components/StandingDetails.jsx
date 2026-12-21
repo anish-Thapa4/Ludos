@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
 import { Action, Badge } from "@anish-thapa4/forma";
 import { Check, Star, Trophy } from "lucide-react";
@@ -12,7 +13,15 @@ export function StandingDetails({
   showStats,
   hour12,
 }) {
-  const [, played, won, drawn, lost, scored, conceded, , points] = team.stats;
+  const {
+    played,
+    wins: won,
+    draws: drawn,
+    losses: lost,
+    goalsFor: scored,
+    goalsAgainst: conceded,
+    points,
+  } = standing.summary(team);
   const outcomes = [
     ["Won", won, "W"],
     ["Drawn", drawn, "D"],

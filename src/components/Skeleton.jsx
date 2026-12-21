@@ -1,5 +1,8 @@
+import { Page } from "../data/routes.mjs";
 export function Skeleton({ page, label = "Loading…", compact = false }) {
-  const split = !compact && [0, 3, 4, 6].includes(page);
+  const split =
+    !compact &&
+    [Page.leagues, Page.stats, Page.myClubs, Page.home].includes(page);
   return (
     <div className={"skeleton-layout" + (split ? " split" : "")} role="status">
       <span className="sr-only">{label}</span>

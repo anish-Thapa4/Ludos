@@ -1,3 +1,4 @@
+import { Page } from "../data/routes.mjs";
 import "./SettingsPanel.css";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
@@ -40,9 +41,17 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
               <b>Start page</b>
               <Tabs
                 items={["Home", "Last", "Leagues", "My Clubs"]}
-                value={[6, "recent", 0, 4].indexOf(preferences.startPage)}
+                value={[
+                  Page.home,
+                  "recent",
+                  Page.leagues,
+                  Page.myClubs,
+                ].indexOf(preferences.startPage)}
                 onChange={(index) =>
-                  change("startPage", [6, "recent", 0, 4][index])
+                  change(
+                    "startPage",
+                    [Page.home, "recent", Page.leagues, Page.myClubs][index],
+                  )
                 }
               />
             </div>

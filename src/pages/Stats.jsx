@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import "../styles/clubs.css";
 import { ClubCups } from "../components/ClubCups.jsx";
 import { scheduleFor } from "../utils/matchday.mjs";
@@ -202,8 +203,8 @@ function ClubHonours({
         {teams.map((entry) => (
           <div key={entry.leagueIndex}>
             <span>{competitionNames[entry.leagueIndex]}</span>
-            <b>{formatPosition(entry.stats[0])}</b>
-            <span>{entry.stats[8]} pts</span>
+            <b>{formatPosition(standing.rank(entry))}</b>
+            <span>{standing.points(entry)} pts</span>
           </div>
         ))}
       </div>

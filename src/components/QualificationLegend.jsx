@@ -1,3 +1,4 @@
+import * as standing from "../data/stats.mjs";
 import { createPortal } from "react-dom";
 import { Dialog, Action } from "@anish-thapa4/forma";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { color } from "../utils/football.js";
 function positionRanges(entries) {
   const ranges = [];
   for (const team of entries) {
-    const rank = Number(team.stats[0]);
+    const rank = Number(standing.rank(team));
     const last = ranges.at(-1);
     if (last && rank === last.end + 1) last.end = rank;
     else ranges.push({ start: rank, end: rank });

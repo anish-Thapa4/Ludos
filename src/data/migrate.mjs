@@ -1,0 +1,141 @@
+import { codes, leagues } from "./competitions.mjs";
+import { Page, pages } from "./routes.mjs";
+export const schemaVersion = 1;
+const record = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+const team = (t) =>
+  record(t) &&
+  typeof t.id === "string" &&
+  typeof t.name === "string" &&
+  !!t.name &&
+  [t.score, t.pens, t.logo, t.zone, t.group].every(primitive);
+const primitive = (v) =>
+  v == null || typeof v === "string" || typeof v === "number";
+function validFeed(feed, id) {
+  return (
+    record(feed) &&
+    Number.isInteger(feed.year) &&
+    Number.isFinite(feed.updated) &&
+    Math.abs(feed.updated) < 8.64e15 &&
+    Array.isArray(feed.games) &&
+    feed.games.every(
+      (g) =>
+        record(g) &&
+        typeof g.date === "string" &&
+        Number.isFinite(Date.parse(g.date)) &&
+        typeof g.round === "string" &&
+        Array.isArray(g.teams) &&
+        g.teams.length === 2 &&
+        g.teams.every(team) &&
+        [g.note, g.detail, g.state].every(primitive) &&
+        (!g.status || typeof g.status === "string"),
+    ) &&
+    ((!leagues.includes(id) && feed.table == null) ||
+      (Array.isArray(feed.table) &&
+        feed.table.length > 0 &&
+        feed.table.every(
+          (t) =>
+            team(t) &&
+            Array.isArray(t.stats) &&
+            t.stats.length >= 9 &&
+            t.stats.every(primitive) &&
+            Array.isArray(t.form) &&
+            t.form.every((x) => typeof x === "string"),
+        )))
+  );
+}
+// Preserve pre-versioned records and unknown view
+// keys. Only invalid fields are discarded, so damaged caches cannot lose clubs.
+export function migrate(value) {
+  const state = record(value) ? { ...value } : {};
+  const p = record(state.preferences) ? { ...state.preferences } : {};
+  if (p.visibleRows == null && p.pageSize != null) p.visibleRows = p.pageSize;
+  if (p.startPage == null && p.home === Page.myClubs)
+    p.startPage = Page.myClubs;
+  if (p.startPage === "last") p.startPage = Page.home;
+  delete p.pageSize;
+  delete p.home;
+  for (const key of [
+    "still",
+    "dense",
+    "autoRefresh",
+    "showZones",
+    "showForm",
+    "collapse",
+    "fixturesFirst",
+  ])
+    if (typeof p[key] !== "boolean") delete p[key];
+  if (typeof p.name !== "string") delete p.name;
+  if (![true, false, "auto"].includes(p.hour12)) delete p.hour12;
+  if (![1, 3, 5, 7].includes(p.matchdays)) delete p.matchdays;
+  if (![5, 15, 30, 60].includes(p.minutes)) delete p.minutes;
+  if (![0, 5, 10, 15].includes(p.visibleRows)) delete p.visibleRows;
+  if (
+    p.startPage !== "recent" &&
+    !(Number.isInteger(p.startPage) && pages[p.startPage])
+  )
+    delete p.startPage;
+  if (!["popular", "league"].includes(p.clubSearchOrder))
+    delete p.clubSearchOrder;
+  if (p.startLeague !== "last" && !leagues.includes(p.startLeague))
+    delete p.startLeague;
+  state.preferences = p;
+  state.trackedClubs = Array.isArray(state.trackedClubs)
+    ? [
+        ...new Set(
+          state.trackedClubs
+            .filter((id) => typeof id === "string" || Number.isInteger(id))
+            .map(String),
+        ),
+      ]
+    : [];
+  if (
+    typeof state.primaryClub === "string" ||
+    Number.isInteger(state.primaryClub)
+  )
+    state.primaryClub = String(state.primaryClub);
+  else delete state.primaryClub;
+  if (![0, 1, 2, "0", "1", "2"].includes(state.theme)) delete state.theme;
+  if (typeof state.onboarded !== "boolean") delete state.onboarded;
+  const reminders = record(state.reminders) ? state.reminders : {};
+  state.reminders = Object.fromEntries(
+    Object.entries(reminders).filter(
+      ([, r]) =>
+        record(r) && typeof r.title === "string" && Number.isFinite(r.at),
+    ),
+  );
+  if (record(state.clubPositions))
+    state.clubPositions = Object.fromEntries(
+      Object.entries(state.clubPositions).filter(
+        ([, p]) =>
+          record(p) &&
+          Number.isFinite(p.updated) &&
+          Number.isFinite(p.rank) &&
+          Number.isFinite(p.points),
+      ),
+    );
+  else delete state.clubPositions;
+  for (const name of ["design", "headingFont", "bodyFont", "accent"])
+    if (typeof p[name] !== "string") delete p[name];
+  for (const key of Object.keys(state)) {
+    if (
+      /^snapshot\d+$/.test(key) &&
+      (!validFeed(state[key], Number(key.slice(8))) || !state[key].games.length)
+    )
+      delete state[key];
+  }
+  const entries = state.directory?.entries;
+  if (
+    !Array.isArray(entries) ||
+    entries.length !== codes.length ||
+    !entries.every(
+      (entry, i) =>
+        validFeed(entry, i) &&
+        Array.isArray(entry.members) &&
+        /^current\/[\w.-]+\.json$/.test(entry.file),
+    )
+  )
+    delete state.directory;
+  state.schemaVersion = schemaVersion;
+  return state;
+}

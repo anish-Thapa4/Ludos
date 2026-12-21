@@ -1,6 +1,9 @@
+import * as standing from "./stats.mjs";
 import { codes, leagues, domestic, seasonLabel } from "./competitions.mjs";
 export { codes };
 // ESPN exposes both specific statuses and the broader pre/in/post state.
+/** @param {import("./types").ESPNStatus} status
+ * @returns {{state:import("./types").State,status?:string,detail?:string}} */
 export function matchState({ type = {}, displayClock, clock, period } = {}) {
   const { name = "", state, completed, shortDetail, detail } = type;
   if (/CANCEL/.test(name)) return { state: "cancelled" };
@@ -12,7 +15,7 @@ export function matchState({ type = {}, displayClock, clock, period } = {}) {
   if (completed || state === "post" || /FINAL|FULL_TIME/.test(name)) {
     return {
       state: "final",
-      detail: /PENAL|SHOOTOUT|\bpens?\b/i.test(info)
+      detail: /PENAL|SHOOTOUT|_PEN\b|\bpens?\b/i.test(info)
         ? "pens"
         : /EXTRA_TIME|extra time|AET/i.test(info)
           ? "AET"
@@ -45,6 +48,8 @@ export function withState(game) {
   return { ...game, state, done: state === "final" };
 }
 
+/** @param {import("./types").Game[]} previous
+ * @returns {import("./types").Competition} */
 export function normalize(c, y, a, b, s, archive = false, previous = []) {
   const league = leagues.includes(codes.indexOf(c));
   const domesticLeague = domestic.includes(codes.indexOf(c));
@@ -52,7 +57,6 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
     .filter(
       (e) =>
         e.season.year === y &&
-        matchState(e.status).state !== "cancelled" &&
         // Paris FC and Lyon were both disqualified after the abandoned tie.
         !(c === "fra.coupe_de_france" && e.date === "2021-12-17T20:00Z") &&
         (!c.startsWith("uefa.") || !/qualifying|^playoff/.test(e.season.slug)),
@@ -68,6 +72,7 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
             e.date === "2026-05-17T19:00Z" &&
             e.status.type.name === "STATUS_ABANDONED"));
       const mapped = matchState(e.status);
+      /** @type {ReturnType<typeof matchState>} */
       const result =
         historicalFinal && mapped.state !== "final"
           ? { state: "final" }
@@ -97,11 +102,12 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
     game.date.slice(0, 10) + ":" + game.teams.map((t) => t.id).join("-");
   const replaced = new Set(changes.map(gameKey));
   if (previous.length && !changes.length) throw Error("No matchday update");
+  const kept = changes.filter((game) => game.state !== "cancelled");
   const games = previous.length
-    ? [...previous.filter((g) => !replaced.has(gameKey(g))), ...changes].sort(
+    ? [...previous.filter((g) => !replaced.has(gameKey(g))), ...kept].sort(
         (a, b) => a.date.localeCompare(b.date),
       )
-    : changes;
+    : kept;
   const groups = s?.children;
   const table = groups?.flatMap((group) => {
     if (group.standings.season != null && Number(group.standings.season) !== y)
@@ -159,7 +165,7 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
           next: matches.find((m) => !m.done),
         };
       })
-      .sort((a, b) => Number(a.stats[0]) - Number(b.stats[0]));
+      .sort((a, b) => Number(standing.rank(a)) - Number(standing.rank(b)));
   });
   if (archive && games.some((game) => !game.done))
     throw Error("Unfinished archive");
