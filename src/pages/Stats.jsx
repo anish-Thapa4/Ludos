@@ -198,7 +198,7 @@ export function Stats({
   }
   const [league, setLeague] = useState("all");
   const [sort, setSort] = useRemembered("statsSort", 0, (value) =>
-    [0, 1, 2].includes(value),
+    [0, 1].includes(value),
   );
   const sortField = ["leagueTitles", "championsLeague"][sort];
   const teams = clubs[id] || Object.values(clubs)[0];
@@ -243,6 +243,7 @@ export function Stats({
           </div>
           <div className="filter-bar">
             <FormaAction
+              className="filter-trigger"
               aria-expanded={expanded}
               onClick={() => expand(!expanded)}
             >
@@ -286,7 +287,7 @@ export function Stats({
           )}
           <Tabs
             className="stats-sort"
-            items={["League titles", "Champions Leagues", "A–Z"]}
+            items={["League titles", "Champions Leagues"]}
             value={sort}
             onChange={setSort}
           />

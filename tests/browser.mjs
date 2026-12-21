@@ -200,13 +200,14 @@ try {
   await p.getByRole("option").first().click();
   const cupViews = await p.locator(".select .picker-trigger").allInnerTexts();
   await click("Stats");
-  await click("A–Z");
+  assert.equal(await p.locator(".stats-sort button").count(), 2);
+  await click("Champions Leagues");
   await p.locator(".rank-club").nth(3).click();
   const club = await p.locator(".card h1").first().innerText();
   await p.waitForFunction(() => scrollY === 0);
   await p.reload({ waitUntil: "domcontentloaded" });
   assert.equal(await p.locator(".card h1").first().innerText(), club);
-  await p.locator('button[aria-pressed="true"]').filter({ hasText: "A–Z" }).waitFor();
+  await p.locator('button[aria-pressed="true"]').filter({ hasText: "Champions Leagues" }).waitFor();
   await click("Cups");
   await p.locator(".select .picker-trigger").nth(1).waitFor();
   assert.deepEqual(await p.locator(".select .picker-trigger").allInnerTexts(), cupViews);
