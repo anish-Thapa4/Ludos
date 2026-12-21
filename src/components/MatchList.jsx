@@ -31,6 +31,7 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
   useLayoutEffect(() => {
     const strip = rail.current;
     if (!strip) return;
+    if (!strip) return;
     const item = strip.children[index];
     function center() {
       strip.scrollTo({

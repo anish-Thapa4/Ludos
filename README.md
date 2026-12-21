@@ -13,7 +13,7 @@ Ludos is a mobile-first football dashboard for league standings, fixtures, resul
 - **Cups** holds European knockout brackets, domestic cups including the Coupe de France and Trophée des Champions, and individual rounds. Single-match cups open directly on the final. **Stats** compares historical trophy counts and shows upcoming fixtures and recent scores across competitions, plus a club Wikipedia link.
 - **My Clubs** combines results and fixtures across competitions. Choose **Make primary** to feature a club on Home. Tap a fixture to filter the calendar, a club’s name for its profile, or a league name to jump to the table. Cup links open the bracket. Club profiles and saved clubs show the next scheduled tie or the latest result for each cup in the current feed. The chevron beside the form dots expands that club’s record, next fixtures and recent results. Your list stays in this browser.
 - Open **Learn** to follow a match on the timeline, try the score calculator or check qualification places. In **Football handout → Positions & formations**, switch between four lineups and select a player to see their role with and without the ball. The handbook supports text resizing, definitions and short quizzes.
-- The football logo opens **About**. Use **Home** in the navigation to return to your dashboard. **Settings** offers Classic, Frosted and Terrace. Choose purple, blue, green or monochrome and set headings and body text to Bricolage Grotesque, Instrument Sans or Source Serif 4. Retired choices fall back to defaults.
+- The football logo opens **About**. Use **Home** in the navigation to return to your dashboard. **Settings** offers Classic, Frosted and Terrace. Choose purple, blue, green or monochrome and set headings and body text to Bricolage Grotesque, Instrument Sans or Source Serif 4. Gaegu headings and Gamja Flower body text are also available. Retired choices fall back to defaults.
 - In **Settings → General → Club search**, choose **Popular first** for curated suggestions or **By league** to browse by competition. The preference applies to Home, My Clubs, club search and Stats shortcuts. Trophy rankings keep the selected sort order.
 - **General** also controls the starting page and league, standings rows, density, form, place markers, auto-refresh, collapsing navigation and motion. Restoring defaults preserves clubs and reminders.
 - **Matches** defaults to your browser’s clock format. You can also select a 12-hour or 24-hour clock. This panel controls kickoff alerts (5, 15, 30 or 60 minutes), desktop panel order and how many matchdays appear (1, 3, 5 or 7). Results run backwards from the chosen day and fixtures run forwards. Keep Ludos open for alerts.
@@ -25,8 +25,13 @@ With Node.js 22.16 or later, run `npm ci` and then `npm run dev`. Open the URL V
 
 ## How it works
 
-React and Tailwind CSS power the interface, with Vite handling development and builds. ESPN supplies match data and crests. Daily builds retain the last successful snapshot if an ESPN feed fails. Trophy counts are maintained separately with sources on the Stats page.
+React and Tailwind CSS power the interface, with Vite handling development and builds. ESPN supplies match data and crests. Daily builds retain the last available snapshot for a competition if its feed fails. Trophy counts are maintained separately with sources on the Stats page.
 
+The browser starts with a compact club directory, recent results and upcoming matches. Full schedules are separate versioned files. Ludos fetches the competitions needed for the current view and saves a local copy for return visits. Bricolage Grotesque and Instrument Sans are the default fonts. Other fonts, historical seasons and page styles load on demand.
+
+### Live matches
+
+Ludos keeps local kickoff times visible while scores are pending. LIVE includes the feed’s minute or half-time detail when available. FT can include extra time or penalties. With auto-refresh enabled, a visible tab refreshes relevant competitions from 15 minutes before kickoff through three hours afterwards, at most once per minute. Returning to a tab checks stale feeds. Failures keep the last scores and increase the retry delay up to eight minutes. Manual refresh remains available. Development requests do not overwrite checked-in snapshots.
 
 ## Routing and discovery
 
@@ -38,8 +43,8 @@ The route definitions in `src/data/routes.mjs` are shared by the client and the 
 
 - Run `npm run refresh` for the current ESPN snapshots. The season year is the starting year, with July as the rollover month. Keep the competition indexes in `src/data/competitions.mjs` stable to preserve local preferences.
 - Run `npm run archive` to fetch missing seasons. Existing archive files stay unchanged unless you pass `-- --rebuild`. Results use both calendar years and the relevant season’s standings. Cancelled matches are excluded. ESPN has no 2021 Emirates Cup edition. [The Ligue 1 decision](https://ligue1.com/fr/articles/l1_article_5189-discipline-toutes-les-decisions-l1-270526) and [FC Nantes’ final table](https://www.fcnantes.com/articles/20252026/classement.php) document the 2025–26 Nantes–Toulouse correction.
-- Vite builds a shared club directory with short matchday previews and a versioned JSON file for each competition. Ludos fetches full schedules for the selected view and relevant clubs on demand and keeps a browser copy for return visits. Only the default fonts are included at startup. Optional faces and page-specific CSS load when needed. Run `npm run budget` after building to check the 120,000-byte JavaScript and 24,000-byte CSS gzip limits for each initial route, including shared chunks. Historical files under `public/archive` are only requested when selected. Saved clubs and notifications always use current data.
-- `npm run build` writes static HTML pages with unique titles, descriptions, social tags, canonical links, standings or results, and an XML sitemap, a social preview image and a robots.txt file. On a project subpath, crawler rules are controlled at the domain root. Use `npm run preview` to check the production output. Serve the contents of `dist/` over HTTP. GitHub Pages supplies the public base URL through the workflow. Set `SITE_URL` before building for another domain or subpath. The default is `https://anish-thapa4.github.io/Ludos/`.
+- Run `npm run budget` after building to check the 120,000-byte JavaScript and 24,000-byte CSS gzip limits for each initial route, including shared chunks. Historical files under `public/archive` are only requested when selected. Saved clubs and notifications always use current-season data.
+- `npm run build` writes static HTML pages with unique titles, descriptions, social tags, canonical links, standings or results, and an XML sitemap, a social preview image and a robots.txt file. On a project subpath, crawler rules are controlled at the domain root. Use `npm run preview` to check the production output. Serve the contents of `dist/` over HTTP. The workflow uses the repository owner and name to set the public GitHub Pages URL. Set `SITE_URL` before building for another domain or subpath. The default is `https://anish-thapa4.github.io/Ludos/`.
 - The generated pages follow [Google’s JavaScript guidance](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) and [sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap). After deployment, Search Console can measure clicks and impressions for individual competition pages.
 
 ## Forma integration
@@ -54,11 +59,7 @@ Preferences, tracked clubs, the primary club, reminders, onboarding and cached s
 
 ## Release checks
 
-Both scheduled and manual Pages builds run the same verification job as pushes. Only a successful main build can upload and deploy the tested artifact. Run `npm run lint`, `npm run format:check` and `npm test` locally with Chrome installed. The test script builds the site, then runs seasons, matchday and browser tests. Keep the existing ESLint per-file counts in eslint-suppressions.json shrinking with `npm run lint -- --prune-suppressions` after fixes. Remove legacy .prettierignore entries as those files are formatted. Do not regenerate a larger baseline.
-
-### Live matches
-
-Ludos keeps local kickoff times visible while scores are pending. LIVE includes the feed’s minute or half-time detail when available. FT can include extra time or penalties. With auto-refresh enabled, a visible tab refreshes relevant competitions from 15 minutes before kickoff through three hours afterwards, at most once per minute. Returning to a tab checks stale feeds. Failures keep the last scores and increase the retry delay up to eight minutes. Manual refresh remains available. Development requests do not overwrite checked-in snapshots.
+Both scheduled and manual Pages builds run the same verification job as pushes. Only a successful main build can upload and deploy the tested artifact. With Chrome installed, run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run budget`. The test script builds the site and checks season records, routes, sharing, live scores, saved data, keyboard navigation and accessibility. Keep the existing ESLint per-file counts in eslint-suppressions.json shrinking with `npm run lint -- --prune-suppressions` after fixes. Remove legacy .prettierignore entries as those files are formatted. Do not regenerate a larger baseline.
 
 ### Accessibility checks
 

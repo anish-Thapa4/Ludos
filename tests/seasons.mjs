@@ -16,6 +16,49 @@ import { preview } from "vite";
 const read = (file) => JSON.parse(fs.readFileSync(file));
 const current = read("snapshots/eng.1.json").year;
 const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+// Check the actual files crawlers and social previews receive, before React runs.
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const site = urls[0];
+assert.equal(new Set(urls).size, urls.length);
+assert(!urls.includes(site + "my-clubs/"));
+assert(
+  urls.some(
+    (url) => url.startsWith(site + "stats/") && url !== site + "stats/",
+  ),
+);
+const previewImage = fs.readFileSync("dist/ludos-preview.png");
+assert.equal(previewImage.toString("ascii", 1, 4), "PNG");
+assert.equal(previewImage.readUInt32BE(16), 1200);
+assert.equal(previewImage.readUInt32BE(20), 630);
+for (const url of urls) {
+  assert(url.startsWith(site));
+  const html = fs.readFileSync(
+    "dist/" + url.slice(site.length) + "index.html",
+    "utf8",
+  );
+  assert(
+    html.includes(
+      'rel="canonical" data-root="' + site + '" href="' + url + '"',
+    ),
+    url,
+  );
+  assert(html.includes('property="og:url" content="' + url + '"'), url);
+  assert(
+    html.includes(
+      'property="og:image" content="' + site + 'ludos-preview.png"',
+    ),
+    url,
+  );
+  assert(
+    html.includes('name="twitter:card" content="summary_large_image"'),
+    url,
+  );
+}
+console.log(
+  "Verified sitemap, canonical links and share metadata for",
+  urls.length,
+  "public pages",
+);
 let count = 0;
 for (const [id, code] of codes.entries()) {
   for (const year of seasonYears(current)) {
@@ -127,6 +170,13 @@ try {
   };
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      value: async ({ url }) => {
+        document.body.dataset.shareUrl = url;
+      },
+    });
+  });
   await show(competitionPath(5, current - 1, true));
   await page.locator(".tie").first().waitFor();
   assert(
@@ -140,6 +190,11 @@ try {
         path,
       ),
     ),
+  );
+  await button("Share").click();
+  assert.equal(
+    await page.locator("body").getAttribute("data-share-url"),
+    page.url(),
   );
   await show(fileName(15, current));
   assert.equal(await page.locator(".row").count(), 18);

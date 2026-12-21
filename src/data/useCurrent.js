@@ -35,6 +35,17 @@ export function useCurrent(data, setData, selected, clubs) {
           old.map((entry, j) => (j === i && entry.file ? ready : entry)),
         );
       } catch {
+        // A new directory can arrive before its full schedule is available.
+        // Keep the prior season-matching copy visible and retry the new file.
+        const saved = read("snapshot" + i);
+        if (saved?.year === year) {
+          const backup = prepareCompetition(saved, codes[i]);
+          setData((old) =>
+            old.map((entry, j) =>
+              j === i && entry.file ? { ...backup, file: entry.file } : entry,
+            ),
+          );
+        }
         setFailed((old) => [...old, i]);
       } finally {
         inflight.current.delete(i);
@@ -55,7 +66,7 @@ export function useCurrent(data, setData, selected, clubs) {
       if (!failed.includes(id)) ensure(id);
   }, [key, failed, ensure]);
   return {
-    loading: required.length > 0,
+    loading: required.some((id) => !failed.includes(id)),
     error: required.some((id) => failed.includes(id)),
     retry: () => setFailed([]),
   };

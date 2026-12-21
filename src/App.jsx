@@ -358,14 +358,15 @@ export function App() {
                 <Skeleton page={page} label={"Loading " + pages[page][0]} />
               }
             >
-              {needs.error ? (
+              {needs.error && (
                 <div className="card p-5" role="status">
-                  Couldn’t load matches.{" "}
+                  Some schedules couldn’t load. Showing available scores.{" "}
                   <button className="underline" onClick={needs.retry}>
                     Retry
                   </button>
                 </div>
-              ) : needs.loading && page !== Page.home && page !== Page.stats ? (
+              )}
+              {needs.loading && page !== Page.home && page !== Page.stats ? (
                 <Skeleton page={page} label="Loading matches…" />
               ) : (
                 <>

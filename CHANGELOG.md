@@ -1,8 +1,12 @@
 # Ludos releases
 
-## Unreleased (1.2)
+## 1.2.0
 
-- The same build and browser checks now protect daily data updates and code releases.
+- Follow live scores with the match minute, half-time and full-time labels. If a score is delayed, the kickoff time stays visible.
+- Open Ludos faster. Full schedules and extra fonts load when you need them.
+- Navigate standings, cup rounds and settings by keyboard. Table headings, focus outlines and text contrast are clearer across all three designs.
+- Keep your saved clubs, preferences and reminders. If a score update fails, Ludos shows the last available scores and retries.
+- Daily updates and new releases go through the same checks before publication.
 
 ## Step 2.5 · 3b562a0
 

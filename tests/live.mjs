@@ -95,6 +95,17 @@ try {
     "11:59 · Score updating…",
   ])
     assert((await overview.innerText()).includes(text), text);
+  // Give lazy crests a chance to finish before capturing the long fixture page.
+  await p.evaluate(() => {
+    for (const image of document.images) image.loading = "eager";
+  });
+  await p
+    .waitForFunction(
+      () => Array.from(document.images).every((img) => img.complete),
+      null,
+      { timeout: 3500 },
+    )
+    .catch(() => {});
   for (const width of [360, 1440]) {
     await p.setViewportSize({ width, height: 900 });
     for (const colorScheme of ["light", "dark"]) {
