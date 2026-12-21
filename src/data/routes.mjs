@@ -48,7 +48,7 @@ export const pages = [
     "Home",
     "",
     "Football Tables, Fixtures & Cup Results",
-    "Follow your clubs, compare standings and check upcoming matches across Europe.",
+    "Follow your clubs with football (soccer) tables, results and local kickoff times across Europe’s top five leagues and European competitions.",
   ],
 ];
 export const slug = (name) =>

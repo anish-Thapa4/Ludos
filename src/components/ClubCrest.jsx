@@ -2,6 +2,7 @@ import { useState } from "react";
 
 // Keep the row aligned even when a club has no badge in the ESPN feed.
 export function ClubCrest({ team, size = 24 }) {
+  const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(null);
   const style = { width: size, height: size };
   if (!team.logo || failed === team.logo) {
@@ -23,6 +24,8 @@ export function ClubCrest({ team, size = 24 }) {
   return (
     <img
       key={team.id}
+      className={loaded === team.logo ? "crest-ready" : "crest-loading"}
+      onLoad={() => setLoaded(team.logo)}
       loading="lazy"
       decoding="async"
       width={size}

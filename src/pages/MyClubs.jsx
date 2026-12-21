@@ -2,11 +2,13 @@ import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 import { Segments } from "@anish-thapa4/forma";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Plus, Star } from "lucide-react";
 import { TrackedClub } from "../components/TrackedClub.jsx";
 
-import { competitionNames, date } from "../utils/football.js";
+import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
+import { scrollBehavior } from "../utils/motion.js";
+import { date } from "../utils/football.js";
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
@@ -14,25 +16,26 @@ export function MyClubs({
   changes,
   name,
   clubs,
-  trackedIds,
+  trackedIds: saved,
+  choosePrimary,
   data,
   track,
   openPicker,
   onLeagueSelect,
 }) {
-  const saved = trackedIds.filter((id) => clubs[id]);
   const [view, setView] = useState("Up next");
-  const schedule = data
-    .flatMap((competition, index) =>
-      competition.games
-        .filter(
-          (game) =>
-            (game.done || new Date(game.date) > Date.now()) &&
-            game.teams.some((team) => saved.includes(team.id)),
-        )
-        .map((game) => ({ ...game, competition: competitionNames[index] })),
-    )
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const [filter, setFilter] = useState("");
+  const calendar = useRef(null);
+  const schedule = scheduleFor(data, saved);
+  function showSchedule(id) {
+    setFilter(id);
+    setView("Up next");
+    calendar.current.focus({ preventScroll: true });
+    calendar.current.scrollIntoView({
+      block: "start",
+      behavior: scrollBehavior(),
+    });
+  }
   const add = (
     <FormaAction className="pill on" onClick={openPicker}>
       <Plus size={15} />
@@ -57,6 +60,11 @@ export function MyClubs({
         </div>
         {saved.length > 0 && add}
       </div>
+      {saved.length > 1 && (
+        <FormaAction className="jump-calendar" onClick={() => showSchedule("")}>
+          Jump to match calendar ↓
+        </FormaAction>
+      )}
       {changes.length > 0 && (
         <section className="card mb-5 px-4">
           <Accordion
@@ -110,23 +118,34 @@ export function MyClubs({
           {add}
         </div>
       ) : (
-        <div className="grid items-start gap-6 min-[850px]:grid-cols-2">
+        <div className="club-layout">
           <div
             className="tracked-list"
             role="region"
             aria-label="Tracked clubs"
-            tabIndex={0}
           >
             {saved.map((id) => (
               <TrackedClub
                 key={id}
                 teams={clubs[id]}
+                primary={id === saved[0]}
+                makePrimary={() => choosePrimary(id)}
+                showSchedule={() => showSchedule(id)}
+                next={nextGame(
+                  schedule.filter((game) => involves(game, id)),
+                  Date.now(),
+                )}
+                hour12={hour12}
                 remove={() => track(id)}
                 onLeagueSelect={onLeagueSelect}
               />
             ))}
           </div>
-          <div className="min-w-0 grid gap-3">
+          <div
+            ref={calendar}
+            tabIndex={-1}
+            className="club-calendar min-w-0 grid gap-3"
+          >
             <Segments
               shortTooltip
               label="Club schedule"
@@ -136,6 +155,8 @@ export function MyClubs({
             />
             <MatchList
               games={schedule}
+              filter={filter}
+              setFilter={setFilter}
               clubs={saved.map((id) => clubs[id][0])}
               future={view === "Up next"}
               hour12={hour12}

@@ -141,9 +141,11 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
             <div>
               <b>Clock format</b>
               <Tabs
-                items={["24-hour", "12-hour"]}
-                value={Number(preferences.hour12)}
-                onChange={(index) => change("hour12", index === 1)}
+                items={["Automatic", "24-hour", "12-hour"]}
+                value={["auto", false, true].indexOf(preferences.hour12)}
+                onChange={(index) =>
+                  change("hour12", ["auto", false, true][index])
+                }
               />
             </div>
 

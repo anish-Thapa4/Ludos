@@ -1,49 +1,74 @@
 import { accents, designs, fonts } from "./utils/appearance.js";
 import { pages, clubPath } from "./data/routes.mjs";
 import {
+  apply,
   Badge,
-  Loading,
   Notice,
   Action as FormaAction,
 } from "@anish-thapa4/forma";
 import { LudosFooter } from "./components/LudosFooter.jsx";
-import { apply } from "@anish-thapa4/forma";
 import { read, save } from "./utils/storage.js";
 import { useRemembered } from "./utils/useRemembered.js";
-import { useLayoutEffect } from "react";
-import { scrollBehavior } from "./utils/motion.js";
-import { Home } from "./pages/Home.jsx";
-import { About } from "./pages/About.jsx";
-import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import {
-  competitionNames,
-  matchesSearch,
-  scrollToTop,
-} from "./utils/football.js";
+  useState,
+  useEffect,
+  Fragment,
+  Suspense,
+  lazy,
+  useCallback,
+  useMemo,
+  useLayoutEffect,
+} from "react";
+import { clubIndex, clubGroups } from "./utils/clubs.js";
+import { Skeleton } from "./components/Skeleton.jsx";
+import { Toast } from "./components/Toast.jsx";
+
+import { UpdateStatus } from "./components/UpdateStatus.jsx";
+import { competitionNames, scrollToTop } from "./utils/football.js";
 
 import { initial, update, prepareCompetition } from "./data/feeds.js";
 import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
-import { useState, useEffect } from "react";
 import { SearchBox } from "./components/SearchBox.jsx";
 import { Sheet } from "./components/Sheet.jsx";
 import { PickerOption } from "./components/PickerOption.jsx";
 import { SettingsPanel } from "./components/SettingsPanel.jsx";
-import { Learn } from "./pages/Learn.jsx";
-import { Stats } from "./pages/Stats.jsx";
+
 import { Navigation } from "./components/Navigation.jsx";
-import { Leagues } from "./pages/Leagues.jsx";
-import { Cups } from "./pages/Cups.jsx";
 
 import { useClubChanges } from "./utils/useClubChanges.js";
 import { ReminderProvider } from "./components/Reminder.jsx";
-import { MyClubs } from "./pages/MyClubs.jsx";
 
+import { current, useArchive, yearsFor } from "./data/season.js";
+import { codes } from "./data/competitions.mjs";
+import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
+
+const MyClubs = lazy(() =>
+  import("./pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
+);
+const Stats = lazy(() =>
+  import("./pages/Stats.jsx").then((m) => ({ default: m.Stats })),
+);
+const Cups = lazy(() =>
+  import("./pages/Cups.jsx").then((m) => ({ default: m.Cups })),
+);
+const Learn = lazy(() =>
+  import("./pages/Learn.jsx").then((m) => ({ default: m.Learn })),
+);
+const About = lazy(() =>
+  import("./pages/About.jsx").then((m) => ({ default: m.About })),
+);
+const Leagues = lazy(() =>
+  import("./pages/Leagues.jsx").then((m) => ({ default: m.Leagues })),
+);
+const Home = lazy(() =>
+  import("./pages/Home.jsx").then((m) => ({ default: m.Home })),
+);
 const defaults = {
   name: "",
   design: "Classic",
   accent: "purple",
-  hour12: false,
+  hour12: "auto",
   dense: false,
   still: false,
   startLeague: "last",
@@ -59,9 +84,6 @@ const defaults = {
   headingFont: "Bricolage Grotesque",
   bodyFont: "Instrument Sans",
 };
-import { current, useArchive, yearsFor } from "./data/season.js";
-import { codes, leagues } from "./data/competitions.mjs";
-import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Coordinates page selection, saved clubs, theme and refreshed ESPN snapshots.
 export function App() {
@@ -134,6 +156,33 @@ export function App() {
     [refreshing, setRefreshing] = useState(false),
     [notice, setNotice] = useState("");
   const modal = activeModal;
+  const [feedback, setFeedback] = useState(null);
+  const dismiss = useCallback(() => setFeedback(null), []);
+  const [focusClub, setFocusClub] = useState(null);
+  const [primary, setPrimary] = useState(() => read("primaryClub"));
+  const clubs = useMemo(() => clubIndex(data), [data]);
+  const available = useMemo(
+    () => trackedIds.filter((id) => clubs[id]),
+    [trackedIds, clubs],
+  );
+  const primaryId = available.includes(primary) ? primary : available[0];
+  const saved = useMemo(
+    () =>
+      available.toSorted(
+        (a, b) => Number(b === primaryId) - Number(a === primaryId),
+      ),
+    [available, primaryId],
+  );
+  const hour12 =
+    preferences.hour12 === "auto"
+      ? new Intl.DateTimeFormat(undefined, {
+          hour: "numeric",
+        }).resolvedOptions().hour12
+      : preferences.hour12;
+  function choosePrimary(id) {
+    setPrimary(id);
+    save("primaryClub", id);
+  }
   const {
     page,
     league,
@@ -142,22 +191,15 @@ export function App() {
     path,
     club: statsClub,
     navigate,
-  } = useRouter(preferences, () => {
+  } = useRouter(preferences, clubs[primaryId]?.[0].leagueIndex, () => {
     setModal("");
     setQuery("");
     setCompact(false);
   });
-  const changes = useClubChanges(data, trackedIds, page === 4);
-  const clubs = Object.groupBy(
-    leagues.flatMap((leagueIndex) =>
-      data[leagueIndex].table.map((team) => ({ ...team, leagueIndex })),
-    ),
-    (team) => team.id,
-  );
-
-  const statsId =
-    statsClub ??
-    (trackedIds.find((id) => clubs[id]) || data[league].table[0].id);
+  const changes = useClubChanges(data, trackedIds, page === 4 || page === 6);
+  const statsId = clubs[statsClub]
+    ? statsClub
+    : (primaryId ?? data[league].table[0].id);
   const setSeason = (year) => navigate(page, { year });
   function showStats(id) {
     setCompact(false);
@@ -178,7 +220,9 @@ export function App() {
         }}
       />
     ),
-    updated = data[competitionIndex].updated,
+    updated = [3, 4, 6].includes(page)
+      ? Math.min(...data.map((feed) => feed.updated))
+      : data[competitionIndex].updated,
     close = () => {
       setModal("");
     };
@@ -201,24 +245,49 @@ export function App() {
     window.addEventListener("keydown", search);
     return () => window.removeEventListener("keydown", search);
   }, [activeModal]);
+  function storeClubs(ids) {
+    setTrackedIds(ids);
+    save("trackedClubs", ids);
+  }
   function track(id) {
-    const next = trackedIds.includes(id)
+    const remove = trackedIds.includes(id);
+    const next = remove
       ? trackedIds.filter((x) => x !== id)
       : [...trackedIds, id];
-    setTrackedIds(next);
-    save("trackedClubs", next);
+    storeClubs(next);
+    save("onboarded", true);
+    // Removing the default club on Stats should keep its profile on screen.
+    if (page === 3 && !statsClub && remove && statsId === id)
+      navigate(3, { club: id });
+    if (remove && id === primaryId)
+      choosePrimary(next.find((x) => clubs[x]) ?? null);
+    setFeedback({
+      message:
+        clubs[id][0].name +
+        (remove ? " removed from My Clubs" : " added to My Clubs"),
+      label: remove ? "Undo" : "View",
+      action: remove
+        ? () => {
+            storeClubs(trackedIds);
+            choosePrimary(primaryId);
+          }
+        : () => {
+            close();
+            navigate(4);
+            setCompact(false);
+            scrollToTop();
+          },
+    });
   }
+  const toast = feedback && (
+    <Toast key={feedback.message} notice={feedback} dismiss={dismiss} />
+  );
   function showClubInLeague(leagueIndex, clubId) {
     navigate(0, { id: leagueIndex, year: current });
     setQuery("");
     close();
     setTabs((previous) => ({ ...previous, [leagueIndex]: 0 }));
-    requestAnimationFrame(() =>
-      document.getElementById("standing-" + clubId)?.scrollIntoView({
-        block: "center",
-        behavior: scrollBehavior(),
-      }),
-    );
+    setFocusClub(clubId);
   }
   async function refresh() {
     if (refreshing) return;
@@ -312,6 +381,7 @@ export function App() {
     >
       <main className={page === 2 || page === 5 ? "narrow" : ""}>
         <Navigation
+          count={saved.length}
           compact={compact && preferences.collapse}
           setCompact={setCompact}
           page={page}
@@ -330,7 +400,7 @@ export function App() {
               <span className="grow border-b border-line" />
             ) : (
               <UpdateStatus
-                hour12={preferences.hour12}
+                hour12={hour12}
                 updated={updated}
                 refreshing={refreshing}
                 notice={notice}
@@ -349,89 +419,110 @@ export function App() {
           {pages[page][0]} {page < 2 ? competitionNames[competitionIndex] : ""}
         </span>
         <div key={page} className="page-content">
-          {page === 6 && (
-            <Home
-              hour12={preferences.hour12}
-              openTab={(id, tab) => setTabs((old) => ({ ...old, [id]: tab }))}
-              {...{ data, league, trackedIds, track }}
-            />
-          )}
-          {page === 5 && <About />}
-          {page < 2 && !competition && (
-            <div role="status" className="card p-5">
-              {archive.error ? (
-                <Notice title="Couldn’t load this season.">
-                  {" "}
-                  <button className="underline" onClick={archive.retry}>
-                    Retry
-                  </button>{" "}
-                  ·{" "}
-                  <button
-                    className="underline"
-                    onClick={() => setSeason(current)}
-                  >
-                    Current season
-                  </button>
-                </Notice>
-              ) : (
-                <Loading label="Loading season…" />
-              )}
-            </div>
-          )}
-          {page === 0 && competition && (
-            <Leagues
-              hour12={preferences.hour12}
-              picker={picker}
-              showStats={historical ? null : showStats}
-              track={track}
-              visibleRows={preferences.visibleRows}
-              trackedIds={trackedIds}
-              league={league}
-              select={select}
-              competition={competition}
-              tab={historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)}
-              setTab={(tab) =>
-                setTabs((previous) => ({ ...previous, [league]: tab }))
-              }
-              query={query}
-              setQuery={setQuery}
-              wide={wide}
-            />
-          )}
-          {page === 1 && competition && (
-            <Cups
-              cup={cup}
-              competition={competition}
-              picker={picker}
-              select={select}
-            />
-          )}{" "}
-          {page === 2 && <Learn data={data} />}
-          {page === 3 && (
-            <Stats
-              trackedIds={trackedIds}
-              hour12={preferences.hour12}
-              data={data}
-              clubs={clubs}
-              setClubId={(club) => navigate(3, { club })}
-              id={statsId}
-              track={track}
-              tracked={trackedIds.includes(statsId)}
-            />
-          )}
-          {page === 4 && (
-            <MyClubs
-              hour12={preferences.hour12}
-              changes={changes}
-              name={preferences.name}
-              clubs={clubs}
-              trackedIds={trackedIds}
-              data={data}
-              track={track}
-              openPicker={() => setModal("Track a club")}
-              onLeagueSelect={showClubInLeague}
-            />
-          )}
+          <Suspense
+            fallback={
+              <Skeleton page={page} label={"Loading " + pages[page][0]} />
+            }
+          >
+            {page === 6 && (
+              <Home
+                hour12={hour12}
+                openTab={(id, tab) => setTabs((old) => ({ ...old, [id]: tab }))}
+                name={preferences.name}
+                trackedIds={saved}
+                openPicker={() => setModal("Track a club")}
+                {...{
+                  data,
+                  league,
+                  track,
+                  clubs,
+                  changes,
+                  refreshing,
+                  notice,
+                  dismiss,
+                }}
+              />
+            )}
+            {page === 5 && <About />}
+            {page < 2 && !competition && (
+              <div role="status" className="card p-5">
+                {archive.error ? (
+                  <Notice title="Couldn’t load this season.">
+                    {" "}
+                    <button className="underline" onClick={archive.retry}>
+                      Retry
+                    </button>{" "}
+                    ·{" "}
+                    <button
+                      className="underline"
+                      onClick={() => setSeason(current)}
+                    >
+                      Current season
+                    </button>
+                  </Notice>
+                ) : (
+                  <Skeleton page={page} label="Loading season…" />
+                )}
+              </div>
+            )}
+            {page === 0 && competition && (
+              <Leagues
+                focusClub={focusClub}
+                setFocusClub={setFocusClub}
+                hour12={hour12}
+                picker={picker}
+                showStats={historical ? null : showStats}
+                track={track}
+                visibleRows={preferences.visibleRows}
+                trackedIds={trackedIds}
+                league={league}
+                select={select}
+                competition={competition}
+                tab={historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)}
+                setTab={(tab) =>
+                  setTabs((previous) => ({ ...previous, [league]: tab }))
+                }
+                query={query}
+                setQuery={setQuery}
+                wide={wide}
+              />
+            )}
+            {page === 1 && competition && (
+              <Cups
+                cup={cup}
+                competition={competition}
+                picker={picker}
+                select={select}
+              />
+            )}{" "}
+            {page === 2 && <Learn data={data} />}
+            {page === 3 && (
+              <Stats
+                trackedIds={trackedIds}
+                hour12={hour12}
+                data={data}
+                clubs={clubs}
+                setClubId={(club) => navigate(3, { club })}
+                id={statsId}
+                track={track}
+                tracked={trackedIds.includes(statsId)}
+              />
+            )}
+            {page === 4 && (
+              <MyClubs
+                hour12={hour12}
+                changes={changes}
+                choosePrimary={choosePrimary}
+                name={preferences.name}
+                clubs={clubs}
+                trackedIds={saved}
+                data={data}
+                track={track}
+                openPicker={() => setModal("Track a club")}
+                onLeagueSelect={showClubInLeague}
+              />
+            )}
+          </Suspense>
         </div>
         {page < 2 && (
           <SeasonLinks
@@ -446,7 +537,7 @@ export function App() {
         setCompact={setCompact}
         setModal={setModal}
         updated={historical ? null : updated}
-        hour12={preferences.hour12}
+        hour12={hour12}
       />
       {top && (
         <FormaAction className="on pill top" onClick={scrollToTop}>
@@ -454,6 +545,7 @@ export function App() {
           Top
         </FormaAction>
       )}
+      {modal !== "Track a club" && toast}
       {modal && (
         <Sheet key={modal} title={modal} close={close}>
           {modal === "Settings" ? (
@@ -470,38 +562,38 @@ export function App() {
           ) : (
             <>
               <SearchBox
-                autoFocus={modal === "Search clubs"}
+                autoFocus
                 query={clubSearch}
                 onChange={setClubSearch}
                 label="Find a club"
               />
               <div className="club-results" key={clubSearch}>
-                {Object.values(clubs)
-                  .map((a) => a[0])
-                  .filter((team) => matchesSearch(team, clubSearch))
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((team) => (
-                    <PickerOption
-                      key={team.id}
-                      team={team}
-                      title={team.name}
-                      sub={
-                        modal === "Search clubs"
-                          ? competitionNames[team.leagueIndex]
-                          : undefined
-                      }
-                      selected={
-                        modal === "Track a club" && trackedIds.includes(team.id)
-                      }
-                      click={() =>
-                        modal === "Search clubs"
-                          ? showClubInLeague(team.leagueIndex, team.id)
-                          : track(team.id)
-                      }
-                    />
-                  ))}
+                {clubGroups(clubs, clubSearch).map(([label, teams]) => (
+                  <Fragment key={label}>
+                    <h4>{label}</h4>
+                    {teams.map((team) => (
+                      <PickerOption
+                        key={team.id}
+                        team={team}
+                        title={team.name}
+                        sub={label}
+                        tracking={modal === "Track a club"}
+                        selected={
+                          modal === "Track a club" &&
+                          trackedIds.includes(team.id)
+                        }
+                        click={() =>
+                          modal === "Search clubs"
+                            ? showClubInLeague(team.leagueIndex, team.id)
+                            : track(team.id)
+                        }
+                      />
+                    ))}
+                  </Fragment>
+                ))}
                 <p className="p-5">No matching clubs.</p>
               </div>
+              {modal === "Track a club" && toast}
             </>
           )}
         </Sheet>

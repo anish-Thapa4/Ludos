@@ -4,7 +4,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { scrollBehavior } from "../utils/motion.js";
 import { Reminder, useMatchOptions } from "./Reminder.jsx";
-import { date, time } from "../utils/football.js";
+import { kickoff } from "../utils/matchday.mjs";
+import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
 function MatchDay({ days, groups, hour12, competition, future, title }) {
@@ -128,9 +129,7 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
                   <b className="score">
                     <Badge>
                       {future
-                        ? match.timeTBD
-                          ? "TBD"
-                          : time(match.date, hour12)
+                        ? kickoff(match, hour12)
                         : match.teams.map((t) => t.score).join(" – ")}
                     </Badge>
                   </b>
@@ -151,9 +150,19 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
   );
 }
 
-export function MatchList({ hour12, games, future, competition, clubs }) {
+export function MatchList({
+  hour12,
+  games,
+  future,
+  competition,
+  clubs,
+  filter: clubFilter,
+  setFilter: setClubFilter,
+}) {
   const { minutes } = useMatchOptions();
-  const [filter, setFilter] = useState("");
+  const [localFilter, setLocalFilter] = useState("");
+  const filter = clubFilter ?? localFilter;
+  const setFilter = setClubFilter ?? setLocalFilter;
   const title = clubs
     ? future
       ? "Up next"

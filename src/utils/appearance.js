@@ -13,6 +13,6 @@ export const fonts = {
 };
 export const designs = [
   ["Classic", "Clean, rounded and monochrome"],
-  ["Frosted", "Translucent panels and soft colour"],
+  ["Frosted", "Liquid glass, soft colour and luminous edges"],
   ["Terrace", "Pitch greens and warm ivory"],
 ];

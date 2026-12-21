@@ -119,6 +119,7 @@ export function Reminder({ game, competition }) {
   if (
     game.done ||
     game.timeTBD ||
+    game.status ||
     game.teams.length !== 2 ||
     (!active && !(at > Date.now() + lead))
   )

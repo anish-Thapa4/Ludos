@@ -5,7 +5,7 @@ import { Clock3, RefreshCw } from "lucide-react";
 export function UpdateStatus({ hour12, updated, refreshing, notice, archive }) {
   const stamp = new Date(updated);
   return (
-    <div className="sync-line" role="status">
+    <div className="sync-line" data-refreshing={refreshing} role="status">
       <span key={refreshing ? "refresh" : notice || updated}>
         {refreshing ? (
           <RefreshCw size={13} className="animate-spin" />

@@ -1,8 +1,8 @@
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
 import {
+  House,
   Info,
-  ArrowUpRight,
   ListOrdered,
   Trophy,
   BookOpen,
@@ -38,10 +38,11 @@ const shortNames = [
   "Trophée FR",
 ];
 const pages = routes.map(([label]) => label);
-const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, Info];
+const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, House];
 
 // The brand and utility buttons sit outside the sticky page switcher.
 export function Navigation({
+  count,
   compact,
   setCompact,
   page,
@@ -51,7 +52,12 @@ export function Navigation({
   refresh,
   refreshing,
 }) {
-  const order = [4, 0, 1, 3];
+  const order = [6, 4, 0, 1, 3];
+  const badge = count > 0 && (
+    <span key={count} className="nav-count" aria-hidden="true">
+      {count}
+    </span>
+  );
   const CurrentIcon = icons[page];
   function visit(index) {
     navigate(index);
@@ -64,14 +70,11 @@ export function Navigation({
         <div className="brand-copy">
           <a
             className="brand-home font-display"
-            href="./"
-            aria-label="Ludos home"
+            href="./about/"
+            aria-label="About Ludos"
           >
             <img src="./football.svg" width="38" height="38" alt="" />
             Ludos
-          </a>
-          <a className="brand-about" href="./about/" aria-label="About Ludos">
-            About <ArrowUpRight size={12} />
           </a>
         </div>
         <div className="tools" role="group" aria-label="Tools">
@@ -104,6 +107,7 @@ export function Navigation({
               <CurrentIcon size={15} />
             </span>
             {pages[page]}
+            {page === 4 && badge}
             {page < 2 && <span>· {shortNames[competitionIndex]}</span>}
             <ChevronDown size={14} />
           </FormaAction>
@@ -117,7 +121,17 @@ export function Navigation({
           onChange={(name) => visit(pages.indexOf(name))}
           icons={order.map((i) => {
             const Icon = icons[i];
-            return <Icon key={i} size={15} className="desktop" />;
+            return (
+              <span
+                key={i}
+                className={
+                  "nav-icon nav-" + pages[i].split(" ")[0].toLowerCase()
+                }
+              >
+                <Icon size={17} />
+                {i === 4 && badge}
+              </span>
+            );
           })}
         />
       )}

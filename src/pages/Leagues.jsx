@@ -1,3 +1,4 @@
+import { scrollBehavior } from "../utils/motion.js";
 import {
   Dropdown,
   Badge,
@@ -6,7 +7,7 @@ import {
   EmptyState,
 } from "@anish-thapa4/forma";
 import { ChevronsUpDown, ChevronUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useLayoutEffect } from "react";
 import {
   competitionNames,
   statLabels,
@@ -64,6 +65,8 @@ function Table({ teams, visibleRows, ...props }) {
 }
 
 export function Leagues({
+  focusClub,
+  setFocusClub,
   hour12,
   trackedIds,
   track,
@@ -79,6 +82,13 @@ export function Leagues({
   setQuery,
   wide,
 }) {
+  useLayoutEffect(() => {
+    if (!focusClub) return;
+    document
+      .getElementById("standing-" + focusClub)
+      ?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+    setFocusClub(null);
+  }, [focusClub, setFocusClub]);
   const { table, archived, games, year } = competition;
   const filtered = useMemo(
     () => table.filter((team) => matchesSearch(team, query)),

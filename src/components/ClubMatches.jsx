@@ -1,6 +1,7 @@
 import { Badge, Segments } from "@anish-thapa4/forma";
 import { useState } from "react";
-import { date, time } from "../utils/football.js";
+import { kickoff } from "../utils/matchday.mjs";
+import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
 // The competition feed and the merged club schedule are both oldest first.
@@ -67,7 +68,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
         </small>
       )}
       <div className="match-cards">
-        {games.map(({ teams, date: at, competition, timeTBD }) => {
+        {games.map(({ teams, date: at, competition, timeTBD, status }) => {
           const home = teams[0].id === team.id;
           const [club, other] = home ? teams : [teams[1], teams[0]];
           const result = club.win ? "W" : other.win ? "L" : "D";
@@ -92,7 +93,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
               <div className="game-value">
                 {upcoming ? (
                   <b className="whitespace-nowrap tabular-nums">
-                    {timeTBD ? "TBD" : time(at, hour12)}
+                    {kickoff({ date: at, timeTBD, status }, hour12)}
                   </b>
                 ) : (
                   <>

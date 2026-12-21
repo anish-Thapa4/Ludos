@@ -40,6 +40,7 @@ export function CupTie({ match }) {
               )}
             </div>
           ))}
+          {match.status && <small>{match.status}</small>}
           {match.note && <small>{match.note}</small>}
         </>
       ) : (

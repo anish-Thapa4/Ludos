@@ -31,7 +31,7 @@ export const questions = [
 
 export const headline = "Game on!";
 export const intro =
-  "Follow your clubs from the first whistle to the final table.";
+  "Follow your football (soccer) clubs from the first whistle to the final table.";
 export const purpose =
   "A 1–1 draw can feel like a win when the equaliser keeps your club up. That’s why Ludos puts the league table beside the scores. You can see what changed at the final whistle.";
 export const clubs =

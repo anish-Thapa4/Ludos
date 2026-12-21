@@ -7,7 +7,7 @@ export function normalize(c, y, a, b, s, archive = false) {
     .filter(
       (e) =>
         e.season.year === y &&
-        (!archive || !/CANCELED/.test(e.status.type.name)) &&
+        !/CANCELLED|CANCELED/.test(e.status.type.name) &&
         // Paris FC and Lyon were both disqualified after the abandoned tie.
         !(c === "fra.coupe_de_france" && e.date === "2021-12-17T20:00Z") &&
         (!c.startsWith("uefa.") || !/qualifying|^playoff/.test(e.season.slug)),
@@ -16,6 +16,11 @@ export function normalize(c, y, a, b, s, archive = false) {
       const m = e.competitions[0];
       return {
         date: e.date,
+        status: /POSTPONED/.test(e.status.type.name)
+          ? "Postponed"
+          : /SUSPENDED/.test(e.status.type.name)
+            ? "Suspended"
+            : undefined,
         timeTBD:
           m.timeValid === false ||
           /postponed|cancelled|suspended/i.test(e.status.type.name) ||

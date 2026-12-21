@@ -1,6 +1,14 @@
+import { scheduleFor } from "../utils/matchday.mjs";
+import { coverage } from "../utils/clubs.js";
 import { clubPath } from "../data/routes.mjs";
 import { Dropdown } from "../components/Dropdown.jsx";
-import { Star, SlidersHorizontal } from "lucide-react";
+import {
+  Star,
+  SlidersHorizontal,
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  ChevronDown,
+} from "lucide-react";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../components/ClubMatches.jsx";
@@ -22,7 +30,7 @@ import {
   ChevronRight,
   BookOpen,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
@@ -72,33 +80,76 @@ const categories = [
   ["europaLeague", "UEFA Cup / Europa League", Globe],
 ];
 
+// Preserve the two earlier saved sort values. A new browser starts with all four categories.
+const metrics = [
+  { id: 2, name: "All trophies", field: "total" },
+  { id: 0, name: "League titles", field: "leagueTitles" },
+  { id: 3, name: "Domestic cups", field: "domesticCups" },
+  { id: 1, name: "Champions League", field: "championsLeague" },
+  { id: 4, name: "Europa League", field: "europaLeague" },
+];
+const competitionAliases = {
+  0: "epl pl england",
+  1: "germany",
+  2: "spain",
+  3: "italy",
+  15: "france",
+  4: "ucl",
+  16: "uel",
+  17: "uecl",
+};
+function matchesQuery(entries, query) {
+  const term = query.trim().toLowerCase();
+  const [team] = entries;
+  if (matchesSearch(team, term)) return true;
+  if (
+    entries.some(
+      ({ leagueIndex }) => competitionNames[leagueIndex].toLowerCase() === term,
+    )
+  )
+    return true;
+  return term
+    .split(/\s+/)
+    .every(
+      (word) =>
+        matchesSearch(team, word) ||
+        entries.some(
+          ({ leagueIndex: i }) =>
+            ((word.length >= 3 || term.includes(" ")) &&
+              competitionNames[i].toLowerCase().includes(word)) ||
+            competitionAliases[i]?.split(" ").includes(word),
+        ),
+    );
+}
+function trophyCount(record, field) {
+  if (!record) return null;
+  if (field !== "total") return record[field] ?? null;
+  return categories.reduce((sum, [key]) => sum + (record[key] ?? 0), 0);
+}
+
 // Show the same totals and current competition positions for every selected club.
-function ClubHonours({ teams, data, hour12, tracked, track }) {
+function ClubHonours({ focusRef, teams, data, hour12, tracked, track }) {
   const team = teams[0];
   const record = records[team.id];
-  const matches = data
-    .flatMap((feed, i) =>
-      feed.games
-        .filter((game) => game.teams.some((t) => t.id === team.id))
-        .map((game) => ({ ...game, competition: competitionNames[i] })),
-    )
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const matches = scheduleFor(data, [team.id]);
   const wiki = record?.wiki
     ? "https://en.wikipedia.org/wiki/" +
       encodeURIComponent(record.wiki.replaceAll(" ", "_"))
     : "https://en.wikipedia.org/wiki/Special:Search?search=" +
       encodeURIComponent(team.name + " football club");
-  const total = categories.reduce(
-    (sum, [field]) => sum + (record?.[field] ?? 0),
-    0,
-  );
+  const total = trophyCount(record, "total");
   return (
-    <aside className="card honours" aria-live="polite">
+    <aside
+      ref={focusRef}
+      tabIndex={-1}
+      className="card honours"
+      aria-live="polite"
+    >
       <div className="profile-heading">
         <ClubCrest team={team} size={46} />
         <div className="grow min-w-0">
           <h1>{team.name}</h1>
-          <small>{competitionNames[team.leagueIndex]}</small>
+          <small>{coverage(team)}</small>
         </div>
         <div className="text-right">
           <strong>{record ? total : "—"}</strong>
@@ -174,52 +225,81 @@ export function Stats({
   const [query, setQuery] = useState("");
   const [expanded, expand] = useState(false);
   const [savedOnly, showSaved] = useState(false);
-  const [honour, setHonour] = useState("any");
   const [minimum, setMinimum] = useState(0);
-  const activeFilters =
-    Number(savedOnly) + Number(honour !== "any") + Number(minimum > 0);
+  const [league, setLeague] = useState("all");
+  const [descending, setDescending] = useState(true);
+  const [browsing, browse] = useState(false);
+  const [sort, setSort] = useRemembered("statsSort", 2, (value) =>
+    metrics.some((m) => m.id === value),
+  );
+  const metric = metrics.find((m) => m.id === sort);
+  const teams = clubs[id] || Object.values(clubs)[0];
+  const activeFilters = savedOnly || minimum > 0 || league !== "all";
+  const search = useRef(null);
+  const profile = useRef(null);
   function clearFilters() {
-    setQuery("");
     setLeague("all");
     showSaved(false);
-    setHonour("any");
     setMinimum(0);
+    browse(true);
   }
-  function qualifies(team) {
-    if (savedOnly && !trackedIds.includes(team.id)) return false;
-    if (honour === "any" && !minimum) return true;
-    const record = records[team.id];
-    if (!record) return false;
-    const count =
-      honour === "any"
-        ? categories.reduce((sum, [field]) => sum + (record[field] ?? 0), 0)
-        : record[honour];
-    return count >= Math.max(1, minimum);
+  function resetSearch() {
+    clearFilters();
+    setQuery("");
+    setSort(2);
+    setDescending(true);
+    expand(false);
   }
-  const [league, setLeague] = useState("all");
-  const [sort, setSort] = useRemembered("statsSort", 0, (value) =>
-    [0, 1].includes(value),
-  );
-  const sortField = ["leagueTitles", "championsLeague"][sort];
-  const teams = clubs[id] || Object.values(clubs)[0];
   const results = Object.values(clubs)
     .filter(
       (entries) =>
-        league === "all" ||
-        entries.some((entry) => entry.leagueIndex === Number(league)),
+        league === "all" || entries.some((team) => team.leagueIndex === league),
     )
-    .map((entries) => entries[0])
-    .filter((team) => matchesSearch(team, query) && qualifies(team))
-    .sort(
-      (a, b) =>
-        (sortField
-          ? (records[b.id]?.[sortField] ?? -1) -
-            (records[a.id]?.[sortField] ?? -1)
-          : 0) || a.name.localeCompare(b.name),
-    );
+    .filter((entries) => !savedOnly || trackedIds.includes(entries[0].id))
+    .filter((entries) => matchesQuery(entries, query))
+    .map(([team]) => ({
+      team,
+      wins: trophyCount(records[team.id], metric.field),
+    }))
+    .filter(({ wins }) => !minimum || wins >= minimum)
+    .sort((a, b) => {
+      if ((a.wins == null) !== (b.wins == null)) return a.wins == null ? 1 : -1;
+      return (
+        (descending ? b.wins - a.wins : a.wins - b.wins) ||
+        a.team.name.localeCompare(b.team.name)
+      );
+    });
   function selectClub(team) {
     setClubId(team.id);
-    if (matchMedia("(max-width: 799px)").matches) scrollToTop();
+    browse(false);
+    if (matchMedia("(max-width: 799px)").matches) {
+      expand(false);
+      scrollToTop();
+      requestAnimationFrame(() =>
+        profile.current?.focus({ preventScroll: true }),
+      );
+    }
+  }
+  function keyboard(event) {
+    const input = search.current.querySelector("input");
+    const links = [...search.current.querySelectorAll(".rank-club")];
+    const index = links.indexOf(event.target);
+    if (event.key === "Escape") {
+      expand(false);
+      browse(false);
+      input.blur();
+    }
+    if (event.target !== input && index < 0) return;
+    if (event.key === "Enter" && event.target === input && results.length) {
+      event.preventDefault();
+      selectClub(results[0].team);
+    }
+    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      browse(true);
+      const next = index + (event.key === "ArrowDown" ? 1 : -1);
+      requestAnimationFrame(() => (next < 0 ? input : links[next])?.focus());
+    }
   }
   return (
     <section className="stats-page">
@@ -228,33 +308,40 @@ export function Stats({
         <small>Checked 15 December 2026</small>
       </div>
       <div className="stats-layout">
-        <ClubHonours
-          track={track}
-          tracked={tracked}
-          data={data}
-          hour12={hour12}
-          key={id}
-          teams={teams}
-        />
-        <section className="card club-browser" aria-label="Club rankings">
+        <section
+          ref={search}
+          className="card club-browser"
+          data-browsing={browsing}
+          aria-label="Club rankings"
+          onKeyDown={keyboard}
+        >
           <div className="stats-tools">
-            <SearchBox query={query} label="Find a club" onChange={setQuery} />
-            <LeagueFilter league={league} setLeague={setLeague} />
-          </div>
-          <div className="filter-bar">
+            <div onFocus={() => browse(true)} onClick={() => browse(true)}>
+              <SearchBox
+                query={query}
+                label="Find a club"
+                onChange={(value) => {
+                  setQuery(value);
+                  browse(true);
+                }}
+              />
+            </div>
             <FormaAction
               className="filter-trigger"
+              aria-label="Filters"
+              tooltip="Filters"
               aria-expanded={expanded}
-              onClick={() => expand(!expanded)}
+              aria-controls="stats-filters"
+              data-filtered={activeFilters}
+              onClick={() => {
+                expand(!expanded);
+                browse(true);
+              }}
             >
-              <SlidersHorizontal size={15} />
-              Filters{activeFilters ? " (" + activeFilters + ")" : ""}
+              <SlidersHorizontal size={19} />
             </FormaAction>
-            {(activeFilters > 0 || query || league !== "all") && (
-              <FormaAction onClick={clearFilters}>Clear filters</FormaAction>
-            )}
           </div>
-          {expanded && (
+          <div id="stats-filters" hidden={!expanded}>
             <div className="extra-filters">
               <Tabs
                 label="Club selection"
@@ -262,18 +349,7 @@ export function Stats({
                 value={Number(savedOnly)}
                 onChange={(i) => showSaved(!!i)}
               />
-              <Dropdown
-                label="Trophy type"
-                options={[
-                  { id: "any", name: "All trophies" },
-                  { id: "leagueTitles", name: "League winners" },
-                  { id: "domesticCups", name: "Domestic cup winners" },
-                  { id: "championsLeague", name: "Champions League winners" },
-                  { id: "europaLeague", name: "Europa League winners" },
-                ]}
-                value={honour}
-                onChange={setHonour}
-              />
+              <LeagueFilter league={league} setLeague={setLeague} />
               <Dropdown
                 label="Minimum trophy wins"
                 options={[0, 1, 3, 5, 10, 20].map((n) => ({
@@ -283,20 +359,64 @@ export function Stats({
                 value={minimum}
                 onChange={setMinimum}
               />
+              <small>The minimum applies to {metric.name.toLowerCase()}.</small>
+            </div>
+          </div>
+          {activeFilters && (
+            <div className="active-filters">
+              <span>
+                {[
+                  league !== "all" && competitionNames[league],
+                  savedOnly && "My Clubs",
+                  minimum > 0 && minimum + "+ wins",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              <FormaAction onClick={clearFilters}>Clear filters</FormaAction>
             </div>
           )}
-          <Tabs
-            className="stats-sort"
-            items={["League titles", "Champions Leagues"]}
-            value={sort}
-            onChange={setSort}
-          />
-          <div className="rank-grid rank-header">
-            <span>
+          <div className="stats-sort">
+            <Dropdown
+              label="Rank by"
+              value={sort}
+              options={metrics}
+              onChange={(value) => {
+                setSort(value);
+                browse(true);
+              }}
+            />
+            <FormaAction
+              className="sort-direction"
+              aria-label={descending ? "Sort fewest first" : "Sort most first"}
+              onClick={() => {
+                setDescending(!descending);
+                browse(true);
+              }}
+            >
+              {descending ? (
+                <ArrowDownWideNarrow size={18} />
+              ) : (
+                <ArrowUpNarrowWide size={18} />
+              )}
+            </FormaAction>
+          </div>
+          <div className="ranking-heading">
+            <span role="status">
               {results.length} {results.length === 1 ? "club" : "clubs"}
             </span>
-            <span>Titles</span>
-            <span title="Champions League">UCL</span>
+            <FormaAction
+              className="mobile"
+              aria-expanded={browsing}
+              onClick={() => {
+                if (browsing) expand(false);
+                browse(!browsing);
+              }}
+            >
+              {browsing ? "Show profile" : "Browse clubs"}{" "}
+              <ChevronDown size={14} />
+            </FormaAction>
+            <span className="desktop">{metric.name}</span>
           </div>
           <div
             className="rank-list"
@@ -304,12 +424,12 @@ export function Stats({
               query,
               league,
               sort,
+              descending,
               savedOnly,
-              honour,
               minimum,
             ])}
           >
-            {results.map((team) => (
+            {results.map(({ team, wins }) => (
               <a
                 href={clubPath(team)}
                 title={team.name}
@@ -329,22 +449,49 @@ export function Stats({
                   selectClub(team);
                 }}
               >
+                <ClubCrest team={team} size={28} />
                 <span>
-                  <ClubCrest team={team} size={23} />
                   {team.name}
+                  <small>{coverage(team)}</small>
                 </span>
-                <span>{records[team.id]?.leagueTitles ?? "—"}</span>
-                <span>{records[team.id]?.championsLeague ?? "—"}</span>
+                <b
+                  aria-label={
+                    wins == null
+                      ? "Count unavailable"
+                      : wins + " " + metric.name
+                  }
+                >
+                  {wins ?? "—"}
+                </b>
                 <ChevronRight size={15} />
               </a>
             ))}
             {!results.length && (
               <div className="p-6 text-center">
-                <p>No matching clubs.</p>
+                <p>
+                  {savedOnly && !trackedIds.length
+                    ? "You haven’t followed any clubs yet."
+                    : "No matching clubs."}
+                </p>
+                <FormaAction
+                  className="pill mt-3 mx-auto"
+                  onClick={resetSearch}
+                >
+                  Reset search
+                </FormaAction>
               </div>
             )}
           </div>
         </section>
+        <ClubHonours
+          focusRef={profile}
+          track={track}
+          tracked={tracked}
+          data={data}
+          hour12={hour12}
+          key={id}
+          teams={teams}
+        />
       </div>
       <section className="stats-sources">
         <Accordion

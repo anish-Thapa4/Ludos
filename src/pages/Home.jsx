@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { current, useArchive } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
-import { Badge, Action, Loading } from "@anish-thapa4/forma";
+import { Badge, Action } from "@anish-thapa4/forma";
 import { ArrowRight, Star, Trophy, ChartColumn, BookOpen } from "lucide-react";
 import { Dropdown } from "../components/Dropdown.jsx";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 import { clubPath, competitionPath } from "../data/routes.mjs";
 import { Tabs } from "../components/Tabs.jsx";
-import { date, time } from "../utils/football.js";
+import { date, scrollToTop } from "../utils/football.js";
+import { ClubPicker } from "../components/ClubPicker.jsx";
+import { FootballOverview, YourMatchday } from "../components/Matchday.jsx";
+import { Skeleton } from "../components/Skeleton.jsx";
+import { UpdateStatus } from "../components/UpdateStatus.jsx";
+import { read, save } from "../utils/storage.js";
+import { kickoff, localDay, scheduleFor } from "../utils/matchday.mjs";
 import "./home.css";
 
 const views = ["Standings", "Results", "Fixtures"];
@@ -41,9 +47,7 @@ function PreviewGames({ games, hour12, future }) {
               </div>
             ))}
           </div>
-          <Badge>
-            {future ? (game.timeTBD ? "TBD" : time(game.date, hour12)) : "FT"}
-          </Badge>
+          <Badge>{future ? kickoff(game, hour12) : "FT"}</Badge>
           {game.note && <small>{game.note}</small>}
         </div>
       ))}
@@ -51,45 +55,103 @@ function PreviewGames({ games, hour12, future }) {
   ));
 }
 
-export function Home({ data, league, trackedIds, track, hour12, openTab }) {
-  const [id, select] = useState(league);
+export function Home({
+  data,
+  league,
+  trackedIds,
+  track,
+  hour12,
+  openTab,
+  name,
+  clubs,
+  changes,
+  openPicker,
+  refreshing,
+  notice,
+  dismiss,
+}) {
+  const [onboarding, showPicker] = useState(
+    () => !trackedIds.length && !read("onboarded"),
+  );
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const update = () => tick(Date.now());
+    const timer = setInterval(update, 30000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  const personal = trackedIds.length > 0;
+  const schedule = useMemo(
+    () => scheduleFor(data, personal ? trackedIds : null),
+    [data, trackedIds, personal],
+  );
+  function finish() {
+    save("onboarded", true);
+    showPicker(false);
+    dismiss();
+    scrollToTop();
+  }
+  const [preview, select] = useState(null);
+  const id = preview ?? league;
   const [year, changeYear] = useState(current);
   const archive = useArchive(id, year);
   const past = year !== current;
   const feed = past ? archive.feed : data[id];
-  const [tab, setTab] = useState(0);
+  const [chosen, setTab] = useState(null);
+  const today =
+    !past &&
+    !personal &&
+    feed?.games.filter((g) => !g.status && localDay(g.date) === localDay(now));
+  const tab =
+    chosen ??
+    (today?.length
+      ? today.some((g) => !g.done && Date.parse(g.date) > now)
+        ? 2
+        : 1
+      : 0);
+  const table = feed?.table ?? [];
+  const rows = table.filter(
+    (team, i) => i < 5 || (!past && trackedIds.includes(team.id)),
+  );
+  const updated = Math.min(
+    ...data
+      .filter(
+        (feed, i) =>
+          i === id || schedule.some((game) => game.competitionIndex === i),
+      )
+      .map((feed) => feed.updated),
+  );
+
   const future = tab === 2;
   const games =
     tab && feed
       ? feed.games
           .filter((g) =>
-            future ? !g.done && Date.parse(g.date) > Date.now() : g.done,
+            future ? !g.done && Date.parse(g.date) > now : g.done,
           )
           .sort((a, b) => (future ? 1 : -1) * a.date.localeCompare(b.date))
       : [];
   const path = competitionPath(id, year);
   return (
     <article className="ludos-home">
-      <section className="welcome-hero card">
-        <div className="kick-copy">
-          <span>Welcome to Ludos</span>
-          <h1>
-            It’s matchday<span>.</span>
-          </h1>
-          <p>
-            Check the table, catch up on results and see who plays next. Star a
-            club to build your own match calendar.
-          </p>
-          <div>
-            <a href={path}>
-              Explore leagues <ArrowRight size={17} />
-            </a>
-            <a href="./my-clubs/">
-              <Star size={16} />
-              My Clubs {trackedIds.length || ""}
-            </a>
-          </div>
-        </div>
+      {onboarding && (
+        <ClubPicker {...{ clubs, trackedIds, track, finish, openPicker }} />
+      )}
+      <div className="matchday-layout">
+        {personal ? (
+          <YourMatchday
+            games={schedule}
+            {...{ clubs, trackedIds, changes, name, now, hour12 }}
+          />
+        ) : (
+          <FootballOverview
+            games={schedule}
+            {...{ now, hour12, openPicker, onboarding }}
+          />
+        )}
         <section className="league-demo card" data-past={past}>
           <div className="preview-controls">
             <Dropdown
@@ -121,7 +183,7 @@ export function Home({ data, league, trackedIds, track, hour12, openTab }) {
                   Season unavailable · Retry
                 </Action>
               ) : (
-                <Loading label="Loading season…" />
+                <Skeleton compact label="Loading season…" />
               )}
             </div>
           ) : (
@@ -146,21 +208,26 @@ export function Home({ data, league, trackedIds, track, hour12, openTab }) {
                 className="demo-scroll"
                 role="region"
                 aria-label={"League " + views[tab].toLowerCase()}
-                tabIndex={0}
               >
                 {tab ? (
-                  <PreviewGames {...{ games, hour12, future }} />
+                  <PreviewGames
+                    games={games.slice(0, 4)}
+                    {...{ hour12, future }}
+                  />
                 ) : (
-                  feed.table.map((team, index) => {
+                  rows.map((team, index) => {
                     const saved = trackedIds.includes(team.id);
                     const Team = past ? "div" : "a";
                     return (
                       <div key={team.id}>
                         {team.group &&
-                          feed.table[index - 1]?.group !== team.group && (
+                          rows[index - 1]?.group !== team.group && (
                             <small className="demo-group">{team.group}</small>
                           )}
-                        <div className="demo-row">
+                        <div
+                          className="demo-row"
+                          data-followed={!past && saved}
+                        >
                           <Team
                             className="demo-club"
                             href={past ? undefined : clubPath(team)}
@@ -204,7 +271,8 @@ export function Home({ data, league, trackedIds, track, hour12, openTab }) {
             </>
           )}
         </section>
-      </section>
+      </div>
+      <UpdateStatus {...{ hour12, updated, refreshing, notice }} />
       <div className="welcome-links">
         {[
           [Trophy, "Cups", "Follow the road to the final.", "cups"],

@@ -2,7 +2,7 @@
   "name": "ludos",
   "version": "1.1.0",
   "scripts": {
-    "test": "npm run build && node tests/seasons.mjs && node tests/browser.mjs",
+    "test": "npm run build && node tests/seasons.mjs && node tests/matchday.mjs && node tests/browser.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs",
     "archive": "node scripts/archive.mjs",

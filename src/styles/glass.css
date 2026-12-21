@@ -1,0 +1,101 @@
+/* Frosted uses the selected palette under layered, translucent surfaces. */
+:root[data-design="Frosted"] {
+  --glass: color-mix(in srgb, var(--card) 64%, transparent);
+  --glint: color-mix(in srgb, var(--card) 64%, white 36%);
+  --rim: color-mix(in srgb, var(--glint) 67%, transparent);
+  --reflection: linear-gradient(
+    127deg,
+    color-mix(in srgb, var(--glint) 54%, transparent),
+    transparent 29%,
+    transparent 68%,
+    color-mix(in srgb, var(--glint) 23%, transparent)
+  );
+  --glass-shadow:
+    inset 1px 1px 1px var(--rim), inset -1px -1px 1px #ffffff25,
+    inset 0 -6px 18px #ffffff08, 0 1px 3px #1315290a, 0 12px 32px #141a4012;
+}
+[data-design="Frosted"] body {
+  background:
+    radial-gradient(
+      ellipse 68% 78% at 12% 5%,
+      color-mix(in srgb, var(--accent) 63%, transparent),
+      transparent 78%
+    ),
+    radial-gradient(ellipse 57% 66% at 99% 44%, #74d9ee66, transparent 77%),
+    radial-gradient(ellipse 68% 55% at 64% 105%, #ff9fc74d, transparent 81%),
+    radial-gradient(ellipse 67% 42% at -5% 91%, #7aa8ff66, transparent 72%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+[data-design="Frosted"]
+  main
+  :is(.card, nav, .tools, .tabs, .league-tabs, .search, .pill):not(
+    .on,
+    .about-hero,
+    .learn-hero
+  ) {
+  background: var(--reflection), var(--glass);
+  border-color: var(--rim);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--glass-shadow);
+}
+[data-design="Frosted"] main :is(nav.forma-nav, nav.mini, .tools) {
+  --glass: color-mix(in srgb, var(--card) 52%, transparent);
+  box-shadow:
+    inset 0 1px 2px var(--glint),
+    inset 0 -2px 4px #ffffff29,
+    0 7px 22px #1c18411c;
+}
+[data-design="Frosted"]
+  :is(.forma-indicator, .pill.on, .filter-trigger[aria-expanded="true"]) {
+  box-shadow:
+    inset 0 2px 3px #ffffff7a,
+    inset 0 -2px 4px #180f4719,
+    0 3px 9px #18193212;
+}
+[data-design="Frosted"]
+  main
+  :is(
+    .club-grid button:not([aria-pressed="true"]),
+    .feature,
+    .next-for-club,
+    .record-metrics,
+    .honours-grid > div,
+    .club-game:not(.match-summary *),
+    .match-tools .picker-trigger,
+    .pill:not(.on)
+  ) {
+  background:
+    var(--reflection), color-mix(in srgb, var(--card) 52%, transparent);
+  border-color: var(--rim);
+  box-shadow:
+    inset 0 1px 2px var(--rim),
+    0 3px 12px #16143b09;
+}
+[data-design="Frosted"] main .favorite[data-primary="true"] {
+  border-color: var(--accent);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 0 38px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+[data-design="Frosted"] dialog.forma-dialog {
+  background:
+    var(--reflection), color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(32px) saturate(160%);
+  border-color: var(--rim);
+  box-shadow: var(--glass-shadow);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-design="Frosted"]
+    main
+    :is(.card, nav, .tools, .search, .pill:not(.on)):not(
+      .about-hero,
+      .learn-hero
+    ),
+  [data-design="Frosted"] dialog.forma-dialog {
+    background: var(--card);
+    backdrop-filter: none;
+  }
+}

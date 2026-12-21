@@ -14,51 +14,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-main .ludos-home .welcome-hero.card {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 5%;
-  padding: 5%;
-  background: color-mix(in srgb, var(--accent) 26%, var(--card));
-}
-.kick-copy {
-  color: var(--ink);
-}
-.kick-copy > span {
-  text-transform: uppercase;
-  letter-spacing: 0.17em;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-}
-.kick-copy h1 {
-  font-size: clamp(46px, 6.5vw, 78px);
-  line-height: 1.04;
-  letter-spacing: -0.06em;
-  margin: 15px 0;
-}
-.kick-copy h1 span {
-  color: color-mix(in srgb, var(--accent) 60%, var(--ink));
-}
-.kick-copy p {
-  color: var(--ink);
-  font-size: 18px;
-  max-width: 40ch;
-}
-.kick-copy > div {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  margin-top: 26px;
-  flex-wrap: wrap;
-}
-.kick-copy a:first-child {
-  color: var(--card);
-  background: var(--ink);
-  border-radius: 32px;
-  padding: 14px 20px;
-}
 main .ludos-home .league-demo.card {
   background: var(--card);
   padding: 20px 22px 12px;
@@ -131,35 +86,9 @@ main .ludos-home .league-demo.card {
   margin-left: auto;
 }
 @media (max-width: 850px) {
-  main .ludos-home .welcome-hero.card {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px 14px 14px;
-  }
   .ludos-home {
     margin: 16px auto 0;
-    max-width: 540px;
-  }
-  .kick-copy {
-    padding: 4px 3px;
-    text-align: center;
-  }
-  .kick-copy h1 {
-    margin: 10px 0;
-  }
-  .kick-copy p {
-    font-size: 16px;
-    line-height: 1.45;
-    margin: auto;
-  }
-  .kick-copy > div {
-    justify-content: center;
-    gap: 13px;
-    font-size: 14px;
-    margin-top: 18px;
-  }
-  .kick-copy a:first-child {
-    padding: 12px 14px;
+    max-width: 620px;
   }
   .welcome-links {
     grid-template-columns: 1fr;
@@ -174,16 +103,6 @@ main .ludos-home .league-demo.card {
   }
 }
 
-.demo-scroll {
-  max-height: 260px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-@media (max-width: 850px) {
-  .demo-scroll {
-    max-height: 240px;
-  }
-}
 .league-demo {
   container-type: inline-size;
 }
@@ -204,13 +123,7 @@ main .ludos-home .league-demo.card {
 .demo-label span.demo-time {
   margin-right: 0;
 }
-.demo-scroll {
-  height: 260px;
-  overscroll-behavior-y: contain;
-}
 .demo-day h3 {
-  position: sticky;
-  top: 0;
   background: var(--soft);
   color: var(--sub);
   font-size: 12px;
@@ -306,7 +219,7 @@ main .ludos-home .league-demo.card {
   font-weight: 650;
 }
 .preview-loading {
-  height: 340px;
+  min-height: 290px;
   display: grid;
   place-items: center;
 }
@@ -324,5 +237,510 @@ main .ludos-home .league-demo.card {
   .preview-controls .picker-trigger.field {
     font-size: 13px;
     padding-inline: 8px;
+  }
+}
+.ludos-home {
+  --wash: color-mix(in srgb, var(--accent) 23%, var(--card));
+  --tint: color-mix(in srgb, var(--accent) 12%, var(--card));
+  --control: color-mix(in srgb, var(--accent) 38%, var(--ink));
+}
+.matchday-layout {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  align-items: start;
+}
+.start-clubs.card,
+.personal-day.card,
+.overview.card {
+  padding: clamp(18px, 2.3vw, 30px);
+}
+.ludos-home .start-clubs.card {
+  margin-bottom: 22px;
+  background:
+    repeating-radial-gradient(
+      circle at 93% 110%,
+      transparent 0 43px,
+      color-mix(in srgb, var(--accent) 20%, transparent) 44px 45px,
+      transparent 46px 65px
+    ),
+    linear-gradient(108deg, var(--wash), var(--tint));
+}
+.kicker {
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: 750;
+  color: var(--control);
+}
+.picker-heading,
+.day-heading,
+.picker-actions,
+.picker-actions button,
+.day-heading .pill,
+.day-row,
+.home-rank,
+.last-score div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.picker-heading,
+.day-heading,
+.day-row,
+.home-rank {
+  justify-content: space-between;
+}
+.picker-heading {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.picker-heading h1,
+.day-heading :is(h1, h2) {
+  font-size: clamp(29px, 3.5vw, 43px);
+  letter-spacing: -0.048em;
+  line-height: 1.08;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.picker-heading p {
+  font-size: 15px;
+}
+.picker-heading .search {
+  width: min(100%, 300px);
+  background: var(--card);
+  border-color: var(--line);
+}
+.picker-heading .search:focus-within {
+  outline: 2px solid var(--control);
+  outline-offset: 2px;
+}
+.club-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 22px 0 14px;
+}
+.club-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px;
+  min-width: 0;
+  min-height: 68px;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 3px #00000005;
+  animation: settle-in 0.32s var(--settle) backwards;
+}
+.club-grid button:nth-child(n + 5) {
+  animation-delay: 50ms;
+}
+.club-grid button:nth-child(n + 9) {
+  animation-delay: 100ms;
+}
+.club-grid button span {
+  overflow-wrap: anywhere;
+}
+.club-grid button small {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.club-grid button svg {
+  margin-left: auto;
+  color: var(--sub);
+}
+.club-grid button:hover {
+  border-color: var(--control);
+}
+.club-grid button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--control);
+  border-color: var(--control);
+  background: var(--tint);
+}
+.club-grid button[aria-pressed="true"] svg {
+  color: var(--control);
+  animation: star-turn 0.42s ease-out;
+}
+.picker-actions {
+  flex-wrap: wrap;
+}
+.picker-actions button {
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.picker-actions .more-popular {
+  display: none;
+}
+.picker-actions :is(.skip-picker, .finish-picker) {
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 24px;
+}
+.picker-actions .skip-picker {
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.picker-actions .finish-picker {
+  background: var(--ink);
+  color: var(--card);
+}
+.picker-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.day-heading {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.day-heading :is(h1, h2) {
+  font-size: clamp(26px, 3vw, 36px);
+  margin: 5px 0 0;
+}
+.day-heading a {
+  font-size: 13px;
+}
+.day-heading .pill {
+  height: 40px;
+  gap: 5px;
+}
+.day-row {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.day-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.day-row small {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.day-row .demo-team span {
+  overflow-wrap: anywhere;
+}
+.day-time {
+  display: grid;
+  justify-items: end;
+  font-weight: 700;
+  text-align: right;
+  max-width: 42%;
+  font-variant-numeric: tabular-nums;
+}
+.day-time .reminder-action {
+  gap: 5px;
+  padding-inline: 6px;
+  margin-right: -6px;
+}
+.day-time .reminder-action[aria-pressed="true"] {
+  background: var(--wash);
+}
+.matchday-layout h3 {
+  margin: 16px 0 6px;
+}
+.list-toggle,
+.more-summaries summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 12px;
+  font-size: 14px;
+}
+.ludos-home .personal-day.card {
+  background: linear-gradient(165deg, var(--wash), var(--card) 72%);
+  animation: settle-in 0.33s var(--settle);
+}
+.feature {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 18px 12px;
+  border-radius: 20px;
+  background: var(--card);
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at center,
+      transparent 62px,
+      var(--wash) 63px 64px,
+      transparent 65px
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 1px),
+      var(--wash) 50%,
+      transparent calc(50% + 1px)
+    ),
+    repeating-linear-gradient(90deg, var(--tint) 0 10%, transparent 10% 20%);
+  opacity: 0.53;
+}
+.feature-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--sub);
+}
+.feature-teams {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+}
+.feature-teams > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.feature-teams .feature-time {
+  grid-area: 1/2;
+  align-self: center;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--sub);
+}
+.feature-time time {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 750;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+}
+.feature .reminder-action {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  margin: 0;
+  padding: 0 16px;
+}
+.feature .reminder-action:is(:hover, [aria-pressed="true"]) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.club-summary {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.club-summary > a:first-child {
+  font-size: 17px;
+  font-weight: 700;
+}
+.club-summary > a:first-child svg {
+  margin-left: auto;
+}
+.club-summary .home-rank {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.home-rank small,
+.last-score small {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.rank-place {
+  border-left: 3px solid var(--zone);
+  padding-left: 6px;
+}
+[data-zones="false"] .rank-place {
+  border: 0;
+  padding: 0;
+}
+[data-form="false"] :is(.home-rank, .favorite) .form {
+  display: none;
+}
+.movement {
+  font-weight: 600;
+  color: var(--control);
+}
+.last-score {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-weight: 650;
+}
+.last-score b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  color: white;
+  font-size: 11px;
+  flex: none;
+}
+.more-summaries {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.more-summaries .club-summary {
+  margin-top: 8px;
+  padding-bottom: 14px;
+}
+.demo-row[data-followed="true"] {
+  background: var(--tint);
+  border-radius: 12px;
+  padding-left: 6px;
+}
+[data-dense="true"] .demo-row {
+  min-height: 40px;
+}
+[data-dense="true"] .day-row {
+  padding-block: 8px;
+}
+@media (max-width: 1000px) {
+  .club-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .matchday-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .club-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 14px 0 10px;
+  }
+  .club-grid[data-more="false"] button:nth-child(n + 7) {
+    display: none;
+  }
+  .picker-actions .more-popular {
+    display: flex;
+  }
+  .picker-actions:has(.more-popular) .browse-clubs {
+    display: none;
+  }
+  .picker-heading .search {
+    width: 100%;
+    height: 44px;
+  }
+  .picker-heading {
+    gap: 12px;
+  }
+  .picker-heading p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .ludos-home .start-clubs.card {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .start-clubs.card,
+  .personal-day.card,
+  .overview.card {
+    padding: 18px 13px 14px;
+  }
+  .club-grid button {
+    position: relative;
+    padding: 9px 6px;
+    gap: 6px;
+    font-size: 12px;
+    min-height: 66px;
+  }
+  .club-grid button small {
+    font-size: 10.5px;
+  }
+  .club-grid button svg {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 12px;
+    height: 12px;
+  }
+  .club-grid button > span {
+    padding-right: 9px;
+  }
+  .club-grid button img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .picker-actions {
+    gap: 4px;
+  }
+  .picker-actions button {
+    font-size: 12px;
+  }
+  .picker-actions :is(.skip-picker, .finish-picker) {
+    padding: 0 10px;
+  }
+  .day-heading {
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .day-heading a {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .feature {
+    padding: 14px 6px;
+    gap: 12px;
+  }
+  .feature-teams > div {
+    font-size: 13px;
+  }
+  .feature-teams img {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .feature-time time {
+    font-size: 17px;
+  }
+  .day-time .reminder-action span {
+    display: none;
+  }
+  .day-time .reminder-action {
+    padding: 8px;
+    margin: 0;
+  }
+}
+@media (max-width: 410px) {
+  .feature-teams {
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    gap: 8px;
+  }
+  .feature-teams > div:not(.feature-time) {
+    padding-top: 1px;
+    gap: 13px;
+  }
+  .feature-teams > div:first-child img {
+    margin-right: 24px;
+  }
+  .feature-teams > div:nth-child(2) img {
+    margin-left: 24px;
+  }
+  .feature-teams .feature-time {
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    translate: -50% 0;
+    width: 42%;
+    grid-area: auto;
+    gap: 2px;
   }
 }

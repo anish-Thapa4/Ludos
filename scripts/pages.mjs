@@ -68,6 +68,13 @@ function write(file, title, description, content, hidden = false) {
     '">\n' +
     '<meta property="og:site_name" content="Ludos">\n' +
     '<meta property="og:type" content="website">\n' +
+    '<meta property="og:image" content="' +
+    escape(new URL("ludos-preview.png", site).href) +
+    '">\n' +
+    '<meta property="og:image:width" content="1200">\n' +
+    '<meta property="og:image:height" content="630">\n' +
+    '<meta property="og:image:alt" content="Ludos — Your matchday. Football tables, fixtures and results.">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta property="og:title" content="' +
     escape(title) +
     '">\n' +
@@ -144,7 +151,7 @@ function matches(games) {
 write(
   "",
   "Football Tables, Fixtures & Cup Results | Ludos",
-  "Check league standings, results and local kickoff times across Europe’s top five leagues, the Champions League, Europa League and Conference League. Save your clubs and explore five past seasons.",
+  pageMeta(6).description,
   "<h1>Ludos football tables and results</h1>" + directory,
 );
 for (const [i] of pages.entries()) {
@@ -298,5 +305,11 @@ fs.writeFileSync(
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((url) => "<url><loc>" + url + "</loc></url>").join("\n") +
     "\n</urlset>\n",
+);
+fs.writeFileSync(
+  "dist/robots.txt",
+  "User-agent: *\nAllow: /\nSitemap: " +
+    new URL("sitemap.xml", site).href +
+    "\n",
 );
 console.log("Created " + urls.length + " pages and sitemap for " + site.href);

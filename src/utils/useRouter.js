@@ -36,7 +36,7 @@ function resolve(view, route) {
     page,
     league,
     cup,
-    year: yearsFor(id).includes(year) ? year : current,
+    year: yearsFor(id ?? 0).includes(year) ? year : current,
     club: route.club ?? view.club,
   };
 }
@@ -53,8 +53,8 @@ function start(preferences) {
       ? preferences.startLeague
       : leagues.includes(savedLeague)
         ? savedLeague
-        : 1,
-    cup: cups.includes(savedCup) ? savedCup : 9,
+        : null,
+    cup: cups.includes(savedCup) ? savedCup : null,
     year: current,
     club: teams.has(club) ? club : null,
   };
@@ -79,13 +79,25 @@ function urlFor(view) {
 
 // A small History API router shared by Forma controls and regular links.
 // The build writes the same paths to disk so direct visits work on GitHub Pages.
-export function useRouter(preferences, onBack) {
-  const [view, setView] = useState(() => start(preferences));
+const domesticCup = { 0: 5, 1: 9, 2: 11, 3: 13, 15: 18 };
+export function useRouter(preferences, primaryLeague, onBack) {
+  const [selection, setView] = useState(() => start(preferences));
+  // Inferred competitions follow the primary club until a visitor chooses one.
+  const leagueDefault = primaryLeague ?? 0;
+  const view = {
+    ...selection,
+    league: selection.league ?? leagueDefault,
+    cup: selection.cup ?? domesticCup[leagueDefault] ?? leagueDefault,
+  };
   const { page, league, cup, club, year } = view;
   const { path, title, description } = meta(view);
   function navigate(page, options = {}) {
-    const next = resolve(view, { page, ...options });
-    const url = urlFor(next);
+    const next = resolve(selection, { page, ...options });
+    const url = urlFor({
+      ...next,
+      league: next.league ?? league,
+      cup: next.cup ?? cup,
+    });
     if (location.pathname !== url.pathname)
       history.pushState({ view: next }, "", url);
     setView(next);
@@ -94,7 +106,7 @@ export function useRouter(preferences, onBack) {
     const url = urlFor(view);
     if (location.search) url.search = location.search;
     if (location.hash) url.hash = location.hash;
-    history.replaceState({ view }, "", url);
+    history.replaceState({ view: selection }, "", url);
     document.title = title;
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
@@ -111,10 +123,10 @@ export function useRouter(preferences, onBack) {
         page === 4 ? "noindex,follow" : "index,follow";
     }
     save("view.page", page);
-    save("view.league", league);
-    save("view.cup", cup);
+    if (page === 0 && selection.league != null) save("view.league", league);
+    if (page === 1 && selection.cup != null) save("view.cup", cup);
     if (club) save("view.statsClub", club);
-  }, [view, title, description, path]);
+  }, [selection, league, cup, title, description, path]);
   useEffect(() => {
     function back(event) {
       if (location.hash) return;

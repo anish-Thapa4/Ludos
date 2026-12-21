@@ -16,6 +16,10 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(4000);
   await p.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
+  // League row and tooltip checks below use the Bundesliga snapshot.
+  await p.getByRole("button",{name:/^Preview league, Premier League/}).click();
+  await p.getByRole("option",{name:"Bundesliga"}).click();
+  await p.getByRole("button",{name:"Standings",exact:true}).click();
   await p.locator(".ludos-home .demo-more").click();
   await p.waitForSelector(".row", { timeout: 8000 });
   async function shot(name) {
@@ -119,6 +123,7 @@ try {
   assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 410));
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator("nav.forma-nav").getByText("Stats", { exact: true }).click();
+  await p.getByRole("button",{name:"Filters",exact:true}).click();
   await p.getByRole("button",{name:"Filter by league"}).click();
   await p.getByRole("option",{name:"Bundesliga"}).click();
   await p.locator(".forma-menu").waitFor({state:"detached"});
@@ -200,14 +205,16 @@ try {
   await p.getByRole("option").first().click();
   const cupViews = await p.locator(".select .picker-trigger").allInnerTexts();
   await click("Stats");
+  await p.locator(".stats-sort").waitFor();
   assert.equal(await p.locator(".stats-sort button").count(), 2);
-  await click("Champions Leagues");
+  await p.getByRole("button",{name:/^Rank by,/}).click();
+  await p.getByRole("option",{name:"Champions League",exact:true}).click();
   await p.locator(".rank-club").nth(3).click();
   const club = await p.locator(".card h1").first().innerText();
   await p.waitForFunction(() => scrollY === 0);
   await p.reload({ waitUntil: "domcontentloaded" });
   assert.equal(await p.locator(".card h1").first().innerText(), club);
-  await p.locator('button[aria-pressed="true"]').filter({ hasText: "Champions Leagues" }).waitFor();
+  await p.getByRole("button",{name:/^Rank by, Champions League/}).waitFor();
   await click("Cups");
   await p.locator(".select .picker-trigger").nth(1).waitFor();
   assert.deepEqual(await p.locator(".select .picker-trigger").allInnerTexts(), cupViews);

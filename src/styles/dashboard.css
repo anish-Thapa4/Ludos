@@ -729,24 +729,9 @@ main:has(.cup-controls) .archive-links {
   letter-spacing: -0.03em;
   gap: 8px;
   height: 46px;
-  padding-bottom: 18px;
 }
-.brand-home img {
-  margin-top: 18px;
-}
-.brand-copy .brand-about {
-  position: absolute;
-  left: 48px;
-  bottom: -2px;
-  height: 22px;
-  gap: 2px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--sub);
-}
-.brand-about:hover {
-  text-decoration: underline;
-}
+.brand-home:hover img {rotate:-18deg}
+.brand-home img {transition:rotate .35s var(--settle)}
 .accent-options {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
