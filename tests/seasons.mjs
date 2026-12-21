@@ -124,6 +124,22 @@ try {
     );
     await page.screenshot({ path: "/tmp/test" + name + ".png" });
   };
+  const requests = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await show(competitionPath(5, current - 1, true));
+  await page.locator(".tie").first().waitFor();
+  assert(
+    requests.some((path) =>
+      path.includes("/archive/" + (current - 1) + "/eng.fa.json"),
+    ),
+  );
+  assert(
+    !requests.some((path) =>
+      /current\/(?!directory)|assets\/(Home|Leagues|Stats|MyClubs|Learn|About)-/.test(
+        path,
+      ),
+    ),
+  );
   await show(fileName(15, current));
   assert.equal(await page.locator(".row").count(), 18);
   await page.getByPlaceholder("Find a team").fill("psg");

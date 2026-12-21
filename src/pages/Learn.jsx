@@ -1,3 +1,4 @@
+import "virtual:forma-reader.css";
 import { FootballGuide, GuideReader, jumpToGuide } from "./FootballGuide.jsx";
 import { domestic, leagueOptions } from "../data/competitions.mjs";
 import { Action as FormaAction } from "@anish-thapa4/forma";

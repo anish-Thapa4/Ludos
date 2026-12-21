@@ -65,6 +65,9 @@ function PreviewGames({ games, hour12, future }) {
 }
 
 export function Home({
+  loading,
+  preview,
+  select,
   clubSearchOrder,
   data,
   league,
@@ -105,7 +108,6 @@ export function Home({
     dismiss();
     scrollToTop();
   }
-  const [preview, select] = useState(null);
   const id = preview ?? league;
   const [year, changeYear] = useState(current);
   const archive = useArchive(id, year);
@@ -142,7 +144,9 @@ export function Home({
         />
       )}
       <div className="matchday-layout">
-        {personal ? (
+        {personal && loading ? (
+          <Skeleton label="Loading matches…" compact />
+        ) : personal ? (
           <YourMatchday
             games={schedule}
             {...{ clubs, trackedIds, changes, name, now, hour12 }}

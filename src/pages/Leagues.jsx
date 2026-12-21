@@ -1,3 +1,5 @@
+import "./leagues.css";
+import "../styles/clubs.css";
 import { pending } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import {

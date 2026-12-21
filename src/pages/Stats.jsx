@@ -1,3 +1,4 @@
+import "../styles/clubs.css";
 import { ClubCups } from "../components/ClubCups.jsx";
 import { scheduleFor } from "../utils/matchday.mjs";
 import { coverage, popularClubs } from "../utils/clubs.js";
@@ -129,7 +130,15 @@ function trophyCount(record, field) {
 }
 
 // Show the same totals and current competition positions for every selected club.
-function ClubHonours({ focusRef, teams, data, hour12, tracked, track }) {
+function ClubHonours({
+  loading,
+  focusRef,
+  teams,
+  data,
+  hour12,
+  tracked,
+  track,
+}) {
   const team = teams[0];
   const record = records[team.id];
   const matches = scheduleFor(data, [team.id]);
@@ -207,14 +216,21 @@ function ClubHonours({ focusRef, teams, data, hour12, tracked, track }) {
         <BookOpen size={17} /> {team.name} on Wikipedia{" "}
         <ChevronRight className="ml-auto" size={16} />
       </a>
-      <ClubCups team={team} />
-      <ClubMatches team={team} games={matches} hour12={hour12} />
+      {loading ? (
+        <div role="status">Loading matches…</div>
+      ) : (
+        <>
+          <ClubCups team={team} />
+          <ClubMatches team={team} games={matches} hour12={hour12} />
+        </>
+      )}
     </aside>
   );
 }
 
 // Preserve the selected club while the user searches or reorders the standings.
 export function Stats({
+  loading,
   clubSearchOrder,
   trackedIds,
   data,
@@ -512,6 +528,7 @@ export function Stats({
           </div>
         </section>
         <ClubHonours
+          loading={loading}
           focusRef={profile}
           track={track}
           tracked={tracked}

@@ -1,3 +1,4 @@
+import "./cups.css";
 import { cups, european } from "../data/competitions.mjs";
 import { competitionNames } from "../utils/football.js";
 import { Dropdown } from "../components/Dropdown.jsx";

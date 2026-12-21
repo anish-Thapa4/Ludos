@@ -1,0 +1,41 @@
+.reset-options button {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px 8px;
+}
+.settings-body .ludos-picker {
+  margin-top: 7px;
+}
+.accent-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.accent-choice {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 8px 0;
+}
+.accent-choice span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--accent-ink);
+}
+.accent-choice:hover {
+  background: var(--soft);
+}
+.accent-choice[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 15%, var(--card));
+  border-color: var(--ink);
+}

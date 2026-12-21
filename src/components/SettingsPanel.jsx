@@ -1,3 +1,4 @@
+import "./SettingsPanel.css";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
 import { accents, fonts, designs } from "../utils/appearance.js";

@@ -1,9 +1,7 @@
 @layer theme, base, forma, components, utilities;
-@import "@anish-thapa4/forma/styles.css" layer(forma);
 @import "tailwindcss" source(none);
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/source-serif-4";
 @source "../**/*.jsx";
 
 /* Ludos cards set their own spacing, including edge-to-edge match lists. */

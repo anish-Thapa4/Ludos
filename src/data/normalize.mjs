@@ -45,10 +45,10 @@ export function withState(game) {
   return { ...game, state, done: state === "final" };
 }
 
-export function normalize(c, y, a, b, s, archive = false) {
+export function normalize(c, y, a, b, s, archive = false, previous = []) {
   const league = leagues.includes(codes.indexOf(c));
   const domesticLeague = domestic.includes(codes.indexOf(c));
-  const games = [...a.events, ...b.events]
+  const changes = [...a.events, ...b.events]
     .filter(
       (e) =>
         e.season.year === y &&
@@ -93,6 +93,15 @@ export function normalize(c, y, a, b, s, archive = false) {
       };
     })
     .sort((a, b) => a.date.localeCompare(b.date));
+  const gameKey = (game) =>
+    game.date.slice(0, 10) + ":" + game.teams.map((t) => t.id).join("-");
+  const replaced = new Set(changes.map(gameKey));
+  if (previous.length && !changes.length) throw Error("No matchday update");
+  const games = previous.length
+    ? [...previous.filter((g) => !replaced.has(gameKey(g))), ...changes].sort(
+        (a, b) => a.date.localeCompare(b.date),
+      )
+    : changes;
   const groups = s?.children;
   const table = groups?.flatMap((group) => {
     if (group.standings.season != null && Number(group.standings.season) !== y)

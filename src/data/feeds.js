@@ -1,10 +1,51 @@
 import { codes, normalize, withState } from "./normalize.mjs";
 import { leagues } from "./competitions.mjs";
+
+import { inWindow } from "../utils/matchday.mjs";
 import { unpack } from "./pack.mjs";
-import snapshots from "virtual:snapshots";
-export const initial = snapshots.map(unpack);
+import directory from "virtual:snapshots";
+import { read, save } from "../utils/storage.js";
+async function loadDirectory() {
+  try {
+    const response = await fetch("./" + directory, {
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw Error("Directory unavailable");
+    const entries = await response.json();
+    if (entries.length !== codes.length) throw Error("Incomplete directory");
+    if (read("directory")?.file !== directory)
+      save("directory", { file: directory, entries });
+    return entries;
+  } catch (error) {
+    const cache = read("directory");
+    if (cache?.entries?.length === codes.length) return cache.entries;
+    const warning = document.createElement("p");
+    warning.setAttribute("role", "alert");
+    warning.textContent =
+      "Couldn’t load the football directory. Reload to retry.";
+    document.body.prepend(warning);
+    throw error;
+  }
+}
+export const initial = await loadDirectory();
 export const local = import.meta.env.DEV;
-export async function update(i) {
+const pending = new Map();
+export function fetchCurrent(i) {
+  if (!pending.has(i)) {
+    pending.set(
+      i,
+      fetch("./" + initial[i].file, { signal: AbortSignal.timeout(15000) })
+        .then((r) => {
+          if (!r.ok) throw Error("Missing feed");
+          return r.json();
+        })
+        .then(unpack)
+        .finally(() => pending.delete(i)),
+    );
+  }
+  return pending.get(i);
+}
+export async function update(i, liveFeed) {
   const c = codes[i];
   if (local) {
     const r = await fetch("/api/update/" + c);
@@ -25,6 +66,29 @@ export async function update(i) {
         { signal: AbortSignal.timeout(30000) },
       )
     ).json();
+  // A live poll needs the matchday, not two full calendar years.
+  if (liveFeed) {
+    const base = liveFeed.file ? await fetchCurrent(i) : liveFeed;
+    const now = Date.now();
+    const active = base.games.filter((game) => inWindow(game, now));
+    const dates = [
+      ...new Set(
+        active.map((game) => game.date.slice(0, 10).replaceAll("-", "")),
+      ),
+    ];
+    const results = await Promise.all(dates.map(get));
+    const events = results.flatMap((result) => result.events);
+    const standings = leagues.includes(i) ? await get(0) : null;
+    return normalize(
+      c,
+      y,
+      { events },
+      { events: [] },
+      standings,
+      false,
+      base.games,
+    );
+  }
   return normalize(
     c,
     y,

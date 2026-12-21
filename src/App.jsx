@@ -29,13 +29,18 @@ import { competitionNames, scrollToTop } from "./utils/football.js";
 
 import { useRefresh } from "./utils/useRefresh.js";
 import { freshness } from "./utils/matchday.mjs";
-import { initial, prepareCompetition } from "./data/feeds.js";
+import { startingFeeds, useCurrent } from "./data/useCurrent.js";
+import { loadFonts } from "./utils/fonts.js";
 import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
 import { SearchBox } from "./components/SearchBox.jsx";
 import { Sheet } from "./components/Sheet.jsx";
 import { PickerOption } from "./components/PickerOption.jsx";
-import { SettingsPanel } from "./components/SettingsPanel.jsx";
+const SettingsPanel = lazy(() =>
+  import("./components/SettingsPanel.jsx").then((m) => ({
+    default: m.SettingsPanel,
+  })),
+);
 
 import { Navigation } from "./components/Navigation.jsx";
 
@@ -130,18 +135,8 @@ export function App() {
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
   }, []);
-  const [data, setData] = useState(() =>
-      initial.map((competition, i) => {
-        const cache = read("snapshot" + i);
-        return prepareCompetition(
-          cache?.year === competition.year &&
-            cache.updated > competition.updated
-            ? cache
-            : competition,
-          codes[i],
-        );
-      }),
-    ),
+  const [data, setData] = useState(startingFeeds),
+    [preview, setPreview] = useState(null),
     [tabs, setTabs] = useRemembered(
       "leagueTabs",
       {},
@@ -208,6 +203,23 @@ export function App() {
   const statsId = clubs[statsClub]
     ? statsClub
     : (primaryId ?? data[league].table[0].id);
+  const requested =
+    page === 6
+      ? (preview ?? league)
+      : page < 2 && year === current
+        ? page === 1
+          ? cup
+          : league
+        : null;
+  const needs = useCurrent(
+    data,
+    setData,
+    requested,
+    page === 3 ? [statsId] : [4, 6].includes(page) ? saved : [],
+  );
+  useEffect(() => {
+    if (page !== 6) setPreview(null);
+  }, [page]);
   const setSeason = (year) => navigate(page, { year });
   function showStats(id) {
     setCompact(false);
@@ -309,6 +321,8 @@ export function App() {
     root.dataset.zones = preferences.showZones;
     root.dataset.fixturesFirst = preferences.fixturesFirst;
     const sync = () => {
+      if (preferences.design === "Frosted") import("./styles/glass.css");
+      loadFonts(preferences);
       apply({ ...preferences, mode });
       // Forma appends "Variable" to its bundled faces. These are static fonts.
       if (preferences.bodyFont === "Gamja Flower")
@@ -397,112 +411,131 @@ export function App() {
                 <Skeleton page={page} label={"Loading " + pages[page][0]} />
               }
             >
-              {page === 6 && (
-                <Home
-                  clubSearchOrder={preferences.clubSearchOrder}
-                  hour12={hour12}
-                  openTab={(id, tab) =>
-                    setTabs((old) => ({ ...old, [id]: tab }))
-                  }
-                  name={preferences.name}
-                  trackedIds={saved}
-                  openPicker={() => setModal("Track a club")}
-                  {...{
-                    data,
-                    league,
-                    track,
-                    clubs,
-                    changes,
-                    active,
-                    refreshing,
-                    notice,
-                    dismiss,
-                  }}
-                />
-              )}
-              {page === 5 && <About />}
-              {page < 2 && !competition && (
-                <div role="status" className="card p-5">
-                  {archive.error ? (
-                    <Notice title="Couldn’t load this season.">
-                      {" "}
-                      <button className="underline" onClick={archive.retry}>
-                        Retry
-                      </button>{" "}
-                      ·{" "}
-                      <button
-                        className="underline"
-                        onClick={() => setSeason(current)}
-                      >
-                        Current season
-                      </button>
-                    </Notice>
-                  ) : (
-                    <Skeleton page={page} label="Loading season…" />
-                  )}
+              {needs.error ? (
+                <div className="card p-5" role="status">
+                  Couldn’t load matches.{" "}
+                  <button className="underline" onClick={needs.retry}>
+                    Retry
+                  </button>
                 </div>
-              )}
-              {page === 0 && competition && (
-                <Leagues
-                  focusClub={focusClub}
-                  setFocusClub={setFocusClub}
-                  hour12={hour12}
-                  picker={picker}
-                  showStats={historical ? null : showStats}
-                  track={track}
-                  visibleRows={preferences.visibleRows}
-                  trackedIds={trackedIds}
-                  league={league}
-                  select={select}
-                  competition={competition}
-                  tab={
-                    historical && tabs[league] === 2 ? 0 : (tabs[league] ?? 0)
-                  }
-                  setTab={(tab) =>
-                    setTabs((previous) => ({ ...previous, [league]: tab }))
-                  }
-                  query={query}
-                  setQuery={setQuery}
-                  wide={wide}
-                />
-              )}
-              {page === 1 && competition && (
-                <Cups
-                  cup={cup}
-                  competition={competition}
-                  picker={picker}
-                  select={select}
-                />
+              ) : needs.loading && page !== 6 && page !== 3 ? (
+                <Skeleton page={page} label="Loading matches…" />
+              ) : (
+                <>
+                  {page === 6 && (
+                    <Home
+                      loading={needs.loading}
+                      preview={preview}
+                      select={setPreview}
+                      clubSearchOrder={preferences.clubSearchOrder}
+                      hour12={hour12}
+                      openTab={(id, tab) =>
+                        setTabs((old) => ({ ...old, [id]: tab }))
+                      }
+                      name={preferences.name}
+                      trackedIds={saved}
+                      openPicker={() => setModal("Track a club")}
+                      {...{
+                        data,
+                        league,
+                        track,
+                        clubs,
+                        changes,
+                        active,
+                        refreshing,
+                        notice,
+                        dismiss,
+                      }}
+                    />
+                  )}
+                  {page === 5 && <About />}
+                  {page < 2 && !competition && (
+                    <div role="status" className="card p-5">
+                      {archive.error ? (
+                        <Notice title="Couldn’t load this season.">
+                          {" "}
+                          <button className="underline" onClick={archive.retry}>
+                            Retry
+                          </button>{" "}
+                          ·{" "}
+                          <button
+                            className="underline"
+                            onClick={() => setSeason(current)}
+                          >
+                            Current season
+                          </button>
+                        </Notice>
+                      ) : (
+                        <Skeleton page={page} label="Loading season…" />
+                      )}
+                    </div>
+                  )}
+                  {page === 0 && competition && (
+                    <Leagues
+                      focusClub={focusClub}
+                      setFocusClub={setFocusClub}
+                      hour12={hour12}
+                      picker={picker}
+                      showStats={historical ? null : showStats}
+                      track={track}
+                      visibleRows={preferences.visibleRows}
+                      trackedIds={trackedIds}
+                      league={league}
+                      select={select}
+                      competition={competition}
+                      tab={
+                        historical && tabs[league] === 2
+                          ? 0
+                          : (tabs[league] ?? 0)
+                      }
+                      setTab={(tab) =>
+                        setTabs((previous) => ({ ...previous, [league]: tab }))
+                      }
+                      query={query}
+                      setQuery={setQuery}
+                      wide={wide}
+                    />
+                  )}
+                  {page === 1 && competition && (
+                    <Cups
+                      cup={cup}
+                      competition={competition}
+                      picker={picker}
+                      select={select}
+                    />
+                  )}{" "}
+                  {page === 2 && <Learn data={data} />}
+                  {page === 3 && (
+                    <Stats
+                      loading={needs.loading}
+                      clubSearchOrder={preferences.clubSearchOrder}
+                      trackedIds={trackedIds}
+                      hour12={hour12}
+                      data={data}
+                      clubs={clubs}
+                      setClubId={(club) => navigate(3, { club })}
+                      id={statsId}
+                      track={track}
+                      tracked={trackedIds.includes(statsId)}
+                    />
+                  )}
+                  {page === 4 && (
+                    <MyClubs
+                      clubSearchOrder={preferences.clubSearchOrder}
+                      hour12={hour12}
+                      changes={changes}
+                      choosePrimary={choosePrimary}
+                      name={preferences.name}
+                      clubs={clubs}
+                      trackedIds={saved}
+                      data={data}
+                      track={track}
+                      openPicker={() => setModal("Track a club")}
+                      onLeagueSelect={showClubInLeague}
+                    />
+                  )}
+                </>
               )}{" "}
-              {page === 2 && <Learn data={data} />}
-              {page === 3 && (
-                <Stats
-                  clubSearchOrder={preferences.clubSearchOrder}
-                  trackedIds={trackedIds}
-                  hour12={hour12}
-                  data={data}
-                  clubs={clubs}
-                  setClubId={(club) => navigate(3, { club })}
-                  id={statsId}
-                  track={track}
-                  tracked={trackedIds.includes(statsId)}
-                />
-              )}
-              {page === 4 && (
-                <MyClubs
-                  clubSearchOrder={preferences.clubSearchOrder}
-                  hour12={hour12}
-                  changes={changes}
-                  choosePrimary={choosePrimary}
-                  name={preferences.name}
-                  clubs={clubs}
-                  trackedIds={saved}
-                  data={data}
-                  track={track}
-                  openPicker={() => setModal("Track a club")}
-                  onLeagueSelect={showClubInLeague}
-                />
-              )}
             </Suspense>
           </div>
         </CupProvider>
@@ -531,16 +564,18 @@ export function App() {
       {modal && (
         <Sheet key={modal} title={modal} close={close}>
           {modal === "Settings" ? (
-            <SettingsPanel
-              preferences={preferences}
-              change={changePreference}
-              reset={() => {
-                setPreferences(defaults);
-                setTheme(0);
-              }}
-              theme={theme}
-              setTheme={setTheme}
-            />
+            <Suspense fallback={<Skeleton compact />}>
+              <SettingsPanel
+                preferences={preferences}
+                change={changePreference}
+                reset={() => {
+                  setPreferences(defaults);
+                  setTheme(0);
+                }}
+                theme={theme}
+                setTheme={setTheme}
+              />
+            </Suspense>
           ) : (
             <>
               <SearchBox

@@ -1,0 +1,82 @@
+.club-cups {
+  margin-top: 14px;
+}
+.club-cups h4,
+.cup-links,
+.cup-links a,
+.club-cups a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-cups h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.club-cups a,
+.cup-links a {
+  text-decoration: none;
+  margin: 0;
+  color: var(--ink);
+}
+.club-cups a {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.club-cups a > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.club-cups small {
+  font-size: 12px;
+  margin-top: 2px;
+}
+.club-cups strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  max-width: 44%;
+  font-size: 12px;
+}
+.cup-links {
+  overflow-x: auto;
+  padding-block: 3px;
+}
+.cup-links a {
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  border-radius: var(--pill);
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.cup-links a:hover {
+  border-color: var(--accent);
+}
+.club-cups a:hover b {
+  text-decoration: underline;
+}
+.knockout-link,
+.watch-club {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: var(--pill);
+  width: fit-content;
+  padding: 10px 16px;
+  margin: 14px 0;
+  font-weight: 650;
+  font-size: 14px;
+  text-decoration: none;
+}
+.knockout-link:hover,
+.watch-club:hover,
+.watch-club[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}

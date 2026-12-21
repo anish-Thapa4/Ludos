@@ -2,7 +2,9 @@ import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";
 import { codes, refresh } from "./scripts/refresh.mjs";
-import { pack } from "./src/data/pack.mjs";
+import { catalog } from "./scripts/catalog.mjs";
+import { formaStyles } from "./scripts/forma.mjs";
+const { directory, files } = catalog();
 function install(server) {
   if (server.transformIndexHtml)
     server.middlewares.use((req, res, next) => {
@@ -22,10 +24,39 @@ function install(server) {
 }
 export default defineConfig({
   base: "./",
+  build: {
+    manifest: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "shared",
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              minShareCount: 2,
+            },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     tailwind(),
+    formaStyles(),
     {
       name: "football-data",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const file = files.get(req.url.slice(1));
+          if (!file) return next();
+          res.setHeader("Content-Type", "application/json");
+          res.end(file);
+        });
+      },
+      generateBundle() {
+        for (const [fileName, source] of files)
+          this.emitFile({ type: "asset", fileName, source });
+      },
       resolveId(id) {
         if (["virtual:archives", "virtual:snapshots"].includes(id))
           return "\0" + id;
@@ -42,23 +73,19 @@ export default defineConfig({
             )
           );
         }
-        if (id === "\0virtual:snapshots") {
-          return (
-            "export default " +
-            JSON.stringify(
-              codes.map((code) =>
-                pack(
-                  JSON.parse(fs.readFileSync("snapshots/" + code + ".json")),
-                ),
-              ),
-            )
-          );
-        }
+        if (id === "\0virtual:snapshots")
+          return "export default " + JSON.stringify(directory);
       },
     },
     {
       name: "local-api",
       transformIndexHtml(html, context) {
+        html = html.replace(
+          "</head>",
+          '<link rel="preload" as="fetch" crossorigin href="./' +
+            directory +
+            '" /></head>',
+        );
         return context.server
           ? html.replace('<base href="./"', '<base href="/"')
           : html;

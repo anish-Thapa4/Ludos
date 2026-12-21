@@ -25,7 +25,7 @@ export function useRefresh(data, setData, enabled, trackedIds) {
             const i = jobs.shift();
             const last = attempts.current.get(i);
             try {
-              const res = await update(i);
+              const res = await update(i, automatic ? data[i] : null);
               if (res.year !== current || !res.games?.length)
                 throw Error("Invalid season");
               const feed = prepareCompetition(res, codes[i]);
@@ -56,7 +56,7 @@ export function useRefresh(data, setData, enabled, trackedIds) {
       );
       banner.current = setTimeout(() => setNotice(""), 6000);
     },
-    [setData],
+    [setData, data],
   );
   useEffect(() => () => clearTimeout(banner.current), []);
   useEffect(() => {

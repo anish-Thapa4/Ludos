@@ -1,3 +1,5 @@
+import "./my-clubs.css";
+import "../styles/clubs.css";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";

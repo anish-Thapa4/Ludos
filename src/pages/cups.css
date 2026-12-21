@@ -1,0 +1,51 @@
+.cup-final {
+  display: grid;
+  max-width: 560px;
+  margin: clamp(18px, 4vw, 50px) auto;
+  gap: 14px;
+}
+.final-heading {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.final-heading h2 {
+  margin: 0;
+}
+.cup-final .tie {
+  padding: 22px;
+}
+.cup-final .tie > div {
+  font-size: 18px;
+  min-height: 48px;
+}
+.cup-final .tie > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.cup-final .tie small,
+.round-games .tie small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.cup-final .tie > div b {
+  font-size: 22px;
+}
+.cup-final .tie img {
+  width: 34px !important;
+  height: 34px !important;
+}
+.cup-final .tie .muted {
+  opacity: 1;
+  color: var(--sub);
+}
+.round-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.round-games .tie {
+  margin: 0;
+}

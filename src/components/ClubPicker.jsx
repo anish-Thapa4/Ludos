@@ -5,7 +5,7 @@ import { coverage, clubGroups } from "../utils/clubs.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { SearchBox } from "./SearchBox.jsx";
 
-import "../pages/home.css";
+import "./ClubPicker.css";
 
 export function ClubPicker({
   clubs,
