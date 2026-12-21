@@ -1,23 +1,19 @@
 name: Deploy Ludos
 on:
   push:
-    branches: [main]
+    branches: [main, release-1.2-quality]
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '17 8 * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +21,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint && npm run format:check
+      - run: npx playwright install --with-deps chrome
       - uses: actions/cache@v4
         with:
           path: snapshots
@@ -32,13 +30,24 @@ jobs:
           restore-keys: snapshots-v2-
       - run: npm run refresh
       - run: npm run archive
-      - uses: actions/configure-pages@v5
-        id: pages
-      - run: npm run build
+      - name: Build and test the refreshed site
+        run: npm test
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment

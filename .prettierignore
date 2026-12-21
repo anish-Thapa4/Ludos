@@ -1,0 +1,5 @@
+# Legacy formatting only. Remove each entry when that file is formatted.
+src/styles/dashboard.css
+src/styles/global.css
+src/styles/motion.css
+tests/browser.mjs

@@ -1,0 +1,37 @@
+{
+  "src/App.jsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/components/Navigation.jsx": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "src/components/SettingsPanel.jsx": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/Learn.jsx": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/MyClubs.jsx": {
+    "no-duplicate-imports": {
+      "count": 2
+    }
+  },
+  "src/pages/Stats.jsx": {
+    "no-duplicate-imports": {
+      "count": 2
+    }
+  },
+  "src/utils/useRouter.js": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  }
+}
