@@ -371,7 +371,25 @@ export function GuideReader({ label, chapters, guide, children }) {
           value={chapter}
           onChange={goTo}
         />
-        <article>
+        <article
+          ref={(node) => {
+            if (!node) return;
+            // Forma's toolbar exposes only a description. Include each visible glyph.
+            for (const button of node.querySelectorAll(
+              ".forma-reading-tools button",
+            )) {
+              const description = button.getAttribute("aria-label");
+              if (!description.startsWith(button.textContent))
+                button.setAttribute(
+                  "aria-label",
+                  button.textContent + " " + description,
+                );
+            }
+            node
+              .querySelector(".forma-pager")
+              ?.setAttribute("aria-label", label + " chapters");
+          }}
+        >
           <div className="guide-controls">
             <small>
               Chapter {chapters.indexOf(chapter) + 1} of {chapters.length}

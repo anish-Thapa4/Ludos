@@ -44,55 +44,60 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
       id={"standing-" + team.id}
       className={"row scroll-mt-20 scroll-mb-5 " + (tracked ? "tracked" : "")}
     >
-      <FormaAction
-        tooltip={team.name}
-        className="block w-full"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <div className="columns" ref={revealOnEntry}>
-          <span className="position">
-            <em style={{ background: color(team.zone) }} />
-            {team.stats[0]}
-          </span>
-          <div className="team">
-            <ClubCrest team={team} />
-            <div>
-              {team.name}
-              {tracked && (
-                <Star size={13} fill="currentColor" className="inline ml-1" />
-              )}
-              <span className="mobile">
-                <FormGuide team={team} />
-              </span>
-            </div>
-          </div>
-          {team.stats.slice(1, 8).map((x, i) => (
-            <span
-              key={i}
-              className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+      <div className="columns" role="row" ref={revealOnEntry}>
+        <span role="cell" className="position">
+          <em style={{ background: color(team.zone) }} />
+          {team.stats[0]}
+        </span>
+        <div role="cell" className="team">
+          <ClubCrest team={team} />
+          <div>
+            <FormaAction
+              className="standing-toggle"
+              tooltip={team.name}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
             >
-              {x}
+              {team.name}
+            </FormaAction>
+            {tracked && (
+              <Star size={13} fill="currentColor" className="inline ml-1" />
+            )}
+            <span className="mobile">
+              <FormGuide team={team} />
             </span>
-          ))}
-          <strong>{team.stats[8]}</strong>
-          <span className="desktop form-column">
-            <FormGuide team={team} />
-          </span>
-          <ChevronDown
-            size={16}
-            style={{ transform: open ? "rotate(180deg)" : "" }}
-          />
+          </div>
         </div>
-      </FormaAction>
-      <Disclosure open={open} onOpened={revealDetails}>
-        <StandingDetails
-          hour12={hour12}
-          showStats={showStats}
-          team={team}
-          tracked={tracked}
-          onToggle={() => track(team.id)}
+        {team.stats.slice(1, 8).map((x, i) => (
+          <span
+            key={i}
+            role="cell"
+            className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+          >
+            {x}
+          </span>
+        ))}
+        <strong role="cell">{team.stats[8]}</strong>
+        <span role="cell" className="desktop form-column">
+          <FormGuide team={team} />
+        </span>
+        <ChevronDown
+          size={16}
+          style={{ transform: open ? "rotate(180deg)" : "" }}
         />
+      </div>
+      <Disclosure open={open} onOpened={revealDetails}>
+        <div role="row">
+          <div role="cell" aria-colspan={11}>
+            <StandingDetails
+              hour12={hour12}
+              showStats={showStats}
+              team={team}
+              tracked={tracked}
+              onToggle={() => track(team.id)}
+            />
+          </div>
+        </div>
       </Disclosure>
     </div>
   );

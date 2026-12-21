@@ -182,7 +182,7 @@ try {
   await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 360, height: 760 });
   await p.getByPlaceholder("Find your club").fill("Bayern München");
-  await button(p, "Bayern Munich").press("Enter");
+  await button(p, /^Bayern Munich Bundesliga/).press("Enter");
   await p.getByText("Bayern Munich added to My Clubs").waitFor();
   await button(p, /^Preview league, Bundesliga/).waitFor();
   assert.equal(await p.locator(".nav-count").innerText(), "1");
@@ -210,8 +210,8 @@ try {
     "European competitions only",
   );
   assert.equal(await dialog.locator("h4").first().innerText(), "Popular clubs");
-  assert.equal(await button(dialog, "Arsenal").count(), 1);
-  await button(dialog, "Arsenal").click();
+  assert.equal(await button(dialog, /^Arsenal Premier League/).count(), 1);
+  await button(dialog, /^Arsenal Premier League/).click();
   await dialog.locator(".forma-notice").waitFor();
   await p.screenshot({ path: "/tmp/ludos-notice.png" });
   await dialog.getByText("Arsenal added to My Clubs").waitFor();
@@ -231,13 +231,13 @@ try {
     competitionPath(5, feed.year, true),
   );
   assert.match(await arsenalCup.innerText(), /Third Round.*Bradford City/);
-  await button(p, "Arsenal Premier League details").click();
+  await button(p, /^Arsenal Premier League details/).click();
   await p.locator(".favorite .record-bar").waitFor();
   await layout(p, "detail");
   await button(p, "Recent results").click();
   await p.locator(".favorite .recent-games").waitFor();
-  await button(p, "Arsenal Premier League details").click();
-  await button(p, "Show schedule for Arsenal").click();
+  await button(p, /^Arsenal Premier League details/).click();
+  await button(p, /^Show schedule for Arsenal/).click();
   await button(p, /Filter Up next by club, Arsenal/).waitFor();
   await p.evaluate(() => scrollTo(0, 0));
   await button(p, "Home").click();
@@ -264,7 +264,7 @@ try {
     .filter({ visible: true })
     .last()
     .waitFor();
-  await button(reference, "Increase text size").click();
+  await button(reference, /Increase text size/).click();
   assert.equal(
     await reference
       .locator(".lesson")
@@ -291,7 +291,7 @@ try {
   await p.setViewportSize({ width: 1280, height: 950 });
   await p.screenshot({ path: "/tmp/ludos-formation-wide.png" });
   await p.setViewportSize({ width: 320, height: 760 });
-  await button(handout, "Increase text size").click();
+  await button(handout, /Increase text size/).click();
   assert.equal(
     await handout
       .locator(".lesson")
@@ -340,7 +340,7 @@ try {
   ]) {
     await button(p, /^Rank by,/).click();
     await p.getByRole("option", { name: label, exact: true }).click();
-    assert.equal(await p.locator(".rank-club b").innerText(), String(amount));
+    assert.equal(await p.locator(".rank-grid b").innerText(), String(amount));
   }
   await button(p, "Filters").click();
   await button(p, /Minimum trophy wins/).click();
@@ -376,7 +376,7 @@ try {
     await picker.locator("h4").first().innerText(),
     "Premier League",
   );
-  await button(picker, "Arsenal").click();
+  await button(picker, /^Arsenal Premier League/).click();
   await button(picker, "View").click();
   await button(empty, "Remove Arsenal").click();
   await empty.screenshot({ path: "/tmp/ludos-undo.png" });
@@ -394,7 +394,7 @@ try {
   await button(skip, "Follow Arsenal").click();
   await button(skip, "View").click();
   await skip.locator(".favorite").waitFor();
-  await skip.getByRole("link", { name: "About Ludos", exact: true }).click();
+  await skip.getByRole("link", { name: /Ludos\s*About/ }).click();
   await skip.locator(".about-hero").waitFor();
   assert.equal(
     await skip.locator(".brand-home img").getAttribute("src"),

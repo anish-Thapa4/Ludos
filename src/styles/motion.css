@@ -142,7 +142,7 @@ button:active,
 :is(nav, .tabs) > button:active {
   transition-duration: 80ms;
 }
-.row > button:active,
+.row .standing-toggle:active,
 .select:active,
 .choice:active,
 .rank-club:active {
@@ -168,7 +168,7 @@ body,
     scale: 0.96;
   }
   :root:not([data-still="true"])
-    :is(.row > button, .select, .choice, .rank-club):active {
+    :is(.row .standing-toggle, .select, .choice, .rank-club):active {
     scale: 0.99;
   }
 }

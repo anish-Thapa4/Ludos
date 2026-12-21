@@ -65,7 +65,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
             : "No completed matches yet."}
         </small>
       )}
-      <div className="match-cards">
+      <div className="match-cards" role="group" aria-label={title} tabIndex={0}>
         {games.map((game) => {
           const { teams, date: at, competition } = game;
           const home = teams[0].id === team.id;

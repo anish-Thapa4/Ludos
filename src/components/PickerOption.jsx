@@ -7,8 +7,6 @@ export function PickerOption({ title, sub, selected, click, team, tracking }) {
   return (
     <FormaAction
       tooltip={title}
-      aria-label={title}
-      aria-description={sub}
       aria-pressed={tracking ? selected : undefined}
       className={"choice " + (selected ? "chosen" : "")}
       onClick={click}

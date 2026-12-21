@@ -2,7 +2,7 @@
   "name": "ludos",
   "version": "1.1.0",
   "scripts": {
-    "test": "npm run build && node tests/seasons.mjs && node tests/matchday.mjs && node tests/browser.mjs && node tests/live.mjs",
+    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/keyboard.mjs tests/accessibility.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs",
     "archive": "node scripts/archive.mjs",
@@ -35,6 +35,7 @@
     "vite": "^8.4.4"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",

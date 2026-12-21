@@ -1,4 +1,20 @@
-.row:has(> button[aria-expanded="true"]) {
+.row .columns {
+  position: relative;
+}
+.row .standing-toggle {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  position: static;
+  overflow-wrap: anywhere;
+}
+.standing-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row:has(.standing-toggle[aria-expanded="true"]) {
   background: color-mix(in srgb, var(--accent) 9%, var(--card));
 }
 .row .expanded {

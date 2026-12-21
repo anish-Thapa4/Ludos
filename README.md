@@ -55,3 +55,7 @@ Both scheduled and manual Pages builds run the same verification job as pushes. 
 ### Live matches
 
 Ludos keeps local kickoff times visible while scores are pending. LIVE includes the feed’s minute or half-time detail when available. FT can include extra time or penalties. With auto-refresh enabled, a visible tab refreshes relevant competitions from 15 minutes before kickoff through three hours afterwards, at most once per minute. Returning to a tab checks stale feeds. Failures keep the last scores and increase the retry delay up to eight minutes. Manual refresh remains available. Development requests do not overwrite checked-in snapshots.
+
+### Accessibility checks
+
+Use Tab and Shift+Tab to move between controls, Enter or Space to activate a team, and Escape to close a sheet. Arrow keys move through club suggestions. Standings and trophy rankings expose table headers and cells. The Chrome tests check keyboard focus, reflow, and axe findings on nine views across Classic, Frosted and Terrace in both colour modes. CI retains the report and screenshots from `test-results/`. Any critical or serious axe finding stops verification.

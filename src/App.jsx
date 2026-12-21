@@ -339,16 +339,35 @@ export function App() {
   useEffect(() => save("theme", theme), [theme]);
   useEffect(() => {
     let last = 0;
+    let keyboard = false;
+    function showNavigation(event) {
+      if (event.key === "Tab") {
+        keyboard = true;
+        setCompact(false);
+      }
+    }
+    function pointer() {
+      keyboard = false;
+    }
+    window.addEventListener("keydown", showNavigation);
+    window.addEventListener("pointerdown", pointer);
+    window.addEventListener("wheel", pointer);
+
     function scroll() {
       let y = scrollY;
       if (Math.abs(y - last) > 5 || y < 60) {
-        setCompact(y > 90 && y > last);
+        setCompact(!keyboard && y > 90 && y > last);
         last = y;
       }
       up(y > Math.min(240, innerHeight * 0.25));
     }
     window.addEventListener("scroll", scroll);
-    return () => window.removeEventListener("scroll", scroll);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("keydown", showNavigation);
+      window.removeEventListener("pointerdown", pointer);
+      window.removeEventListener("wheel", pointer);
+    };
   }, []);
   const select = (i) => {
     navigate(page, {
@@ -588,7 +607,7 @@ export function App() {
                 {clubGroups(clubs, clubSearch, preferences.clubSearchOrder).map(
                   ([label, teams]) => (
                     <Fragment key={label}>
-                      <h4>{label}</h4>
+                      <h4 aria-level={3}>{label}</h4>
                       {teams.map((team) => (
                         <PickerOption
                           key={team.id}

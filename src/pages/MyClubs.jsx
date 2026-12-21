@@ -41,7 +41,7 @@ export function MyClubs({
     });
   }
   const add = (
-    <FormaAction className="pill on" onClick={openPicker}>
+    <FormaAction id="track-club" className="pill on" onClick={openPicker}>
       <Plus size={15} />
       Track a club
     </FormaAction>

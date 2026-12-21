@@ -67,7 +67,7 @@ try {
     await p.mouse.move(0,0);
   }
   await checkTip(p.getByRole("button",{name:"Settings",exact:true}),"Settings");
-  await checkTip(p.locator(".row > button").first(), bundesliga.table[0].name);
+  await checkTip(p.locator(".row .standing-toggle").first(), bundesliga.table[0].name);
 
   const guide = p.getByRole("button",{name:"League places",exact:true});
   async function checkGuide(){
@@ -125,7 +125,7 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await shot("desktop");
-  await p.locator(".row > button").first().click();
+  await p.locator(".row .standing-toggle").first().click();
   await shot("desktopExpanded");
   await checkSchedule(p.locator(".expanded"));
   assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 410));
@@ -191,7 +191,7 @@ try {
   });
   await p.goto(base, { waitUntil: "domcontentloaded" });
   async function click(label) {
-    if (["Leagues","My Clubs","Cups","Stats","Settings","About Ludos"].includes(label) && await p.locator("nav.mini").isVisible()) {
+    if (["Leagues","My Clubs","Cups","Stats","Settings","Ludos About"].includes(label) && await p.locator("nav.mini").isVisible()) {
       await p.locator("nav.mini button").click();
     }
     await p.getByRole("button", { name: label, exact: true }).first().click();
@@ -231,7 +231,7 @@ try {
   await click("Leagues");
   assert.equal(await p.locator(".select .picker-trigger").first().innerText(), league);
   await p.locator('button[aria-pressed="true"]').filter({ hasText: "Fixtures" }).waitFor();
-  await p.getByRole("link",{name:"About Ludos"}).click();
+  await p.getByRole("link",{name:/Ludos\s*About/}).click();
   await p.locator(".about h1").waitFor();
   await shot("about");
   await click("My Clubs");
@@ -239,7 +239,7 @@ try {
   await shot("empty");
   await click("Track a club");
   for (const name of ["Bayern Munich", "Arsenal"]) {
-    await p.getByRole("dialog").getByRole("button", {name, exact:true}).click();
+    await p.getByRole("dialog").getByRole("button", {name:new RegExp("^"+name+" ")}).click();
   }
   await p.keyboard.press("Escape");
   await click("Settings");
@@ -294,7 +294,7 @@ try {
   await p.locator(".match .score").first().waitFor();
   await click("Up next");
   await shot("personal");
-  await p.locator(".favorite").first().getByText("Champions League").click();
+  await p.locator(".favorite").first().getByText("Champions League",{exact:true}).click();
   await p
     .locator(".select .picker-trigger")
     .getByText("Champions League", { exact: true })
@@ -359,13 +359,13 @@ try {
     else assert.equal(await table.count(), 0);
   }
   await p.evaluate(() => scrollTo(0, 0));
-  await p.locator("#standing-132 > button").click();
+  await p.locator("#standing-132 .standing-toggle").click();
   await click("Add to My Clubs");
   await p.locator("#standing-132.tracked").waitFor();
   await click("Remove from My Clubs");
   await p.locator("#standing-132:not(.tracked)").waitFor();
   await shot("bayern");
-  await p.locator("#standing-132 > button").click();
+  await p.locator("#standing-132 .standing-toggle").click();
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".row").first().click();
   // An outgoing row may still be folding when the next one opens.
@@ -433,7 +433,7 @@ try {
 
 // Check the production build with both motion preferences and interrupted transitions.
 async function checkMotion(page, click) {
-  const row = page.locator(".row > button").first();
+  const row = page.locator(".row .standing-toggle").first();
   const dialog = page.getByRole("dialog");
   const waitForExit = () =>
     page.locator("dialog.forma-dialog").waitFor({ state: "detached" });

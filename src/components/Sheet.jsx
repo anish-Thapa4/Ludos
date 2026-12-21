@@ -1,5 +1,47 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@anish-thapa4/forma";
 export function Sheet({ title, children, close }) {
+  const [trigger] = useState(() => document.activeElement);
+  const content = useRef(null);
+  useLayoutEffect(() => {
+    const dialog = content.current.closest("dialog");
+
+    function trap(event) {
+      if (event.key !== "Tab" || event.defaultPrevented || !dialog.open) return;
+      const items = [
+        ...dialog.querySelectorAll(
+          'button:enabled, input:enabled, select:enabled, a[href], [tabindex="0"]',
+        ),
+      ].filter(
+        (el) =>
+          el.tabIndex >= 0 &&
+          el.getClientRects().length &&
+          !el.closest("[inert]"),
+      );
+      const first = items[0],
+        last = items.at(-1);
+      if (!first) return;
+      if (
+        (event.shiftKey && document.activeElement === first) ||
+        (!event.shiftKey && document.activeElement === last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    dialog.addEventListener("keydown", trap);
+    return () => {
+      dialog.removeEventListener("keydown", trap);
+      queueMicrotask(() => {
+        // On the first follow the picker is replaced by the saved clubs header.
+        const target = trigger?.isConnected
+          ? trigger
+          : document.getElementById(trigger?.id);
+        if (!document.querySelector("dialog[open]"))
+          target?.focus({ preventScroll: true });
+      });
+    };
+  }, [trigger]);
   const settings = title === "Settings";
   return (
     <Dialog
@@ -8,6 +50,7 @@ export function Sheet({ title, children, close }) {
       variant={settings ? "preferences-dialog" : "club-dialog"}
     >
       <div
+        ref={content}
         onKeyDown={(event) => {
           if (settings) return;
           const buttons = [...event.currentTarget.querySelectorAll(".choice")];

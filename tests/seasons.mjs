@@ -201,7 +201,7 @@ try {
     .locator(".league-tabs")
     .getByText("Ligue 1", { exact: true })
     .click();
-  await page.locator(".row>button").first().click();
+  await page.locator(".row .standing-toggle").first().click();
   await page.locator(".expanded").waitFor();
   await shot("NewDetails");
   await page.setViewportSize({ width: 390, height: 844 });

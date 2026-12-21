@@ -47,7 +47,7 @@ main .ludos-home .league-demo.card {
   flex: 1;
   overflow-wrap: anywhere;
 }
-.demo-row .demo-club small {
+.demo-row > small {
   width: 15px;
 }
 .demo-row .demo-club img {
@@ -56,8 +56,8 @@ main .ludos-home .league-demo.card {
 .demo-row button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   color: var(--sub);
 }

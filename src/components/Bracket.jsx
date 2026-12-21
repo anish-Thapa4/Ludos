@@ -71,7 +71,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
       {isEuropean && !grouped && <KnockoutGuide />}
       {cupProgress(competition).startsWith("Winners") && (
-        <h3>
+        <h3 aria-level={2}>
           <Badge>{cupProgress(competition)}</Badge>
         </h3>
       )}
@@ -114,7 +114,12 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
               });
             }}
           />
-          <div className="bracket">
+          <div
+            className="bracket"
+            role="region"
+            aria-label="Knockout rounds"
+            tabIndex={0}
+          >
             {columns.map((s, i) => (
               <section id={"round" + i} key={s}>
                 <b>{s}</b>

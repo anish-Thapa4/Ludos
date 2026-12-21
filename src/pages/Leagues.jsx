@@ -31,26 +31,34 @@ function Table({ teams, visibleRows, ...props }) {
   const limited = visibleRows > 0 && teams.length > visibleRows;
   return (
     <div className="card standings-card">
-      <div className="columns labels">
-        <span>#</span>
-        <span>Team</span>
-        {statLabels.slice(1, 8).map((f, i) => (
-          <span
-            title={statDefinitions[i + 1]}
-            className={i === 0 || i === 6 ? "key-stat" : "desktop"}
-            key={f}
-          >
-            {f}
+      <div role="table" aria-label={teams[0].group || "League standings"}>
+        <div className="columns labels" role="row">
+          <span role="columnheader" aria-label="Position">
+            #
           </span>
-        ))}
-        <span>Pts</span>
-        <span className="desktop form-column">Form</span>
+          <span role="columnheader">Team</span>
+          {statLabels.slice(1, 8).map((f, i) => (
+            <span
+              role="columnheader"
+              aria-label={f + " · " + statDefinitions[i + 1]}
+              title={statDefinitions[i + 1]}
+              className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+              key={f}
+            >
+              {f}
+            </span>
+          ))}
+          <span role="columnheader">Pts</span>
+          <span role="columnheader" className="desktop form-column">
+            Form
+          </span>
+        </div>
+        <StandingsList
+          {...props}
+          teams={teams}
+          visibleRows={expanded ? 0 : visibleRows}
+        />
       </div>
-      <StandingsList
-        {...props}
-        teams={teams}
-        visibleRows={expanded ? 0 : visibleRows}
-      />
       {limited && (
         <Action
           className="expand-table"

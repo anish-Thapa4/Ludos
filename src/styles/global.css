@@ -202,7 +202,7 @@ nav.mini button {
 .search {
   @apply h-12.5 rounded-full shadow-none;
   padding: 0 14px;
-  color: #91919e;
+  color: var(--sub);
   font-size: 16px;
 }
 .search input {
@@ -210,7 +210,7 @@ nav.mini button {
   outline: none;
 }
 .search input::placeholder {
-  color: #91919e;
+  color: var(--sub);
 }
 .heading {
   @apply mb-4;
@@ -380,7 +380,7 @@ h4 {
   font-size: 12px;
 }
 .muted {
-  opacity: 0.52;
+  color: var(--sub);
 }
 
 /* Cup brackets */
@@ -414,7 +414,7 @@ h4 {
 }
 .tie small {
   font-size: 11px;
-  color: #92929e;
+  color: var(--sub);
 }
 .tie > div {
   @apply mt-2.5;
@@ -1106,4 +1106,14 @@ dialog.preferences-dialog,dialog.club-dialog {width:min(480px,100% - 20px);max-h
 @media(max-width:799px){
 .forma-nav .btn {font-size:12px}
 .forma-nav .btn svg.desktop {display:none!important}
+}
+
+:root :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+:root :is(.standing-toggle, .rank-club):focus-visible { outline-offset: -2px; }
+@media (max-width:799px) {
+  main :is(.tools .btn, .pill, .picker-trigger.field, .segments button, .reminder-action, .record-actions button, .share-link, .circle) { min-height:44px; }
+  main :is(.tools .btn,.circle,.reminder-action) { min-width:44px; }
 }

@@ -62,8 +62,6 @@ export function ClubPicker({
           return (
             <Action
               key={team.id}
-              aria-label={team.name}
-              aria-description={coverage(team)}
               aria-pressed={selected}
               tooltip={(selected ? "Unfollow " : "Follow ") + team.name}
               onClick={() => track(team.id)}
@@ -88,6 +86,7 @@ export function ClubPicker({
           </Action>
         )}
         <Action
+          id="track-club"
           className={personal ? "finish-picker" : "browse-clubs"}
           onClick={openPicker}
         >

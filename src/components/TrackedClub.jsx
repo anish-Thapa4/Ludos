@@ -35,7 +35,7 @@ export function TrackedClub({
       <div className="mb-3 flex items-center gap-3">
         <ClubCrest team={team} size={36} />
         <div className="grow min-w-0">
-          <h3>
+          <h3 aria-level={2}>
             <a href={clubPath(team)}>{team.name}</a>
           </h3>
           {coverage(team) === europeOnly && <small>{europeOnly}</small>}
@@ -62,11 +62,8 @@ export function TrackedClub({
           <X size={16} />
         </FormaAction>
       </div>
-      <FormaAction
-        className="next-for-club"
-        onClick={showSchedule}
-        aria-label={"Show schedule for " + team.name}
-      >
+      <FormaAction className="next-for-club" onClick={showSchedule}>
+        <span className="sr-only">Show schedule for {team.name}</span>
         <CalendarDays size={17} />
         <span>
           {opponent ? (
@@ -109,9 +106,11 @@ export function TrackedClub({
                 className="detail-toggle"
                 aria-expanded={open}
                 tooltip={open ? "Hide details" : "Show details"}
-                aria-label={team.name + " " + title + " details"}
                 onClick={() => setDetails(open ? null : index)}
               >
+                <span className="sr-only">
+                  {team.name} {title} details
+                </span>
                 <FormGuide team={entry} />
                 <ChevronDown size={17} />
               </FormaAction>

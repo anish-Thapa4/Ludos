@@ -464,6 +464,8 @@ export function Stats({
           </div>
           <div
             className="rank-list"
+            role={results.length ? "table" : undefined}
+            aria-label={results.length ? "Club rankings" : undefined}
             key={JSON.stringify([
               query,
               league,
@@ -473,32 +475,51 @@ export function Stats({
               minimum,
             ])}
           >
+            {results.length > 0 && (
+              <div className="sr-only" role="row">
+                <span role="columnheader">Team</span>
+                <span
+                  role="columnheader"
+                  aria-sort={descending ? "descending" : "ascending"}
+                >
+                  {metric.name}
+                </span>
+              </div>
+            )}
             {results.map(({ team, wins }) => (
-              <a
-                href={clubPath(team)}
-                title={team.name}
+              <div
+                role="row"
+                className="rank-grid"
                 key={team.id}
                 ref={revealOnEntry}
-                className="rank-grid rank-club"
-                aria-current={team.id === teams[0].id ? "page" : undefined}
-                onClick={(event) => {
-                  if (
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  event.preventDefault();
-                  selectClub(team);
-                }}
               >
-                <ClubCrest team={team} size={28} />
-                <span>
-                  {team.name}
-                  <small>{coverage(team)}</small>
-                </span>
+                <div role="cell">
+                  <a
+                    href={clubPath(team)}
+                    title={team.name}
+                    className="rank-club"
+                    aria-current={team.id === teams[0].id ? "page" : undefined}
+                    onClick={(event) => {
+                      if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      event.preventDefault();
+                      selectClub(team);
+                    }}
+                  >
+                    <ClubCrest team={team} size={28} />
+                    <span>
+                      {team.name}
+                      <small>{coverage(team)}</small>
+                    </span>
+                  </a>
+                </div>
                 <b
+                  role="cell"
                   aria-label={
                     wins == null
                       ? "Count unavailable"
@@ -508,7 +529,7 @@ export function Stats({
                   {wins ?? "—"}
                 </b>
                 <ChevronRight size={15} />
-              </a>
+              </div>
             ))}
             {!results.length && (
               <div className="p-6 text-center search-miss">

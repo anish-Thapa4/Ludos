@@ -56,7 +56,7 @@ export function ClubCups({ team, compact = false }) {
       aria-label={team.name + " cup ties"}
     >
       {!compact && (
-        <h4>
+        <h4 aria-level={compact ? 3 : 2}>
           <Trophy size={15} /> Cup ties this season
         </h4>
       )}

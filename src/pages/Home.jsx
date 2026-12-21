@@ -211,9 +211,17 @@ export function Home({
               <div
                 key={id + "-" + year + "-" + tab}
                 className="demo-scroll"
-                role="region"
+                role={tab ? "region" : "table"}
                 aria-label={"League " + views[tab].toLowerCase()}
               >
+                {!tab && (
+                  <div role="row" className="sr-only">
+                    <span role="columnheader">Pos</span>
+                    <span role="columnheader">Team</span>
+                    <span role="columnheader">Pts</span>
+                    {!past && <span role="columnheader">My Clubs</span>}
+                  </div>
+                )}
                 {tab ? (
                   <PreviewGames
                     games={games.slice(0, 4)}
@@ -231,30 +239,35 @@ export function Home({
                           )}
                         <div
                           className="demo-row"
+                          role="row"
                           data-followed={!past && saved}
                         >
-                          <Team
-                            className="demo-club"
-                            href={past ? undefined : clubPath(team)}
-                          >
-                            <small>{team.stats[0]}</small>
-                            <ClubCrest team={team} size={23} />
-                            {team.name}
-                          </Team>
-                          <b>{team.stats[8]}</b>
-                          {!past && (
-                            <Action
-                              aria-label={
-                                (saved ? "Unfollow " : "Follow ") + team.name
-                              }
-                              aria-pressed={saved}
-                              onClick={() => track(team.id)}
+                          <small role="cell">{team.stats[0]}</small>
+                          <div role="cell" className="grow min-w-0">
+                            <Team
+                              className="demo-club"
+                              href={past ? undefined : clubPath(team)}
                             >
-                              <Star
-                                size={17}
-                                fill={saved ? "currentColor" : "none"}
-                              />
-                            </Action>
+                              <ClubCrest team={team} size={23} />
+                              {team.name}
+                            </Team>
+                          </div>
+                          <b role="cell">{team.stats[8]}</b>
+                          {!past && (
+                            <div role="cell">
+                              <Action
+                                aria-label={
+                                  (saved ? "Unfollow " : "Follow ") + team.name
+                                }
+                                aria-pressed={saved}
+                                onClick={() => track(team.id)}
+                              >
+                                <Star
+                                  size={17}
+                                  fill={saved ? "currentColor" : "none"}
+                                />
+                              </Action>
+                            </div>
                           )}
                         </div>
                       </div>

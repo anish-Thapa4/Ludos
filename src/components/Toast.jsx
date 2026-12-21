@@ -23,7 +23,7 @@ export function Toast({ notice, dismiss }) {
     >
       <Notice
         title={
-          <span role="status" aria-atomic="true">
+          <span role="status" aria-live="polite" aria-atomic="true">
             {notice.message}
           </span>
         }

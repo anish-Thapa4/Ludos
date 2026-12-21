@@ -69,11 +69,7 @@ export function Navigation({
     <>
       <header className="masthead">
         <div className="brand-copy">
-          <a
-            className="brand-home font-display"
-            href="./about/"
-            aria-label="About Ludos"
-          >
+          <a className="brand-home font-display" href="./about/">
             <img src="./football.svg" width="38" height="38" alt="" />
             <span className="leading-none">
               Ludos

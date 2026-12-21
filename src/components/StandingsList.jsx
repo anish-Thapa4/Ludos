@@ -41,8 +41,7 @@ export function StandingsList({
     <div
       ref={list}
       className={limited ? "standings-scroll" : ""}
-      role="region"
-      aria-label="League standings"
+      role="rowgroup"
       tabIndex={limited ? 0 : undefined}
     >
       {teams.map((team) => (
