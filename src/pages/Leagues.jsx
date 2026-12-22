@@ -12,7 +12,7 @@ import {
   Action,
   EmptyState,
 } from "@anish-thapa4/forma";
-import { ChevronsUpDown, ChevronUp } from "lucide-react";
+import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
 import {
   useRef,
   lazy,
@@ -193,17 +193,20 @@ export function Leagues({
             league={league}
             tab={tab}
             setTab={setTab}
+            heading={(action) => (
+              <div className="table-heading">
+                {wide ? (
+                  <h2>{grouped ? tr("Group standings") : tr("Standings")}</h2>
+                ) : (
+                  <SearchBox query={query} onChange={setQuery} />
+                )}
+                <QualificationLegend
+                  table={grouped ? table.slice(0, 4) : table}
+                />
+                {action}
+              </div>
+            )}
           >
-            <div className="table-heading">
-              {wide ? (
-                <h2>{grouped ? tr("Group standings") : tr("Standings")}</h2>
-              ) : (
-                <SearchBox query={query} onChange={setQuery} />
-              )}
-              <QualificationLegend
-                table={grouped ? table.slice(0, 4) : table}
-              />
-            </div>
             {!filtered.length && (
               <div className="card p-5">
                 <EmptyState
@@ -256,22 +259,41 @@ export function Leagues({
 }
 
 const RoundPanel = lazy(() => import("../components/RoundPanel.jsx"));
-function Standings({ competition, league, children, tab, setTab }) {
+function Standings({ competition, league, heading, children, tab, setTab }) {
   if (!domestic.includes(league) || competition.archived || competition.file)
-    return children;
+    return (
+      <>
+        {heading(null)}
+        {children}
+      </>
+    );
   const fixtures = nextRound(competition.games);
-  if (!fixtures.length) return children;
+  if (!fixtures.length)
+    return (
+      <>
+        {heading(null)}
+        {children}
+      </>
+    );
   return (
     <Simulator
       key={fixtures.map((g) => g.teams.map((t) => t.id).join("-")).join(",")}
-      {...{ fixtures, competition, league, tab, setTab }}
+      {...{ fixtures, competition, league, heading, tab, setTab }}
     >
       {children}
     </Simulator>
   );
 }
 
-function Simulator({ competition, league, fixtures, children, tab, setTab }) {
+function Simulator({
+  competition,
+  league,
+  fixtures,
+  heading,
+  children,
+  tab,
+  setTab,
+}) {
   const code = codes[league];
   const [open, toggle] = useState(false);
   const [picks, setPicks] = useState({});
@@ -297,16 +319,21 @@ function Simulator({ competition, league, fixtures, children, tab, setTab }) {
     code +
     ":" +
     fixtures.map((_, i) => picks[i] || "-").join("");
+  const action = (
+    <Action
+      className={"pill simulate" + (open ? " on" : "")}
+      aria-label={open ? tr("Back to standings") : tr("Simulate next round")}
+      tooltip={open ? tr("Back to standings") : tr("Simulate next round")}
+      aria-expanded={open}
+      onClick={() => toggle(!open)}
+    >
+      <Shuffle size={16} />
+      <span>{open ? tr("Back to standings") : tr("Simulate next round")}</span>
+    </Action>
+  );
   return (
     <>
-      <Action
-        className={"pill mb-3" + (open ? " on" : "")}
-        aria-expanded={open}
-        onClick={() => toggle(!open)}
-      >
-        <ChevronsUpDown size={15} />
-        {open ? tr("Back to standings") : tr("Simulate next round")}
-      </Action>
+      {open ? action : heading(action)}
       {open ? (
         <Suspense fallback={<small>{tr("Loading fixtures…")}</small>}>
           <RoundPanel

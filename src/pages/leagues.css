@@ -1,6 +1,6 @@
 .league-tabs {
   max-width: none;
-  margin: 0 0 22px;
+  margin: 0 0 10px;
   padding: 4px;
 }
 .league-tabs .segments button {
@@ -11,7 +11,8 @@
   min-width: 0;
 }
 .competition-head h1 {
-  font-size: 32px;
+  margin: 0;
+  font-size: clamp(22px, 2vw, 27px);
   line-height: 1.1;
 }
 .competition-head .search {
@@ -89,7 +90,7 @@
     padding-inline: 7px;
   }
   .competition-head h1 {
-    font-size: 26px;
+    font-size: 22px;
   }
   .competition-head .search {
     width: 180px;
@@ -475,4 +476,43 @@
   top: 0;
   background: var(--card);
   z-index: 1;
+}
+.league-tabs + .competition-head,
+.competition-head:has(.league-title) {
+  margin-bottom: 10px;
+}
+#league-table .table-heading {
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.table-heading .simulate {
+  margin-left: auto;
+}
+#league-table > .simulate {
+  margin-bottom: 10px;
+}
+#league-table .simulate {
+  font-size: 13px;
+  min-height: 36px;
+  background: var(--soft);
+  gap: 6px;
+}
+#league-table .places-help {
+  flex: none;
+}
+@media (max-width: 799px) {
+  #league-table .search {
+    min-width: 0;
+    flex: 1;
+  }
+  .table-heading .simulate span {
+    display: none;
+  }
+  #league-table .table-heading .simulate {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
 }
