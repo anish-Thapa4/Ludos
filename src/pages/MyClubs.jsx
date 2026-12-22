@@ -1,4 +1,6 @@
 import "./my-clubs.css";
+import { Share } from "../components/Season.jsx";
+import { trackingPath } from "../utils/tracking.mjs";
 import "../styles/clubs.css";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
@@ -61,6 +63,15 @@ export function MyClubs({
         </div>
         {saved.length > 0 && add}
       </div>
+      {saved.length > 0 && (
+        <div className="mb-5 flex flex-wrap gap-2">
+          <Share
+            className="pill"
+            label="Share my clubs"
+            path={trackingPath(saved, saved[0])}
+          />
+        </div>
+      )}
       {saved.length > 1 && (
         <FormaAction className="jump-calendar" onClick={() => showSchedule("")}>
           Jump to match calendar ↓

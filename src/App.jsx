@@ -1,3 +1,4 @@
+import { proposal, importClubs } from "./utils/tracking.mjs";
 import { CupProvider } from "./components/ClubCups.jsx";
 import { defaults, usePreferences } from "./utils/usePreferences.js";
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
@@ -116,6 +117,29 @@ export function App() {
       ),
     [available, primaryId],
   );
+  const [shared, setShared] = useState(() =>
+    proposal(new URL(location.href), new URL(document.baseURI), clubs),
+  );
+  function dismissImport() {
+    const url = new URL(location.href);
+    url.searchParams.delete("track");
+    url.searchParams.delete("primary");
+    history.replaceState(history.state, "", url);
+    setShared(null);
+  }
+  function acceptImport(replace) {
+    const next = importClubs(shared, trackedIds, primaryId, replace);
+    storeClubs(next.ids);
+    choosePrimary(next.primary);
+    save("onboarded", true);
+    dismissImport();
+    trackEvent("tracking_link_import");
+    setFeedback({
+      message: "My Clubs updated",
+      label: "View",
+      action: () => navigate(Page.myClubs),
+    });
+  }
   const hour12 =
     preferences.hour12 === "auto"
       ? new Intl.DateTimeFormat(undefined, {
@@ -523,6 +547,48 @@ export function App() {
         </FormaAction>
       )}
       {modal !== "Track a club" && toast}
+      {shared && (
+        <Sheet title="Add shared clubs?" close={dismissImport}>
+          <div className="grid gap-3">
+            <div className="club-results">
+              {shared.ids.map((id) => (
+                <p key={id}>
+                  {clubs[id][0].name}
+                  {id === shared.primary && " · Shared primary"}
+                </p>
+              ))}
+            </div>
+            {shared.skipped > 0 && (
+              <small>Unavailable clubs skipped · {shared.skipped}</small>
+            )}
+            {trackedIds.length > 0 && (
+              <p>
+                Add keeps your clubs and primary. Replace removes your list and
+                uses the shared clubs.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <FormaAction
+                className="pill on"
+                onClick={() => acceptImport(false)}
+              >
+                Add
+              </FormaAction>
+              {trackedIds.length > 0 && (
+                <FormaAction
+                  className="pill"
+                  onClick={() => acceptImport(true)}
+                >
+                  Replace
+                </FormaAction>
+              )}
+              <FormaAction className="pill" onClick={dismissImport}>
+                Cancel
+              </FormaAction>
+            </div>
+          </div>
+        </Sheet>
+      )}
       {modal && (
         <Sheet key={modal} title={modal} close={close}>
           {modal === "Settings" ? (

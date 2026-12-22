@@ -27,7 +27,12 @@ export function SeasonPicker({ id, year, change }) {
   );
 }
 
-export function Share({ path, pageType }) {
+export function Share({
+  path,
+  pageType,
+  label = "Share",
+  className = "share-link",
+}) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = new URL("./" + path, document.baseURI).href;
@@ -43,9 +48,9 @@ export function Share({ path, pageType }) {
     }
   }
   return (
-    <Action className="share-link" onClick={share} aria-live="polite">
+    <Action className={className} onClick={share} aria-live="polite">
       {copied ? <Check size={14} /> : <Share2 size={14} />}{" "}
-      {copied ? "Copied" : "Share"}
+      {copied ? "Copied" : label}
     </Action>
   );
 }

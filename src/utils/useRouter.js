@@ -70,7 +70,11 @@ function start(preferences) {
   };
   return resolve(
     view,
-    pathOf(location) === "" ? view : (match(location) ?? view),
+    pathOf(location) === ""
+      ? new URLSearchParams(location.search).has("track")
+        ? { page: Page.home }
+        : view
+      : (match(location) ?? view),
   );
 }
 function meta(view) {
