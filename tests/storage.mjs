@@ -1,3 +1,4 @@
+import { playerRecords } from "../src/utils/players.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { migrate, schemaVersion } from "../src/data/migrate.mjs";
@@ -162,4 +163,19 @@ test("tracked players are validated and limited independently", () => {
     }).trackedPlayers.length,
     20,
   );
+});
+
+test("saved players use exact IDs or a unique club and name match", () => {
+  const saved = { id: "9", teamId: "3", name: "Sam" };
+  const rows = [
+    { ...saved, id: "5", goals: 0 },
+    { ...saved, id: "5", goals: 2 },
+  ];
+  assert.deepEqual(playerRecords(rows, "9", saved), rows);
+  assert.deepEqual(
+    playerRecords([...rows, { ...saved, id: "6" }], "9", saved),
+    [],
+  );
+  assert.deepEqual(playerRecords(rows, "9", { ...saved, teamId: "4" }), []);
+  assert.deepEqual(playerRecords([...rows, saved], "9", saved), [saved]);
 });

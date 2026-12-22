@@ -233,5 +233,6 @@
   "blue": "bleu",
   "green": "vert",
   "mono": "mono",
-  "Table": "Classement"
+  "Table": "Classement",
+  "No season data available": "Données de saison indisponibles"
 }

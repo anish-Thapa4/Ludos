@@ -45,3 +45,13 @@ export function goldenBoot(leagues) {
     )
     .slice(0, 50);
 }
+
+// Recover a stale saved ID only when the same club and name identify one player.
+export function playerRecords(rows, id, saved) {
+  const direct = rows.filter((p) => String(p.id) === id);
+  if (direct.length || !saved) return direct;
+  const matches = rows.filter(
+    (p) => String(p.teamId) === saved.teamId && p.name === saved.name,
+  );
+  return new Set(matches.map((p) => p.id)).size === 1 ? matches : [];
+}

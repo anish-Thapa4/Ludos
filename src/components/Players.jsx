@@ -14,7 +14,8 @@ import { fetchPlayers } from "../data/feeds.js";
 
 import { read, save } from "../utils/storage.js";
 import { trackEvent } from "../utils/analytics.mjs";
-import { goldenBoot } from "../utils/players.mjs";
+import "./Players.css";
+import { goldenBoot, playerRecords } from "../utils/players.mjs";
 import { Sheet } from "./Sheet.jsx";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -69,14 +70,18 @@ export default function Players({
           : [index],
   );
   const ready = leagues.every((i) => feeds[i]);
+  const entries = leagues.flatMap((i) =>
+    (feeds[i] ?? []).map((p) => ({ ...p, league: competitionNames[i] })),
+  );
   function records(id) {
-    return leagues.flatMap((i) => {
-      const p = feeds[i]?.find((p) => p.id === id);
-      return p ? [{ ...p, league: competitionNames[i] }] : [];
-    });
+    return playerRecords(
+      entries,
+      id,
+      saved.find((p) => p.id === id),
+    );
   }
   const player =
-    selected && (records(selected)[0] ?? saved.find((p) => p.id === selected));
+    selected && (saved.find((p) => p.id === selected) ?? records(selected)[0]);
   const showing = !!player;
   useEffect(() => {
     setPlayerOpen(showing);
@@ -117,33 +122,58 @@ export default function Players({
       </Action>
     );
   }
-  function details(p) {
-    if (!ready) return <p>{tr("Loading players…")}</p>;
-    const list = records(p.id);
-    if (!list.length) return <p>Outside the top 50 this season</p>;
-    const total = (key) => list.reduce((sum, r) => sum + r[key], 0);
+  function totals(list) {
+    if (!ready || !list.length)
+      return (
+        <small className="player-missing">
+          {tr(!ready ? "Loading players…" : "No season data available")}
+        </small>
+      );
     return (
-      <>
-        {list.map((r) => (
-          <p key={r.league}>
-            {r.league} · {r.apps} apps · {r.goals} goals · {r.assists} assists
-            {
-              <small>
-                {r.apps > 0 &&
-                  " · " +
-                    (r.goals / r.apps).toFixed(2) +
-                    " goals per appearance"}
-                {r.goalsRank && " · Goals #" + r.goalsRank}
-                {r.assistsRank && " · Assists #" + r.assistsRank}
-              </small>
-            }
-          </p>
+      <dl className="player-totals">
+        {["Apps", "Goals", "Assists"].map((label) => (
+          <div key={label}>
+            <dt>{tr(label)}</dt>
+            <dd>{list.reduce((sum, r) => sum + r[label.toLowerCase()], 0)}</dd>
+          </div>
         ))}
-        <p>
-          <b>{tr("Season total")}</b> · {total("apps")} apps · {total("goals")}{" "}
-          goals · {total("assists")} assists
-        </p>
-      </>
+      </dl>
+    );
+  }
+  function details(p) {
+    const list = records(p.id);
+    return (
+      <div className="player-breakdown">
+        <strong>{tr("Season total")}</strong>
+        {totals(list)}
+        {ready &&
+          list.map((r) => (
+            <section key={r.league}>
+              <div className="player-line">
+                <strong>{r.league}</strong>
+                {r.apps > 0 && (
+                  <small>
+                    {(r.goals / r.apps).toFixed(2)} {tr("Goals")}/{tr("Apps")}
+                  </small>
+                )}
+              </div>
+              <div className="player-line">
+                {[
+                  ["Apps", r.apps],
+                  ["Goals", r.goals, r.goalsRank],
+                  ["Assists", r.assists, r.assistsRank],
+                ].map(([label, value, rank]) => (
+                  <div key={label}>
+                    <small>{tr(label)}</small>
+                    <div>
+                      <b>{value}</b> {rank && <Badge>#{rank}</Badge>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+      </div>
     );
   }
   const field = mode.toLowerCase() + "Rank";
@@ -167,18 +197,12 @@ export default function Players({
     <>
       {player && (
         <Sheet title={player.name} close={() => open(null)}>
-          <div className="flex items-center gap-2 flex-wrap">
-            <b className="crest-fallback" style={{ width: 36, height: 36 }}>
-              {player.name
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((w) => w[0])
-                .join("")}
-            </b>
+          <div className="player-line player-club">
             <ClubCrest
+              size={32}
               team={clubs[player.teamId]?.[0] ?? { name: player.team }}
             />
-            {player.team}
+            <strong>{player.team}</strong>
             {star(player)}
             <Share
               path={
@@ -186,7 +210,7 @@ export default function Players({
                   new URL(document.baseURI).pathname.length,
                 ) +
                 "?player=" +
-                player.id
+                (records(player.id)[0]?.id ?? player.id)
               }
             />
           </div>
@@ -219,21 +243,7 @@ export default function Players({
                       {name(p)}
                       <small className="block">{p.team}</small>
                     </div>
-                    <dl>
-                      {["Apps", "Goals", "Assists"].map((label) => (
-                        <div key={label}>
-                          <dt>{tr(label)}</dt>
-                          <dd>
-                            {ready && list.length
-                              ? list.reduce(
-                                  (sum, r) => sum + r[label.toLowerCase()],
-                                  0,
-                                )
-                              : "—"}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                    {totals(list)}
                     {star(p)}
                   </article>
                 );
