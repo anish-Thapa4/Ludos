@@ -12,7 +12,7 @@
   },
   "src/pages/MyClubs.jsx": {
     "no-duplicate-imports": {
-      "count": 2
+      "count": 1
     }
   },
   "src/pages/Stats.jsx": {

@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { current, useArchive, yearsFor } from "../data/season.js";
 import { competitionNames } from "../data/competitions.mjs";
 import { date } from "../utils/football.js";
@@ -40,7 +41,7 @@ function History({ data, teams, id, years, meeting }) {
       <h3>Head to head · {competitionNames[id]}</h3>
       <p>
         Played {games.length} · {a.name} {left} wins ·{" "}
-        {games.length - left - right} draws · {b.name} {right} wins
+        {games.length - left - right} draws · {b.name} {right} {tr("wins")}
       </p>
       <small>
         Last meeting ·{" "}

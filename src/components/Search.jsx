@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { Fragment, useEffect, useState } from "react";
 import { SearchBox } from "./SearchBox.jsx";
 import { PickerOption } from "./PickerOption.jsx";
@@ -58,7 +59,7 @@ export default function Search({
         autoFocus
         query={clubSearch}
         onChange={setClubSearch}
-        label="Find a club"
+        label={tr("Find a club")}
       />
       <div className="club-results" key={clubSearch}>
         {clubGroups(clubs, clubSearch, preferences.clubSearchOrder).map(
@@ -122,7 +123,7 @@ export default function Search({
               ))}
           </>
         )}
-        <p className="p-5">No matching clubs.</p>
+        <p className="p-5">{tr("No matching clubs.")}</p>
       </div>
       {modal === "Track a club" && toast}
     </>

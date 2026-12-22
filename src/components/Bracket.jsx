@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { Trophy } from "lucide-react";
 import { Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
@@ -59,7 +60,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       <section className="cup-final">
         <div className="final-heading">
           <Trophy size={21} />
-          <h2>Final</h2>
+          <h2>{tr("Final")}</h2>
           {winner && <Badge>Winners: {winner.name}</Badge>}
         </div>
         <CupTie match={match} />
@@ -79,7 +80,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
         <>
           <Dropdown
             className="select card"
-            label="Choose a round"
+            label={tr("Choose a round")}
             value={selectedRound}
             options={all.map((name) => ({ id: name, name }))}
             onChange={setRound}
@@ -123,7 +124,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <div
             className="bracket"
             role="region"
-            aria-label="Knockout rounds"
+            aria-label={tr("Knockout rounds")}
             tabIndex={0}
           >
             {columns.map((s, i) => (

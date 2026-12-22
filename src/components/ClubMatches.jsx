@@ -1,4 +1,6 @@
-import { Badge, Segments } from "@anish-thapa4/forma";
+import { Segments } from "./Tabs.jsx";
+import { tr } from "../utils/i18n.js";
+import { Badge } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { pending, matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
@@ -50,22 +52,27 @@ function MatchGroup({ team, games, hour12, upcoming }) {
   return (
     <section
       className={upcoming ? "next-games" : "recent-games"}
-      aria-label={title}
+      aria-label={tr(title)}
     >
       <div className="flex justify-between gap-2 font-semibold">
-        {title}
+        {tr(title)}
         <span className="text-muted">
-          {upcoming ? "Local time" : "Club score first"}
+          {upcoming ? tr("Local time") : tr("Club score first")}
         </span>
       </div>
       {!games.length && (
         <small>
           {upcoming
-            ? "No upcoming fixtures scheduled."
-            : "No completed matches yet."}
+            ? tr("No upcoming fixtures scheduled.")
+            : tr("No completed matches yet.")}
         </small>
       )}
-      <div className="match-cards" role="group" aria-label={title} tabIndex={0}>
+      <div
+        className="match-cards"
+        role="group"
+        aria-label={tr(title)}
+        tabIndex={0}
+      >
         {games.map((game) => {
           const { teams, date: at, competition } = game;
           const home = teams[0].id === team.id;

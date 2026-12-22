@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { Badge } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -68,7 +69,8 @@ export default function Compare({ clubs, data, saved, shared }) {
         <div key="next">
           <strong>{next.teams.find((t) => t.id !== id).name}</strong>
           <small>
-            {next.teams[0].id === id ? "Home" : "Away"} · {date(next.date)}
+            {next.teams[0].id === id ? tr("Home") : tr("Away")} ·{" "}
+            {date(next.date)}
           </small>
         </div>
       ) : (
@@ -79,7 +81,7 @@ export default function Compare({ clubs, data, saved, shared }) {
   return (
     <section className="card p-4 mt-4 club-compare">
       <div className="flex items-center justify-between">
-        <h2>Compare</h2>
+        <h2>{tr("Compare")}</h2>
         <Share className="pill" path={"my-clubs/?compare=" + pair.join("-")} />
       </div>
       {[
@@ -90,7 +92,7 @@ export default function Compare({ clubs, data, saved, shared }) {
         "Next fixture",
       ].map((label, i) => (
         <div key={label} className="compare-row">
-          <h3 className={i ? "kicker" : "sr-only"}>{label}</h3>
+          <h3 className={i ? "kicker" : "sr-only"}>{tr(label)}</h3>
           <div className="grid grid-cols-2 gap-3 break-words">
             {columns.map((col, j) => (
               <div className="min-w-0" key={j}>

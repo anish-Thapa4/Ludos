@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { read, save } from "./storage.js";
 import { leagues, cups } from "../data/competitions.mjs";
@@ -108,7 +109,8 @@ export function useRouter(preferences, primaryLeague, onBack) {
     cup: selection.cup ?? domesticCup[leagueDefault] ?? leagueDefault,
   };
   const { page, league, cup, club, year } = view;
-  const { path, title, description } = meta(view);
+  const { path, title: original, description } = meta(view);
+  const title = original.replace(pages[page][0], tr(pages[page][0]));
   function navigate(page, options = {}) {
     const next = resolve(selection, { page, ...options });
     const url = urlFor({

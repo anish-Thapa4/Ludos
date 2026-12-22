@@ -1,5 +1,7 @@
+import { Segments } from "./Tabs.jsx";
+import { tr } from "../utils/i18n.js";
 import { useState } from "react";
-import { Action, Badge, Segments } from "@anish-thapa4/forma";
+import { Action, Badge } from "@anish-thapa4/forma";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { simulate } from "../utils/season.mjs";
@@ -34,13 +36,13 @@ export default function RoundPanel({
     <section className="card sim-panel">
       <div className="sim-tools">
         <div>
-          <h3>Next round</h3>
+          <h3>{tr("Next round")}</h3>
           <small aria-live="polite">
             {count} of {fixtures.length} picked
           </small>
         </div>
         <Action className="pill" disabled={!count} onClick={() => setPicks({})}>
-          Reset
+          {tr("Reset")}
         </Action>
         <Share path={path} className="pill" />
       </div>
@@ -60,7 +62,7 @@ export default function RoundPanel({
       >
         {view === "Picks" ? (
           <>
-            <small>Pick a winner or a draw. Tap again to clear.</small>
+            <small>{tr("Pick a winner or a draw. Tap again to clear.")}</small>
             {fixtures.map(({ teams: [home, away] }, i) => (
               <fieldset key={i} aria-label={home.name + " vs " + away.name}>
                 {["H", "D", "A"].map((value, j) => {
@@ -82,14 +84,15 @@ export default function RoundPanel({
         ) : (
           <>
             <small>
-              Projected table — assumes 1–0 wins. Ties broken by goal
-              difference.
+              {tr(
+                "Projected table — assumes 1–0 wins. Ties broken by goal difference.",
+              )}
             </small>
             <table aria-label="Projected standings">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Club</th>
+                  <th>{tr("Club")}</th>
                   <th>Move</th>
                   <th>GD</th>
                   <th>Pts</th>

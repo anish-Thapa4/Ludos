@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import * as standing from "../data/stats.mjs";
 import "../styles/clubs.css";
 import { ClubCups } from "../components/ClubCups.jsx";
@@ -12,7 +13,7 @@ import {
   ArrowUpNarrowWide,
   ChevronDown,
 } from "lucide-react";
-import { Badge, Segments, Action as FormaAction } from "@anish-thapa4/forma";
+import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../components/ClubMatches.jsx";
 import { LeagueFilter } from "../components/LeagueFilter.jsx";
@@ -36,7 +37,7 @@ import {
 import { lazy, Suspense, useRef, useState } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";
-import { Tabs } from "../components/Tabs.jsx";
+import { Tabs, Segments } from "../components/Tabs.jsx";
 import "./stats.css";
 const Players = lazy(() => import("../components/Players.jsx"));
 
@@ -165,7 +166,7 @@ function ClubHonours({
         </div>
         <div className="text-right">
           <strong>{record ? total : "—"}</strong>
-          <small>Trophies</small>
+          <small>{tr("Trophies")}</small>
         </div>
       </div>
       <FormaAction
@@ -174,7 +175,7 @@ function ClubHonours({
         onClick={() => track(team.id)}
       >
         <Star size={16} fill={tracked ? "currentColor" : "none"} />
-        {tracked ? "Remove from My Clubs" : "Add to My Clubs"}
+        {tracked ? tr("Remove from My Clubs") : tr("Add to My Clubs")}
       </FormaAction>
       {record ? (
         <dl className="honours-grid">
@@ -190,7 +191,7 @@ function ClubHonours({
               <div key={field}>
                 <dt>
                   <Icon size={16} />
-                  {label}
+                  {tr(label)}
                 </dt>
                 <dd>{record?.[field] ?? "—"}</dd>
               </div>
@@ -198,7 +199,7 @@ function ClubHonours({
           })}
         </dl>
       ) : (
-        <small>Trophy counts are not available for this club.</small>
+        <small>{tr("Trophy counts are not available for this club.")}</small>
       )}
       <div className="season-positions">
         {teams.map((entry) => (
@@ -215,11 +216,11 @@ function ClubHonours({
         target="_blank"
         rel="noopener noreferrer"
       >
-        <BookOpen size={17} /> {team.name} on Wikipedia{" "}
+        <BookOpen size={17} /> {team.name} {tr("on Wikipedia")}{" "}
         <ChevronRight className="ml-auto" size={16} />
       </a>
       {loading ? (
-        <div role="status">Loading matches…</div>
+        <div role="status">{tr("Loading matches…")}</div>
       ) : (
         <>
           <ClubCups team={team} />
@@ -330,35 +331,35 @@ export function Stats({
       <div className="stats-sections">
         <Segments
           shortTooltip
-          label="Stats section"
+          label={tr("Stats section")}
           values={["Club", "Player"]}
           value={statsSection}
           onChange={setStatsSection}
         />
       </div>
       {statsSection === "Player" ? (
-        <Suspense fallback={<p>Loading players…</p>}>
+        <Suspense fallback={<p>{tr("Loading players…")}</p>}>
           <Players {...{ trackedIds, clubs, setPlayerOpen }} />
         </Suspense>
       ) : (
         <>
           <div className="stats-title">
-            <h1>Trophies</h1>
-            <small>Checked 15 December 2026</small>
+            <h1>{tr("Trophies")}</h1>
+            <small>{tr("Checked 15 December 2026")}</small>
           </div>
           <div className="stats-layout">
             <section
               ref={search}
               className="card club-browser"
               data-browsing={browsing}
-              aria-label="Club rankings"
+              aria-label={tr("Club rankings")}
               onKeyDown={keyboard}
             >
               <div className="stats-tools">
                 <div onFocus={() => browse(true)} onClick={() => browse(true)}>
                   <SearchBox
                     query={query}
-                    label="Find a club"
+                    label={tr("Find a club")}
                     onChange={(value) => {
                       setQuery(value);
                       browse(true);
@@ -367,8 +368,8 @@ export function Stats({
                 </div>
                 <FormaAction
                   className="filter-trigger"
-                  aria-label="Filters"
-                  tooltip="Filters"
+                  aria-label={tr("Filters")}
+                  tooltip={tr("Filters")}
                   aria-expanded={expanded}
                   aria-controls="stats-filters"
                   data-filtered={activeFilters}
@@ -386,7 +387,7 @@ export function Stats({
                     <LeagueFilter {...{ league, setLeague }} />
                   ) : (
                     <>
-                      <small>Popular clubs</small>
+                      <small>{tr("Popular clubs")}</small>
                       <div>
                         {popularClubs
                           .map((id) => clubs[id]?.[0])
@@ -408,23 +409,24 @@ export function Stats({
               <div id="stats-filters" hidden={!expanded}>
                 <div className="extra-filters">
                   <Tabs
-                    label="Club selection"
+                    label={tr("Club selection")}
                     items={["All clubs", "My Clubs"]}
                     value={Number(savedOnly)}
                     onChange={(i) => showSaved(!!i)}
                   />
                   <LeagueFilter league={league} setLeague={setLeague} />
                   <Dropdown
-                    label="Minimum trophy wins"
+                    label={tr("Minimum trophy wins")}
                     options={[0, 1, 3, 5, 10, 20].map((n) => ({
                       id: n,
-                      name: n ? n + "+ wins" : "Any win count",
+                      name: n ? n + "+ " + tr("wins") : tr("Any win count"),
                     }))}
                     value={minimum}
                     onChange={setMinimum}
                   />
                   <small>
-                    The minimum applies to {metric.name.toLowerCase()}.
+                    {tr("The minimum applies to")}{" "}
+                    {tr(metric.name).toLowerCase()}.
                   </small>
                 </div>
               </div>
@@ -440,13 +442,13 @@ export function Stats({
                       .join(" · ")}
                   </span>
                   <FormaAction onClick={clearFilters}>
-                    Clear filters
+                    {tr("Clear filters")}
                   </FormaAction>
                 </div>
               )}
               <div className="stats-sort">
                 <Dropdown
-                  label="Rank by"
+                  label={tr("Rank by")}
                   value={sort}
                   options={metrics}
                   onChange={(value) => {
@@ -473,7 +475,8 @@ export function Stats({
               </div>
               <div className="ranking-heading">
                 <span role="status">
-                  {results.length} {results.length === 1 ? "club" : "clubs"}
+                  {results.length}{" "}
+                  {results.length === 1 ? tr("club") : tr("clubs")}
                 </span>
                 <FormaAction
                   className="mobile"
@@ -483,15 +486,15 @@ export function Stats({
                     browse(!browsing);
                   }}
                 >
-                  {browsing ? "Show profile" : "Browse clubs"}{" "}
+                  {browsing ? tr("Show profile") : tr("Browse clubs")}{" "}
                   <ChevronDown size={14} />
                 </FormaAction>
-                <span className="desktop">{metric.name}</span>
+                <span className="desktop">{tr(metric.name)}</span>
               </div>
               <div
                 className="rank-list"
                 role={results.length ? "table" : undefined}
-                aria-label={results.length ? "Club rankings" : undefined}
+                aria-label={results.length ? tr("Club rankings") : undefined}
                 key={JSON.stringify([
                   query,
                   league,
@@ -503,12 +506,12 @@ export function Stats({
               >
                 {results.length > 0 && (
                   <div className="sr-only" role="row">
-                    <span role="columnheader">Team</span>
+                    <span role="columnheader">{tr("Team")}</span>
                     <span
                       role="columnheader"
                       aria-sort={descending ? "descending" : "ascending"}
                     >
-                      {metric.name}
+                      {tr(metric.name)}
                     </span>
                   </div>
                 )}
@@ -567,13 +570,13 @@ export function Stats({
                     <p>
                       {savedOnly && !trackedIds.length
                         ? "You haven’t followed any clubs yet."
-                        : "No matching clubs."}
+                        : tr("No matching clubs.")}
                     </p>
                     <FormaAction
                       className="pill mt-3 mx-auto"
                       onClick={resetSearch}
                     >
-                      Reset search
+                      {tr("Reset search")}
                     </FormaAction>
                   </div>
                 )}
@@ -594,7 +597,7 @@ export function Stats({
             <Accordion
               items={[
                 {
-                  title: "Sources and counting rules",
+                  title: tr("Sources and counting rules"),
                   content: (
                     <>
                       <p>

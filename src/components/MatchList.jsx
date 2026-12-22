@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { EmptyState, Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
@@ -215,11 +216,11 @@ export function MatchList({
   const setFilter = setClubFilter ?? setLocalFilter;
   const title = clubs
     ? future
-      ? "Up next"
-      : "Past games"
+      ? tr("Up next")
+      : tr("Past games")
     : future
-      ? "Fixtures"
-      : "Results";
+      ? tr("Fixtures")
+      : tr("Results");
   const list = games.filter((g) => (future ? pending(g) : g.done));
   const options =
     clubs ||

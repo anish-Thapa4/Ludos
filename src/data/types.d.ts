@@ -37,6 +37,7 @@ export interface Preferences {
   design: string;
   accent: string;
   hour12: boolean | "auto";
+  language: "en" | "es" | "fr" | "de" | "pt";
   dense: boolean;
   still: boolean;
   startLeague: number | "last";

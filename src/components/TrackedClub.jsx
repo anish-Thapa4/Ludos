@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { stakes } from "../utils/season.mjs";
 
 import * as standing from "../data/stats.mjs";
@@ -52,7 +53,7 @@ export function TrackedClub({
           {coverage(team) === europeOnly && <small>{europeOnly}</small>}
           {primary ? (
             <small className="primary-label">
-              <Pin size={12} fill="currentColor" /> Primary club
+              <Pin size={12} fill="currentColor" /> {tr("Primary club")}
             </small>
           ) : (
             <FormaAction
@@ -61,7 +62,7 @@ export function TrackedClub({
               tooltip="Feature this club on Home"
               onClick={makePrimary}
             >
-              <Pin size={12} /> Make primary
+              <Pin size={12} /> {tr("Make primary")}
             </FormaAction>
           )}
         </div>
@@ -84,7 +85,9 @@ export function TrackedClub({
                 {(scored(next) ? score(next) + " · " : "") +
                   matchLabel(next, hour12)}
               </small>
-              {next.teams[0].id === team.id ? "Home vs " : "Away at "}
+              {next.teams[0].id === team.id
+                ? tr("Home vs") + " "
+                : tr("Away at") + " "}
               {opponent.name}
             </>
           ) : (
@@ -96,9 +99,9 @@ export function TrackedClub({
       {line && <small>{line}</small>}
       {feed && !feed.file && (
         <details onToggle={(e) => setOpenStory(e.currentTarget.open)}>
-          <summary>Your season</summary>
+          <summary>{tr("Your season")}</summary>
           {openStory && (
-            <Suspense fallback={<small>Loading…</small>}>
+            <Suspense fallback={<small>{tr("Loading…")}</small>}>
               <Story team={team} feed={feed} />
             </Suspense>
           )}
@@ -139,7 +142,7 @@ export function TrackedClub({
               </FormaAction>
             </div>
             <Disclosure open={open}>
-              <Suspense fallback={<small>Loading…</small>}>
+              <Suspense fallback={<small>{tr("Loading…")}</small>}>
                 <StandingDetails team={entry} hour12={hour12} />
               </Suspense>
             </Disclosure>

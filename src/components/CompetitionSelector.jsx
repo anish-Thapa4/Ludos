@@ -1,10 +1,11 @@
+import { tr } from "../utils/i18n.js";
 import { Dropdown } from "./Dropdown.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 export function CompetitionSelector({ sub, league, select }) {
   return (
     <Dropdown
       className="select card"
-      label="Choose a league"
+      label={tr("Choose a league")}
       sub={sub}
       value={league}
       onChange={select}

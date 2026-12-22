@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import "./Dropdown.css";
 import { Dropdown as FormaDropdown } from "@anish-thapa4/forma";
 
@@ -10,13 +11,14 @@ export function Dropdown({
   className = "",
   sub,
 }) {
+  options = options.map((item) => ({ ...item, name: tr(item.name) }));
   const selected = options.find((item) => item.id === value);
   return (
     <div className={"ludos-picker " + className}>
       <FormaDropdown
         variant="Compact menu"
         shortTooltip
-        label={label}
+        label={tr(label)}
         descriptions={Object.fromEntries(
           options
             .filter((item) => item.sub)

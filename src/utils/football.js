@@ -2,11 +2,18 @@ import { scrollBehavior } from "./motion.js";
 
 import { competitionNames } from "../data/competitions.mjs";
 const formatPosition = (n) =>
-  n + ([, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+  globalThis.document?.documentElement.lang !== "en"
+    ? String(n)
+    : n +
+      ([, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
 const date = (
   competition,
   o = { weekday: "short", month: "short", day: "numeric" },
-) => new Date(competition).toLocaleString("en-US", o);
+) =>
+  new Date(competition).toLocaleString(
+    globalThis.document?.documentElement.lang || "en-US",
+    o,
+  );
 export { time } from "./matchday.mjs";
 const statLabels = ["#", "P", "W", "D", "L", "GF", "GA", "GD", "Pts"];
 const statDefinitions = [

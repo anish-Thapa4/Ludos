@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { competitionPath } from "../data/routes.mjs";
 import { Action } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
@@ -14,14 +15,14 @@ import { trackEvent } from "../utils/analytics.mjs";
 export function SeasonPicker({ id, year, change }) {
   return (
     <Dropdown
-      label="Season"
+      label={tr("Season")}
       className="season-picker"
       value={year}
       onChange={change}
       options={yearsFor(id).map((y) => ({
         id: y,
         name: seasonLabel(y),
-        sub: y === current ? "Current season" : "Archive",
+        sub: y === current ? tr("Current season") : tr("Archive"),
       }))}
     />
   );
@@ -50,7 +51,7 @@ export function Share({
   return (
     <Action className={className} onClick={share} aria-live="polite">
       {copied ? <Check size={14} /> : <Share2 size={14} />}{" "}
-      {copied ? "Copied" : label}
+      {copied ? tr("Copied") : tr(label)}
     </Action>
   );
 }
@@ -60,7 +61,7 @@ export function SeasonLinks({ id, year, knockout }) {
     <details className="archive-links">
       <summary>
         <Archive size={16} />
-        Season archive
+        {tr("Season archive")}
         <ChevronDown size={16} />
       </summary>
       <section>

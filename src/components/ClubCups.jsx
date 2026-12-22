@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { useMatchOptions } from "./Reminder.jsx";
 import { createContext, useContext, useMemo } from "react";
@@ -57,7 +58,7 @@ export function ClubCups({ team, compact = false }) {
     >
       {!compact && (
         <h4 aria-level={compact ? 3 : 2}>
-          <Trophy size={15} /> Cup ties this season
+          <Trophy size={15} /> {tr("Cup ties this season")}
         </h4>
       )}
       {ties.map(({ id, round, game }) => {

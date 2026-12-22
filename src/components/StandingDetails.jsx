@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
 import { Action, Badge } from "@anish-thapa4/forma";
@@ -60,12 +61,14 @@ export function StandingDetails({
               Trophy stats
             </Action>
             <Action
-              aria-label={tracked ? "Remove from My Clubs" : "Add to My Clubs"}
+              aria-label={
+                tracked ? tr("Remove from My Clubs") : tr("Add to My Clubs")
+              }
               aria-pressed={tracked}
               onClick={onToggle}
             >
               {tracked ? <Check size={15} /> : <Star size={15} />}
-              {tracked ? "In My Clubs" : "Add to My Clubs"}
+              {tracked ? tr("In My Clubs") : tr("Add to My Clubs")}
             </Action>
           </div>
         )}

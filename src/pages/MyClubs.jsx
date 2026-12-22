@@ -1,3 +1,5 @@
+import { Segments } from "../components/Tabs.jsx";
+import { tr } from "../utils/i18n.js";
 import "./my-clubs.css";
 import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
@@ -6,7 +8,7 @@ import "../styles/clubs.css";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
-import { Segments } from "@anish-thapa4/forma";
+
 import { lazy, Suspense, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ClubPicker } from "../components/ClubPicker.jsx";
@@ -54,21 +56,22 @@ export function MyClubs({
   const add = (
     <FormaAction id="track-club" className="pill on" onClick={openPicker}>
       <Plus size={15} />
-      Track a club
+      {tr("Track a club")}
     </FormaAction>
   );
   return (
     <section className="favorites">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="break-words">My Clubs</h1>
+          <h1 className="break-words">{tr("My Clubs")}</h1>
           <small>
             {saved.length
               ? saved.length +
                 " " +
-                (saved.length === 1 ? "club" : "clubs") +
-                " · Saved on this device"
-              : "Your personal football calendar"}
+                (saved.length === 1 ? tr("club") : tr("clubs")) +
+                " · " +
+                tr("Saved on this device")
+              : tr("Your personal football calendar")}
           </small>
         </div>
         {saved.length > 0 && add}
@@ -81,14 +84,14 @@ export function MyClubs({
         <div className="mb-5 flex flex-wrap gap-2">
           <Share
             className="pill"
-            label="Share my clubs"
+            label={tr("Share my clubs")}
             path={trackingPath(saved, saved[0])}
           />
           <FormaAction className="pill" onClick={() => setExporting(true)}>
-            Add to calendar
+            {tr("Add to calendar")}
           </FormaAction>
           {exporting && (
-            <Suspense fallback={<small>Loading…</small>}>
+            <Suspense fallback={<small>{tr("Loading…")}</small>}>
               <CalendarExport
                 teams={saved.map((id) => clubs[id][0])}
                 schedule={schedule}
@@ -100,7 +103,7 @@ export function MyClubs({
       )}
       {saved.length > 1 && (
         <FormaAction className="jump-calendar" onClick={() => showSchedule("")}>
-          Jump to match calendar ↓
+          {tr("Jump to match calendar ↓")}
         </FormaAction>
       )}
       {changes.length > 0 && (
@@ -108,7 +111,7 @@ export function MyClubs({
           <Accordion
             items={[
               {
-                title: "Since your last visit · " + changes.length,
+                title: tr("Since your last visit") + " · " + changes.length,
                 content: (
                   <div
                     className="scroll-list"
@@ -161,7 +164,7 @@ export function MyClubs({
             className="tracked-list"
             tabIndex={0}
             role="region"
-            aria-label="Tracked clubs"
+            aria-label={tr("Tracked clubs")}
           >
             {saved.map((id) => (
               <TrackedClub
@@ -188,7 +191,7 @@ export function MyClubs({
           >
             <Segments
               shortTooltip
-              label="Club schedule"
+              label={tr("Club schedule")}
               values={["Up next", "Past games"]}
               value={view}
               onChange={setView}

@@ -156,6 +156,7 @@ export function migrate(value) {
     delete p.clubSearchOrder;
   if (p.startLeague !== "last" && !leagues.includes(p.startLeague))
     delete p.startLeague;
+  if (!["en", "es", "fr", "de", "pt"].includes(p.language)) delete p.language;
   state.preferences = p;
   state.trackedClubs = Array.isArray(state.trackedClubs)
     ? [

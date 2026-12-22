@@ -1,3 +1,4 @@
+import { useLanguage } from "./i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { apply } from "@anish-thapa4/forma";
 import { accents, designs, fonts } from "./appearance.js";
@@ -9,6 +10,7 @@ export const defaults = {
   design: "Classic",
   accent: "purple",
   hour12: "auto",
+  language: "en",
   dense: false,
   still: false,
   startLeague: "last",
@@ -47,6 +49,7 @@ export function usePreferences() {
         : defaults.bodyFont,
     };
   });
+  useLanguage(preferences.language);
   function changePreference(key, value) {
     setPreferences((previous) => ({
       ...previous,

@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import "virtual:forma-reader.css";
 import { lazy, Suspense, useState } from "react";
 import {
@@ -473,7 +474,7 @@ export function Learn({ data }) {
             <BookOpen size={20} />
           </span>
           <div>
-            <h1>Football basics</h1>
+            <h1>{tr("Football basics")}</h1>
             <small>
               {learn.done.length} of {LESSONS.length} complete ·{" "}
               {LESSONS.reduce((n, l) => n + l.minutes, 0)} min total
@@ -491,7 +492,7 @@ export function Learn({ data }) {
         <div className="learn-rail">
           <SearchField
             label="Search Learn"
-            placeholder="Search lessons and terms"
+            placeholder={tr("Search lessons and terms")}
             value={query}
             onChange={setQuery}
           />
@@ -528,7 +529,7 @@ export function Learn({ data }) {
             hidden={searching}
             role="navigation"
             className="learn-path card"
-            aria-label="Lessons"
+            aria-label={tr("Lessons")}
           >
             {LESSONS.map((l, i) => (
               <div className="learn-row-wrap" key={l.id}>
@@ -565,7 +566,7 @@ export function Learn({ data }) {
                 Lesson {index + 1} of {LESSONS.length} · {lesson.minutes} min
               </span>
               <Button className="lesson-back" onClick={close}>
-                <span aria-hidden="true">←</span> All lessons
+                <span aria-hidden="true">←</span> {tr("All lessons")}
               </Button>
               <ReadingToolbar
                 size={learn.size}
@@ -644,7 +645,7 @@ export function Learn({ data }) {
         )}
       </div>
       <section className="learn-reference card" id="learn-reference">
-        <h2>Quick answers</h2>
+        <h2>{tr("Quick answers")}</h2>
         <Accordion
           items={questions.map(([title, answer]) => ({
             title,

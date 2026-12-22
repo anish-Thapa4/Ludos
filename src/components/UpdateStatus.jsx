@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { seasonLabel } from "../data/competitions.mjs";
 import { time } from "../utils/football.js";
 import { Clock3, RefreshCw } from "lucide-react";
@@ -26,23 +27,32 @@ export function UpdateStatus({
           <Clock3 size={13} />
         )}
         {refreshing
-          ? "Refreshing…"
+          ? tr("Refreshing…")
           : notice ||
             (archive ? (
-              seasonLabel(archive) + " · Season archive"
+              seasonLabel(archive) + " · " + tr("Season archive")
             ) : (
               <time dateTime={stamp.toISOString()}>
-                {stale && "Delayed · "}Updated{" "}
+                {stale && "Delayed · "}
+                {tr("Updated")}{" "}
                 {minutes < 1
-                  ? "just now"
+                  ? tr("just now")
                   : minutes < 60
-                    ? minutes + " min ago"
+                    ? new Intl.RelativeTimeFormat(
+                        document.documentElement.lang,
+                        { style: "short" },
+                      ).format(-minutes, "minute")
                     : (stamp.toDateString() === new Date().toDateString()
                         ? ""
-                        : stamp.toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                          }) + " · ") + time(stamp, hour12)}
+                        : stamp.toLocaleDateString(
+                            document.documentElement.lang === "en"
+                              ? "en-GB"
+                              : document.documentElement.lang,
+                            {
+                              day: "numeric",
+                              month: "short",
+                            },
+                          ) + " · ") + time(stamp, hour12)}
               </time>
             ))}
       </span>

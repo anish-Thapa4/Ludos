@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@anish-thapa4/forma";
 export function Sheet({ title, children, close }) {
@@ -45,7 +46,7 @@ export function Sheet({ title, children, close }) {
   const settings = title === "Settings";
   return (
     <Dialog
-      title={title}
+      title={tr(title)}
       close={close}
       variant={settings ? "preferences-dialog" : "club-dialog"}
     >

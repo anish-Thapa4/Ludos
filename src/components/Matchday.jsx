@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { stakes } from "../utils/season.mjs";
 import * as standing from "../data/stats.mjs";
 import { useState } from "react";
@@ -58,7 +59,7 @@ function GameList({ games, hour12, now, limit = 4 }) {
       <div
         className="scroll-list"
         role="region"
-        aria-label="Matches"
+        aria-label={tr("Matches")}
         tabIndex={0}
       >
         {games.slice(0, all ? undefined : limit).map((game) => (
@@ -71,7 +72,9 @@ function GameList({ games, hour12, now, limit = 4 }) {
           aria-expanded={all}
           onClick={() => expand(!all)}
         >
-          {all ? "Show fewer" : "Show all " + games.length + " matches"}
+          {all
+            ? tr("Show fewer")
+            : tr("Show all") + " " + games.length + " " + tr("matches")}
         </Action>
       )}
     </>
@@ -104,19 +107,19 @@ export function FootballOverview({
                   month: "long",
                   day: "numeric",
                 })
-              : "Football overview"}
+              : tr("Football overview")}
           </span>
           <Heading>
             {today
-              ? "Today’s matches"
+              ? tr("Today’s matches")
               : fixtures.length
-                ? "Next matchday"
-                : "Season round-up"}
+                ? tr("Next matchday")
+                : tr("Season round-up")}
           </Heading>
         </div>
         {!onboarding && (
           <Action className="pill on" onClick={openPicker}>
-            <Plus size={15} /> Track a club
+            <Plus size={15} /> {tr("Track a club")}
           </Action>
         )}
       </div>
@@ -134,7 +137,7 @@ export function FootballOverview({
       )}
       {results.length > 0 && (
         <>
-          <h3>Latest results</h3>
+          <h3>{tr("Latest results")}</h3>
           <GameList games={results} {...{ hour12, now }} />
         </>
       )}
@@ -203,7 +206,7 @@ function ClubSummary({ team, changes, result }) {
       )}
       <div className="last-score">
         <small>
-          Last result
+          {tr("Last result")}
           {result &&
             " · " +
               date(result.date, { month: "short", day: "numeric" }) +
@@ -217,7 +220,7 @@ function ClubSummary({ team, changes, result }) {
             {own.pens != null && " (" + own.pens + "–" + other.pens + " pens)"}
           </div>
         ) : (
-          "No completed matches yet."
+          tr("No completed matches yet.")
         )}
       </div>
     </div>
@@ -257,10 +260,10 @@ export function YourMatchday({
             <CalendarDays size={15} />
             {date(now, { weekday: "long", month: "long", day: "numeric" })}
           </span>
-          <h1>Your matchday</h1>
+          <h1>{tr("Your matchday")}</h1>
         </div>
         <a href="./my-clubs/">
-          My Clubs <ArrowRight size={15} />
+          {tr("My Clubs")} <ArrowRight size={15} />
         </a>
       </div>
       {featured ? (
@@ -269,12 +272,12 @@ export function YourMatchday({
           {line && <small>{line}</small>}
         </>
       ) : (
-        <p>No upcoming fixtures scheduled.</p>
+        <p>{tr("No upcoming fixtures scheduled.")}</p>
       )}
       <ClubSummary {...summaries[0]} changes={changes} />
       {other.length > 0 && (
         <>
-          <h3>Also coming up</h3>
+          <h3>{tr("Also coming up")}</h3>
           <GameList games={other} {...{ hour12, now }} />
         </>
       )}

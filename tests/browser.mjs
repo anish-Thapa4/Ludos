@@ -242,7 +242,15 @@ try {
   await p.keyboard.press("Escape");
   await click("Settings");
   await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
-  await click("10");
+  await p.getByRole("button",{name:/^Standings rows,/}).click();
+  await p.getByRole("option",{name:"10",exact:true}).click();
+  await p.getByRole("button",{name:/^Language,/}).click();
+  await p.getByRole("option",{name:"Español"}).click();
+  await p.getByRole("dialog",{name:"Ajustes"}).waitFor();
+  assert.equal(await p.locator("html").getAttribute("lang"),"es");
+  await p.getByRole("button",{name:/^Idioma,/}).click();
+  await p.getByRole("option",{name:"English"}).click();
+  await p.getByRole("dialog",{name:"Settings"}).waitFor();
   await click("Fonts");
   await p.getByRole("button",{name:/^Headings,/}).click();
   await p.getByRole("option",{name:"Source Serif 4"}).click();

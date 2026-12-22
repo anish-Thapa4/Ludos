@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { nextRound } from "../utils/season.mjs";
 
 import "./leagues.css";
@@ -42,10 +43,10 @@ function Table({ teams, visibleRows, ...props }) {
     <div className="card standings-card">
       <div role="table" aria-label={teams[0].group || "League standings"}>
         <div className="columns labels" role="row">
-          <span role="columnheader" aria-label="Position">
+          <span role="columnheader" aria-label={tr("Position")}>
             #
           </span>
-          <span role="columnheader">Team</span>
+          <span role="columnheader">{tr("Team")}</span>
           {statLabels.slice(1, 8).map((f, i) => (
             <span
               role="columnheader"
@@ -59,7 +60,7 @@ function Table({ teams, visibleRows, ...props }) {
           ))}
           <span role="columnheader">Pts</span>
           <span role="columnheader" className="desktop form-column">
-            Form
+            {tr("Form")}
           </span>
         </div>
         <StandingsList
@@ -76,8 +77,8 @@ function Table({ teams, visibleRows, ...props }) {
         >
           {expanded ? <ChevronUp size={15} /> : <ChevronsUpDown size={15} />}
           {expanded
-            ? "Show fewer clubs"
-            : "Show all " + teams.length + " clubs"}
+            ? tr("Show fewer clubs")
+            : tr("Show all") + " " + teams.length + " " + tr("clubs")}
         </Action>
       )}
     </div>
@@ -130,7 +131,7 @@ export function Leagues({
         <div className="league-tabs">
           <Segments
             shortTooltip
-            label="League"
+            label={tr("League")}
             values={domestic.map((id) => competitionNames[id])}
             value={domestic.includes(league) ? title : ""}
             onChange={(name) => select(competitionNames.indexOf(name))}
@@ -157,9 +158,13 @@ export function Leagues({
             <span className="sr-only"> {competition.season} standings</span>
           </h1>
           {!wide && <CompetitionSelector league={league} select={select} />}
-          {wide && <Badge>{table.length} clubs</Badge>}
+          {wide && (
+            <Badge>
+              {table.length} {tr("clubs")}
+            </Badge>
+          )}
           {wide && archived && (
-            <Badge>{grouped ? "Group stage" : "Final table"}</Badge>
+            <Badge>{grouped ? tr("Group stage") : tr("Final table")}</Badge>
           )}
         </div>
         {picker}
@@ -191,7 +196,7 @@ export function Leagues({
           >
             <div className="table-heading">
               {wide ? (
-                <h2>{grouped ? "Group standings" : "Standings"}</h2>
+                <h2>{grouped ? tr("Group standings") : tr("Standings")}</h2>
               ) : (
                 <SearchBox query={query} onChange={setQuery} />
               )}
@@ -202,10 +207,10 @@ export function Leagues({
             {!filtered.length && (
               <div className="card p-5">
                 <EmptyState
-                  title="No matching teams."
+                  title={tr("No matching teams.")}
                   action={
                     <Action className="pill" onClick={() => setQuery("")}>
-                      Clear search
+                      {tr("Clear search")}
                     </Action>
                   }
                 >
@@ -300,10 +305,10 @@ function Simulator({ competition, league, fixtures, children, tab, setTab }) {
         onClick={() => toggle(!open)}
       >
         <ChevronsUpDown size={15} />
-        {open ? "Back to standings" : "Simulate next round"}
+        {open ? tr("Back to standings") : tr("Simulate next round")}
       </Action>
       {open ? (
-        <Suspense fallback={<small>Loading fixtures…</small>}>
+        <Suspense fallback={<small>{tr("Loading fixtures…")}</small>}>
           <RoundPanel
             {...{ competition, fixtures, picks, setPicks, path, counted }}
           />

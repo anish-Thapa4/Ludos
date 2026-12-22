@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import * as standing from "../data/stats.mjs";
 import { useState, useEffect, useMemo } from "react";
 import { current, useArchive } from "../data/season.js";
@@ -30,7 +31,7 @@ function PreviewGames({ games, hour12, future }) {
   if (!games.length)
     return (
       <p className="demo-empty">
-        {future ? "No upcoming fixtures scheduled." : "No results yet."}
+        {future ? tr("No upcoming fixtures scheduled.") : tr("No results yet.")}
       </p>
     );
   const days = Object.groupBy(games, (g) => new Date(g.date).toDateString());
@@ -145,7 +146,7 @@ export function Home({
       )}
       <div className="matchday-layout">
         {personal && loading ? (
-          <Skeleton label="Loading matches…" compact />
+          <Skeleton label={tr("Loading matches…")} compact />
         ) : personal ? (
           <YourMatchday
             games={schedule}
@@ -188,23 +189,24 @@ export function Home({
                   Season unavailable · Retry
                 </Action>
               ) : (
-                <Skeleton compact label="Loading season…" />
+                <Skeleton compact label={tr("Loading season…")} />
               )}
             </div>
           ) : (
             <>
               <div className="demo-label">
-                <Badge>{past ? "Archive" : "Current"}</Badge>
+                <Badge>{past ? tr("Archive") : tr("Current")}</Badge>
                 {tab ? (
                   <>
-                    {games.length} {games.length === 1 ? "match" : "matches"}
+                    {games.length}{" "}
+                    {games.length === 1 ? tr("match") : tr("matches")}
                     <span className="demo-time">
-                      {future ? "Local time" : "Latest first"}
+                      {future ? tr("Local time") : tr("Latest first")}
                     </span>
                   </>
                 ) : (
                   <>
-                    {feed.table.length} clubs <span>Pts</span>
+                    {feed.table.length} {tr("clubs")} <span>Pts</span>
                   </>
                 )}
               </div>
@@ -217,9 +219,9 @@ export function Home({
                 {!tab && (
                   <div role="row" className="sr-only">
                     <span role="columnheader">Pos</span>
-                    <span role="columnheader">Team</span>
+                    <span role="columnheader">{tr("Team")}</span>
                     <span role="columnheader">Pts</span>
-                    {!past && <span role="columnheader">My Clubs</span>}
+                    {!past && <span role="columnheader">{tr("My Clubs")}</span>}
                   </div>
                 )}
                 {tab ? (
@@ -283,7 +285,9 @@ export function Home({
                     openTab(id, tab);
                 }}
               >
-                {tab ? "All " + views[tab].toLowerCase() : "Full standings"}{" "}
+                {tab
+                  ? tr(tab === 1 ? "All results" : "All fixtures")
+                  : tr("Full standings")}{" "}
                 <ArrowRight size={16} />
               </a>
             </>

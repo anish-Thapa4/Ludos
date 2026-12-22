@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import * as about from "../data/content.mjs";
 import { Accordion, Badge } from "@anish-thapa4/forma";
 import { ArrowUpRight, ArrowRight, Star } from "lucide-react";
@@ -18,11 +19,11 @@ export function About() {
       <header className="about-hero card">
         <Stadium />
         <div className="about-copy">
-          <span>About Ludos</span>
+          <span>{tr("About Ludos")}</span>
           <h1>{about.headline}</h1>
           <p>{about.intro}</p>
           <a href="./leagues/">
-            Explore leagues <ArrowRight size={17} />
+            {tr("Explore leagues")} <ArrowRight size={17} />
           </a>
         </div>
       </header>
@@ -46,7 +47,7 @@ export function About() {
           <p>{about.purpose}</p>
           <p>{about.clubs}</p>
           <a href="./my-clubs/">
-            <Star size={16} /> My Clubs <ArrowUpRight size={16} />
+            <Star size={16} /> {tr("My Clubs")} <ArrowUpRight size={16} />
           </a>
         </section>
         <section>
@@ -63,9 +64,9 @@ export function About() {
                 content: (
                   <p>
                     Club honours are checked separately.{" "}
-                    <a href="./stats/">Stats</a> lists the sources and
+                    <a href="./stats/">{tr("Stats")}</a> lists the sources and
                     competitions included. For points, tie-breakers and European
-                    qualification, visit <a href="./learn/">Learn</a>.
+                    qualification, visit <a href="./learn/">{tr("Learn")}</a>.
                   </p>
                 ),
               },
@@ -78,8 +79,8 @@ export function About() {
         </section>
       </div>
       <small className="about-credit">
-        <a href="./">Home</a> · Built with React and Forma. Football data from
-        ESPN.
+        <a href="./">{tr("Home")}</a> · Built with React and Forma. Football
+        data from ESPN.
       </small>
     </article>
   );

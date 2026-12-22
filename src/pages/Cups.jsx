@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import "./cups.css";
 import { cups, european } from "../data/competitions.mjs";
 import { competitionNames } from "../utils/football.js";
@@ -15,7 +16,7 @@ export function Cups({ cup, competition, picker, select }) {
       <div className="cup-controls">
         <Dropdown
           className="select card"
-          label="Choose a cup"
+          label={tr("Choose a cup")}
           value={cup}
           onChange={select}
           options={cups.map((id) => ({

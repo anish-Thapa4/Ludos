@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { useState } from "react";
 import { Action, Dropdown } from "@anish-thapa4/forma";
 import { ArrowRight, ChevronDown, Star } from "lucide-react";
@@ -35,18 +36,28 @@ export function ClubPicker({
         <div>
           <span className="kicker">
             <Star size={14} fill="currentColor" />{" "}
-            {personal ? "Your matchday" : "Welcome to Ludos"}
+            {personal ? tr("Your matchday") : tr("Welcome to Ludos")}
           </span>
           <Heading>
-            {personal ? "Who do you support?" : "Which clubs do you follow?"}
+            {personal
+              ? tr("Who do you support?")
+              : tr("Which clubs do you follow?")}
           </Heading>
           <p>
             {personal
-              ? "Star a club to bring its fixtures, cup ties and form into one calendar."
-              : "Pick your teams to see their next match, latest score and league position."}
+              ? tr(
+                  "Star a club to bring its fixtures, cup ties and form into one calendar.",
+                )
+              : tr(
+                  "Pick your teams to see their next match, latest score and league position.",
+                )}
           </p>
         </div>
-        <SearchBox label="Find your club" query={query} onChange={search} />
+        <SearchBox
+          label={tr("Find your club")}
+          query={query}
+          onChange={search}
+        />
       </div>
       {byLeague && group && (
         <Dropdown
@@ -77,12 +88,12 @@ export function ClubPicker({
         })}
       </div>
       {filtering && !choices.length && (
-        <p role="status">No matching clubs. Try a different name.</p>
+        <p role="status">{tr("No matching clubs. Try a different name.")}</p>
       )}
       <div className="picker-actions">
         {!filtering && !more && choices.length > 6 && (
           <Action className="more-popular" onClick={() => expand(true)}>
-            More clubs <ChevronDown size={15} />
+            {tr("More clubs")} <ChevronDown size={15} />
           </Action>
         )}
         <Action
@@ -90,7 +101,7 @@ export function ClubPicker({
           className={personal ? "finish-picker" : "browse-clubs"}
           onClick={openPicker}
         >
-          {personal ? "Track a club" : "Browse all clubs"}{" "}
+          {personal ? tr("Track a club") : tr("Browse all clubs")}{" "}
           <ArrowRight size={15} />
         </Action>
         {!personal && (
@@ -100,10 +111,10 @@ export function ClubPicker({
           >
             {count ? (
               <>
-                See my matchday ({count}) <ArrowRight size={16} />
+                {tr("See my matchday")} ({count}) <ArrowRight size={16} />
               </>
             ) : (
-              "Just exploring"
+              tr("Just exploring")
             )}
           </Action>
         )}

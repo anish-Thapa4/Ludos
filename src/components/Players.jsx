@@ -1,4 +1,6 @@
-import { Action, Badge, Segments } from "@anish-thapa4/forma";
+import { Segments } from "./Tabs.jsx";
+import { tr } from "../utils/i18n.js";
+import { Action, Badge } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
 import { Dropdown } from "./Dropdown.jsx";
 import { useState, useEffect } from "react";
@@ -116,7 +118,7 @@ export default function Players({
     );
   }
   function details(p, card = false) {
-    if (!ready) return <p>Loading players…</p>;
+    if (!ready) return <p>{tr("Loading players…")}</p>;
     const list = records(p.id);
     if (!list.length) return <p>Outside the top 50 this season</p>;
     const total = (key) => list.reduce((sum, r) => sum + r[key], 0);
@@ -138,8 +140,8 @@ export default function Players({
           </p>
         ))}
         <p>
-          <b>Season total</b> · {total("apps")} apps · {total("goals")} goals ·{" "}
-          {total("assists")} assists
+          <b>{tr("Season total")}</b> · {total("apps")} apps · {total("goals")}{" "}
+          goals · {total("assists")} assists
         </p>
       </>
     );
@@ -194,11 +196,11 @@ export default function Players({
       {personal ? (
         saved.length > 0 && (
           <section className="card p-4 mb-5">
-            <h2>Your Players</h2>
+            <h2>{tr("Your Players")}</h2>
             <div
               className="scroll-list"
               role="region"
-              aria-label="Tracked players"
+              aria-label={tr("Tracked players")}
               tabIndex={0}
             >
               {saved.map((p) => (
@@ -213,10 +215,10 @@ export default function Players({
       ) : (
         <section id="players" className="card p-4 player-board">
           <div className="leader-tools">
-            <h1>Players</h1>
+            <h1>{tr("Players")}</h1>
             {!boot && (
               <Dropdown
-                label="Player competition"
+                label={tr("Player competition")}
                 value={index}
                 options={leagues.map((id) => ({
                   id,
@@ -230,7 +232,7 @@ export default function Players({
             )}
             <Segments
               shortTooltip
-              label="Player rankings"
+              label={tr("Player rankings")}
               values={["Goals", "Assists", "Golden Boot"]}
               value={mode}
               onChange={(value) => {
@@ -239,11 +241,11 @@ export default function Players({
               }}
             />
           </div>
-          {boot && <small>Across Europe's top five leagues</small>}
+          {boot && <small>{tr("Across Europe's top five leagues")}</small>}
           {!rows ? (
-            <p>Loading players…</p>
+            <p>{tr("Loading players…")}</p>
           ) : !rows.length ? (
-            <p>No player data for this competition yet.</p>
+            <p>{tr("No player data for this competition yet.")}</p>
           ) : (
             <>
               <div
@@ -270,12 +272,12 @@ export default function Players({
                       <thead>
                         <tr>
                           <th>#</th>
-                          <th>Player</th>
-                          <th>Apps</th>
-                          <th title="Goals">G</th>
-                          <th title="Assists">A</th>
+                          <th>{tr("Player")}</th>
+                          <th>{tr("Apps")}</th>
+                          <th title={tr("Goals")}>G</th>
+                          <th title={tr("Assists")}>A</th>
                           <th>
-                            <span className="sr-only">Track</span>
+                            <span className="sr-only">{tr("Track")}</span>
                           </th>
                         </tr>
                       </thead>

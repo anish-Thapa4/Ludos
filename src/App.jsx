@@ -1,3 +1,4 @@
+import { tr } from "./utils/i18n.js";
 import { proposal, importClubs } from "./utils/tracking.mjs";
 import { CupProvider } from "./components/ClubCups.jsx";
 import { defaults, usePreferences } from "./utils/usePreferences.js";
@@ -404,7 +405,7 @@ export function App() {
         {page !== Page.home && (
           <div className="status-bar">
             <div className="page-label">
-              <Badge>{pages[page][0]}</Badge>
+              <Badge>{tr(pages[page][0])}</Badge>
             </div>
             {page === Page.about || page === Page.learn ? (
               <span className="grow border-b border-line" />
@@ -444,26 +445,26 @@ export function App() {
           </div>
         )}
         <span className="sr-only" aria-live="polite" aria-atomic="true">
-          {pages[page][0]}{" "}
+          {tr(pages[page][0])}{" "}
           {isCompetition(page) ? competitionNames[competitionIndex] : ""}
         </span>
         <CupProvider data={data}>
           <div key={page} className="page-content">
             <Suspense
               fallback={
-                <Skeleton page={page} label={"Loading " + pages[page][0]} />
+                <Skeleton page={page} label={"Loading " + tr(pages[page][0])} />
               }
             >
               {needs.error && (
                 <div className="card p-5" role="status">
                   Some schedules couldn’t load. Showing available scores.{" "}
                   <button className="underline" onClick={needs.retry}>
-                    Retry
+                    {tr("Retry")}
                   </button>
                 </div>
               )}
               {needs.loading && page !== Page.home && page !== Page.stats ? (
-                <Skeleton page={page} label="Loading matches…" />
+                <Skeleton page={page} label={tr("Loading matches…")} />
               ) : (
                 <>
                   {page === Page.home && (
@@ -498,18 +499,18 @@ export function App() {
                         <Notice title="Couldn’t load this season.">
                           {" "}
                           <button className="underline" onClick={archive.retry}>
-                            Retry
+                            {tr("Retry")}
                           </button>{" "}
                           ·{" "}
                           <button
                             className="underline"
                             onClick={() => setSeason(current)}
                           >
-                            Current season
+                            {tr("Current season")}
                           </button>
                         </Notice>
                       ) : (
-                        <Skeleton page={page} label="Loading season…" />
+                        <Skeleton page={page} label={tr("Loading season…")} />
                       )}
                     </div>
                   )}
@@ -651,7 +652,7 @@ export function App() {
                 className="pill on"
                 onClick={() => acceptImport(false)}
               >
-                Add
+                {tr("Add")}
               </FormaAction>
               {trackedIds.length > 0 && (
                 <FormaAction
@@ -662,7 +663,7 @@ export function App() {
                 </FormaAction>
               )}
               <FormaAction className="pill" onClick={dismissImport}>
-                Cancel
+                {tr("Cancel")}
               </FormaAction>
             </div>
           </div>
@@ -684,7 +685,7 @@ export function App() {
               />
             </Suspense>
           ) : (
-            <Suspense fallback={<small>Loading…</small>}>
+            <Suspense fallback={<small>{tr("Loading…")}</small>}>
               <Search
                 {...{
                   clubs,

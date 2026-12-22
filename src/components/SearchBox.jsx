@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { SearchField } from "@anish-thapa4/forma";
 export function SearchBox({
   autoFocus = false,
@@ -9,7 +10,7 @@ export function SearchBox({
     <SearchField
       className="search"
       autoFocus={autoFocus}
-      label={label}
+      label={tr(label)}
       value={query}
       onChange={onChange}
     />

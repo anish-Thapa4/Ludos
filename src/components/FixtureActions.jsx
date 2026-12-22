@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
@@ -48,7 +49,7 @@ function ScoreForm({ game, pick, submit }) {
           defaultValue={i ? pick?.pickAway : pick?.pickHome}
         />
       ))}
-      <button className="pill">Save</button>
+      <button className="pill">{tr("Save")}</button>
     </form>
   );
 }

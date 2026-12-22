@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef } from "react";
 import { StandingsRow } from "./StandingsRow.jsx";
 
@@ -36,7 +37,7 @@ export function StandingsList({
     measure();
     return () => observer.disconnect();
   }, [teams, visibleRows, limited]);
-  if (!teams.length) return <p>No matching teams.</p>;
+  if (!teams.length) return <p>{tr("No matching teams.")}</p>;
   return (
     <div
       ref={list}
