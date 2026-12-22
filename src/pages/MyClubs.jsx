@@ -110,7 +110,12 @@ export function MyClubs({
               {
                 title: "Since your last visit · " + changes.length,
                 content: (
-                  <>
+                  <div
+                    className="scroll-list"
+                    role="region"
+                    aria-label="Recent club changes"
+                    tabIndex={0}
+                  >
                     {changes.map((change) => (
                       <div
                         key={change.id}
@@ -136,7 +141,7 @@ export function MyClubs({
                         </b>
                       </div>
                     ))}
-                  </>
+                  </div>
                 ),
               },
             ]}
@@ -154,6 +159,7 @@ export function MyClubs({
         <div className="club-layout">
           <div
             className="tracked-list"
+            tabIndex={0}
             role="region"
             aria-label="Tracked clubs"
           >

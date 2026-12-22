@@ -49,3 +49,9 @@
 .round-games .tie {
   margin: 0;
 }
+
+.round-games.scroll-list,
+.bracket {
+  max-height: clamp(280px, 64dvh, 680px);
+  padding-block: 4px;
+}

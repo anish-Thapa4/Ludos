@@ -465,3 +465,14 @@
     gap: 4px;
   }
 }
+
+.sim-panel .scroll-list {
+  max-height: clamp(240px, 55dvh, 560px);
+  scroll-padding-top: 40px;
+}
+.sim-panel thead {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 1;
+}

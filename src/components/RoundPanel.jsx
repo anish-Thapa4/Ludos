@@ -51,73 +51,82 @@ export default function RoundPanel({
         value={view}
         onChange={select}
       />
-      {view === "Picks" ? (
-        <>
-          <small>Pick a winner or a draw. Tap again to clear.</small>
-          {fixtures.map(({ teams: [home, away] }, i) => (
-            <fieldset key={i} aria-label={home.name + " vs " + away.name}>
-              {["H", "D", "A"].map((value, j) => {
-                const team = [home, null, away][j];
-                return (
-                  <Action
-                    key={value}
-                    className={picks[i] === value ? "on" : ""}
-                    aria-pressed={picks[i] === value}
-                    onClick={() => choose(i, value)}
-                  >
-                    {team ? <Team team={team} /> : "Draw"}
-                  </Action>
-                );
-              })}
-            </fieldset>
-          ))}
-        </>
-      ) : (
-        <>
-          <small>
-            Projected table — assumes 1–0 wins. Ties broken by goal difference.
-          </small>
-          <table aria-label="Projected standings">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Club</th>
-                <th>Move</th>
-                <th>GD</th>
-                <th>Pts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {simulate(competition.table, fixtures, picks).map((t) => {
-                const move = t.rank - t.projectedRank;
-                return (
-                  <tr key={t.id}>
-                    <td>{t.projectedRank}</td>
-                    <td>
-                      <Team team={teams.get(t.id)} />
-                    </td>
-                    <td>
-                      {move ? (
-                        <Badge>
-                          {move > 0 ? "↑" : "↓"}
-                          {Math.abs(move)}
-                        </Badge>
-                      ) : (
-                        "–"
-                      )}
-                    </td>
-                    <td>
-                      {t.gd > 0 ? "+" : ""}
-                      {t.gd}
-                    </td>
-                    <td>{t.pts}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </>
-      )}
+      <div
+        key={view}
+        className="scroll-list"
+        role="region"
+        aria-label={view}
+        tabIndex={0}
+      >
+        {view === "Picks" ? (
+          <>
+            <small>Pick a winner or a draw. Tap again to clear.</small>
+            {fixtures.map(({ teams: [home, away] }, i) => (
+              <fieldset key={i} aria-label={home.name + " vs " + away.name}>
+                {["H", "D", "A"].map((value, j) => {
+                  const team = [home, null, away][j];
+                  return (
+                    <Action
+                      key={value}
+                      className={picks[i] === value ? "on" : ""}
+                      aria-pressed={picks[i] === value}
+                      onClick={() => choose(i, value)}
+                    >
+                      {team ? <Team team={team} /> : "Draw"}
+                    </Action>
+                  );
+                })}
+              </fieldset>
+            ))}
+          </>
+        ) : (
+          <>
+            <small>
+              Projected table — assumes 1–0 wins. Ties broken by goal
+              difference.
+            </small>
+            <table aria-label="Projected standings">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Club</th>
+                  <th>Move</th>
+                  <th>GD</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {simulate(competition.table, fixtures, picks).map((t) => {
+                  const move = t.rank - t.projectedRank;
+                  return (
+                    <tr key={t.id}>
+                      <td>{t.projectedRank}</td>
+                      <td>
+                        <Team team={teams.get(t.id)} />
+                      </td>
+                      <td>
+                        {move ? (
+                          <Badge>
+                            {move > 0 ? "↑" : "↓"}
+                            {Math.abs(move)}
+                          </Badge>
+                        ) : (
+                          "–"
+                        )}
+                      </td>
+                      <td>
+                        {t.gd > 0 ? "+" : ""}
+                        {t.gd}
+                      </td>
+                      <td>{t.pts}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
+        )}
+      </div>
     </section>
   );
 }

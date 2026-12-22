@@ -89,7 +89,13 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
                 : "Not drawn yet"
             }
           />
-          <div className="round-games">
+          <div
+            key={selectedRound}
+            className="round-games scroll-list"
+            role="region"
+            aria-label={selectedRound}
+            tabIndex={0}
+          >
             {gamesByRound[selectedRound]?.map((match, i) => (
               <CupTie key={selectedRound + i} match={match} />
             )) || (

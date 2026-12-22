@@ -5,8 +5,11 @@
   align-items: start;
 }
 .club-layout .tracked-list {
-  max-height: none;
-  overflow: visible;
+  max-height: clamp(280px, 68dvh, 680px);
+  grid-auto-rows: max-content;
+  scroll-snap-type: none;
+  padding: 3px;
+  margin: -3px;
 }
 .favorite[data-primary="true"] {
   background: linear-gradient(
@@ -61,8 +64,6 @@
   margin-bottom: 2px;
 }
 .club-calendar {
-  position: sticky;
-  top: 85px;
   scroll-margin-top: 86px;
 }
 .club-calendar .segments {
@@ -78,19 +79,16 @@
   margin-left: 0;
 }
 .club-calendar .day-games {
-  max-height: min(62vh, 610px);
+  max-height: clamp(220px, calc(68dvh - 208px), 472px);
 }
 @media (max-width: 849px) {
   .club-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .club-calendar {
-    position: static;
-  }
+  .club-layout .tracked-list,
   .club-calendar .day-games {
-    max-height: none;
-    overflow: visible;
+    max-height: clamp(250px, 55dvh, 510px);
   }
   .favorites {
     max-width: 600px;
@@ -271,4 +269,13 @@
   .compare-picker .picker-trigger.field > span:first-child {
     font-size: 13px;
   }
+}
+
+.favorites .scroll-list {
+  max-height: clamp(190px, 38dvh, 380px);
+  padding: 3px;
+}
+.favorites .scroll-list > :is(article, div) + :is(article, div) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
 }

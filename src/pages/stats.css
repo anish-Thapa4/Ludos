@@ -492,3 +492,14 @@
   min-height: 38px;
   font-weight: 650;
 }
+
+.player-board .scroll-list {
+  max-height: clamp(240px, 55dvh, 560px);
+  scroll-padding-top: 40px;
+}
+.player-board thead {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 1;
+}

@@ -126,23 +126,30 @@ export function useFixtures(data, saved) {
       {stars.length > 0 && (
         <section className="card p-4 mb-5">
           <h2>Starred</h2>
-          {sorted.map(({ item, game }) => {
-            return (
-              <div key={item.id} className="fixture-tools">
-                <span>
-                  {item.home} vs {item.away} · {date(game?.date ?? item.date)}
-                </span>
-                {game && (
-                  <Suspense fallback={null}>
-                    <FixtureCalendar game={game} />
-                  </Suspense>
-                )}
-                <button className="pill" onClick={() => unstar(item)}>
-                  Unstar
-                </button>
-              </div>
-            );
-          })}
+          <div
+            className="scroll-list"
+            role="region"
+            aria-label="Starred fixtures"
+            tabIndex={0}
+          >
+            {sorted.map(({ item, game }) => {
+              return (
+                <div key={item.id} className="fixture-tools">
+                  <span>
+                    {item.home} vs {item.away} · {date(game?.date ?? item.date)}
+                  </span>
+                  {game && (
+                    <Suspense fallback={null}>
+                      <FixtureCalendar game={game} />
+                    </Suspense>
+                  )}
+                  <button className="pill" onClick={() => unstar(item)}>
+                    Unstar
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
     </>

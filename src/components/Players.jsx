@@ -195,12 +195,19 @@ export default function Players({
         saved.length > 0 && (
           <section className="card p-4 mb-5">
             <h2>Your Players</h2>
-            {saved.map((p) => (
-              <article key={p.id} className="my-2">
-                {name(p)} · {p.team} {star(p)}
-                {details(p)}
-              </article>
-            ))}
+            <div
+              className="scroll-list"
+              role="region"
+              aria-label="Tracked players"
+              tabIndex={0}
+            >
+              {saved.map((p) => (
+                <article key={p.id} className="my-2">
+                  {name(p)} · {p.team} {star(p)}
+                  {details(p)}
+                </article>
+              ))}
+            </div>
           </section>
         )
       ) : (
@@ -239,7 +246,14 @@ export default function Players({
             <p>No player data for this competition yet.</p>
           ) : (
             <>
-              <div className="leader-columns" data-expanded={expanded}>
+              <div
+                key={mode + index}
+                className="leader-columns scroll-list"
+                role="region"
+                aria-label="Player rankings table"
+                tabIndex={0}
+                data-expanded={expanded}
+              >
                 {[0, 10]
                   .filter((start) => start < rows.length)
                   .map((start) => (

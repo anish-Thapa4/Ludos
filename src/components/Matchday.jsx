@@ -55,9 +55,16 @@ function GameList({ games, hour12, now, limit = 4 }) {
   const [all, expand] = useState(false);
   return (
     <>
-      {games.slice(0, all ? undefined : limit).map((game) => (
-        <MatchRow key={gameKey(game)} {...{ game, hour12, now }} />
-      ))}
+      <div
+        className="scroll-list"
+        role="region"
+        aria-label="Matches"
+        tabIndex={0}
+      >
+        {games.slice(0, all ? undefined : limit).map((game) => (
+          <MatchRow key={gameKey(game)} {...{ game, hour12, now }} />
+        ))}
+      </div>
       {games.length > limit && (
         <Action
           className="list-toggle"
@@ -276,9 +283,16 @@ export function YourMatchday({
           <summary>
             More club results and positions ({summaries.length - 1})
           </summary>
-          {summaries.slice(1).map((item) => (
-            <ClubSummary key={item.team.id} {...item} changes={changes} />
-          ))}
+          <div
+            className="scroll-list"
+            role="region"
+            aria-label="Other club results"
+            tabIndex={0}
+          >
+            {summaries.slice(1).map((item) => (
+              <ClubSummary key={item.team.id} {...item} changes={changes} />
+            ))}
+          </div>
         </details>
       )}
     </section>

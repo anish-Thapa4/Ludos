@@ -999,10 +999,10 @@ nav.mini button { white-space: nowrap; }
   .favorites .pill { padding-inline: 10px; font-size: 13px; }
 }
 
-.tracked-list, .day-games {
-  max-height: clamp(280px, 49dvh, 480px);
+.scroll-list, .tracked-list, .day-games {
+  max-height: clamp(240px, 52dvh, 520px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .club-picker {
   display: flex;
@@ -1104,6 +1104,7 @@ dialog.preferences-dialog,dialog.club-dialog {width:min(480px,100% - 20px);max-h
 .forma-search.search input {min-width:0}
 .top {bottom:calc(58px + env(safe-area-inset-bottom))}
 @media(max-width:799px){
+.forma-dialog-title > button[aria-label="Close"] {display:none}
 .forma-nav .btn {font-size:12px}
 .forma-nav .btn svg.desktop {display:none!important}
 }
