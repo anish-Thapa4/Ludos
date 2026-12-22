@@ -79,6 +79,8 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
           : mapped;
       return {
         date: e.date,
+        venue: m.venue?.fullName,
+        endDate: e.endDate ?? m.endDate,
         ...result,
         timeTBD: m.timeValid === false || !!result.status || undefined,
         round: e.season.slug,

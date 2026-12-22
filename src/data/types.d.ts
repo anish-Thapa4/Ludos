@@ -8,6 +8,8 @@ export type State =
   "scheduled" | "live" | "final" | "postponed" | "suspended" | "cancelled";
 export interface Game {
   date: string;
+  venue?: string;
+  endDate?: string;
   state: State;
   done: boolean;
   status?: string;

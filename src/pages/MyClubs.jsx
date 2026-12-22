@@ -6,7 +6,7 @@ import { Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 import { Segments } from "@anish-thapa4/forma";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ClubPicker } from "../components/ClubPicker.jsx";
 import { TrackedClub } from "../components/TrackedClub.jsx";
@@ -14,6 +14,8 @@ import { TrackedClub } from "../components/TrackedClub.jsx";
 import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import { date } from "../utils/football.js";
+
+const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
@@ -30,6 +32,7 @@ export function MyClubs({
 }) {
   const [view, setView] = useState("Up next");
   const [filter, setFilter] = useState("");
+  const [exporting, setExporting] = useState(false);
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
   function showSchedule(id) {
@@ -70,6 +73,18 @@ export function MyClubs({
             label="Share my clubs"
             path={trackingPath(saved, saved[0])}
           />
+          <FormaAction className="pill" onClick={() => setExporting(true)}>
+            Add to calendar
+          </FormaAction>
+          {exporting && (
+            <Suspense fallback={<small>Loading…</small>}>
+              <CalendarExport
+                teams={saved.map((id) => clubs[id][0])}
+                schedule={schedule}
+                close={() => setExporting(false)}
+              />
+            </Suspense>
+          )}
         </div>
       )}
       {saved.length > 1 && (

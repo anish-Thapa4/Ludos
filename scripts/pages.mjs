@@ -1,3 +1,5 @@
+import { calendar, calendarPath } from "../src/utils/calendar.mjs";
+import { scheduleFor } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
@@ -106,6 +108,14 @@ const feeds = codes.map((code) => read("snapshots/" + code + ".json"));
 const clubs = new Map(
   leagues.flatMap((id) => feeds[id].table.map((team) => [team.id, team])),
 );
+console.time("Calendar generation");
+fs.mkdirSync("dist/calendars", { recursive: true });
+const schedule = scheduleFor(feeds, [...clubs.keys()]);
+for (const team of clubs.values()) {
+  const file = calendar(schedule, [team], current, site);
+  fs.writeFileSync("dist/" + calendarPath(team), file.text);
+}
+console.timeEnd("Calendar generation");
 function standings(table) {
   return Object.entries(Object.groupBy(table, (t) => t.group || "Standings"))
     .map(
