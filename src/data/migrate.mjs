@@ -65,7 +65,7 @@ export function migrate(value) {
     "fixturesFirst",
   ])
     if (typeof p[key] !== "boolean") delete p[key];
-  if (typeof p.name !== "string") delete p.name;
+  delete p.name;
   if (![true, false, "auto"].includes(p.hour12)) delete p.hour12;
   if (![1, 3, 5, 7].includes(p.matchdays)) delete p.matchdays;
   if (![5, 15, 30, 60].includes(p.minutes)) delete p.minutes;

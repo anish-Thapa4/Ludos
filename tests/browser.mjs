@@ -243,7 +243,6 @@ try {
   }
   await p.keyboard.press("Escape");
   await click("Settings");
-  await p.getByLabel("Display name").fill("Alex");
   await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
   await click("10");
   await click("Fonts");
@@ -278,7 +277,7 @@ try {
   await shot("settings");
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p.getByText("Alex’s clubs").waitFor();
+  await p.getByRole("heading", { name: "My Clubs", exact: true }).waitFor();
   assert.equal(await p.locator(".favorite").count(), 2);
   assert.match(
     await p.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),

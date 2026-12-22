@@ -220,7 +220,6 @@ export function YourMatchday({
   clubs,
   trackedIds,
   changes,
-  name,
   games,
   now,
   hour12,
@@ -247,7 +246,7 @@ export function YourMatchday({
             <CalendarDays size={15} />
             {date(now, { weekday: "long", month: "long", day: "numeric" })}
           </span>
-          <h1>{name.trim() ? name.trim() + "’s matchday" : "Your matchday"}</h1>
+          <h1>Your matchday</h1>
         </div>
         <a href="./my-clubs/">
           My Clubs <ArrowRight size={15} />

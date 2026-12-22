@@ -18,7 +18,6 @@ export function MyClubs({
   clubSearchOrder,
   hour12,
   changes,
-  name,
   clubs,
   trackedIds: saved,
   choosePrimary,
@@ -50,9 +49,7 @@ export function MyClubs({
     <section className="favorites">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="break-words">
-            {name.trim() ? name.trim() + "’s clubs" : "My Clubs"}
-          </h1>
+          <h1 className="break-words">My Clubs</h1>
           <small>
             {saved.length
               ? saved.length +

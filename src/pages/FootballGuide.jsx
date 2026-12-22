@@ -6,6 +6,7 @@ import {
   ChapterPager,
   InlineTerm,
   Quiz,
+  ReadingToolbar,
   Segments,
   TableOfContents,
   TimelineScrubber,
@@ -350,11 +351,11 @@ export function FootballGuide({ guide }) {
 
 export function GuideReader({ label, chapters, guide, children }) {
   const [chapter, turn] = useState(chapters[0]);
+  const [size, resize] = useState(16);
   function goTo(next) {
     turn(next);
     requestAnimationFrame(() => jumpToGuide(guide));
   }
-  const [size, resize] = useState(16);
 
   return (
     <section
@@ -393,6 +394,7 @@ export function GuideReader({ label, chapters, guide, children }) {
             <small>
               {chapters.indexOf(chapter) + 1} / {chapters.length} pg
             </small>
+            <ReadingToolbar size={size} onChange={resize} />
             <ArticleHeader title={chapter} />
           </div>
           <div key={chapter} className="lesson" style={{ fontSize: size }}>

@@ -535,7 +535,7 @@ try {
     const state = await stored(recovered);
     assert.equal(state.schemaVersion, 1);
     assert.deepEqual(state.trackedClubs, []);
-    assert.equal(state.preferences.name, "");
+    assert.equal(Object.hasOwn(state.preferences, "name"), false);
     await recovered.close();
   }
   assert.deepEqual(errors, []);

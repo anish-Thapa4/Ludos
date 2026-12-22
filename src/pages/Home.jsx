@@ -76,7 +76,6 @@ export function Home({
   track,
   hour12,
   openTab,
-  name,
   clubs,
   changes,
   openPicker,
@@ -150,7 +149,7 @@ export function Home({
         ) : personal ? (
           <YourMatchday
             games={schedule}
-            {...{ clubs, trackedIds, changes, name, now, hour12 }}
+            {...{ clubs, trackedIds, changes, now, hour12 }}
           />
         ) : (
           <FootballOverview

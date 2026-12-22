@@ -26,6 +26,7 @@ const legacy = {
 test("older saves keep club order, primary club, preferences, reminders and snapshots", () => {
   const next = migrate(legacy);
   const { pageSize, home, ...preferences } = legacy.preferences;
+  delete preferences.name;
   assert.deepEqual(next, {
     ...legacy,
     preferences: { ...preferences, visibleRows: pageSize, startPage: home },

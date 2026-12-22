@@ -101,7 +101,9 @@ try {
   await tabTo(button("Settings"));
   await key("Enter");
   await p.locator("dialog .preferences").waitFor();
-  await tabTo(p.getByPlaceholder("Your name in My Clubs"));
+  await tabTo(
+    p.getByRole("dialog").getByRole("button", { name: "Home", exact: true }),
+  );
   await capture("settings");
   await escape(button("Settings"));
   // A 720 CSS pixel layout at 200% has a 360 CSS pixel viewport.

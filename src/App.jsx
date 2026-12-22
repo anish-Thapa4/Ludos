@@ -313,9 +313,11 @@ export function App() {
     <ReminderProvider
       hour12={hour12}
       minutes={preferences.minutes}
-      matchdays={preferences.matchdays}>
+      matchdays={preferences.matchdays}
+    >
       <main
-        className={page === Page.learn || page === Page.about ? "narrow" : ""}>
+        className={page === Page.learn || page === Page.about ? "narrow" : ""}
+      >
         <Navigation
           count={saved.length}
           compact={compact && preferences.collapse}
@@ -370,7 +372,8 @@ export function App() {
             <Suspense
               fallback={
                 <Skeleton page={page} label={"Loading " + pages[page][0]} />
-              }>
+              }
+            >
               {needs.error && (
                 <div className="card p-5" role="status">
                   Some schedules couldn’t load. Showing available scores.{" "}
@@ -393,7 +396,6 @@ export function App() {
                       openTab={(id, tab) =>
                         setTabs((old) => ({ ...old, [id]: tab }))
                       }
-                      name={preferences.name}
                       trackedIds={saved}
                       openPicker={() => setModal("Track a club")}
                       {...{
@@ -421,7 +423,8 @@ export function App() {
                           ·{" "}
                           <button
                             className="underline"
-                            onClick={() => setSeason(current)}>
+                            onClick={() => setSeason(current)}
+                          >
                             Current season
                           </button>
                         </Notice>
@@ -485,7 +488,6 @@ export function App() {
                       hour12={hour12}
                       changes={changes}
                       choosePrimary={choosePrimary}
-                      name={preferences.name}
                       clubs={clubs}
                       trackedIds={saved}
                       data={data}

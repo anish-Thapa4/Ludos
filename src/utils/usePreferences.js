@@ -6,7 +6,6 @@ import { Page } from "../data/routes.mjs";
 import { loadFonts } from "./fonts.js";
 /** @type {import("../data/types").Preferences} */
 export const defaults = {
-  name: "",
   design: "Classic",
   accent: "purple",
   hour12: "auto",
@@ -72,8 +71,6 @@ export function usePreferences() {
       // Forma appends "Variable" to its bundled faces. These are static fonts.
       if (preferences.bodyFont === "Gamja Flower")
         root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');
-      if (preferences.headingFont === "Gaegu")
-        root.style.setProperty("--heading-face", '"Gaegu", sans-serif');
     };
     sync();
     const system = matchMedia("(prefers-color-scheme: dark)");
