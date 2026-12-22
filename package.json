@@ -2,7 +2,7 @@
   "name": "ludos",
   "version": "1.2.0",
   "scripts": {
-    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/keyboard.mjs tests/accessibility.mjs tests/storage.mjs",
+    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/keyboard.mjs tests/accessibility.mjs tests/storage.mjs tests/analytics.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs",
     "archive": "node scripts/archive.mjs",

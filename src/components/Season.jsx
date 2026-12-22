@@ -27,7 +27,7 @@ export function SeasonPicker({ id, year, change }) {
   );
 }
 
-export function Share({ path,pathType }) {
+export function Share({ path,pageType }) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = new URL("./" + path, document.baseURI).href;
