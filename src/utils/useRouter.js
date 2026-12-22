@@ -9,6 +9,7 @@ import {
   competitionMeta,
   pageMeta,
   pages,
+  cardPath,
   routeMap,
 } from "../data/routes.mjs";
 
@@ -128,7 +129,23 @@ export function useRouter(preferences, primaryLeague, onBack) {
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       canonical.href = new URL(path, canonical.dataset.root).href;
+      const custom =
+        (isCompetition(page) && year === current) ||
+        (page === Page.stats && club);
       for (const [selector, content] of [
+        [
+          'property="og:image"',
+          new URL(
+            custom ? cardPath(path) : "ludos-preview.png",
+            canonical.dataset.root,
+          ).href,
+        ],
+        [
+          'property="og:image:alt"',
+          custom
+            ? title
+            : "Ludos — Your matchday. Football tables, fixtures and results.",
+        ],
         ['name="description"', description],
         ['property="og:description"', description],
         ['property="og:title"', title],
@@ -144,7 +161,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
       save("view.league", league);
     if (page === Page.cups && selection.cup != null) save("view.cup", cup);
     if (club) save("view.statsClub", club);
-  }, [selection, league, cup, title, description, path]);
+  }, [selection, league, cup, title, description, path, page, year, club]);
   useEffect(() => {
     function back(event) {
       if (location.hash) return;

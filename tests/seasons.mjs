@@ -30,6 +30,11 @@ const previewImage = fs.readFileSync("dist/ludos-preview.png");
 assert.equal(previewImage.toString("ascii", 1, 4), "PNG");
 assert.equal(previewImage.readUInt32BE(16), 1200);
 assert.equal(previewImage.readUInt32BE(20), 630);
+const competitionCards = new Set([
+  ...leagues.map((i) => competitionPath(i, current)),
+  ...cups.map((i) => competitionPath(i, current, true)),
+]);
+const images = new Set();
 for (const url of urls) {
   assert(url.startsWith(site));
   const html = fs.readFileSync(
@@ -43,12 +48,21 @@ for (const url of urls) {
     url,
   );
   assert(html.includes('property="og:url" content="' + url + '"'), url);
-  assert(
-    html.includes(
-      'property="og:image" content="' + site + 'ludos-preview.png"',
-    ),
-    url,
-  );
+  const path = url.slice(site.length);
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  assert(image?.startsWith(site), url);
+  assert(/property="og:image:alt" content="[^"]+"/.test(html), url);
+  if (competitionCards.has(path) || /^stats\/.+\/$/.test(path)) {
+    assert(image.startsWith(site + "cards/"), url);
+    assert(!images.has(image), url);
+    images.add(image);
+    const file = fs.readFileSync("dist/" + image.slice(site.length));
+    assert.equal(file.toString("ascii", 1, 4), "PNG");
+    assert.equal(file.readUInt32BE(16), 1200);
+    assert.equal(file.readUInt32BE(20), 630);
+  } else assert.equal(image, site + "ludos-preview.png", url);
+  if (!path || path.startsWith("leagues/"))
+    assert(/name="description" content="[^"]*soccer/i.test(html), url);
   assert(
     html.includes('name="twitter:card" content="summary_large_image"'),
     url,
@@ -59,6 +73,7 @@ console.log(
   urls.length,
   "public pages",
 );
+assert.equal(images.size, fs.readdirSync("dist/cards").length);
 let count = 0;
 for (const [id, code] of codes.entries()) {
   for (const year of seasonYears(current)) {

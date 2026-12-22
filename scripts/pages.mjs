@@ -1,3 +1,4 @@
+import { cardsFor, renderCards } from "./cards.mjs";
 import { calendar, calendarPath } from "../src/utils/calendar.mjs";
 import { scheduleFor } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
@@ -55,6 +56,7 @@ const directory =
 function write(file, title, description, content, hidden = false) {
   const url = escape(new URL(file, site).href);
   if (!hidden) urls.push(url);
+  const card = cards.get(file);
   const meta =
     "<title>" +
     escape(title) +
@@ -73,11 +75,16 @@ function write(file, title, description, content, hidden = false) {
     '<meta property="og:site_name" content="Ludos">\n' +
     '<meta property="og:type" content="website">\n' +
     '<meta property="og:image" content="' +
-    escape(new URL("ludos-preview.png", site).href) +
+    escape(new URL(card?.image ?? "ludos-preview.png", site).href) +
     '">\n' +
     '<meta property="og:image:width" content="1200">\n' +
     '<meta property="og:image:height" content="630">\n' +
-    '<meta property="og:image:alt" content="Ludos — Your matchday. Football tables, fixtures and results.">\n' +
+    '<meta property="og:image:alt" content="' +
+    escape(
+      card?.alt ??
+        "Ludos — Your matchday. Football tables, fixtures and results.",
+    ) +
+    '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta property="og:title" content="' +
     escape(title) +
@@ -108,6 +115,8 @@ const feeds = codes.map((code) => read("snapshots/" + code + ".json"));
 const clubs = new Map(
   leagues.flatMap((id) => feeds[id].table.map((team) => [team.id, team])),
 );
+const cards = cardsFor(feeds, clubs, current, site);
+await renderCards(cards);
 console.time("Calendar generation");
 fs.mkdirSync("dist/calendars", { recursive: true });
 const schedule = scheduleFor(feeds, [...clubs.keys()]);
@@ -301,7 +310,9 @@ for (const [knockout, ids] of [
           " bracket, round-by-round matches and scores on Ludos."
         : "View the " +
           name +
-          (y === current ? " table, fixtures" : " final standings") +
+          (y === current
+            ? " soccer table, fixtures"
+            : " final soccer standings") +
           " and results. Compare points, goal difference and form for all " +
           feed.table.length +
           " clubs.";

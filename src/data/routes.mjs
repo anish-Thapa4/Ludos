@@ -24,7 +24,7 @@ export const pages = [
     "Leagues",
     "leagues/",
     "League standings, fixtures & results",
-    "Browse five domestic leagues and three European competitions, with six seasons of tables and match results.",
+    "Browse five domestic soccer leagues and three European competitions, with six seasons of tables and match results.",
   ],
   [
     "Cups",
@@ -113,7 +113,9 @@ export function competitionMeta(id, year, current, knockout) {
         " bracket, round-by-round matches and scores on Ludos."
       : "View the " +
         name +
-        (year === current ? " table, fixtures" : " final standings") +
+        (year === current
+          ? " soccer table, fixtures"
+          : " final soccer standings") +
         " and results. Compare points, goal difference and recent form.",
   };
 }
@@ -138,3 +140,6 @@ export function routeMap(current, available, teams) {
     routes.set(clubPath(team), { page: Page.stats, club: team.id });
   return routes;
 }
+
+export const cardPath = (path) =>
+  "cards/" + path.slice(0, -1).replaceAll("/", "-") + ".png";
