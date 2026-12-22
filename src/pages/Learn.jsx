@@ -530,7 +530,7 @@ export function Learn({ data }) {
             className="learn-path card"
             aria-label="Lessons"
           >
-            {LESSONS.map((l) => (
+            {LESSONS.map((l, i) => (
               <div className="learn-row-wrap" key={l.id}>
                 <Action
                   className={
@@ -538,19 +538,19 @@ export function Learn({ data }) {
                       ? "learn-row is-done"
                       : "learn-row"
                   }
-                  aria-label={l.title}
                   aria-description={
                     learn.done.includes(l.id) ? "Complete" : l.outcome
                   }
                   aria-current={shown === l.id ? "location" : undefined}
                   onClick={() => open(l.id)}
                 >
-                  <span className="n" aria-hidden="true" />
+                  <span
+                    className="n"
+                    aria-hidden="true"
+                    data-step={learn.done.includes(l.id) ? "✓" : i + 1}
+                  />
                   <span className="t">{l.title}</span>
                 </Action>
-                <span className="o" aria-hidden="true">
-                  {l.outcome}
-                </span>
                 <small className="learn-row-minutes" aria-hidden="true">
                   {l.minutes} min
                 </small>

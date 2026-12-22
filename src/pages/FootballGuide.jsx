@@ -1,5 +1,10 @@
 import { useId, useState } from "react";
-import { InlineTerm, Slider, TimelineScrubber } from "@anish-thapa4/forma";
+import {
+  Radio,
+  InlineTerm,
+  Slider,
+  TimelineScrubber,
+} from "@anish-thapa4/forma";
 import { offsideVerdict } from "../data/learn.mjs";
 
 const moments = [
@@ -215,9 +220,7 @@ export function CheckQuestion({
       <legend>{question}</legend>
       {choices.map((item, i) => (
         <label key={item}>
-          <input
-            className="forma-choice"
-            type="radio"
+          <Radio
             name={name}
             checked={pick === i}
             onChange={() => {

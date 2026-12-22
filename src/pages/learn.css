@@ -57,66 +57,33 @@ main.narrow:has(.learn) > .page-content {
 .learn-path .learn-row {
   min-height: 56px;
   padding: 10px;
-}
-.learn-row-wrap {
-  position: relative;
-  min-height: 56px;
-}
-.learn-row-wrap .learn-row {
-  height: 56px;
-  padding-right: 56px;
-  position: relative;
-  z-index: 1;
-}
-.learn-row-wrap .o {
-  position: absolute;
-  left: 48px;
-  right: 56px;
-  bottom: 8px;
-  z-index: 2;
-  pointer-events: none;
-  color: var(--sub);
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.learn-row-wrap .learn-row-minutes {
-  position: absolute;
-  right: 10px;
-  top: 22px;
-  z-index: 2;
-  pointer-events: none;
   border-radius: 16px;
   width: 100%;
   text-align: left;
   white-space: normal;
   justify-content: flex-start;
 }
+.learn-row-wrap {
+  display: grid;
+  align-items: center;
+}
+.learn-row-wrap > * {
+  grid-area: 1/1;
+}
+.learn-row-wrap .learn-row {
+  padding-right: 54px;
+}
+.learn-row-minutes {
+  justify-self: end;
+  margin-right: 10px;
+  pointer-events: none;
+  z-index: 1;
+  font-size: 12px;
+}
 .learn-row .t {
-  flex: 1;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
-}
-.learn-row .o {
-  display: block;
-  color: var(--sub);
-  font-size: 12px;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.learn-row .o::after {
-  content: attr(data-outcome);
-}
-.learn-row small {
-  font-size: 12px;
-  flex: none;
-}
-.learn-row small::after {
-  content: attr(data-minutes);
 }
 .learn-row .n {
   display: grid;
@@ -506,4 +473,7 @@ main.narrow:has(.learn) > .page-content {
   justify-content: space-between;
   font-size: 14px;
   color: var(--sub);
+}
+.learn-row .n::before {
+  content: attr(data-step);
 }
