@@ -1,7 +1,18 @@
 import { useState, useEffect } from "react";
-import { codes, competitionNames, leagues } from "../data/competitions.mjs";
+import {
+  codes,
+  competitionNames,
+  leagues,
+  domestic,
+} from "../data/competitions.mjs";
 import { fetchPlayers } from "../data/feeds.js";
 
+import { read, save } from "../utils/storage.js";
+import { trackEvent } from "../utils/analytics.mjs";
+import { goldenBoot } from "../utils/players.mjs";
+import { Sheet } from "./Sheet.jsx";
+import { Share } from "./Season.jsx";
+import { ClubCrest } from "./ClubCrest.jsx";
 function useFeeds(ids) {
   const [feeds, set] = useState({});
   const key = ids.filter((i) => !feeds[i]).join(",");
@@ -20,71 +31,240 @@ function useFeeds(ids) {
   return feeds;
 }
 
-export default function Players({ trackedIds }) {
+export default function Players({
+  trackedIds,
+  personal,
+  clubs,
+  setPlayerOpen,
+}) {
+  const [saved, setSaved] = useState(() => read("trackedPlayers") ?? []);
+  const [selected, open] = useState(() => {
+    const id = new URLSearchParams(location.search).get("player");
+    return /^\d+$/.test(id) ? id : null;
+  });
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("player")) {
+      url.searchParams.delete("player");
+      history.replaceState(history.state, "", url);
+    }
+  }, []);
+
   const [index, choose] = useState(leagues[0]);
   const [mode, change] = useState("Goals");
-  const feeds = useFeeds([index]);
-  const field = mode.toLowerCase() + "Rank";
-  const rows = feeds[index]
-    ?.filter((p) => p[field])
-    .sort((a, b) => a[field] - b[field])
-    .slice(0, 20);
-  return (
-    <section className="card p-4 mt-4 player-board">
-      <h2>Players</h2>
-      <div className="flex flex-wrap gap-2 my-2">
-        <select
-          aria-label="Player competition"
-          value={index}
-          onChange={(e) => choose(Number(e.target.value))}
-        >
-          {leagues.map((i) => (
-            <option key={i} value={i}>
-              {competitionNames[i]}
-            </option>
-          ))}
-        </select>
-        {["Goals", "Assists"].map((m) => (
-          <button
-            key={m}
-            className={mode === m ? "pill on" : "pill"}
-            aria-pressed={mode === m}
-            onClick={() => change(m)}
-          >
-            {m}
-          </button>
+  const boot = mode === "Golden Boot";
+  const feeds = useFeeds(
+    selected || (personal && saved.length)
+      ? leagues
+      : personal
+        ? []
+        : boot
+          ? domestic
+          : [index],
+  );
+  const ready = leagues.every((i) => feeds[i]);
+  function records(id) {
+    return leagues.flatMap((i) => {
+      const p = feeds[i]?.find((p) => p.id === id);
+      return p ? [{ ...p, league: competitionNames[i] }] : [];
+    });
+  }
+  const player =
+    selected && (records(selected)[0] ?? saved.find((p) => p.id === selected));
+  const showing = !!player;
+  useEffect(() => {
+    setPlayerOpen(showing);
+    return () => setPlayerOpen(false);
+  }, [showing, setPlayerOpen]);
+  function star(p) {
+    const active = saved.some((v) => v.id === p.id);
+    const full = !active && saved.length >= 20;
+    return (
+      <button
+        className="pill"
+        aria-label={(active ? "Unstar " : "Star ") + p.name}
+        aria-pressed={active}
+        disabled={full}
+        title={full ? "20 players saved" : undefined}
+        onClick={() => {
+          const { id, name, teamId, team } = p;
+          const next = active
+            ? saved.filter((v) => v.id !== id)
+            : [...saved, { id, name, teamId, team }];
+          save("trackedPlayers", next);
+          setSaved(next);
+          if (!active) trackEvent("player_starred");
+        }}
+      >
+        {active ? "★" : "☆"}
+      </button>
+    );
+  }
+  function name(p) {
+    return (
+      <button
+        className="table-link"
+        style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
+        onClick={() => open(p.id)}
+      >
+        {p.name}
+      </button>
+    );
+  }
+  function details(p, card = false) {
+    if (!ready) return <p>Loading players…</p>;
+    const list = records(p.id);
+    if (!list.length) return <p>Outside the top 50 this season</p>;
+    const total = (key) => list.reduce((sum, r) => sum + r[key], 0);
+    return (
+      <>
+        {list.map((r) => (
+          <p key={r.league}>
+            {r.league} · {r.apps} apps · {r.goals} goals · {r.assists} assists
+            {card && (
+              <small>
+                {r.apps > 0 &&
+                  " · " +
+                    (r.goals / r.apps).toFixed(2) +
+                    " goals per appearance"}
+                {r.goalsRank && " · Goals #" + r.goalsRank}
+                {r.assistsRank && " · Assists #" + r.assistsRank}
+              </small>
+            )}
+          </p>
         ))}
-      </div>
-      {!rows ? (
-        <p>Loading players…</p>
-      ) : !rows.length ? (
-        <p>No player data for this competition yet.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Player</th>
-              <th>Team</th>
-              <th>Apps</th>
-              <th title="Goals">G</th>
-              <th title="Assists">A</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <tr key={p.id} data-followed={trackedIds.includes(p.teamId)}>
-                <td>{p[field]}</td>
-                <td>{p.name}</td>
-                <td>{p.team}</td>
-                <td>{p.apps}</td>
-                <td>{p.goals}</td>
-                <td>{p.assists}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p>
+          <b>Season total</b> · {total("apps")} apps · {total("goals")} goals ·{" "}
+          {total("assists")} assists
+        </p>
+      </>
+    );
+  }
+  const field = mode.toLowerCase() + "Rank";
+  const rows = personal
+    ? null
+    : boot
+      ? domestic.every((i) => feeds[i])
+        ? goldenBoot(
+            domestic.map((i) => ({
+              code: codes[i],
+              name: competitionNames[i],
+              players: feeds[i],
+            })),
+          ).slice(0, 20)
+        : null
+      : feeds[index]
+          ?.filter((p) => p[field])
+          .sort((a, b) => a[field] - b[field])
+          .slice(0, 20);
+  return (
+    <>
+      {player && (
+        <Sheet title={player.name} close={() => open(null)}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <b className="crest-fallback" style={{ width: 36, height: 36 }}>
+              {player.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("")}
+            </b>
+            <ClubCrest
+              team={clubs[player.teamId]?.[0] ?? { name: player.team }}
+            />
+            {player.team}
+            {star(player)}
+            <Share
+              path={
+                location.pathname.slice(
+                  new URL(document.baseURI).pathname.length,
+                ) +
+                "?player=" +
+                player.id
+              }
+            />
+          </div>
+          {details(player, true)}
+        </Sheet>
       )}
-    </section>
+      {personal ? (
+        saved.length > 0 && (
+          <section className="card p-4 mb-5">
+            <h2>Your Players</h2>
+            {saved.map((p) => (
+              <article key={p.id} className="my-2">
+                {name(p)} · {p.team} {star(p)}
+                {details(p)}
+              </article>
+            ))}
+          </section>
+        )
+      ) : (
+        <section className="card p-4 mt-4 player-board">
+          <h2>Players</h2>
+          <div className="flex flex-wrap gap-2 my-2">
+            {!boot && (
+              <select
+                aria-label="Player competition"
+                value={index}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                {leagues.map((i) => (
+                  <option key={i} value={i}>
+                    {competitionNames[i]}
+                  </option>
+                ))}
+              </select>
+            )}
+            {["Goals", "Assists", "Golden Boot"].map((m) => (
+              <button
+                key={m}
+                className={mode === m ? "pill on" : "pill"}
+                aria-pressed={mode === m}
+                onClick={() => change(m)}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          {boot && <p>Across Europe's top five leagues</p>}
+          {!rows ? (
+            <p>Loading players…</p>
+          ) : !rows.length ? (
+            <p>No player data for this competition yet.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Team</th>
+                  <th>Apps</th>
+                  <th title="Goals">G</th>
+                  <th title="Assists">A</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((p, i) => (
+                  <tr
+                    key={p.id + p.teamId + i}
+                    data-followed={trackedIds.includes(p.teamId)}
+                  >
+                    <td>{boot ? i + 1 : p[field]}</td>
+                    <td>
+                      {name(p)} {star(p)}
+                    </td>
+                    <td>{p.team}</td>
+                    <td>{p.apps}</td>
+                    <td>{p.goals}</td>
+                    <td>{p.assists}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+    </>
   );
 }

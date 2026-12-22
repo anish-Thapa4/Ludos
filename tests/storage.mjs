@@ -132,3 +132,27 @@ test("fixture records validate independently and stars are capped", () => {
     50,
   );
 });
+test("tracked players are validated and limited independently", () => {
+  const p = { id: "23", name: "Player", team: "Club", teamId: "2" };
+  assert.deepEqual(migrate({ trackedPlayers: [p] }).trackedPlayers, [p]);
+  for (const invalid of [
+    null,
+    {},
+    [null],
+    [{ ...p, id: "bad" }],
+    [{ ...p, name: 3 }],
+  ])
+    assert.equal(
+      migrate({ trackedPlayers: invalid }).trackedPlayers,
+      undefined,
+    );
+  assert.equal(
+    migrate({
+      trackedPlayers: Array.from({ length: 22 }, (_, i) => ({
+        ...p,
+        id: String(i),
+      })),
+    }).trackedPlayers.length,
+    20,
+  );
+});

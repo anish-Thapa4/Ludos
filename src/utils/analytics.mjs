@@ -10,6 +10,7 @@ export const ANALYTICS_EVENTS = Object.freeze([
   "share_tap",
   "simulator_use",
   "fixture_starred",
+  "player_starred",
   "prediction_made",
   "compare_view",
 ]);

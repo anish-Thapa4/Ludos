@@ -232,6 +232,7 @@ function ClubHonours({
 
 // Preserve the selected club while the user searches or reorders the standings.
 export function Stats({
+  setPlayerOpen,
   loading,
   clubSearchOrder,
   trackedIds,
@@ -562,7 +563,7 @@ export function Stats({
         />
       </div>
       <Suspense fallback={<p>Loading players…</p>}>
-        <Players trackedIds={trackedIds} />
+        <Players {...{ trackedIds, clubs, setPlayerOpen }} />
       </Suspense>
       <section className="stats-sources">
         <Accordion

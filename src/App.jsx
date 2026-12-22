@@ -180,6 +180,7 @@ export function App() {
           ? cup
           : league
         : null;
+  const [playerOpen, setPlayerOpen] = useState(false);
   const [compareLink] = useState(
     () => new URLSearchParams(location.search).get("compare")?.split("-") ?? [],
   );
@@ -516,6 +517,7 @@ export function App() {
                   {page === Page.learn && <Learn data={data} />}
                   {page === Page.stats && (
                     <Stats
+                      setPlayerOpen={setPlayerOpen}
                       loading={needs.loading}
                       clubSearchOrder={preferences.clubSearchOrder}
                       trackedIds={trackedIds}
@@ -530,6 +532,7 @@ export function App() {
                   )}
                   {page === Page.myClubs && (
                     <MyClubs
+                      setPlayerOpen={setPlayerOpen}
                       shared={sharedPair}
                       clubSearchOrder={preferences.clubSearchOrder}
                       hour12={hour12}
@@ -573,7 +576,7 @@ export function App() {
         <Suspense fallback={null}>
           <Install
             tracked={saved.length > 0}
-            busy={!!(feedback || modal || shared)}
+            busy={!!(feedback || modal || shared || playerOpen)}
           />
         </Suspense>
       )}
