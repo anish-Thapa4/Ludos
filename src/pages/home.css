@@ -34,7 +34,17 @@ main .ludos-home .league-demo.card {
   margin-left: auto;
   margin-right: 53px;
 }
+.demo-row a.demo-club::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.demo-row > [role="cell"]:has(button) {
+  position: relative;
+  z-index: 1;
+}
 .demo-row {
+  position: relative;
   border-top: 1px solid var(--line);
   min-height: 52px;
   font-size: 15px;

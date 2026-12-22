@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
 import * as standing from "../data/stats.mjs";
 import { useState, useEffect, useMemo } from "react";
@@ -46,7 +47,11 @@ function PreviewGames({ games, hour12, future }) {
         })}
       </h3>
       {list.map((game) => (
-        <div className="demo-game" key={game.date + game.teams[0].id}>
+        <div
+          ref={revealOnEntry}
+          className="demo-game"
+          key={game.date + game.teams[0].id}
+        >
           <div>
             {game.teams.map((team) => (
               <div className="demo-team" key={team.id} data-win={team.win}>
@@ -240,6 +245,7 @@ export function Home({
                             <small className="demo-group">{team.group}</small>
                           )}
                         <div
+                          ref={revealOnEntry}
                           className="demo-row"
                           role="row"
                           data-followed={!past && saved}

@@ -45,7 +45,14 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
       id={"standing-" + team.id}
       className={"row scroll-mt-20 scroll-mb-5 " + (tracked ? "tracked" : "")}
     >
-      <div className="columns" role="row" ref={revealOnEntry}>
+      <div
+        className="columns"
+        role="row"
+        ref={revealOnEntry}
+        onClick={(event) => {
+          if (!event.target.closest("button, a")) setOpen((value) => !value);
+        }}
+      >
         <span role="cell" className="position">
           <em style={{ background: color(team.zone) }} />
           {standing.rank(team)}

@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
 import { stakes } from "../utils/season.mjs";
 import * as standing from "../data/stats.mjs";
@@ -31,7 +32,7 @@ import { FormGuide } from "./FormGuide.jsx";
 
 function MatchRow({ game, hour12, now }) {
   return (
-    <div className="day-row">
+    <div ref={revealOnEntry} className="day-row">
       <div>
         <small>
           {game.competition} · {date(game.date)}
@@ -147,7 +148,7 @@ export function FootballOverview({
 
 function Feature({ game, now, hour12 }) {
   return (
-    <div className="feature">
+    <div ref={revealOnEntry} className="feature">
       <div className="feature-label">
         {game.competition} · {date(game.date)}
       </div>
@@ -180,7 +181,7 @@ function ClubSummary({ team, changes, result }) {
   const own = result?.teams.find((t) => t.id === team.id);
   const outcome = own?.win ? "W" : other?.win ? "L" : "D";
   return (
-    <div className="club-summary">
+    <div ref={revealOnEntry} className="club-summary">
       <a href={clubPath(team)}>
         <ClubCrest team={team} size={26} />
         {team.name}

@@ -1,5 +1,5 @@
 .row .columns {
-  position: relative;
+  cursor: pointer;
 }
 .row .standing-toggle {
   text-align: left;
@@ -8,11 +8,6 @@
   letter-spacing: inherit;
   position: static;
   overflow-wrap: anywhere;
-}
-.standing-toggle::after {
-  content: "";
-  position: absolute;
-  inset: 0;
 }
 .row:has(.standing-toggle[aria-expanded="true"]) {
   background: color-mix(in srgb, var(--accent) 9%, var(--card));
