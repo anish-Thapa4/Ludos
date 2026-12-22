@@ -51,6 +51,7 @@ function validFeed(feed, id) {
     feed.games.every(
       (g) =>
         record(g) &&
+        primitive(g.eventId) &&
         typeof g.date === "string" &&
         Number.isFinite(Date.parse(g.date)) &&
         typeof g.round === "string" &&

@@ -81,6 +81,7 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
         round: e.season.slug,
         done: result.state === "final",
         note: m.notes?.[0]?.headline,
+        eventId: e.id,
         teams: m.competitors.map((t, i) => ({
           id: t.team.id,
           name: t.team.displayName,
