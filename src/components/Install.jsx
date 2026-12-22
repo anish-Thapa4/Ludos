@@ -98,6 +98,7 @@ export default function Install({ tracked, busy }) {
           ? "Keep Ludos on your home screen"
           : "In Safari, tap Share, then Add to Home Screen.",
         label: "Install",
+        dismissAction: () => setPrompt(null),
         action: prompt
           ? async () => {
               try {

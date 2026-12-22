@@ -33,7 +33,7 @@ export function Toast({ notice, dismiss }) {
           <Action
             className="notice-action"
             onClick={() => {
-              dismiss();
+              (notice.dismissAction ?? dismiss)();
               notice.action();
             }}
           >

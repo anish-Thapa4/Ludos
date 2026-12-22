@@ -39,13 +39,13 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
       escape(clubs.length === 1 ? clubs[0].name : "My Clubs"),
   ];
   const seen = new Set();
+  const occurrences = new Map();
   let skipped = 0;
   for (const g of games) {
     const team = clubs.find((c) => g.teams.some((t) => t.id === c.id));
-    if (!team || g.done || ["cancelled", "final", "live"].includes(g.state))
-      continue;
+    if (!team) continue;
     // The season start date stays fixed when a match moves across days.
-    const uid =
+    const key =
       [
         codes[g.competitionIndex],
         year + "0701",
@@ -54,13 +54,24 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
       ].join("-") +
       "@" +
       new URL(base).hostname;
-    if (seen.has(uid)) continue;
+    const dates = occurrences.get(key) ?? new Set();
+    if (dates.has(g.date)) continue;
+    const occurrence = dates.size;
+    dates.add(g.date);
+    occurrences.set(key, dates);
+    const uid = occurrence ? occurrence + "-" + key : key;
+    const start = Date.parse(g.date);
+    if (
+      !(start > now) ||
+      g.done ||
+      ["cancelled", "final", "live"].includes(g.state)
+    )
+      continue;
     if (g.timeTBD || g.status || ["postponed", "suspended"].includes(g.state)) {
       skipped++;
       continue;
     }
-    const start = Date.parse(g.date);
-    if (!(start > now)) continue;
+
     seen.add(uid);
     const end = Date.parse(g.endDate);
     const summary = escape(g.teams.map((t) => t.name).join(" vs "));

@@ -62,3 +62,12 @@ test("the build emits static, subpath-safe subscriptions", () => {
       .startsWith("BEGIN:VCALENDAR\r\n"),
   );
 });
+test("repeat meetings have distinct UIDs and past TBD dates are ignored", () => {
+  const result = build([
+    game,
+    { ...game, date: "2027-04-14T12:00Z" },
+    { ...game, date: "2026-09-01T12:00Z", timeTBD: true },
+  ]);
+  assert.equal(new Set(result.text.match(/^UID:.+/gm)).size, 2);
+  assert.equal(result.skipped, 0);
+});
