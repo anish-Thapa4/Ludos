@@ -1,3 +1,6 @@
+import { Action, Badge, Segments } from "@anish-thapa4/forma";
+import { Star } from "lucide-react";
+import { Dropdown } from "./Dropdown.jsx";
 import { useState, useEffect } from "react";
 import {
   codes,
@@ -50,6 +53,7 @@ export default function Players({
     }
   }, []);
 
+  const [expanded, expand] = useState(false);
   const [index, choose] = useState(leagues[0]);
   const [mode, change] = useState("Goals");
   const boot = mode === "Golden Boot";
@@ -80,8 +84,8 @@ export default function Players({
     const active = saved.some((v) => v.id === p.id);
     const full = !active && saved.length >= 20;
     return (
-      <button
-        className="pill"
+      <Action
+        className={active ? "circle on" : "circle"}
         aria-label={(active ? "Unstar " : "Star ") + p.name}
         aria-pressed={active}
         disabled={full}
@@ -96,19 +100,19 @@ export default function Players({
           if (!active) trackEvent("player_starred");
         }}
       >
-        {active ? "★" : "☆"}
-      </button>
+        <Star size={16} fill={active ? "currentColor" : "none"} />
+      </Action>
     );
   }
   function name(p) {
     return (
-      <button
+      <Action
         className="table-link"
         style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
         onClick={() => open(p.id)}
       >
         {p.name}
-      </button>
+      </Action>
     );
   }
   function details(p, card = false) {
@@ -214,67 +218,119 @@ export default function Players({
           }}
           className="card p-4 mt-4 player-board"
         >
-          <h2>Players</h2>
-          <div className="flex flex-wrap gap-2 my-2">
+          <div className="leader-tools">
+            <h2>Players</h2>
             {!boot && (
-              <select
-                aria-label="Player competition"
+              <Dropdown
+                label="Player competition"
                 value={index}
-                onChange={(e) => choose(Number(e.target.value))}
-              >
-                {leagues.map((i) => (
-                  <option key={i} value={i}>
-                    {competitionNames[i]}
-                  </option>
-                ))}
-              </select>
+                options={leagues.map((id) => ({
+                  id,
+                  name: competitionNames[id],
+                }))}
+                onChange={(id) => {
+                  choose(id);
+                  expand(false);
+                }}
+              />
             )}
-            {["Goals", "Assists", "Golden Boot"].map((m) => (
-              <button
-                key={m}
-                className={mode === m ? "pill on" : "pill"}
-                aria-pressed={mode === m}
-                onClick={() => change(m)}
-              >
-                {m}
-              </button>
-            ))}
+            <Segments
+              shortTooltip
+              label="Player rankings"
+              values={["Goals", "Assists", "Golden Boot"]}
+              value={mode}
+              onChange={(value) => {
+                change(value);
+                expand(false);
+              }}
+            />
           </div>
-          {boot && <p>Across Europe's top five leagues</p>}
+          {boot && <small>Across Europe's top five leagues</small>}
           {!rows ? (
             <p>Loading players…</p>
           ) : !rows.length ? (
             <p>No player data for this competition yet.</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Player</th>
-                  <th>Team</th>
-                  <th>Apps</th>
-                  <th title="Goals">G</th>
-                  <th title="Assists">A</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((p, i) => (
-                  <tr
-                    key={p.id + p.teamId + i}
-                    data-followed={trackedIds.includes(p.teamId)}
-                  >
-                    <td>{boot ? i + 1 : p[field]}</td>
-                    <td>
-                      {name(p)} {star(p)}
-                    </td>
-                    <td>{p.team}</td>
-                    <td>{p.apps}</td>
-                    <td>{p.goals}</td>
-                    <td>{p.assists}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <>
+              <div className="leader-columns" data-expanded={expanded}>
+                {[0, 10]
+                  .filter((start) => start < rows.length)
+                  .map((start) => (
+                    <table
+                      key={start}
+                      aria-label={
+                        mode +
+                        " rankings " +
+                        (start + 1) +
+                        " to " +
+                        Math.min(start + 10, rows.length)
+                      }
+                    >
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Player</th>
+                          <th>Apps</th>
+                          <th title="Goals">G</th>
+                          <th title="Assists">A</th>
+                          <th>
+                            <span className="sr-only">Track</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.slice(start, start + 10).map((p, i) => (
+                          <tr
+                            key={p.id + p.teamId}
+                            data-followed={trackedIds.includes(p.teamId)}
+                          >
+                            <td>{boot ? start + i + 1 : p[field]}</td>
+                            <td>
+                              <div className="leader-name">
+                                <ClubCrest
+                                  team={
+                                    clubs[p.teamId]?.[0] ?? { name: p.team }
+                                  }
+                                  size={22}
+                                />
+                                <div>
+                                  {name(p)}
+                                  <small>{p.team}</small>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{p.apps}</td>
+                            <td>
+                              {mode === "Assists" ? (
+                                p.goals
+                              ) : (
+                                <Badge>{p.goals}</Badge>
+                              )}
+                            </td>
+                            <td>
+                              {mode === "Assists" ? (
+                                <Badge>{p.assists}</Badge>
+                              ) : (
+                                p.assists
+                              )}
+                            </td>
+                            <td>{star(p)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ))}
+              </div>
+              {rows.length > 10 && (
+                <Action
+                  className="pill more-leaders"
+                  aria-expanded={expanded}
+                  onClick={() => expand(!expanded)}
+                >
+                  {expanded ? "Show top 10" : "Show all " + rows.length}
+                </Action>
+              )}
+            </>
           )}
         </section>
       )}

@@ -12,7 +12,7 @@ import {
   ArrowUpNarrowWide,
   ChevronDown,
 } from "lucide-react";
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../components/ClubMatches.jsx";
 import { LeagueFilter } from "../components/LeagueFilter.jsx";
@@ -489,7 +489,7 @@ export function Stats({
                 </span>
               </div>
             )}
-            {results.map(({ team, wins }) => (
+            {results.map(({ team, wins }, index) => (
               <div
                 role="row"
                 className="rank-grid"
@@ -514,7 +514,10 @@ export function Stats({
                       selectClub(team);
                     }}
                   >
-                    <ClubCrest team={team} size={28} />
+                    <span className="rank-order" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <ClubCrest team={team} size={24} />
                     <span>
                       {team.name}
                       <small>{coverage(team)}</small>
@@ -529,7 +532,7 @@ export function Stats({
                       : wins + " " + metric.name
                   }
                 >
-                  {wins ?? "—"}
+                  <Badge>{wins ?? "—"}</Badge>
                 </b>
                 <ChevronRight size={15} />
               </div>
