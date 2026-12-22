@@ -9,6 +9,8 @@ export const ANALYTICS_EVENTS = Object.freeze([
   "pwa_install",
   "share_tap",
   "simulator_use",
+  "fixture_starred",
+  "prediction_made",
 ]);
 const SHARE_PAGE_TYPES = Object.freeze([
   "home",

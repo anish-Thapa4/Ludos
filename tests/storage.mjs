@@ -89,3 +89,46 @@ test("separate legacy keys survive a failed write and consolidate on retry", asy
   const saved = JSON.parse(store.ludos);
   assert.deepEqual(saved, migrate(legacy));
 });
+
+test("fixture records validate independently and stars are capped", () => {
+  const item = {
+    id: "eng.1:2026:1-2:0",
+    code: "eng.1",
+    season: 2026,
+    homeId: "1",
+    awayId: "2",
+    home: "Alpha",
+    away: "Beta",
+    date: "2026-11-01",
+  };
+  const pick = { ...item, pickHome: 0, pickAway: 20 };
+  const valid = migrate({ predictions: [pick], starredFixtures: [item] });
+  assert.deepEqual(valid.predictions, [pick]);
+  assert.deepEqual(valid.starredFixtures, [item]);
+  for (const invalid of [
+    null,
+    {},
+    [null],
+    [{ ...pick, date: "bad" }],
+    [{ ...pick, id: "oops" }],
+  ]) {
+    assert.equal(
+      migrate({ starredFixtures: invalid }).starredFixtures,
+      undefined,
+    );
+    assert.equal(migrate({ predictions: invalid }).predictions, undefined);
+  }
+  assert.equal(
+    migrate({ predictions: [{ ...pick, pickHome: 21 }] }).predictions,
+    undefined,
+  );
+  assert.equal(
+    migrate({
+      starredFixtures: Array.from({ length: 51 }, (_, i) => ({
+        ...item,
+        id: "eng.1:2026:1-2:" + i,
+      })),
+    }).starredFixtures.length,
+    50,
+  );
+});

@@ -192,3 +192,23 @@
     padding-block: 16px;
   }
 }
+.fixture-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-block: 6px;
+}
+.fixture-tools:empty {
+  display: none;
+}
+.fixture-tools input {
+  width: 3.4rem;
+  padding: 6px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+}

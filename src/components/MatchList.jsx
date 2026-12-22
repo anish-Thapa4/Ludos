@@ -15,7 +15,15 @@ import {
 import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
-function MatchDay({ days, groups, hour12, competition, future, title }) {
+function MatchDay({
+  days,
+  groups,
+  hour12,
+  competition,
+  future,
+  title,
+  renderActions,
+}) {
   const [selected, choose] = useState(future ? days[0] : days.at(-1));
   const index = days.includes(selected)
     ? days.indexOf(selected)
@@ -147,6 +155,7 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
                       : "Score updating…"}
                   </small>
                 )}
+                {renderActions?.(match)}
                 {match.note && <small>{match.note}</small>}
                 {future && (
                   <Reminder
@@ -164,6 +173,7 @@ function MatchDay({ days, groups, hour12, competition, future, title }) {
 }
 
 export function MatchList({
+  renderActions,
   hour12,
   games,
   future,
@@ -218,7 +228,15 @@ export function MatchList({
       <div className={clubs ? "card" : "card match-panel"}>
         <MatchDay
           key={title + active}
-          {...{ days, groups, hour12, competition, future, title }}
+          {...{
+            days,
+            groups,
+            hour12,
+            competition,
+            future,
+            title,
+            renderActions,
+          }}
         />
       </div>
       {clubs && future && matches.length > 0 && (

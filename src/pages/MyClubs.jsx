@@ -1,4 +1,5 @@
 import "./my-clubs.css";
+import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/tracking.mjs";
 import "../styles/clubs.css";
@@ -35,6 +36,7 @@ export function MyClubs({
   const [exporting, setExporting] = useState(false);
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
+  const { summary, renderActions } = useFixtures(data, saved);
   function showSchedule(id) {
     setFilter(id);
     setView("Up next");
@@ -66,6 +68,7 @@ export function MyClubs({
         </div>
         {saved.length > 0 && add}
       </div>
+      {summary}
       {saved.length > 0 && (
         <div className="mb-5 flex flex-wrap gap-2">
           <Share
@@ -177,6 +180,7 @@ export function MyClubs({
               onChange={setView}
             />
             <MatchList
+              renderActions={renderActions}
               games={schedule}
               filter={filter}
               setFilter={setFilter}

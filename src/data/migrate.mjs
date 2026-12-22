@@ -11,6 +11,36 @@ const team = (t) =>
   [t.score, t.pens, t.logo, t.zone, t.group].every(primitive);
 const primitive = (v) =>
   v == null || typeof v === "string" || typeof v === "number";
+function validFixture(item) {
+  if (
+    !record(item) ||
+    !codes.includes(item.code) ||
+    !Number.isInteger(item.season) ||
+    ![item.homeId, item.awayId, item.home, item.away, item.date, item.id].every(
+      (v) => typeof v === "string" && v.length,
+    ) ||
+    !Number.isFinite(Date.parse(item.date))
+  )
+    return false;
+  const prefix = [
+    item.code,
+    item.season,
+    item.homeId + "-" + item.awayId,
+    "",
+  ].join(":");
+  return (
+    item.id.startsWith(prefix) &&
+    /^(0|[1-9]\d*)$/.test(item.id.slice(prefix.length))
+  );
+}
+function validPrediction(p) {
+  return (
+    validFixture(p) &&
+    [p.pickHome, p.pickAway].every(
+      (n) => Number.isInteger(n) && n >= 0 && n <= 20,
+    )
+  );
+}
 function validFeed(feed, id) {
   return (
     record(feed) &&
@@ -48,6 +78,19 @@ function validFeed(feed, id) {
 // keys. Only invalid fields are discarded, so damaged caches cannot lose clubs.
 export function migrate(value) {
   const state = record(value) ? { ...value } : {};
+  const stars = state.starredFixtures;
+  if (!Array.isArray(stars) || !stars.every(validFixture))
+    delete state.starredFixtures;
+  else if (stars.length > 50)
+    state.starredFixtures = stars
+      .slice()
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+      .slice(0, 50);
+  if (
+    !Array.isArray(state.predictions) ||
+    !state.predictions.every(validPrediction)
+  )
+    delete state.predictions;
   const p = record(state.preferences) ? { ...state.preferences } : {};
   if (p.visibleRows == null && p.pageSize != null) p.visibleRows = p.pageSize;
   if (p.startPage == null && p.home === Page.myClubs)
