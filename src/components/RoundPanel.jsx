@@ -1,0 +1,123 @@
+import { useState } from "react";
+import { Action, Badge, Segments } from "@anish-thapa4/forma";
+import { Share } from "./Season.jsx";
+import { ClubCrest } from "./ClubCrest.jsx";
+import { simulate } from "../utils/season.mjs";
+import { trackEvent } from "../utils/analytics.mjs";
+function Team({ team }) {
+  return (
+    <span className="sim-team">
+      <ClubCrest team={team} size={21} />
+      {team.name}
+    </span>
+  );
+}
+export default function RoundPanel({
+  competition,
+  fixtures,
+  picks,
+  setPicks,
+  path,
+  counted,
+}) {
+  const [view, select] = useState("Picks");
+  const count = Object.values(picks).filter(Boolean).length;
+  const teams = new Map(competition.table.map((t) => [t.id, t]));
+  function choose(i, value) {
+    if (!counted.current) {
+      trackEvent("simulator_use");
+      counted.current = true;
+    }
+    setPicks({ ...picks, [i]: picks[i] === value ? null : value });
+  }
+  return (
+    <section className="card sim-panel">
+      <div className="sim-tools">
+        <div>
+          <h3>Next round</h3>
+          <small aria-live="polite">
+            {count} of {fixtures.length} picked
+          </small>
+        </div>
+        <Action className="pill" disabled={!count} onClick={() => setPicks({})}>
+          Reset
+        </Action>
+        <Share path={path} className="pill" />
+      </div>
+      <Segments
+        shortTooltip
+        label="Simulation view"
+        values={["Picks", "Projected table"]}
+        value={view}
+        onChange={select}
+      />
+      {view === "Picks" ? (
+        <>
+          <small>Pick a winner or a draw. Tap again to clear.</small>
+          {fixtures.map(({ teams: [home, away] }, i) => (
+            <fieldset key={i} aria-label={home.name + " vs " + away.name}>
+              {["H", "D", "A"].map((value, j) => {
+                const team = [home, null, away][j];
+                return (
+                  <Action
+                    key={value}
+                    className={picks[i] === value ? "on" : ""}
+                    aria-pressed={picks[i] === value}
+                    onClick={() => choose(i, value)}
+                  >
+                    {team ? <Team team={team} /> : "Draw"}
+                  </Action>
+                );
+              })}
+            </fieldset>
+          ))}
+        </>
+      ) : (
+        <>
+          <small>
+            Projected table — assumes 1–0 wins. Ties broken by goal difference.
+          </small>
+          <table aria-label="Projected standings">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Club</th>
+                <th>Move</th>
+                <th>GD</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {simulate(competition.table, fixtures, picks).map((t) => {
+                const move = t.rank - t.projectedRank;
+                return (
+                  <tr key={t.id}>
+                    <td>{t.projectedRank}</td>
+                    <td>
+                      <Team team={teams.get(t.id)} />
+                    </td>
+                    <td>
+                      {move ? (
+                        <Badge>
+                          {move > 0 ? "↑" : "↓"}
+                          {Math.abs(move)}
+                        </Badge>
+                      ) : (
+                        "–"
+                      )}
+                    </td>
+                    <td>
+                      {t.gd > 0 ? "+" : ""}
+                      {t.gd}
+                    </td>
+                    <td>{t.pts}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}

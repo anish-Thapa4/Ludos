@@ -468,3 +468,13 @@
     min-width: 44px;
   }
 }
+@container (max-width:300px) {
+  .player-board .segments button {
+    font-size: 12px;
+    white-space: nowrap;
+    padding-inline: 1px;
+  }
+  .player-board :is(th, td):nth-child(3) {
+    display: none;
+  }
+}

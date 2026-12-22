@@ -1,6 +1,5 @@
-import { Share } from "../components/Season.jsx";
-import { nextRound, simulate } from "../utils/season.mjs";
-import { trackEvent } from "../utils/analytics.mjs";
+import { nextRound } from "../utils/season.mjs";
+
 import "./leagues.css";
 import "../styles/clubs.css";
 import { pending } from "../utils/matchday.mjs";
@@ -13,7 +12,14 @@ import {
   EmptyState,
 } from "@anish-thapa4/forma";
 import { ChevronsUpDown, ChevronUp } from "lucide-react";
-import { useRef, useMemo, useState, useLayoutEffect } from "react";
+import {
+  useRef,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  useLayoutEffect,
+} from "react";
 import {
   competitionNames,
   statLabels,
@@ -244,6 +250,7 @@ export function Leagues({
   );
 }
 
+const RoundPanel = lazy(() => import("../components/RoundPanel.jsx"));
 function Standings({ competition, league, children, tab, setTab }) {
   if (!domestic.includes(league) || competition.archived || competition.file)
     return children;
@@ -264,6 +271,7 @@ function Simulator({ competition, league, fixtures, children, tab, setTab }) {
   const [open, toggle] = useState(false);
   const [picks, setPicks] = useState({});
   const counted = useRef(false);
+
   useLayoutEffect(() => {
     const url = new URL(location.href);
     const sim = url.searchParams.get("sim");
@@ -286,71 +294,20 @@ function Simulator({ competition, league, fixtures, children, tab, setTab }) {
     fixtures.map((_, i) => picks[i] || "-").join("");
   return (
     <>
-      <button
-        className="pill"
-        aria-pressed={open}
+      <Action
+        className={"pill mb-3" + (open ? " on" : "")}
+        aria-expanded={open}
         onClick={() => toggle(!open)}
       >
-        Simulate next round
-      </button>
+        <ChevronsUpDown size={15} />
+        {open ? "Back to standings" : "Simulate next round"}
+      </Action>
       {open ? (
-        <div className="card p-4">
-          {fixtures.map((g, i) => (
-            <div key={i} className="round-pick">
-              <span>{g.teams.map((t) => t.name).join(" vs ")}</span>
-              <div>
-                {["H", "D", "A"].map((pick, j) => (
-                  <button
-                    key={pick}
-                    aria-label={["Home win", "Draw", "Away win"][j]}
-                    className={picks[i] === pick ? "pill on" : "pill"}
-                    aria-pressed={picks[i] === pick}
-                    onClick={() => {
-                      if (!counted.current) {
-                        trackEvent("simulator_use");
-                        counted.current = true;
-                      }
-                      setPicks({
-                        ...picks,
-                        [i]: picks[i] === pick ? null : pick,
-                      });
-                    }}
-                  >
-                    {pick}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <button className="pill" onClick={() => setPicks({})}>
-            Reset
-          </button>
-          <Share path={path} />
-          <table style={{ width: "100%" }}>
-            <caption>
-              Projected table — assumes 1–0 wins. Ties broken by goal
-              difference.
-            </caption>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Club</th>
-                <th>GD</th>
-                <th>Pts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {simulate(competition.table, fixtures, picks).map((t) => (
-                <tr key={t.id}>
-                  <td>{t.projectedRank}</td>
-                  <td>{t.name}</td>
-                  <td>{t.gd}</td>
-                  <td>{t.pts}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Suspense fallback={<small>Loading fixtures…</small>}>
+          <RoundPanel
+            {...{ competition, fixtures, picks, setPicks, path, counted }}
+          />
+        </Suspense>
       ) : (
         children
       )}
