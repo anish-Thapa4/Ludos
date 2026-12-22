@@ -16,10 +16,12 @@ import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import { date } from "../utils/football.js";
 
+const Compare = lazy(() => import("../components/Compare.jsx"));
 const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
+  shared,
   clubSearchOrder,
   hour12,
   changes,
@@ -190,6 +192,11 @@ export function MyClubs({
             />
           </div>
         </div>
+      )}
+      {saved.length >= 2 && (
+        <Suspense fallback={null}>
+          <Compare {...{ data, clubs, saved, shared }} />
+        </Suspense>
       )}
     </section>
   );

@@ -11,6 +11,7 @@ export const ANALYTICS_EVENTS = Object.freeze([
   "simulator_use",
   "fixture_starred",
   "prediction_made",
+  "compare_view",
 ]);
 const SHARE_PAGE_TYPES = Object.freeze([
   "home",

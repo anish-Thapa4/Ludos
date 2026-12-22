@@ -2,6 +2,8 @@
 
 Ludos is a mobile-first football dashboard for league standings, fixtures, results, cup brackets and club honours.
 
+**1.4.1 · Your Season** shows what’s at stake before a match. Open **Your season** in My Clubs to see approximate positions, streaks, upcoming opponents and last season’s pace. Compare two clubs, share a comparison or simulate and share the next domestic league round. Star fixtures to download individual calendar events. Score predictions stay on this device and lock at kickoff. An exact score earns three points and a correct outcome earns one.
+
 ## Using Ludos
 
 - On a first visit to **Home**, choose one or more clubs or tap **Just exploring**. You can always add teams from **My Clubs**, a table or a club profile. The star count in the navigation updates as you pick. Use **View** to open your calendar or **Undo** to restore a removed club.
@@ -60,7 +62,7 @@ To update Forma, run `npm pack` in the versioned Forma checkout. Copy the new ar
 
 ## Saved data and privacy
 
-GoatCounter receives event counts for first visits, first stars, a return between days two and seven, eligible shares, club imports, calendar exports, installs and simulator use (`simulator_use`). Ludos sends no pageviews, club details, query strings or user identifiers to analytics. It uses no analytics cookies. Do Not Track and Global Privacy Control disable the tracker. Shared links and subscriptions disclose the selected clubs to their recipients. Clearing site data removes saved preferences, cached schedules and local counting flags.
+GoatCounter receives event counts for first visits, first stars, a return between days two and seven, eligible shares, club imports, calendar exports, installs, simulator use (`simulator_use`), fixture stars, first predictions and comparison views. Ludos sends no pageviews, club details, query strings or user identifiers to analytics. It uses no analytics cookies. Do Not Track and Global Privacy Control disable the tracker. Shared links and subscriptions disclose the selected clubs to their recipients. Clearing site data removes saved preferences, cached schedules and local counting flags.
 
 Preferences, tracked clubs, the primary club, reminders, onboarding and cached scores stay in the browser. The versioned `ludos` record accepts earlier saves, including separate keys. Invalid fields fall back to defaults without clearing the rest of the record. Competition IDs, page IDs and the order of stored standings columns must stay stable. Run `npm run typecheck` to check the data modules with the pinned TypeScript compiler via npm.
 

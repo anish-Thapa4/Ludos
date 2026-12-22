@@ -180,15 +180,36 @@ export function App() {
           ? cup
           : league
         : null;
+  const [compareLink] = useState(
+    () => new URLSearchParams(location.search).get("compare")?.split("-") ?? [],
+  );
+  const sharedPair =
+    compareLink.length === 2 &&
+    compareLink[0] !== compareLink[1] &&
+    compareLink.every((id) => /^\d+$/.test(id) && clubs[id])
+      ? compareLink
+      : [];
   const needs = useCurrent(
     data,
     setData,
     requested,
     page === Page.stats
       ? [statsId]
-      : [Page.myClubs, Page.home].includes(page)
-        ? saved
-        : [],
+      : page === Page.myClubs
+        ? [
+            ...saved,
+            ...(saved.length >= 2 ? sharedPair : []),
+            ...["starredFixtures", "predictions"].flatMap((key) =>
+              (read(key) ?? [])
+                .filter((item) => item.season === current)
+                .map((item) =>
+                  clubs[item.homeId] ? item.homeId : item.awayId,
+                ),
+            ),
+          ]
+        : page === Page.home
+          ? saved
+          : [],
   );
   useEffect(() => {
     if (page !== Page.home) setPreview(null);
@@ -509,6 +530,7 @@ export function App() {
                   )}
                   {page === Page.myClubs && (
                     <MyClubs
+                      shared={sharedPair}
                       clubSearchOrder={preferences.clubSearchOrder}
                       hour12={hour12}
                       changes={changes}

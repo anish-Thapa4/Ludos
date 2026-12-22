@@ -1,5 +1,5 @@
-import { codes, normalize, withState } from "./normalize.mjs";
-import { leagues } from "./competitions.mjs";
+import { withState } from "./withState.mjs";
+import { codes, leagues } from "./competitions.mjs";
 
 import { inWindow } from "../utils/matchday.mjs";
 import { unpack } from "./pack.mjs";
@@ -52,6 +52,7 @@ export async function update(i, liveFeed) {
     if (!r.ok) throw Error();
     return r.json();
   }
+  const { normalize } = await import("./normalize.mjs");
   const y = new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
   const get = async (year) =>
     (

@@ -18,14 +18,10 @@ export default function CalendarExport({ teams, schedule, close }) {
     trackEvent("calendar_export");
   }
   function download() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([text], { type: "text/calendar;charset=utf-8" }),
+    downloadFile(
+      text,
+      club ? calendarPath(club).split("/")[1] : "ludos-my-clubs.ics",
     );
-    a.download = club ? calendarPath(club).split("/")[1] : "ludos-my-clubs.ics";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    exported();
   }
   return (
     <Sheet title="Add to calendar" close={close}>
@@ -85,4 +81,31 @@ export default function CalendarExport({ teams, schedule, close }) {
       </div>
     </Sheet>
   );
+}
+function downloadFile(text, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([text], { type: "text/calendar;charset=utf-8" }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  trackEvent("calendar_export");
+}
+
+export function FixtureCalendar({ game }) {
+  const { text, count } = calendar(
+    [game],
+    game.teams,
+    current,
+    document.baseURI,
+  );
+  return count ? (
+    <button
+      className="pill"
+      onClick={() => downloadFile(text, "ludos-fixture.ics")}
+    >
+      Add to calendar
+    </button>
+  ) : null;
 }

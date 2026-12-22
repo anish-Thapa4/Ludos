@@ -32,7 +32,7 @@ export default defineConfig({
           groups: [
             {
               name: "shared",
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!(season|calendar)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
               minShareCount: 2,
             },
           ],

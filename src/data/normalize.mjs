@@ -41,12 +41,7 @@ export function matchState({ type = {}, displayClock, clock, period } = {}) {
   return { state: "scheduled" };
 }
 
-export function withState(game) {
-  const state =
-    game.state ??
-    (game.done ? "final" : game.status?.toLowerCase() || "scheduled");
-  return { ...game, state, done: state === "final" };
-}
+export { withState } from "./withState.mjs";
 
 /** @param {import("./types").Game[]} previous
  * @returns {import("./types").Competition} */

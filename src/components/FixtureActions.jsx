@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
 import { scheduleFor, gameKey } from "../utils/matchday.mjs";
@@ -10,7 +10,9 @@ import {
   predictionLocked,
   predictionPoints,
 } from "../utils/season.mjs";
-import { calendar } from "../utils/calendar.mjs";
+const FixtureCalendar = lazy(() =>
+  import("./CalendarExport.jsx").then((m) => ({ default: m.FixtureCalendar })),
+);
 
 function useSaved(key) {
   const [items, set] = useState(() => read(key) ?? []);
@@ -49,16 +51,6 @@ function ScoreForm({ game, pick, submit }) {
       <button className="pill">Save</button>
     </form>
   );
-}
-function download(text) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([text], { type: "text/calendar;charset=utf-8" }),
-  );
-  a.download = "ludos-fixture.ics";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-  trackEvent("calendar_export");
 }
 export function useFixtures(data, saved) {
   const [stars, setStars] = useSaved("starredFixtures");
@@ -135,17 +127,15 @@ export function useFixtures(data, saved) {
         <section className="card p-4 mb-5">
           <h2>Starred</h2>
           {sorted.map(({ item, game }) => {
-            const file =
-              game && calendar([game], game.teams, current, document.baseURI);
             return (
               <div key={item.id} className="fixture-tools">
                 <span>
                   {item.home} vs {item.away} · {date(game?.date ?? item.date)}
                 </span>
-                {!!file?.count && (
-                  <button className="pill" onClick={() => download(file.text)}>
-                    Add to calendar
-                  </button>
+                {game && (
+                  <Suspense fallback={null}>
+                    <FixtureCalendar game={game} />
+                  </Suspense>
                 )}
                 <button className="pill" onClick={() => unstar(item)}>
                   Unstar

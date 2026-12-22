@@ -1,9 +1,9 @@
-import { seasonStory, stakes } from "../utils/season.mjs";
-import { current, useArchive } from "../data/season.js";
+import { stakes } from "../utils/season.mjs";
+
 import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
-import { useState } from "react";
-import { StandingDetails } from "./StandingDetails.jsx";
+import { lazy, Suspense, useState } from "react";
+
 import { Disclosure } from "./Disclosure.jsx";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
@@ -15,6 +15,10 @@ import { competitionNames, formatPosition, date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
+const StandingDetails = lazy(() =>
+  import("./StandingDetails.jsx").then((m) => ({ default: m.StandingDetails })),
+);
+const Story = lazy(() => import("./Story.jsx"));
 // Each saved club links directly to its rows in the domestic and European tables.
 export function TrackedClub({
   data,
@@ -28,6 +32,7 @@ export function TrackedClub({
   hour12,
 }) {
   const team = teams[0];
+  const [openStory, setOpenStory] = useState(false);
   const [details, setDetails] = useState(null);
   const feed = data[team.leagueIndex];
   const line = next && stakes(data[next.competitionIndex]?.table, next);
@@ -89,7 +94,16 @@ export function TrackedClub({
         <ChevronRight size={15} />
       </FormaAction>
       {line && <small>{line}</small>}
-      {feed && !feed.file && <Story team={team} feed={feed} />}
+      {feed && !feed.file && (
+        <details onToggle={(e) => setOpenStory(e.currentTarget.open)}>
+          <summary>Your season</summary>
+          {openStory && (
+            <Suspense fallback={<small>Loading…</small>}>
+              <Story team={team} feed={feed} />
+            </Suspense>
+          )}
+        </details>
+      )}
       {teams.map((entry) => {
         const index = entry.leagueIndex;
         const title = competitionNames[index];
@@ -125,80 +139,14 @@ export function TrackedClub({
               </FormaAction>
             </div>
             <Disclosure open={open}>
-              <StandingDetails team={entry} hour12={hour12} />
+              <Suspense fallback={<small>Loading…</small>}>
+                <StandingDetails team={entry} hour12={hour12} />
+              </Suspense>
             </Disclosure>
           </div>
         );
       })}
       <ClubCups team={team} />
     </article>
-  );
-}
-
-function Pace({ team, played }) {
-  const { feed } = useArchive(team.leagueIndex, current - 1);
-  if (!feed?.table.some((t) => t.id === team.id)) return null;
-  const { results } = seasonStory(feed.table, feed.games, team.id);
-  if (results.length < played) return null;
-  const last = results
-    .slice(0, played)
-    .reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
-  return (
-    <small>
-      {team.stats[8]} pts vs {last} at this stage last season
-    </small>
-  );
-}
-
-function Story({ team, feed }) {
-  const { history, played, streak, deduction, next5Count, next5AvgRank } =
-    seasonStory(feed.table, feed.games, team.id);
-  const [open, setOpen] = useState(false);
-  return (
-    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Your season</summary>
-      <p>
-        {played} played{streak && " · streak " + streak}
-        {next5Count > 0 &&
-          " · next " +
-            next5Count +
-            " opponents average " +
-            formatPosition(next5AvgRank)}
-      </p>
-      {played > 0 && (
-        <>
-          <small>Approximate position history</small>
-          <svg
-            width="100%"
-            height="48"
-            viewBox={`0 0 ${Math.max(1, played - 1)} ${feed.table.length}`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <polyline
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-              points={(played === 1 ? [...history, ...history] : history)
-                .map((rank, i) => i + "," + (rank - 0.5))
-                .join(" ")}
-            />
-          </svg>
-          <span className="sr-only">
-            Positions after each game: {history.map(formatPosition).join(", ")}.
-          </span>
-          {deduction !== 0 && (
-            <p>
-              <small>
-                Position history is approximate (points deductions/tiebreakers
-                not shown).
-              </small>
-            </p>
-          )}
-          {open && <Pace team={team} played={played} />}
-        </>
-      )}
-    </details>
   );
 }
