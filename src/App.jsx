@@ -44,7 +44,7 @@ import { ReminderProvider } from "./components/Reminder.jsx";
 import { current, useArchive, yearsFor } from "./data/season.js";
 import { codes } from "./data/competitions.mjs";
 import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
-
+import { planFirstStar, trackEvent } from "./utils/analytics.mjs";
 const MyClubs = lazy(() =>
   import("./pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
 );
@@ -228,6 +228,13 @@ export function App() {
       ? trackedIds.filter((x) => x !== id)
       : [...trackedIds, id];
     storeClubs(next);
+    if (!remove) {
+      const star = planFirstStar(read("analytics"));
+      if (star.events.length) {
+        save("analytics", star.state);
+        trackEvent("club_starred_first");
+      }
+    }
     save("onboarded", true);
     // Removing the default club on Stats should keep its profile on screen.
     if (page === Page.stats && !statsClub && remove && statsId === id)
@@ -306,11 +313,9 @@ export function App() {
     <ReminderProvider
       hour12={hour12}
       minutes={preferences.minutes}
-      matchdays={preferences.matchdays}
-    >
+      matchdays={preferences.matchdays}>
       <main
-        className={page === Page.learn || page === Page.about ? "narrow" : ""}
-      >
+        className={page === Page.learn || page === Page.about ? "narrow" : ""}>
         <Navigation
           count={saved.length}
           compact={compact && preferences.collapse}
@@ -343,6 +348,15 @@ export function App() {
               <Share
                 key={path}
                 path={page === Page.stats ? clubPath(clubs[statsId][0]) : path}
+                pageType={
+                  page === Page.leagues
+                    ? "league"
+                    : page === Page.cups
+                      ? "cup"
+                      : page === Page.stats
+                        ? "club"
+                        : undefined
+                }
               />
             )}
           </div>
@@ -356,8 +370,7 @@ export function App() {
             <Suspense
               fallback={
                 <Skeleton page={page} label={"Loading " + pages[page][0]} />
-              }
-            >
+              }>
               {needs.error && (
                 <div className="card p-5" role="status">
                   Some schedules couldn’t load. Showing available scores.{" "}
@@ -408,8 +421,7 @@ export function App() {
                           ·{" "}
                           <button
                             className="underline"
-                            onClick={() => setSeason(current)}
-                          >
+                            onClick={() => setSeason(current)}>
                             Current season
                           </button>
                         </Notice>

@@ -10,7 +10,7 @@ import {
   cups,
   seasonLabel,
 } from "../data/competitions.mjs";
-
+import { trackEvent } from "../utils/analytics.mjs";
 export function SeasonPicker({ id, year, change }) {
   return (
     <Dropdown
@@ -27,11 +27,12 @@ export function SeasonPicker({ id, year, change }) {
   );
 }
 
-export function Share({ path }) {
+export function Share({ path,pathType }) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = new URL("./" + path, document.baseURI).href;
     try {
+      if (pageType) trackEvent("share_tap", pageType);
       if (navigator.share)
         return await navigator.share({ title: document.title, url });
       await navigator.clipboard.writeText(url);

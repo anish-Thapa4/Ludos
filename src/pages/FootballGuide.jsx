@@ -6,7 +6,6 @@ import {
   ChapterPager,
   InlineTerm,
   Quiz,
-  ReadingToolbar,
   Segments,
   TableOfContents,
   TimelineScrubber,
@@ -392,12 +391,11 @@ export function GuideReader({ label, chapters, guide, children }) {
         >
           <div className="guide-controls">
             <small>
-              Chapter {chapters.indexOf(chapter) + 1} of {chapters.length}
+              {chapters.indexOf(chapter) + 1} / {chapters.length} pg
             </small>
-            <ReadingToolbar size={size} onChange={resize} />
+            <ArticleHeader title={chapter} />
           </div>
           <div key={chapter} className="lesson" style={{ fontSize: size }}>
-            <ArticleHeader title={chapter} />
             {children(chapter)}
           </div>
           <ChapterPager chapters={chapters} value={chapter} onChange={goTo} />

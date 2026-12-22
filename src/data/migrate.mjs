@@ -97,6 +97,16 @@ export function migrate(value) {
   else delete state.primaryClub;
   if (![0, 1, 2, "0", "1", "2"].includes(state.theme)) delete state.theme;
   if (typeof state.onboarded !== "boolean") delete state.onboarded;
+  const analytics = record(state.analytics) ? state.analytics : {};
+  state.analytics = {
+    ...(Number.isFinite(analytics.firstVisit)
+      ? { firstVisit: analytics.firstVisit }
+      : {}),
+    ...(analytics.returnCounted === true ? { returnCounted: true } : {}),
+    ...(analytics.starCounted === true ? { starCounted: true } : {}),
+  };
+  if (!Object.keys(state.analytics).length) delete state.analytics;
+
   const reminders = record(state.reminders) ? state.reminders : {};
   state.reminders = Object.fromEntries(
     Object.entries(reminders).filter(

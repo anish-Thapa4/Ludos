@@ -73,9 +73,12 @@ export function Navigation({
             <img src="./football.svg" width="38" height="38" alt="" />
             <span className="leading-none">
               Ludos
-              <span className="flex items-center gap-0.5 text-xs font-semibold tracking-normal text-muted underline underline-offset-2">
+              <button
+                type="button"
+                className="about-action flex items-center gap-0.5 text-xs font-semibold tracking-normal text-muted underline underline-offset-2"
+              >
                 About <ArrowUpRight size={12} />
-              </span>
+              </button>
             </span>
           </a>
         </div>

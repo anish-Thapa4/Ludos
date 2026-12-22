@@ -176,11 +176,16 @@ body,
   .rank-club svg {
     transition: transform 250ms var(--settle);
   }
-  :root:not([data-still="true"])
-    .rank-club:hover svg {
+  .about-action svg {
+    transition: transform 250ms var(--spring);
+  }
+  :root:not([data-still="true"]) .rank-club:hover svg {
     transform: translateX(2px);
   }
-
+  :root:not([data-still="true"])
+    .about-action:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px) scale(1.08) translateZ(-2px);
+  }
 }
 
 /* Expand in flow so nearby teams move with the selected record. */

@@ -392,7 +392,7 @@ main .guide .reader nav.forma-pager {
 @media (min-width: 800px) {
   main .guide .reader nav.forma-contents {
     position: sticky;
-    top: 88px;
+    top: 16px;
     align-self: start;
   }
 }

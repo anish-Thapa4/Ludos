@@ -39,4 +39,4 @@ export const clubs =
 export const sources =
   "ESPN supplies match schedules, results, tables and team crests. Ludos saves a daily snapshot and keeps the last available data if a refresh fails. Scores can lag behind play. You can refresh from the toolbar at any time.";
 export const privacy =
-  "Your clubs, preferences and reminders stay in this browser. Clearing site data removes them. Keep Ludos open for match alerts. Desktop notifications require browser permission.";
+  "Your clubs, preferences and reminders stay in this browser. Clearing site data removes them. Ludos counts a few anonymous totals — first visits, first club starred, returns, shares — with no cookies and no club names or identifiers ever sent. Turning on Do Not Track or Global Privacy Control in your browser opts you out completely. Keep Ludos open for match alerts. Desktop notifications require browser permission.";

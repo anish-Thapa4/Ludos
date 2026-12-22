@@ -27,16 +27,6 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
       <div className="settings-body" key={section}>
         {section === 0 && (
           <>
-            <label className="grid gap-2 font-semibold">
-              Display name
-              <input
-                className="field text-base font-normal"
-                placeholder="Your name in My Clubs"
-                maxLength={32}
-                value={preferences.name}
-                onChange={(e) => change("name", e.target.value)}
-              />
-            </label>
             <div>
               <b>Start page</b>
               <Tabs
