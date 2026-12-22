@@ -34,7 +34,6 @@ export interface Competition {
   games: Game[];
 }
 export interface Preferences {
-  name: string;
   design: string;
   accent: string;
   hour12: boolean | "auto";
