@@ -10,11 +10,6 @@
       "count": 1
     }
   },
-  "src/pages/Learn.jsx": {
-    "no-duplicate-imports": {
-      "count": 1
-    }
-  },
   "src/pages/MyClubs.jsx": {
     "no-duplicate-imports": {
       "count": 2

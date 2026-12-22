@@ -164,7 +164,13 @@ export function useRouter(preferences, primaryLeague, onBack) {
   }, [selection, league, cup, title, description, path, page, year, club]);
   useEffect(() => {
     function back(event) {
-      if (location.hash) return;
+      if (
+        location.hash &&
+        !/^#(match|positions|play|restarts|table|finishes|europe)$/.test(
+          location.hash,
+        )
+      )
+        return;
       const route = match(location);
       setView(
         (previous) =>

@@ -276,35 +276,14 @@ try {
   await layout(p, "learn");
   await p.setViewportSize({ width: 360, height: 760 });
   await layout(p, "learn-mobile");
-  assert.deepEqual(await p.locator(".guide-jumps button").allInnerTexts(), [
-    "Quick reference",
-    "Football handout",
-  ]);
-  await button(p, "Quick reference").click();
-  const reference = p.locator('section[aria-label="Quick reference"]');
-  const handout = p.locator('section[aria-label="Football handout"]');
-  await reference.getByRole("heading", { name: "Try a score" }).waitFor();
-  await button(reference, "Next").click();
-  await reference
-    .getByText("Reading the table", { exact: true })
-    .filter({ visible: true })
-    .last()
-    .waitFor();
-  await button(reference, /Increase text size/).click();
-  assert.equal(
-    await reference
-      .locator(".lesson")
-      .evaluate((el) => getComputedStyle(el).fontSize),
-    "18px",
+  assert.equal(await p.locator(".learn-row").count(), 7);
+  assert.match(
+    await p.locator(".learn-hero .btn.primary").innerText(),
+    /Start: How a match works|Continue:/,
   );
-  await button(p, "Football handout").click();
-  await button(p, /^Football handout,/).click();
-  await p.getByRole("option", { name: "Positions & formations" }).click();
+  await button(p, "Positions & formations").click();
   const pitch = p.getByRole("group", { name: "Starting eleven" });
   await pitch.waitFor();
-  await p.locator("nav.mini").waitFor();
-  const mini = await p.locator("nav.mini").boundingBox();
-  assert(mini.width >= 260 && Math.abs(mini.x + mini.width / 2 - 180) < 1);
   for (const shape of ["4–4–2", "4–2–3–1", "4–3–3", "3–5–2"]) {
     await button(p, shape).click();
     assert.equal(await pitch.locator("button").count(), 11);
@@ -314,26 +293,9 @@ try {
     .click();
   assert.equal(await p.locator(".role-copy h3").innerText(), "Wing-back");
   await p.screenshot({ path: "/tmp/ludos-formation.png" });
-  await p.setViewportSize({ width: 1280, height: 950 });
-  await p.screenshot({ path: "/tmp/ludos-formation-wide.png" });
-  await p.setViewportSize({ width: 320, height: 760 });
-  await button(handout, /Increase text size/).click();
-  assert.equal(
-    await handout
-      .locator(".lesson")
-      .evaluate((el) => getComputedStyle(el).fontSize),
-    "18px",
-  );
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await button(handout, "Next").click();
-  await button(p, "overlap").click();
-  await p.getByRole("dialog", { name: "overlap" }).waitFor();
-  await p.keyboard.press("Escape");
-  await p.getByRole("dialog").waitFor({ state: "detached" });
-  await p.getByText("The holding midfielder", { exact: true }).click();
-  await p.getByText(/Correct\./).waitFor();
   await p.setViewportSize({ width: 360, height: 760 });
   await p.evaluate(() => scrollTo(0, 0));
   await button(p, "Stats").click();

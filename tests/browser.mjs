@@ -106,17 +106,15 @@ try {
   for (const name of ["Cups", "Stats", "Learn", "Leagues"]) {
     await p.getByRole("button", { name, exact: true }).first().click();
     if (name === "Learn") {
-      const topics = p.getByRole("button",{name:/^Quick reference,/});
-      await topics.click();
-      await p.getByRole("option",{name:"Watching a match"}).click();
-      await p.locator("dialog").waitFor({state:"detached"});
+      await p.evaluate(() => scrollTo(0,0));
+      await p.locator("#learn-reference").scrollIntoViewIfNeeded();
       await checkAccordion(p);
-      await topics.click();
-      await p.getByRole("option",{name:"Try a score"}).click();
+      await p.evaluate(() => scrollTo(0,0));
+      await p.getByRole("button",{name:"Score → points → table",exact:true}).click();
       await p.getByLabel("Add Away goal").click();
       await p.getByText("Draw · 1 point each").waitFor();
-      await topics.click();
-      await p.getByRole("option",{name:"Where each finish leads"}).click();
+      await p.getByRole("button",{name:"All lessons",exact:true}).click();
+      await p.getByRole("button",{name:"Where each finish leads",exact:true}).click();
       await p.getByLabel("League places").click();
       await p.getByRole("option", {name:"Bundesliga"}).click();
       await p.evaluate(() => scrollTo(0,0));

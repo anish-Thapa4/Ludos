@@ -36,7 +36,7 @@ export const pages = [
     "Learn",
     "learn/",
     "Football rules and standings explained",
-    "Explore football positions and formations on an interactive pitch. Learn the rules, follow a match and see how scores change the table.",
+    "Seven short interactive lessons: follow a match, explore positions on the pitch, understand offside, and learn how scores change the table.",
   ],
   [
     "Stats",

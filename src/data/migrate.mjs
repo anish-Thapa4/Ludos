@@ -79,6 +79,25 @@ function validFeed(feed, id) {
 // keys. Only invalid fields are discarded, so damaged caches cannot lose clubs.
 export function migrate(value) {
   const state = record(value) ? { ...value } : {};
+  const learnIds = [
+    "match",
+    "positions",
+    "play",
+    "restarts",
+    "table",
+    "finishes",
+    "europe",
+  ];
+  const learn = record(state.learn) ? state.learn : {};
+  state.learn = {
+    done: Array.isArray(learn.done)
+      ? [...new Set(learn.done.filter((id) => learnIds.includes(id)))]
+      : [],
+    size: [14, 16, 18, 20, 22, 24, 26, 28].includes(learn.size)
+      ? learn.size
+      : 16,
+  };
+  if (!state.learn.done.length && state.learn.size === 16) delete state.learn;
   const players = state.trackedPlayers;
   if (
     !Array.isArray(players) ||

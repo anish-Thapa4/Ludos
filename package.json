@@ -1,8 +1,8 @@
 {
   "name": "ludos",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "scripts": {
-    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs",
+    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs && node scripts/worker.mjs",
     "archive": "node scripts/archive.mjs",

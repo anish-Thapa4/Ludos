@@ -13,6 +13,7 @@ export const ANALYTICS_EVENTS = Object.freeze([
   "player_starred",
   "prediction_made",
   "compare_view",
+  "learn_completed",
 ]);
 const SHARE_PAGE_TYPES = Object.freeze([
   "home",

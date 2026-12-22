@@ -1,83 +1,251 @@
 main.narrow:has(.learn) > .page-content {
-  max-width: 1040px;
+  max-width: 1120px;
 }
-.learn-hero.card {
+.learn {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28%;
-  gap: 4%;
-  align-items: center;
-  background:
-    radial-gradient(
-      circle at 86% 38%,
-      color-mix(in srgb, var(--accent) 42%, #17162c),
-      transparent 68%
-    ),
-    #18182f;
-  color: white;
-  padding: clamp(22px, 3vw, 34px);
+  gap: 18px;
 }
-.learn-label,
-.learn h2,
-.learn a,
-.form-example {
+
+.learn-hero.card,
+.form-example,
+.learn-row,
+.lesson-head {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.learn-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.learn-hero.card,
+.lesson-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.learn-hero.card {
+  padding: 18px 22px;
 }
 .learn-hero h1 {
-  font-size: clamp(36px, 4.6vw, 55px);
-  line-height: 1;
-  letter-spacing: -0.055em;
-  margin: 10px 0;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.04em;
 }
-.learn-hero p {
-  color: #f5f4ff;
-  font-size: clamp(15px, 1.4vw, 17px);
-  line-height: 1.5;
-  max-width: 47ch;
-}
-.tactics-board {
-  width: 100%;
-  rotate: -5deg;
-  filter: drop-shadow(0 14px 22px #0002);
-}
-.pass-line {
-  animation: pass 1.35s ease-out;
-}
-@keyframes pass {
-  from {
-    stroke-dashoffset: 56;
-    opacity: 0;
-  }
-}
-.learn .score-example {
-  padding: clamp(16px, 2.3vw, 28px);
-  min-width: 0;
-}
-.learn h2 {
-  margin: 0 0 10px;
-  font-size: clamp(20px, 2.25vw, 26px);
-  line-height: 1.12;
-}
-.learn a {
-  margin: 20px 0 0;
-  font-weight: 650;
-  text-decoration: none;
-}
-.learn a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.learn-hero .btn,
+.lesson-nav .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
 }
 .learn .laws-link {
   justify-content: center;
 }
+.learn-layout,
+.learn-rail,
+.learn-path {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  align-items: start;
+}
+.learn-rail {
+  gap: 10px;
+}
+.learn-path[hidden] {
+  display: none;
+}
+.learn-path.card {
+  gap: 3px;
+  padding: 8px;
+}
+.learn-path .learn-row {
+  min-height: 56px;
+  padding: 10px;
+  border-radius: 16px;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.learn-row .t {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.learn-row small {
+  font-size: 12px;
+  flex: none;
+}
+.learn-row .n {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--soft);
+}
+.learn-row[aria-current],
+.learn-row:hover,
+.lesson-key {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+.learn-row[aria-current] .n,
+.learn-row.is-done .n {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.learn-lesson,
+.learn-reference {
+  padding: clamp(16px, 2.4vw, 30px);
+  scroll-margin-top: 88px;
+  container-type: inline-size;
+  min-width: 0;
+}
+.lesson-heading:focus {
+  outline: none;
+}
+.lesson-heading h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.1;
+  margin: 10px 0 18px;
+  letter-spacing: -0.04em;
+}
+.learn-lesson .lesson-back {
+  display: none;
+}
+.lesson-head .btn {
+  min-height: 34px;
+  padding-inline: 9px;
+}
+.lesson-head .kicker {
+  color: var(--sub);
+}
+.lesson {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.lesson p,
+.lesson li {
+  max-width: 65ch;
+  margin: 10px 0;
+  color: var(--ink);
+}
+.lesson h3 {
+  font-size: 1.14em;
+  margin: 1em 0 0;
+  line-height: 1.2;
+}
+.lesson-key {
+  padding: 16px 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+.lesson-key h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+.lesson-key ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.lesson-key li {
+  margin: 4px 0;
+}
+.lesson-check {
+  margin-top: 22px;
+}
+.lesson-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 18px;
+}
+.lesson-nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-worked {
+  background: var(--soft);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 20px);
+  margin: 16px 0;
+}
+.story,
+.lesson .forma-quiz {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 22px);
+  margin: 18px 0;
+  line-height: 1.55;
+}
+.story [aria-live] {
+  min-height: 4.65em;
+}
+.lesson .offside [aria-live] {
+  min-height: 0;
+}
+.lesson .forma-quiz legend {
+  float: left;
+  width: 100%;
+}
+.lesson .forma-quiz label {
+  clear: both;
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lesson .forma-term {
+  font: inherit;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.offside-track {
+  position: relative;
+  height: 34px;
+  margin: 14px 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #0c423c, #196653);
+}
+.offside-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffda83;
+}
+.offside-ball {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border-radius: 100%;
+  background: white;
+}
+.offside-player {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  translate: -50% -50%;
+  border-radius: 100%;
+  background: #f5fff8;
+  border: 3px solid #163932;
+  transition: left 0.18s var(--settle, ease);
+}
 .learn .score-example {
+  padding: clamp(6px, 3cqw, 18px);
+  min-width: 0;
   background: linear-gradient(
     115deg,
     color-mix(in srgb, var(--accent) 32%, var(--card)),
@@ -91,10 +259,6 @@ main.narrow:has(.learn) > .page-content {
   color: var(--ink);
   background: var(--card);
 }
-.score-example .circle:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
 .score-example .text-2xl {
   font: 750 32px/1 var(--heading-face);
   min-width: 1ch;
@@ -104,9 +268,6 @@ main.narrow:has(.learn) > .page-content {
   border-radius: 16px;
   padding: 12px;
   background: var(--card);
-}
-.score-outcome small {
-  margin-top: 4px;
 }
 .learn-glossary > div {
   display: flex;
@@ -127,142 +288,12 @@ main.narrow:has(.learn) > .page-content {
 .form-example {
   margin-top: 12px;
 }
-.learn .explainer {
-  box-shadow: none;
-}
-@media (max-width: 740px) {
-  .learn-hero.card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .learn-hero.card {
-    padding: 21px 16px;
-  }
-  .learn-hero p,
-  .tactics-board {
-    margin: auto;
-  }
-
-  .tactics-board {
-    max-width: 215px;
-    margin-block: 8px;
-    rotate: -3deg;
-  }
-  .score-example .circle {
-    flex: none;
-  }
-}
-
-.guide-jumps button {
-  justify-content: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: var(--pill);
-  background: white;
-  color: #18182f;
-  font-weight: 700;
-  min-height: 42px;
-  padding: 8px 16px;
-}
-.learn .guide {
-  margin-top: 18px;
-  padding: clamp(16px, 3vw, 32px);
-  scroll-margin-top: 88px;
-  container-type: inline-size;
-}
-.guide:focus {
-  outline: none;
-}
-/* Only the page switcher should inherit Ludos's sticky navigation styles. */
-main .guide .reader nav:is(.forma-pager, .forma-contents),
-main .guide .reader nav:is(.forma-pager, .forma-contents) button {
-  all: revert-layer;
-}
-.guide .reader {
-  --active: var(--accent);
-  --on-active: var(--accent-ink);
-  display: grid;
-  grid-template-columns: minmax(190px, 24%) minmax(0, 1fr);
-  gap: clamp(18px, 3vw, 44px);
-}
-.guide .reader article {
-  min-width: 0;
-}
-.guide-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.guide-controls small {
-  font-weight: 650;
-}
-.guide .forma-reading-tools .btn {
-  min-height: 34px;
-  padding-inline: 11px;
-}
-.guide .forma-article-header h2 {
-  font-size: clamp(27px, 4vw, 41px);
-  letter-spacing: -0.04em;
-  margin: 14px 0;
-}
-.lesson {
-  overflow-wrap: anywhere;
-}
-.lesson p {
-  margin: 10px 0;
-  color: var(--ink);
-}
-.lesson h3 {
-  font-size: 1.14em;
-  margin: 1em 0 0;
-  line-height: 1.2;
-}
-.guide .forma-term {
-  font: inherit;
-  color: inherit;
-  font-weight: 650;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-}
-.story,
-.lesson .forma-quiz {
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
-  border-radius: 18px;
-  padding: clamp(14px, 2vw, 22px);
-  margin: 18px 0;
-  line-height: 1.55;
-}
-.story .forma-slider {
-  font-size: 14px;
-}
-.story .forma-time-ends {
-  margin-bottom: 8px;
-}
-.story [aria-live] {
-  min-height: 4.65em;
-}
-.lesson .forma-quiz legend {
-  float: left;
-  width: 100%;
-}
-.lesson .forma-quiz label {
-  clear: both;
-  cursor: pointer;
-}
-main .guide .reader nav.forma-pager {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.guide .segments {
+.lesson .segments {
   background: var(--soft);
   margin-top: 18px;
   padding: 4px;
 }
-.guide .segments button {
+.lesson .segments button {
   min-height: 40px;
   flex: 1;
   font-size: 14px;
@@ -337,15 +368,48 @@ main .guide .reader nav.forma-pager {
   font-size: 0.9em;
   color: var(--sub);
 }
-@media (max-width: 799px) {
-  .guide .reader {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+
+@media (min-width: 1024px) {
+  .learn-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+  }
+  .learn-rail {
+    position: sticky;
+    top: 82px;
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
   }
 }
-@container (max-width:690px) {
-  .guide .reader {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 1023px) {
+  .learn.is-lesson :is(.learn-hero, .learn-rail, .learn-reference),
+  .learn:not(.is-lesson) .learn-lesson {
+    display: none;
+  }
+  .learn-lesson .lesson-back {
+    display: inline-flex;
+  }
+  .lesson-head .kicker {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .learn {
+    gap: 12px;
+  }
+  .learn-hero.card {
+    padding: 16px;
+    gap: 14px;
+  }
+  .learn-hero .btn {
+    width: 100%;
+  }
+  .lesson-head .btn {
+    padding-inline: 6px;
+  }
+  .lesson-key {
+    padding: 14px;
   }
 }
 @container (max-width:540px) {
@@ -357,19 +421,11 @@ main .guide .reader nav.forma-pager {
     border-radius: 16px;
     background: var(--soft);
   }
-  .role-copy p:last-child {
-    margin-bottom: 0;
-  }
-  .guide .segments button {
+  .lesson .segments button {
     font-size: 12px;
     padding-inline: 2px;
   }
-  main .guide .reader nav.forma-pager button {
-    font-size: 13px;
-    padding-inline: 10px;
-  }
 }
-
 @media (max-width: 600px) {
   #root:has(.pitch[data-in-view]) > .top {
     visibility: hidden;
@@ -382,72 +438,27 @@ main .guide .reader nav.forma-pager {
     min-width: min(100%, 255px);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .offside-player {
+    transition: none;
+  }
+  .pass-line {
+    animation: none;
+  }
+}
 
-.guide-jumps {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-@media (min-width: 800px) {
-  main .guide .reader nav.forma-contents {
-    position: sticky;
-    top: 16px;
-    align-self: start;
+@container (max-width:300px) {
+  .score-example .circle {
+    width: 32px;
+    height: 32px;
   }
-}
-@media (max-width: 740px) {
-  .learn .learn-hero {
-    grid-template-columns: 1fr;
-    text-align: left;
-    position: relative;
-    overflow: hidden;
-  }
-  .learn-hero .learn-label {
-    justify-content: flex-start;
-    font-size: 10px;
-  }
-  .learn-hero .tactics-board {
-    position: absolute;
-    right: -32px;
-    top: 0;
-    width: 48%;
-    opacity: 0.2;
-    pointer-events: none;
-  }
-  .learn-hero > div {
-    position: relative;
-    z-index: 1;
-  }
-  .learn-hero p {
-    margin: 0;
-    max-width: 32ch;
-  }
-  .guide-jumps {
-    gap: 5px;
-    font-size: 13px;
-  }
-  .learn-hero .guide-jumps button {
-    padding-inline: 6px;
-    flex: 1;
-    gap: 5px;
-  }
-  .guide-jumps button svg {
-    display: none;
-  }
-  .guide .forma-article-header h2 {
+  .score-example .text-2xl {
     font-size: 24px;
   }
-  .guide-controls {
-    gap: 4px;
-  }
-  .guide-controls small {
-    font-size: 12px;
-  }
-  .guide .forma-reading-tools {
-    gap: 5px;
-  }
-  .guide .forma-reading-tools .btn {
-    padding-inline: 8px;
-  }
+}
+.offside-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--sub);
 }

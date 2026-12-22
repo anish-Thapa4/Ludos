@@ -23,6 +23,13 @@ const legacy = {
   "view.league": 0,
 };
 
+test("Learn progress is validated", () => {
+  assert.deepEqual(
+    migrate({ learn: { done: ["table", "bogus"], size: 18 } }).learn,
+    { done: ["table"], size: 18 },
+  );
+});
+
 test("older saves keep club order, primary club, preferences, reminders and snapshots", () => {
   const next = migrate(legacy);
   const { pageSize, home, ...preferences } = legacy.preferences;

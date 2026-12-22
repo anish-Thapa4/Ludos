@@ -1,16 +1,6 @@
-import { scrollBehavior } from "../utils/motion.js";
-import { useState } from "react";
-import {
-  Action,
-  ArticleHeader,
-  ChapterPager,
-  InlineTerm,
-  Quiz,
-  ReadingToolbar,
-  Segments,
-  TableOfContents,
-  TimelineScrubber,
-} from "@anish-thapa4/forma";
+import { useId, useState } from "react";
+import { InlineTerm, Slider, TimelineScrubber } from "@anish-thapa4/forma";
+import { offsideVerdict } from "../data/learn.mjs";
 
 const moments = [
   {
@@ -45,24 +35,23 @@ const moments = [
   },
 ];
 
-function MatchStory() {
+export function MatchStory() {
   const [moment, setMoment] = useState(0);
   return (
     <>
       <p>
-        Two teams of eleven play two 45-minute halves. A goal counts when the
-        whole ball crosses the goal line between the posts and under the bar
-        without an offence. The team with more goals wins. Follow a sample game
-        from the first pass to the final whistle. Move the slider to see what
-        changes.
+        Move the match clock from kick-off to the final whistle to see how the
+        game unfolds.
       </p>
-      <div className="story">
-        <TimelineScrubber
-          label="Match clock"
-          events={moments}
-          value={moment}
-          onChange={setMoment}
-        />
+      <div className="lesson-see">
+        <div className="story">
+          <TimelineScrubber
+            label="Match clock"
+            events={moments}
+            value={moment}
+            onChange={setMoment}
+          />
+        </div>
       </div>
       <p>
         When your team has{" "}
@@ -70,190 +59,16 @@ function MatchStory() {
           A team has possession while it controls the ball.
         </InlineTerm>
         , watch who moves into space to receive a pass. As soon as the ball
-        changes hands, look for the first player to run back.
+        changes hands, look for the first player to run back.{" "}
+        <InlineTerm term="added time">
+          Minutes the referee adds for delays; the clock itself never stops.
+        </InlineTerm>
       </p>
     </>
   );
 }
 
-const roles = {
-  GK: [
-    "Goalkeeper",
-    "Start an attack with a short pass or find a teammate further upfield.",
-    "Protect the goal. The keeper can usually handle the ball inside their own penalty area.",
-  ],
-  CB: [
-    "Centre-back",
-    "Pass through midfield or switch play to the other side.",
-    "Mark the striker, challenge for crosses and cover a teammate who steps forward.",
-  ],
-  FB: [
-    "Full-back",
-    "Run outside the winger to give them a passing option or move inside to help midfield.",
-    "Stop crosses and track runs down the flank.",
-  ],
-  WB: [
-    "Wing-back",
-    "Provide width, carry the ball forward and cross from near the goal line.",
-    "Recover quickly to join the three centre-backs in a line of five.",
-  ],
-  DM: [
-    "Holding midfielder",
-    "Offer a safe pass in front of the defence and turn to move the ball forward.",
-    "Block passes into the striker and cover gaps left by attacking teammates.",
-  ],
-  CM: [
-    "Central midfielder",
-    "Connect the defence and attack. A box-to-box midfielder also runs into the penalty area to finish moves.",
-    "Close passing lanes and follow midfield runners back towards goal.",
-  ],
-  AM: [
-    "Attacking midfielder",
-    "Find pockets of space behind the opposing midfield and slip passes through to the forwards.",
-    "Stop the opposition playing through the middle and support the first press.",
-  ],
-  WM: [
-    "Wide midfielder",
-    "Carry the ball up the wing and combine with the full-back.",
-    "Drop alongside the central midfielders and help the full-back defend.",
-  ],
-  W: [
-    "Winger",
-    "Stretch the defence by staying wide. An inverted winger can cut inside onto their stronger foot to shoot.",
-    "Press the opposing full-back and follow their forward runs.",
-  ],
-  ST: [
-    "Striker",
-    "Run behind the defence or hold the ball up until teammates arrive. A false nine drops into midfield to draw a defender out.",
-    "Start the press by steering the player on the ball towards one side.",
-  ],
-};
-
-// Rows run from our goal towards the opposition. Each row is spaced across the pitch.
-const shapes = {
-  "4–3–3": {
-    lines: [
-      ["FB", "CB", "CB", "FB"],
-      ["CM", "DM", "CM"],
-      ["W", "ST", "W"],
-    ],
-    tip: "Two wingers stretch the back line. The holding midfielder stays deeper so the other two can join attacks.",
-  },
-  "4–4–2": {
-    lines: [
-      ["FB", "CB", "CB", "FB"],
-      ["WM", "CM", "CM", "WM"],
-      ["ST", "ST"],
-    ],
-    tip: "Two strikers can combine near goal. The wide midfielders tuck in when the other team has an extra player in the middle.",
-  },
-  "3–5–2": {
-    lines: [
-      ["CB", "CB", "CB"],
-      ["WB", "CM", "DM", "CM", "WB"],
-      ["ST", "ST"],
-    ],
-    tip: "Wing-backs supply the width. When they retreat, the three defenders become a back five.",
-  },
-  "4–2–3–1": {
-    lines: [["FB", "CB", "CB", "FB"], ["DM", "DM"], ["W", "AM", "W"], ["ST"]],
-    tip: "Two holding midfielders protect the defence. The attacking midfielder links them to the lone striker.",
-  },
-};
-
-// Keep the floating shortcut clear of the interactive board on phones.
-function observePitch(node) {
-  const observer = new IntersectionObserver(([entry]) => {
-    node.toggleAttribute("data-in-view", entry.isIntersecting);
-  });
-  observer.observe(node);
-  return () => observer.disconnect();
-}
-
-function Positions() {
-  const [shape, setShape] = useState("4–3–3");
-  const [selected, select] = useState(9);
-  const { lines, tip } = shapes[shape];
-  const players = [["GK"], ...lines].flatMap((line, row) =>
-    line.map((role, i) => ({
-      role,
-      x: 50 + (i - (line.length - 1) / 2) * Math.min(90 / line.length, 29),
-      y:
-        90 -
-        (row * 79) / lines.length +
-        (role === "DM" && line.length > 2 ? 6 : 0),
-    })),
-  );
-  const { role } = players[selected];
-  const [name, attack, defend] = roles[role];
-  return (
-    <>
-      <p>
-        Read the numbers from defence to attack. A 4–3–3 has four defenders,
-        three midfielders and three forwards. The goalkeeper makes eleven.
-        Choose a formation and tap any player to see their role.
-      </p>
-      <Segments
-        label="Formation"
-        values={Object.keys(shapes)}
-        value={shape}
-        onChange={setShape}
-      />
-      <div className="formation">
-        <div
-          ref={observePitch}
-          className="pitch"
-          role="group"
-          aria-label="Starting eleven"
-        >
-          <svg
-            viewBox="0 0 300 360"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M8 8H292V352H8ZM8 180H292M68 8V70H232V8M111 8V32H189V8M68 352V290H232V352M111 352V328H189V352M120 70Q150 96 180 70M120 290Q150 264 180 290" />
-            <circle cx="150" cy="180" r="38" />
-            <circle cx="150" cy="180" r="2" />
-          </svg>
-          {players.map(({ role, x, y }, i) => (
-            <Action
-              key={i}
-              style={{ left: x + "%", top: y + "%" }}
-              aria-label={roles[role][0] + ", player " + (i + 1)}
-              aria-pressed={selected === i}
-              onClick={(event) => {
-                select(i);
-                const formation = event.currentTarget.closest(".formation");
-                if (
-                  formation.getBoundingClientRect().bottom > innerHeight &&
-                  matchMedia("(max-width: 600px)").matches
-                )
-                  formation.scrollIntoView({
-                    block: "start",
-                    behavior: scrollBehavior(),
-                  });
-              }}
-            >
-              {role}
-            </Action>
-          ))}
-        </div>
-        <div className="role-copy" aria-live="polite">
-          <h3>{name}</h3>
-          <b>With the ball</b>
-          <p>{attack}</p>
-          <b>Without the ball</b>
-          <p>{defend}</p>
-        </div>
-      </div>
-      <p>
-        <b>{shape}</b> · {tip}
-      </p>
-    </>
-  );
-}
-
-function Tactics() {
+export function Tactics() {
   return (
     <>
       <p>
@@ -285,17 +100,60 @@ function Tactics() {
         . If the opponent slips through, watch the defenders drop towards their
         own goal to buy time.
       </p>
-      <Quiz
-        question="Who can cover the space behind the attacking full-back?"
-        choices={["The opposition winger", "The holding midfielder"]}
-        answer={1}
-        explanation="The midfielder can slide across to slow down the counter-attack."
-      />
     </>
   );
 }
 
-function Restarts() {
+export function OffsideSlider() {
+  const [attacker, setAttacker] = useState(14);
+  const secondLast = 10;
+  const ball = 22;
+  const verdict = offsideVerdict(attacker, secondLast, ball);
+  return (
+    <div className="story offside">
+      <p>
+        The ball is played from 22 metres out. The second-last opponent stands
+        10 metres from goal. Move the attacker:
+      </p>
+      <Slider
+        label="Attacker, metres from goal"
+        min={2}
+        max={30}
+        value={attacker}
+        format={(v) => v + " m"}
+        onChange={setAttacker}
+      />
+      <div className="offside-track" aria-hidden="true">
+        <span
+          className="offside-line"
+          style={{ left: (secondLast / 30) * 100 + "%" }}
+        />
+        <span
+          className="offside-ball"
+          style={{ left: (ball / 30) * 100 + "%" }}
+        />
+        <span
+          className={"offside-player" + (verdict.offside ? " is-offside" : "")}
+          style={{ left: (attacker / 30) * 100 + "%" }}
+        />
+      </div>
+      <div className="offside-ends" aria-hidden="true">
+        <span>Goal line</span>
+        <span>Halfway</span>
+      </div>
+      <p aria-live="polite">
+        <b>{verdict.offside ? "Offside position." : "Onside."}</b>{" "}
+        {verdict.text}
+      </p>
+      <small>
+        Position alone is not an offence — the attacker must also get involved,
+        for example by receiving the pass.
+      </small>
+    </div>
+  );
+}
+
+export function Restarts() {
   return (
     <>
       <p>
@@ -321,93 +179,63 @@ function Restarts() {
         </InlineTerm>
         . A direct free kick can go straight into the opponent’s goal.
       </p>
-      <Quiz
-        question="A keeper tips a shot over the bar. What comes next?"
-        choices={["Goal kick", "Throw-in", "Corner"]}
-        answer={2}
-        explanation="The keeper was the last defender to touch the ball."
-      />
+      <h3>Offside</h3>
+      <OffsideSlider />
+      <p>
+        Freeze the action when a teammate plays the ball. An attacker in the
+        opposing half is in an offside position if nearer the goal line than
+        both the ball and the second-last opponent. Level is fine. The referee
+        penalises involvement in play, such as receiving the pass or blocking
+        the keeper's view. You can't be offside directly from a throw-in, goal
+        kick or corner.
+      </p>
+      <h3>Fouls & cards</h3>
+      <p>
+        A trip usually earns a direct free kick, which can go straight into
+        goal. Inside their own penalty area, that offence means a penalty from
+        11 metres. Yellow is a caution; a second yellow or a straight red sends
+        a player off, and their team plays short.
+      </p>
     </>
   );
 }
 
-const lessons = {
-  "How a match works": MatchStory,
-  "Positions & formations": Positions,
-  "Reading the play": Tactics,
-  "Restarts & fouls": Restarts,
-};
-const chapters = Object.keys(lessons);
-export function FootballGuide({ guide }) {
+export function CheckQuestion({
+  question,
+  choices,
+  answer,
+  explanation,
+  onCorrect,
+}) {
+  const [pick, setPick] = useState(null);
+  const name = useId();
+  const correct = pick === answer;
   return (
-    <GuideReader label="Football handout" chapters={chapters} guide={guide}>
-      {(chapter) => {
-        const Lesson = lessons[chapter];
-        return <Lesson />;
-      }}
-    </GuideReader>
-  );
-}
-
-export function GuideReader({ label, chapters, guide, children }) {
-  const [chapter, turn] = useState(chapters[0]);
-  const [size, resize] = useState(16);
-  function goTo(next) {
-    turn(next);
-    requestAnimationFrame(() => jumpToGuide(guide));
-  }
-
-  return (
-    <section
-      className="card guide"
-      ref={guide}
-      tabIndex={-1}
-      aria-label={label}
-    >
-      <div className="reader">
-        <TableOfContents
-          label={label}
-          items={chapters}
-          value={chapter}
-          onChange={goTo}
-        />
-        <article
-          ref={(node) => {
-            if (!node) return;
-            // Forma's toolbar exposes only a description. Include each visible glyph.
-            for (const button of node.querySelectorAll(
-              ".forma-reading-tools button",
-            )) {
-              const description = button.getAttribute("aria-label");
-              if (!description.startsWith(button.textContent))
-                button.setAttribute(
-                  "aria-label",
-                  button.textContent + " " + description,
-                );
-            }
-            node
-              .querySelector(".forma-pager")
-              ?.setAttribute("aria-label", label + " chapters");
-          }}
-        >
-          <div className="guide-controls">
-            <small>
-              {chapters.indexOf(chapter) + 1} / {chapters.length} pg
-            </small>
-            <ReadingToolbar size={size} onChange={resize} />
-            <ArticleHeader title={chapter} />
-          </div>
-          <div key={chapter} className="lesson" style={{ fontSize: size }}>
-            {children(chapter)}
-          </div>
-          <ChapterPager chapters={chapters} value={chapter} onChange={goTo} />
-        </article>
+    <fieldset className="forma-quiz">
+      <legend>{question}</legend>
+      {choices.map((item, i) => (
+        <label key={item}>
+          <input
+            className="forma-choice"
+            type="radio"
+            name={name}
+            checked={pick === i}
+            onChange={() => {
+              setPick(i);
+              if (i === answer) onCorrect?.();
+            }}
+          />
+          {item}
+        </label>
+      ))}
+      <div role="status">
+        {pick !== null &&
+          (correct ? (
+            <>Correct. {explanation}</>
+          ) : (
+            <>Not quite. {explanation}</>
+          ))}
       </div>
-    </section>
+    </fieldset>
   );
-}
-
-export function jumpToGuide(guide) {
-  guide.current?.focus({ preventScroll: true });
-  guide.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
 }

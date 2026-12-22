@@ -41,12 +41,13 @@ test("only fixed-vocabulary events with no properties are sent", () => {
   const sent = [];
   setTransportForTests((payload) => sent.push(payload));
   assert.equal(trackEvent("first_visit"), true);
+  assert.equal(trackEvent("learn_completed"), true);
   assert.equal(trackEvent("share_tap", "league"), true);
   assert.equal(trackEvent("share_tap", "bayern-munich"), false);
   assert.equal(trackEvent("club_viewed"), false);
   assert.deepEqual(
     sent.map((p) => p.path),
-    ["first_visit", "share_tap-league"],
+    ["first_visit", "learn_completed", "share_tap-league"],
   );
   for (const payload of sent) {
     assert.equal(payload.event, true);
