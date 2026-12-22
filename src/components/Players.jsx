@@ -148,7 +148,7 @@ export default function Players({
   function playerRow(p, rank) {
     return (
       <article
-        ref={personal ? undefined : revealOnEntry}
+        ref={revealOnEntry}
         key={p.id + "-" + p.teamId}
         data-followed={!!rank && trackedIds.includes(p.teamId)}
       >
