@@ -170,16 +170,22 @@ async function layout(p, name) {
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     name,
   );
-  assert(
-    await p
-      .locator("nav.forma-nav button")
-      .evaluateAll(
-        (buttons) =>
-          buttons.length === 5 &&
-          buttons.every((b) => b.scrollWidth <= b.clientWidth + 1),
-      ),
-    name + " nav",
-  );
+  // Filtering can shrink the page and restore the full nav on the next scroll event.
+  const nav = p.locator("nav.forma-nav button");
+  try {
+    await p.waitForFunction(() => {
+      const buttons = [...document.querySelectorAll("nav.forma-nav button")];
+      return (
+        buttons.length === 5 &&
+        buttons.every((b) => b.scrollWidth <= b.clientWidth + 1)
+      );
+    });
+  } catch (error) {
+    const widths = await nav.evaluateAll((buttons) =>
+      buttons.map((b) => [b.innerText, b.scrollWidth, b.clientWidth]),
+    );
+    throw new Error(name + " nav: " + JSON.stringify(widths), { cause: error });
+  }
   await p.screenshot({ path: "/tmp/ludos-" + name + ".png" });
 }
 try {
@@ -339,6 +345,8 @@ try {
   await p.getByText("No matching clubs.").waitFor();
   await button(p, "Reset search").click();
   await p.getByPlaceholder("Find a club").fill("ucl Bayern");
+  await p.locator(".rank-grid").filter({ hasText: "Bayern Munich" }).waitFor();
+  await p.evaluate(() => window.scrollTo(0, 0));
   await layout(p, "filtered");
   await p.getByPlaceholder("Find a club").press("Enter");
   await p
