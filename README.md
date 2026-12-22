@@ -60,7 +60,7 @@ To update Forma, run `npm pack` in the versioned Forma checkout. Copy the new ar
 
 ## Saved data and privacy
 
-GoatCounter receives event counts for first visits, first stars, a return between days two and seven, eligible shares, club imports, calendar exports and installs. Ludos sends no pageviews, club details, query strings or user identifiers to analytics. It uses no analytics cookies. Do Not Track and Global Privacy Control disable the tracker. Shared links and subscriptions disclose the selected clubs to their recipients. Clearing site data removes saved preferences, cached schedules and local counting flags.
+GoatCounter receives event counts for first visits, first stars, a return between days two and seven, eligible shares, club imports, calendar exports, installs and simulator use (`simulator_use`). Ludos sends no pageviews, club details, query strings or user identifiers to analytics. It uses no analytics cookies. Do Not Track and Global Privacy Control disable the tracker. Shared links and subscriptions disclose the selected clubs to their recipients. Clearing site data removes saved preferences, cached schedules and local counting flags.
 
 Preferences, tracked clubs, the primary club, reminders, onboarding and cached scores stay in the browser. The versioned `ludos` record accepts earlier saves, including separate keys. Invalid fields fall back to defaults without clearing the rest of the record. Competition IDs, page IDs and the order of stored standings columns must stay stable. Run `npm run typecheck` to check the data modules with the pinned TypeScript compiler via npm.
 

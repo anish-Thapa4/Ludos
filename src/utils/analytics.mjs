@@ -8,6 +8,7 @@ export const ANALYTICS_EVENTS = Object.freeze([
   "tracking_link_import",
   "pwa_install",
   "share_tap",
+  "simulator_use",
 ]);
 const SHARE_PAGE_TYPES = Object.freeze([
   "home",
