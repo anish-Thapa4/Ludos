@@ -115,10 +115,7 @@ export default function Search({
                   className="choice"
                   key={p.id}
                   href={"stats/#players"}
-                  onClick={() => {
-                    close();
-                    document.getElementById("players")?.scrollIntoView();
-                  }}
+                  onClick={close}
                 >
                   {p.name} · {p.team}
                 </a>

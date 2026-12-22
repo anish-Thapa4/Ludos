@@ -204,22 +204,9 @@ export default function Players({
           </section>
         )
       ) : (
-        <section
-          id="players"
-          ref={(node) => {
-            if (node && location.hash === "#players") {
-              node.scrollIntoView();
-              history.replaceState(
-                history.state,
-                "",
-                location.pathname + location.search,
-              );
-            }
-          }}
-          className="card p-4 mt-4 player-board"
-        >
+        <section id="players" className="card p-4 player-board">
           <div className="leader-tools">
-            <h2>Players</h2>
+            <h1>Players</h1>
             {!boot && (
               <Dropdown
                 label="Player competition"

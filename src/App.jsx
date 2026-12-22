@@ -182,6 +182,31 @@ export function App() {
   const [match, onGame] = useState(() =>
     new URLSearchParams(location.search).get("match"),
   );
+  const [statsSection, setStatsSection] = useState(() =>
+    location.hash === "#players" ||
+    /^\d+$/.test(new URLSearchParams(location.search).get("player"))
+      ? "Player"
+      : "Club",
+  );
+  useEffect(() => {
+    if (page !== Page.stats) {
+      setStatsSection("Club");
+      return;
+    }
+    function openPlayers() {
+      if (location.hash !== "#players") return;
+      setStatsSection("Player");
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+      scrollToTop();
+    }
+    openPlayers();
+    window.addEventListener("hashchange", openPlayers);
+    return () => window.removeEventListener("hashchange", openPlayers);
+  }, [page]);
   const [playerOpen, setPlayerOpen] = useState(false);
   const [compareLink] = useState(
     () => new URLSearchParams(location.search).get("compare")?.split("-") ?? [],
@@ -396,14 +421,22 @@ export function App() {
             {page !== Page.myClubs && (
               <Share
                 key={path}
-                path={page === Page.stats ? clubPath(clubs[statsId][0]) : path}
+                path={
+                  page === Page.stats
+                    ? statsSection === "Player"
+                      ? "stats/#players"
+                      : clubPath(clubs[statsId][0])
+                    : path
+                }
                 pageType={
                   page === Page.leagues
                     ? "league"
                     : page === Page.cups
                       ? "cup"
                       : page === Page.stats
-                        ? "club"
+                        ? statsSection === "Player"
+                          ? "stats"
+                          : "club"
                         : undefined
                 }
               />
@@ -518,6 +551,8 @@ export function App() {
                   {page === Page.learn && <Learn data={data} />}
                   {page === Page.stats && (
                     <Stats
+                      statsSection={statsSection}
+                      setStatsSection={setStatsSection}
                       setPlayerOpen={setPlayerOpen}
                       loading={needs.loading}
                       clubSearchOrder={preferences.clubSearchOrder}

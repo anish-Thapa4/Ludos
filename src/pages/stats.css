@@ -377,7 +377,8 @@
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
-.leader-tools h2 {
+.leader-tools h1 {
+  font-size: clamp(21px, 2vw, 26px);
   margin-right: auto;
 }
 .leader-columns {
@@ -477,4 +478,17 @@
   .player-board :is(th, td):nth-child(3) {
     display: none;
   }
+}
+
+.stats-sections {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.stats-sections .segments {
+  width: min(100%, 360px);
+}
+.stats-sections .segments button {
+  min-height: 38px;
+  font-weight: 650;
 }

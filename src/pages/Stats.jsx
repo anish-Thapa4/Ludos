@@ -12,7 +12,7 @@ import {
   ArrowUpNarrowWide,
   ChevronDown,
 } from "lucide-react";
-import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
+import { Badge, Segments, Action as FormaAction } from "@anish-thapa4/forma";
 import { Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../components/ClubMatches.jsx";
 import { LeagueFilter } from "../components/LeagueFilter.jsx";
@@ -232,6 +232,8 @@ function ClubHonours({
 
 // Preserve the selected club while the user searches or reorders the standings.
 export function Stats({
+  statsSection,
+  setStatsSection,
   setPlayerOpen,
   loading,
   clubSearchOrder,
@@ -325,284 +327,306 @@ export function Stats({
   }
   return (
     <section className="stats-page">
-      <div className="stats-title">
-        <h1>Trophy counts</h1>
-        <small>Checked 15 December 2026</small>
+      <div className="stats-sections">
+        <Segments
+          shortTooltip
+          label="Stats section"
+          values={["Club", "Player"]}
+          value={statsSection}
+          onChange={setStatsSection}
+        />
       </div>
-      <div className="stats-layout">
-        <section
-          ref={search}
-          className="card club-browser"
-          data-browsing={browsing}
-          aria-label="Club rankings"
-          onKeyDown={keyboard}
-        >
-          <div className="stats-tools">
-            <div onFocus={() => browse(true)} onClick={() => browse(true)}>
-              <SearchBox
-                query={query}
-                label="Find a club"
-                onChange={(value) => {
-                  setQuery(value);
-                  browse(true);
-                }}
-              />
-            </div>
-            <FormaAction
-              className="filter-trigger"
-              aria-label="Filters"
-              tooltip="Filters"
-              aria-expanded={expanded}
-              aria-controls="stats-filters"
-              data-filtered={activeFilters}
-              onClick={() => {
-                expand(!expanded);
-                browse(true);
-              }}
+      {statsSection === "Player" ? (
+        <Suspense fallback={<p>Loading players…</p>}>
+          <Players {...{ trackedIds, clubs, setPlayerOpen }} />
+        </Suspense>
+      ) : (
+        <>
+          <div className="stats-title">
+            <h1>Trophy counts</h1>
+            <small>Checked 15 December 2026</small>
+          </div>
+          <div className="stats-layout">
+            <section
+              ref={search}
+              className="card club-browser"
+              data-browsing={browsing}
+              aria-label="Club rankings"
+              onKeyDown={keyboard}
             >
-              <SlidersHorizontal size={19} />
-            </FormaAction>
-          </div>
-          {browsing && !expanded && !activeFilters && !query.trim() && (
-            <div className="club-shortcuts">
-              {clubSearchOrder === "league" ? (
-                <LeagueFilter {...{ league, setLeague }} />
-              ) : (
-                <>
-                  <small>Popular clubs</small>
-                  <div>
-                    {popularClubs
-                      .map((id) => clubs[id]?.[0])
-                      .filter(Boolean)
-                      .map((team) => (
-                        <FormaAction
-                          key={team.id}
-                          onClick={() => selectClub(team)}
-                        >
-                          <ClubCrest team={team} size={20} />
-                          {team.name}
-                        </FormaAction>
-                      ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          <div id="stats-filters" hidden={!expanded}>
-            <div className="extra-filters">
-              <Tabs
-                label="Club selection"
-                items={["All clubs", "My Clubs"]}
-                value={Number(savedOnly)}
-                onChange={(i) => showSaved(!!i)}
-              />
-              <LeagueFilter league={league} setLeague={setLeague} />
-              <Dropdown
-                label="Minimum trophy wins"
-                options={[0, 1, 3, 5, 10, 20].map((n) => ({
-                  id: n,
-                  name: n ? n + "+ wins" : "Any win count",
-                }))}
-                value={minimum}
-                onChange={setMinimum}
-              />
-              <small>The minimum applies to {metric.name.toLowerCase()}.</small>
-            </div>
-          </div>
-          {activeFilters && (
-            <div className="active-filters">
-              <span>
-                {[
-                  league !== "all" && competitionNames[league],
-                  savedOnly && "My Clubs",
-                  minimum > 0 && minimum + "+ wins",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-              <FormaAction onClick={clearFilters}>Clear filters</FormaAction>
-            </div>
-          )}
-          <div className="stats-sort">
-            <Dropdown
-              label="Rank by"
-              value={sort}
-              options={metrics}
-              onChange={(value) => {
-                setSort(value);
-                browse(true);
-              }}
-            />
-            <FormaAction
-              className="sort-direction"
-              aria-label={descending ? "Sort fewest first" : "Sort most first"}
-              onClick={() => {
-                setDescending(!descending);
-                browse(true);
-              }}
-            >
-              {descending ? (
-                <ArrowDownWideNarrow size={18} />
-              ) : (
-                <ArrowUpNarrowWide size={18} />
-              )}
-            </FormaAction>
-          </div>
-          <div className="ranking-heading">
-            <span role="status">
-              {results.length} {results.length === 1 ? "club" : "clubs"}
-            </span>
-            <FormaAction
-              className="mobile"
-              aria-expanded={browsing}
-              onClick={() => {
-                if (browsing) expand(false);
-                browse(!browsing);
-              }}
-            >
-              {browsing ? "Show profile" : "Browse clubs"}{" "}
-              <ChevronDown size={14} />
-            </FormaAction>
-            <span className="desktop">{metric.name}</span>
-          </div>
-          <div
-            className="rank-list"
-            role={results.length ? "table" : undefined}
-            aria-label={results.length ? "Club rankings" : undefined}
-            key={JSON.stringify([
-              query,
-              league,
-              sort,
-              descending,
-              savedOnly,
-              minimum,
-            ])}
-          >
-            {results.length > 0 && (
-              <div className="sr-only" role="row">
-                <span role="columnheader">Team</span>
-                <span
-                  role="columnheader"
-                  aria-sort={descending ? "descending" : "ascending"}
-                >
-                  {metric.name}
-                </span>
-              </div>
-            )}
-            {results.map(({ team, wins }, index) => (
-              <div
-                role="row"
-                className="rank-grid"
-                key={team.id}
-                ref={revealOnEntry}
-              >
-                <div role="cell">
-                  <a
-                    href={clubPath(team)}
-                    title={team.name}
-                    className="rank-club"
-                    aria-current={team.id === teams[0].id ? "page" : undefined}
-                    onClick={(event) => {
-                      if (
-                        event.metaKey ||
-                        event.ctrlKey ||
-                        event.shiftKey ||
-                        event.altKey
-                      )
-                        return;
-                      event.preventDefault();
-                      selectClub(team);
+              <div className="stats-tools">
+                <div onFocus={() => browse(true)} onClick={() => browse(true)}>
+                  <SearchBox
+                    query={query}
+                    label="Find a club"
+                    onChange={(value) => {
+                      setQuery(value);
+                      browse(true);
                     }}
-                  >
-                    <span className="rank-order" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <ClubCrest team={team} size={24} />
-                    <span>
-                      {team.name}
-                      <small>{coverage(team)}</small>
-                    </span>
-                  </a>
+                  />
                 </div>
-                <b
-                  role="cell"
-                  aria-label={
-                    wins == null
-                      ? "Count unavailable"
-                      : wins + " " + metric.name
-                  }
-                >
-                  <Badge>{wins ?? "—"}</Badge>
-                </b>
-                <ChevronRight size={15} />
-              </div>
-            ))}
-            {!results.length && (
-              <div className="p-6 text-center search-miss">
-                <p>
-                  {savedOnly && !trackedIds.length
-                    ? "You haven’t followed any clubs yet."
-                    : "No matching clubs."}
-                </p>
                 <FormaAction
-                  className="pill mt-3 mx-auto"
-                  onClick={resetSearch}
+                  className="filter-trigger"
+                  aria-label="Filters"
+                  tooltip="Filters"
+                  aria-expanded={expanded}
+                  aria-controls="stats-filters"
+                  data-filtered={activeFilters}
+                  onClick={() => {
+                    expand(!expanded);
+                    browse(true);
+                  }}
                 >
-                  Reset search
+                  <SlidersHorizontal size={19} />
                 </FormaAction>
               </div>
-            )}
-          </div>
-        </section>
-        <ClubHonours
-          loading={loading}
-          focusRef={profile}
-          track={track}
-          tracked={tracked}
-          data={data}
-          hour12={hour12}
-          key={id}
-          teams={teams}
-        />
-      </div>
-      <Suspense fallback={<p>Loading players…</p>}>
-        <Players {...{ trackedIds, clubs, setPlayerOpen }} />
-      </Suspense>
-      <section className="stats-sources">
-        <Accordion
-          items={[
-            {
-              title: "Sources and counting rules",
-              content: (
-                <>
-                  <p>
-                    Totals include the four competitions shown. A dash means the
-                    count is unavailable. Domestic cup counts cover England,
-                    Germany, Spain, Italy and France. Supercups and smaller cups
-                    are excluded.
-                  </p>
-                  <div className="source-links">
-                    <a href="https://www.fff.fr/448-les-clubs-les-plus-titres-en-coupe-de-france.html">
-                      French Football Federation cup records
-                    </a>
-                    <a href="https://rsssf.org/tablesf/franchamp.html">
-                      French league champions by club
-                    </a>
-                    {sources.map((source) => (
-                      <a
-                        key={source}
-                        href={"https://en.wikipedia.org/wiki/" + source}
-                      >
-                        {source.replaceAll("_", " ")}
-                      </a>
-                    ))}
+              {browsing && !expanded && !activeFilters && !query.trim() && (
+                <div className="club-shortcuts">
+                  {clubSearchOrder === "league" ? (
+                    <LeagueFilter {...{ league, setLeague }} />
+                  ) : (
+                    <>
+                      <small>Popular clubs</small>
+                      <div>
+                        {popularClubs
+                          .map((id) => clubs[id]?.[0])
+                          .filter(Boolean)
+                          .map((team) => (
+                            <FormaAction
+                              key={team.id}
+                              onClick={() => selectClub(team)}
+                            >
+                              <ClubCrest team={team} size={20} />
+                              {team.name}
+                            </FormaAction>
+                          ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              <div id="stats-filters" hidden={!expanded}>
+                <div className="extra-filters">
+                  <Tabs
+                    label="Club selection"
+                    items={["All clubs", "My Clubs"]}
+                    value={Number(savedOnly)}
+                    onChange={(i) => showSaved(!!i)}
+                  />
+                  <LeagueFilter league={league} setLeague={setLeague} />
+                  <Dropdown
+                    label="Minimum trophy wins"
+                    options={[0, 1, 3, 5, 10, 20].map((n) => ({
+                      id: n,
+                      name: n ? n + "+ wins" : "Any win count",
+                    }))}
+                    value={minimum}
+                    onChange={setMinimum}
+                  />
+                  <small>
+                    The minimum applies to {metric.name.toLowerCase()}.
+                  </small>
+                </div>
+              </div>
+              {activeFilters && (
+                <div className="active-filters">
+                  <span>
+                    {[
+                      league !== "all" && competitionNames[league],
+                      savedOnly && "My Clubs",
+                      minimum > 0 && minimum + "+ wins",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  <FormaAction onClick={clearFilters}>
+                    Clear filters
+                  </FormaAction>
+                </div>
+              )}
+              <div className="stats-sort">
+                <Dropdown
+                  label="Rank by"
+                  value={sort}
+                  options={metrics}
+                  onChange={(value) => {
+                    setSort(value);
+                    browse(true);
+                  }}
+                />
+                <FormaAction
+                  className="sort-direction"
+                  aria-label={
+                    descending ? "Sort fewest first" : "Sort most first"
+                  }
+                  onClick={() => {
+                    setDescending(!descending);
+                    browse(true);
+                  }}
+                >
+                  {descending ? (
+                    <ArrowDownWideNarrow size={18} />
+                  ) : (
+                    <ArrowUpNarrowWide size={18} />
+                  )}
+                </FormaAction>
+              </div>
+              <div className="ranking-heading">
+                <span role="status">
+                  {results.length} {results.length === 1 ? "club" : "clubs"}
+                </span>
+                <FormaAction
+                  className="mobile"
+                  aria-expanded={browsing}
+                  onClick={() => {
+                    if (browsing) expand(false);
+                    browse(!browsing);
+                  }}
+                >
+                  {browsing ? "Show profile" : "Browse clubs"}{" "}
+                  <ChevronDown size={14} />
+                </FormaAction>
+                <span className="desktop">{metric.name}</span>
+              </div>
+              <div
+                className="rank-list"
+                role={results.length ? "table" : undefined}
+                aria-label={results.length ? "Club rankings" : undefined}
+                key={JSON.stringify([
+                  query,
+                  league,
+                  sort,
+                  descending,
+                  savedOnly,
+                  minimum,
+                ])}
+              >
+                {results.length > 0 && (
+                  <div className="sr-only" role="row">
+                    <span role="columnheader">Team</span>
+                    <span
+                      role="columnheader"
+                      aria-sort={descending ? "descending" : "ascending"}
+                    >
+                      {metric.name}
+                    </span>
                   </div>
-                </>
-              ),
-            },
-          ]}
-        />
-      </section>
+                )}
+                {results.map(({ team, wins }, index) => (
+                  <div
+                    role="row"
+                    className="rank-grid"
+                    key={team.id}
+                    ref={revealOnEntry}
+                  >
+                    <div role="cell">
+                      <a
+                        href={clubPath(team)}
+                        title={team.name}
+                        className="rank-club"
+                        aria-current={
+                          team.id === teams[0].id ? "page" : undefined
+                        }
+                        onClick={(event) => {
+                          if (
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey
+                          )
+                            return;
+                          event.preventDefault();
+                          selectClub(team);
+                        }}
+                      >
+                        <span className="rank-order" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                        <ClubCrest team={team} size={24} />
+                        <span>
+                          {team.name}
+                          <small>{coverage(team)}</small>
+                        </span>
+                      </a>
+                    </div>
+                    <b
+                      role="cell"
+                      aria-label={
+                        wins == null
+                          ? "Count unavailable"
+                          : wins + " " + metric.name
+                      }
+                    >
+                      <Badge>{wins ?? "—"}</Badge>
+                    </b>
+                    <ChevronRight size={15} />
+                  </div>
+                ))}
+                {!results.length && (
+                  <div className="p-6 text-center search-miss">
+                    <p>
+                      {savedOnly && !trackedIds.length
+                        ? "You haven’t followed any clubs yet."
+                        : "No matching clubs."}
+                    </p>
+                    <FormaAction
+                      className="pill mt-3 mx-auto"
+                      onClick={resetSearch}
+                    >
+                      Reset search
+                    </FormaAction>
+                  </div>
+                )}
+              </div>
+            </section>
+            <ClubHonours
+              loading={loading}
+              focusRef={profile}
+              track={track}
+              tracked={tracked}
+              data={data}
+              hour12={hour12}
+              key={id}
+              teams={teams}
+            />
+          </div>
+          <section className="stats-sources">
+            <Accordion
+              items={[
+                {
+                  title: "Sources and counting rules",
+                  content: (
+                    <>
+                      <p>
+                        Totals include the four competitions shown. A dash means
+                        the count is unavailable. Domestic cup counts cover
+                        England, Germany, Spain, Italy and France. Supercups and
+                        smaller cups are excluded.
+                      </p>
+                      <div className="source-links">
+                        <a href="https://www.fff.fr/448-les-clubs-les-plus-titres-en-coupe-de-france.html">
+                          French Football Federation cup records
+                        </a>
+                        <a href="https://rsssf.org/tablesf/franchamp.html">
+                          French league champions by club
+                        </a>
+                        {sources.map((source) => (
+                          <a
+                            key={source}
+                            href={"https://en.wikipedia.org/wiki/" + source}
+                          >
+                            {source.replaceAll("_", " ")}
+                          </a>
+                        ))}
+                      </div>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </section>
+        </>
+      )}
     </section>
   );
 }
