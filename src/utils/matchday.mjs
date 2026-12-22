@@ -12,6 +12,8 @@ export const gameKey = (game) =>
   [game.competition, game.date, ...game.teams.map((t) => t.id)].join("-");
 export const inWindow = (game, now) => {
   const elapsed = now - Date.parse(game.date);
+  if (!game.done && (game.state === "live" || game.state === "suspended"))
+    return elapsed >= -900000 && elapsed <= 6 * 3600000;
   return (
     !game.done &&
     !game.timeTBD &&
@@ -26,7 +28,10 @@ export const pending = (g, now = Date.now()) =>
     Date.parse(g.date) > now ||
     inWindow(g, now) ||
     localDay(g.date) === localDay(now));
-export const scored = (g) => g.done || g.state === "live";
+export const scored = (g) =>
+  g.done ||
+  g.state === "live" ||
+  (g.state === "suspended" && g.teams.every((t) => t.score != null));
 export const score = (g, teams = g.teams) =>
   teams.map((t) => t.score ?? "–").join(" – ");
 export const updating = (game, now = Date.now()) =>
@@ -111,6 +116,7 @@ export function activeFeeds(data, tracked, now) {
         inWindow(g, now) &&
         (localDay(g.date) === localDay(now) ||
           g.state === "live" ||
+          g.state === "suspended" ||
           g.teams.some((t) => tracked.includes(t.id))),
     )
       ? [id]

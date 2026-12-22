@@ -1,6 +1,6 @@
 import { cardsFor, renderCards } from "./cards.mjs";
 import { calendar, calendarPath } from "../src/utils/calendar.mjs";
-import { scheduleFor } from "../src/utils/matchday.mjs";
+import { scheduleFor, scored } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
@@ -177,10 +177,7 @@ function matches(games) {
         " · " +
         escape(
           g.teams
-            .map(
-              (t) =>
-                t.name + (g.done || g.state === "live" ? " " + t.score : ""),
-            )
+            .map((t) => t.name + (scored(g) ? " " + t.score : ""))
             .join(" – "),
         ) +
         "</p>",

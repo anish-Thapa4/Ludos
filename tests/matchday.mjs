@@ -6,6 +6,7 @@ import { competitionPath } from "../src/data/routes.mjs";
 import {
   matchLabel,
   inWindow,
+  scored,
   activeFeeds,
   freshness,
   countdown,
@@ -84,6 +85,16 @@ assert.equal(countdown(game, at + 1), "Score updating…");
 assert.equal(matchLabel({ ...game, state: "live", detail: "HT" }), "LIVE · HT");
 assert.equal(inWindow(game, at - 900001), false);
 assert.equal(inWindow(game, at + 10800001), false);
+for (const state of ["live", "suspended"]) {
+  const late = {
+    ...game,
+    state,
+    ...(state === "suspended" ? { status: "Suspended", timeTBD: true } : {}),
+  };
+  assert(inWindow(late, at + 4 * 3600000));
+  assert(!inWindow(late, at + 6 * 3600000 + 1));
+  assert(scored(late));
+}
 const mock = [
   { games: [game], updated: at - 120000 },
   { games: [postponed], updated: at },

@@ -1,4 +1,4 @@
-import { matchLabel, score } from "../utils/matchday.mjs";
+import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { useMatchOptions } from "./Reminder.jsx";
 import { createContext, useContext, useMemo } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
@@ -70,7 +70,7 @@ export function ClubCups({ team, compact = false }) {
             club.score +
             "–" +
             opponent.score
-          : (game.state === "live"
+          : (scored(game)
               ? score(game, [club, opponent])
               : date(game.date, { month: "short", day: "numeric" })) +
             " · " +
@@ -82,7 +82,7 @@ export function ClubCups({ team, compact = false }) {
               <>
                 <Trophy size={13} />
                 {competitionNames[id]}
-                {game.state === "live" && " · " + result}
+                {!game.done && scored(game) && " · " + result}
               </>
             ) : (
               <>

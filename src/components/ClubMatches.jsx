@@ -1,6 +1,6 @@
 import { Badge, Segments } from "@anish-thapa4/forma";
 import { useState } from "react";
-import { pending, matchLabel, score } from "../utils/matchday.mjs";
+import { pending, matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
@@ -92,8 +92,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
               <div className="game-value">
                 {upcoming ? (
                   <b className="tabular-nums" data-state={game.state}>
-                    {game.state === "live" &&
-                      score(game, [club, other]) + " · "}
+                    {scored(game) && score(game, [club, other]) + " · "}
                     {matchLabel(game, hour12)}
                   </b>
                 ) : (
