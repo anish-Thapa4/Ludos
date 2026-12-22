@@ -21,10 +21,7 @@ const record = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 export function analyticsAllowed(nav = globalThis.navigator) {
-  return !(
-    nav?.doNotTrack === "1" ||
-    nav?.globalPrivacyControl === true
-  );
+  return !(nav?.doNotTrack === "1" || nav?.globalPrivacyControl === true);
 }
 
 // Pure: given the saved analytics state, which visit events fire now?

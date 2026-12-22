@@ -6,11 +6,7 @@ import "./styles/motion.css";
 import "./styles/dashboard.css";
 import "./styles/matchday.css";
 import { read, save } from "./utils/storage.js";
-import {
-  initAnalytics,
-  planVisit,
-  trackEvent,
-} from "./utils/analytics.mjs";
+import { initAnalytics, planVisit, trackEvent } from "./utils/analytics.mjs";
 
 // Resolve relative assets against the deployment directory even after pushState.
 const base = document.querySelector("base");
