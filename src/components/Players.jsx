@@ -1,3 +1,5 @@
+import { SearchBox } from "./SearchBox.jsx";
+import { simplify } from "../utils/football.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
 import { Action, Badge } from "@anish-thapa4/forma";
@@ -58,11 +60,14 @@ export default function Players({
 
   const [index, choose] = useState(leagues[0]);
   const [mode, change] = useState("Goals");
+  const [scope, setScope] = useState("All Players");
+  const [query, setQuery] = useState("");
+  const mine = scope === "My Players";
   const boot = mode === "Golden Boot";
   const feeds = useFeeds(
-    selected || (personal && saved.length)
+    selected || ((personal || mine) && saved.length)
       ? leagues
-      : personal
+      : personal || mine
         ? []
         : boot
           ? domestic
@@ -198,22 +203,28 @@ export default function Players({
     );
   }
   const field = mode.toLowerCase() + "Rank";
-  const rows = personal
-    ? null
-    : boot
-      ? domestic.every((i) => feeds[i])
-        ? goldenBoot(
-            domestic.map((i) => ({
-              code: codes[i],
-              name: competitionNames[i],
-              players: feeds[i],
-            })),
-          ).slice(0, 20)
-        : null
-      : feeds[index]
-          ?.filter((p) => p[field])
-          .sort((a, b) => a[field] - b[field])
-          .slice(0, 20);
+  const ranking =
+    personal || mine
+      ? saved
+      : boot
+        ? domestic.every((i) => feeds[i])
+          ? goldenBoot(
+              domestic.map((i) => ({
+                code: codes[i],
+                name: competitionNames[i],
+                players: feeds[i],
+              })),
+            ).map((p, i) => ({ ...p, bootRank: i + 1 }))
+          : null
+        : feeds[index]
+            ?.filter((p) => p[field])
+            .sort((a, b) => a[field] - b[field]);
+  const key = simplify(query);
+  const rows = key
+    ? ranking?.filter(
+        (p) => simplify(p.name).includes(key) || simplify(p.team).includes(key),
+      )
+    : ranking?.slice(0, 20);
   return (
     <>
       {player && (
@@ -260,7 +271,21 @@ export default function Players({
         <section id="players" className="card p-4 player-board">
           <div className="leader-tools">
             <h1>{tr("Players")}</h1>
-            {!boot && (
+            <Segments
+              shortTooltip
+              label={tr("Players")}
+              values={["All Players", "My Players"]}
+              value={scope}
+              onChange={setScope}
+            />
+          </div>
+          <div className="leader-tools player-filters">
+            <SearchBox
+              label={tr("Find a player or club")}
+              query={query}
+              onChange={setQuery}
+            />
+            {!mine && !boot && (
               <Dropdown
                 label={tr("Player competition")}
                 value={index}
@@ -271,28 +296,45 @@ export default function Players({
                 onChange={choose}
               />
             )}
-            <Segments
-              shortTooltip
-              label={tr("Player rankings")}
-              values={["Goals", "Assists", "Golden Boot"]}
-              value={mode}
-              onChange={change}
-            />
+            {!mine && (
+              <Segments
+                shortTooltip
+                label={tr("Player rankings")}
+                values={["Goals", "Assists", "Golden Boot"]}
+                value={mode}
+                onChange={change}
+              />
+            )}
           </div>
-          {boot && <small>{tr("Across Europe's top five leagues")}</small>}
+          {mine && saved.length > 0 && <small>{tr("Season total")}</small>}
+          {!mine && boot && (
+            <small>{tr("Across Europe's top five leagues")}</small>
+          )}
           {!rows ? (
             <p>{tr("Loading players…")}</p>
           ) : !rows.length ? (
-            <p>{tr("No player data for this competition yet.")}</p>
+            <p>
+              {tr(
+                mine && !saved.length
+                  ? "Star a player to add them here."
+                  : key
+                    ? "No matching players."
+                    : "No player data for this competition yet.",
+              )}
+            </p>
           ) : (
             <div
-              key={mode + index}
-              className="leader-columns scroll-list"
+              key={scope + mode + index}
+              className={
+                mine ? "roster scroll-list" : "leader-columns scroll-list"
+              }
               role="region"
-              aria-label={tr("Player rankings")}
+              aria-label={tr(scope)}
               tabIndex={0}
             >
-              {rows.map((p, i) => playerRow(p, boot ? i + 1 : p[field]))}
+              {rows.map((p) =>
+                playerRow(p, mine ? undefined : boot ? p.bootRank : p[field]),
+              )}
             </div>
           )}
         </section>

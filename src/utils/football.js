@@ -43,7 +43,7 @@ const color = (z) =>
               : /Conference/.test(z)
                 ? "#16bc60"
                 : "#367aff";
-const simplify = (text) =>
+export const simplify = (text) =>
   text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")

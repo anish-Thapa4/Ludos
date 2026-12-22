@@ -234,5 +234,10 @@
   "green": "grün",
   "mono": "mono",
   "Table": "Tabelle",
-  "No season data available": "Keine Saisondaten verfügbar"
+  "No season data available": "Keine Saisondaten verfügbar",
+  "All Players": "Alle Spieler",
+  "My Players": "Meine Spieler",
+  "Find a player or club": "Spieler oder Klub",
+  "Star a player to add them here.": "Markiere einen Spieler mit einem Stern.",
+  "No matching players.": "Keine Spieler gefunden."
 }
