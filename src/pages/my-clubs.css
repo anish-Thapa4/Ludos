@@ -263,3 +263,12 @@
   font-size: 17px;
   margin-bottom: 6px;
 }
+@media (max-width: 380px) {
+  .compare-picker .picker-trigger.field {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  .compare-picker .picker-trigger.field > span:first-child {
+    font-size: 13px;
+  }
+}
