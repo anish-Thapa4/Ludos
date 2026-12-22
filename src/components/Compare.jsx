@@ -1,3 +1,7 @@
+import { Badge } from "@anish-thapa4/forma";
+import { Dropdown } from "./Dropdown.jsx";
+import { ClubCrest } from "./ClubCrest.jsx";
+import { FormGuide } from "./FormGuide.jsx";
 import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";
 import { Share } from "./Season.jsx";
@@ -27,69 +31,76 @@ export default function Compare({ clubs, data, saved, shared }) {
       history.replaceState(history.state, "", url);
     }
   }, []);
-  const options = [...new Set([...saved, ...shared])];
+  const options = [...new Set([...saved, ...shared])].map((id) => clubs[id][0]);
   const games = scheduleFor(data, pair);
-  const columns = pair.map((id, index) => {
-    const team = clubs[id][0];
-    const feed = data[team.leagueIndex];
+  const teams = pair.map((id) => clubs[id][0]);
+  const columns = teams.map((team, index) => {
+    const { id, leagueIndex } = team;
+    const feed = data[leagueIndex];
     const next = nextGame(
       games.filter((g) => involves(g, id)),
       Date.now(),
     );
+    const streak = !feed.file && seasonStory(feed.table, feed.games, id).streak;
     return [
-      <select
-        className="w-full"
-        key="club"
-        aria-label={index ? "Second club" : "First club"}
-        value={id}
-        onChange={(e) => select(pair.with(index, e.target.value))}
-      >
-        {options.map((option) => (
-          <option
-            key={option}
-            value={option}
-            disabled={pair[1 - index] === option}
-          >
-            {clubs[option][0].name}
-          </option>
-        ))}
-      </select>,
-      <span key="standing">
-        {competitionNames[team.leagueIndex]}
-        <br />
-        {formatPosition(team.stats[0])} · {team.stats[8]} pts
-      </span>,
-      team.form?.join(" ") || "—",
-      next
-        ? date(next.date) +
-          " · " +
-          (next.teams[0].id === id ? "Home vs " : "Away at ") +
-          next.teams.find((t) => t.id !== id).name
-        : "—",
-      (!feed.file && seasonStory(feed.table, feed.games, id).streak) || "—",
+      <div className="compare-picker" key="picker">
+        <ClubCrest team={team} size={38} />
+        <Dropdown
+          label={index ? "Second club" : "First club"}
+          value={id}
+          options={options}
+          onChange={(value) =>
+            select(
+              value === pair[1 - index]
+                ? [...pair].reverse()
+                : pair.with(index, value),
+            )
+          }
+        />
+      </div>,
+      <div key="standing">
+        <strong>{formatPosition(team.stats[0])}</strong> · {team.stats[8]} pts
+        <small>{competitionNames[leagueIndex]}</small>
+      </div>,
+      team.form?.length ? <FormGuide key="form" team={team} /> : "—",
+      streak ? <Badge key="streak">{streak}</Badge> : "—",
+      next ? (
+        <div key="next">
+          <strong>{next.teams.find((t) => t.id !== id).name}</strong>
+          <small>
+            {next.teams[0].id === id ? "Home" : "Away"} · {date(next.date)}
+          </small>
+        </div>
+      ) : (
+        "—"
+      ),
     ];
   });
   return (
     <section className="card p-4 mt-4 club-compare">
-      <h2>Compare</h2>
+      <div className="flex items-center justify-between">
+        <h2>Compare</h2>
+        <Share className="pill" path={"my-clubs/?compare=" + pair.join("-")} />
+      </div>
       {[
         "Clubs",
         "Position and points",
-        "Form",
-        "Next fixture",
+        "Last five",
         "Season streak",
+        "Next fixture",
       ].map((label, i) => (
-        <div key={label}>
+        <div key={label} className="compare-row">
           <h3 className={i ? "kicker" : "sr-only"}>{label}</h3>
-          <div className="grid grid-cols-2 gap-3 my-2 break-words">
+          <div className="grid grid-cols-2 gap-3 break-words">
             {columns.map((col, j) => (
-              <div key={j}>{col[i]}</div>
+              <div className="min-w-0" key={j}>
+                {col[i]}
+              </div>
             ))}
           </div>
         </div>
       ))}
-      <HeadToHead data={data} teams={pair.map((id) => clubs[id][0])} />
-      <Share path={"my-clubs/?compare=" + pair.join("-")} />
+      <HeadToHead data={data} teams={teams} />
     </section>
   );
 }
