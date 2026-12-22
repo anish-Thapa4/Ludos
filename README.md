@@ -6,6 +6,8 @@ Ludos is a mobile-first football dashboard for league standings, fixtures, resul
 
 **1.4.2 · Your Players** adds goals and assists leaderboards to Stats and a Golden Boot race across five domestic leagues. Tap a name to share a player card or star up to 20 players for My Clubs. Season totals cover only competitions where the player appears in ESPN’s top 50 for goals or assists. Player stars stay on this device. Analytics records only the `player_starred` count, with no player names or IDs.
 
+**1.4.3 · The Full Matchday** lets you open matches from Leagues or My Clubs for goals, cards, lineups and venues when available. Match details load on demand. Match sheets and club comparisons show head-to-head records for the named competition. Use Cmd/Ctrl+K to find clubs, players, competitions and upcoming fixtures. Share links use the current route, for example `/Ludos/my-clubs/?match=eng.1:401879301` and `/Ludos/stats/?player=212330`. Links depend on current feed coverage.
+
 ## Using Ludos
 
 - On a first visit to **Home**, choose one or more clubs or tap **Just exploring**. You can always add teams from **My Clubs**, a table or a club profile. The star count in the navigation updates as you pick. Use **View** to open your calendar or **Undo** to restore a removed club.

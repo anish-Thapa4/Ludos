@@ -660,6 +660,7 @@ export function App() {
                   track,
                   toast,
                   data,
+                  setData,
                   close,
                   onGame,
                 }}

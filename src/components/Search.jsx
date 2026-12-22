@@ -5,6 +5,7 @@ import { clubGroups, coverage, matchingClubs } from "../utils/clubs.js";
 import { codes, competitionNames, leagues } from "../data/competitions.mjs";
 import { competitionPath } from "../data/routes.mjs";
 import { current } from "../data/season.js";
+import { useCurrent } from "../data/useCurrent.js";
 import { fetchPlayers } from "../data/feeds.js";
 import { scheduleFor, gameKey } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
@@ -18,6 +19,7 @@ export default function Search({
   track,
   toast,
   data,
+  setData,
   close,
   onGame,
 }) {
@@ -35,15 +37,21 @@ export default function Search({
   const competitions = codes
     .map((_, i) => i)
     .filter((i) => competitionNames[i].toLowerCase().includes(query));
-  const matches =
-    global && query
-      ? scheduleFor(
-          data,
-          matchingClubs(clubs, query).map((t) => t.id),
-        )
-          .filter((g) => !g.done && Date.parse(g.date) > Date.now())
-          .slice(0, 5)
-      : [];
+  const ids =
+    global && query ? matchingClubs(clubs, query).map((t) => t.id) : [];
+  const [requested, setRequested] = useState([]);
+  const key = ids.join(",");
+  useEffect(() => {
+    if (!key) return;
+    const timer = setTimeout(() => setRequested(key.split(",")), 250);
+    return () => clearTimeout(timer);
+  }, [key]);
+  useCurrent(data, setData, null, requested);
+  const matches = ids.length
+    ? scheduleFor(data, ids)
+        .filter((g) => !g.done && Date.parse(g.date) > Date.now())
+        .slice(0, 5)
+    : [];
   return (
     <>
       <SearchBox
