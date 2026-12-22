@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { SearchBox } from "./SearchBox.jsx";
 import { simplify } from "../utils/football.js";
 import { Segments } from "./Tabs.jsx";
@@ -147,6 +148,7 @@ export default function Players({
   function playerRow(p, rank) {
     return (
       <article
+        ref={personal ? undefined : revealOnEntry}
         key={p.id + "-" + p.teamId}
         data-followed={!!rank && trackedIds.includes(p.teamId)}
       >
