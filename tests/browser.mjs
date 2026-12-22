@@ -133,7 +133,7 @@ try {
   await p.locator("nav.forma-nav").getByText("Stats", { exact: true }).click();
   await p.getByRole("button",{name:"Filters",exact:true}).click();
   await p.getByRole("button",{name:"Filter by league"}).click();
-  await p.getByRole("option",{name:"Bundesliga"}).click();
+  await p.getByRole("option",{name:"Bundesliga"}).and(p.locator("button")).click();
   await p.locator(".forma-menu").waitFor({state:"detached"});
   await p.getByPlaceholder("Find a club").fill("Union Berlin");
   await p.locator(".rank-club").click();
@@ -216,7 +216,7 @@ try {
   await p.locator(".stats-sort").waitFor();
   assert.equal(await p.locator(".stats-sort button").count(), 2);
   await p.getByRole("button",{name:/^Rank by,/}).click();
-  await p.getByRole("option",{name:"Champions League",exact:true}).click();
+  await p.getByRole("option",{name:"Champions League",exact:true}).and(p.locator("button")).click();
   await p.locator(".rank-club").nth(3).click();
   const club = await p.locator(".card h1").first().innerText();
   await p.waitForFunction(() => scrollY === 0);

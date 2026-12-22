@@ -365,7 +365,10 @@ try {
     ["Champions League", 0],
   ]) {
     await button(p, /^Rank by,/).click();
-    await p.getByRole("option", { name: label, exact: true }).click();
+    await p
+      .getByRole("option", { name: label, exact: true })
+      .and(p.locator("button"))
+      .click();
     assert.equal(await p.locator(".rank-grid b").innerText(), String(amount));
   }
   await button(p, "Filters").click();
