@@ -1,3 +1,4 @@
+import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";
 import { Share } from "./Season.jsx";
 import { competitionNames, date, formatPosition } from "../utils/football.js";
@@ -87,6 +88,7 @@ export default function Compare({ clubs, data, saved, shared }) {
           </div>
         </div>
       ))}
+      <HeadToHead data={data} teams={pair.map((id) => clubs[id][0])} />
       <Share path={"my-clubs/?compare=" + pair.join("-")} />
     </section>
   );

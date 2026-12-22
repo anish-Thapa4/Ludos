@@ -9,13 +9,12 @@ import { useRemembered } from "./utils/useRemembered.js";
 import {
   useState,
   useEffect,
-  Fragment,
   Suspense,
   lazy,
   useCallback,
   useMemo,
 } from "react";
-import { clubIndex, clubGroups, coverage } from "./utils/clubs.js";
+import { clubIndex } from "./utils/clubs.js";
 import { Skeleton } from "./components/Skeleton.jsx";
 import { Toast } from "./components/Toast.jsx";
 
@@ -28,9 +27,9 @@ import { startingFeeds, useCurrent } from "./data/useCurrent.js";
 
 import { useRouter } from "./utils/useRouter.js";
 import { ArrowUp } from "lucide-react";
-import { SearchBox } from "./components/SearchBox.jsx";
+
 import { Sheet } from "./components/Sheet.jsx";
-import { PickerOption } from "./components/PickerOption.jsx";
+const Search = lazy(() => import("./components/Search.jsx"));
 const SettingsPanel = lazy(() =>
   import("./components/SettingsPanel.jsx").then((m) => ({
     default: m.SettingsPanel,
@@ -91,7 +90,6 @@ export function App() {
     ),
     [query, setQuery] = useState(""),
     [activeModal, setModal] = useState(""),
-    [clubSearch, setClubSearch] = useState(""),
     [trackedIds, setTrackedIds] = useState(() => read("trackedClubs") || []),
     [compact, setCompact] = useState(false),
     [top, up] = useState(false);
@@ -197,7 +195,7 @@ export function App() {
   const needs = useCurrent(
     data,
     setData,
-    requested,
+    typeof match === "string" ? codes.indexOf(match.split(":")[0]) : requested,
     page === Page.stats
       ? [statsId]
       : page === Page.myClubs
@@ -250,9 +248,7 @@ export function App() {
     close = () => {
       setModal("");
     };
-  useEffect(() => {
-    if (!modal) setClubSearch("");
-  }, [modal]);
+
   useEffect(() => {
     function search(event) {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k")
@@ -263,7 +259,7 @@ export function App() {
         return;
       }
       if (document.querySelector("dialog[open]") && !activeModal) return;
-      setClubSearch("");
+
       setModal("Search clubs");
     }
     window.addEventListener("keydown", search);
@@ -653,43 +649,22 @@ export function App() {
               />
             </Suspense>
           ) : (
-            <>
-              <SearchBox
-                autoFocus
-                query={clubSearch}
-                onChange={setClubSearch}
-                label="Find a club"
+            <Suspense fallback={<small>Loading…</small>}>
+              <Search
+                {...{
+                  clubs,
+                  preferences,
+                  modal,
+                  trackedIds,
+                  showClubInLeague,
+                  track,
+                  toast,
+                  data,
+                  close,
+                  onGame,
+                }}
               />
-              <div className="club-results" key={clubSearch}>
-                {clubGroups(clubs, clubSearch, preferences.clubSearchOrder).map(
-                  ([label, teams]) => (
-                    <Fragment key={label}>
-                      <h4 aria-level={3}>{label}</h4>
-                      {teams.map((team) => (
-                        <PickerOption
-                          key={team.id}
-                          team={team}
-                          title={team.name}
-                          sub={coverage(team)}
-                          tracking={modal === "Track a club"}
-                          selected={
-                            modal === "Track a club" &&
-                            trackedIds.includes(team.id)
-                          }
-                          click={() =>
-                            modal === "Search clubs"
-                              ? showClubInLeague(team.leagueIndex, team.id)
-                              : track(team.id)
-                          }
-                        />
-                      ))}
-                    </Fragment>
-                  ),
-                )}
-                <p className="p-5">No matching clubs.</p>
-              </div>
-              {modal === "Track a club" && toast}
-            </>
+            </Suspense>
           )}
         </Sheet>
       )}

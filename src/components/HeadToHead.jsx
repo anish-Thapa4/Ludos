@@ -1,0 +1,52 @@
+import { current, useArchive, yearsFor } from "../data/season.js";
+import { competitionNames } from "../data/competitions.mjs";
+import { date } from "../utils/football.js";
+import { involves, score } from "../utils/matchday.mjs";
+
+export function HeadToHead({ data, teams, index }) {
+  const [a, b] = teams;
+  const meeting = (g) => involves(g, a.id) && involves(g, b.id);
+  const id = index ?? data.findIndex((feed) => feed.games.some(meeting));
+  if (id < 0 || data[id].file) return null;
+  const years = yearsFor(id).filter((y) => y !== current);
+  return <History {...{ data, teams, id, years, meeting }} />;
+}
+function History({ data, teams, id, years, meeting }) {
+  const archives = [
+    useArchive(id, years[0] ?? current),
+    useArchive(id, years[1] ?? current),
+    useArchive(id, years[2] ?? current),
+    useArchive(id, years[3] ?? current),
+    useArchive(id, years[4] ?? current),
+  ].slice(0, years.length);
+  if (archives.some((a) => !a.feed)) return null;
+  const games = [data[id], ...archives.map((a) => a.feed)]
+    .flatMap((feed) => feed.games)
+    .filter((g) => g.done && meeting(g))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const last = games[0];
+  if (!last) return null;
+  const [a, b] = teams;
+  const wins = (team) =>
+    games.filter(
+      (g) =>
+        Number(g.teams.find((t) => t.id === team.id).score) >
+        Number(g.teams.find((t) => t.id !== team.id).score),
+    ).length;
+  const left = wins(a),
+    right = wins(b);
+  return (
+    <section className="my-2">
+      <h3>Head to head · {competitionNames[id]}</h3>
+      <p>
+        Played {games.length} · {a.name} {left} wins ·{" "}
+        {games.length - left - right} draws · {b.name} {right} wins
+      </p>
+      <small>
+        Last meeting ·{" "}
+        {date(last.date, { day: "numeric", month: "short", year: "numeric" })} ·{" "}
+        {last.teams[0].name} {score(last)} {last.teams[1].name}
+      </small>
+    </section>
+  );
+}

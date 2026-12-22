@@ -200,7 +200,20 @@ export default function Players({
           </section>
         )
       ) : (
-        <section className="card p-4 mt-4 player-board">
+        <section
+          id="players"
+          ref={(node) => {
+            if (node && location.hash === "#players") {
+              node.scrollIntoView();
+              history.replaceState(
+                history.state,
+                "",
+                location.pathname + location.search,
+              );
+            }
+          }}
+          className="card p-4 mt-4 player-board"
+        >
           <h2>Players</h2>
           <div className="flex flex-wrap gap-2 my-2">
             {!boot && (

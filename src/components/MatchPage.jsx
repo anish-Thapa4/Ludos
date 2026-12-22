@@ -1,3 +1,4 @@
+import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";
 import { codes, competitionNames } from "../data/competitions.mjs";
 import { Sheet } from "./Sheet.jsx";
@@ -110,6 +111,11 @@ export default function MatchPage({ match, data, hour12, onClose }) {
         </h3>
         <small>{date(game.date)}</small>
         <Details key={code + id} code={code} id={id} />
+        <HeadToHead
+          data={data}
+          teams={game.teams}
+          index={codes.indexOf(code)}
+        />
         <div className="flex flex-wrap gap-2">
           {id && (
             <Share
