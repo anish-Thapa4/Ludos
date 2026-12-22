@@ -84,11 +84,6 @@ export function ReminderProvider({
     try {
       if (window.Notification?.permission === "default")
         await Notification.requestPermission();
-      if (
-        window.Notification?.permission === "granted" &&
-        "serviceWorker" in navigator
-      )
-        navigator.serviceWorker.register("./alerts.js").catch(() => {});
     } catch {
       /* Permission unavailable. Use in-app reminders. */
     }

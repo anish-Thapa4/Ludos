@@ -6,7 +6,7 @@ import { ArrowRight, Undo2 } from "lucide-react";
 export function Toast({ notice, dismiss }) {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (!notice || paused) return;
+    if (!notice || notice.persistent || paused) return;
     const timeout = setTimeout(dismiss, 6000);
     return () => clearTimeout(timeout);
   }, [notice, paused, dismiss]);

@@ -46,6 +46,7 @@ import { current, useArchive, yearsFor } from "./data/season.js";
 import { codes } from "./data/competitions.mjs";
 import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
 import { planFirstStar, trackEvent } from "./utils/analytics.mjs";
+const Install = lazy(() => import("./components/Install.jsx"));
 const MyClubs = lazy(() =>
   import("./pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
 );
@@ -545,6 +546,14 @@ export function App() {
           <ArrowUp size={16} />
           Top
         </FormaAction>
+      )}
+      {import.meta.env.PROD && (
+        <Suspense fallback={null}>
+          <Install
+            tracked={saved.length > 0}
+            busy={!!(feedback || modal || shared)}
+          />
+        </Suspense>
       )}
       {modal !== "Track a club" && toast}
       {shared && (

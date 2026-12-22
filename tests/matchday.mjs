@@ -126,10 +126,16 @@ const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({ channel: "chrome" });
 const base = server.resolvedUrls.local[0];
 const errors = [];
-async function visit(path = "", state, locale = "en-US") {
+async function visit(
+  path = "",
+  state,
+  locale = "en-US",
+  serviceWorkers = "allow",
+) {
   const page = await browser.newPage({
     viewport: { width: 360, height: 760 },
     reducedMotion: "reduce",
+    serviceWorkers,
     locale,
   });
   page.setDefaultTimeout(6000);
@@ -411,7 +417,14 @@ try {
   );
   await skip.close();
 
-  const deep = await visit(competitionPath(2, feed.year));
+  // These network fault tests require Playwright to intercept requests before
+  // Cache Storage can answer. The worker itself is tested in pwa.mjs.
+  const deep = await visit(
+    competitionPath(2, feed.year),
+    undefined,
+    "en-US",
+    "block",
+  );
   await deep.locator(".row").first().waitFor();
   assert.equal(await deep.locator(".start-clubs").count(), 0);
   // Keep the archive pending until the loading indicator is visible.
@@ -470,6 +483,7 @@ try {
   }
   // A new directory and a missing schedule must not hide an older score.
   const offline = await browser.newPage({
+    serviceWorkers: "block",
     viewport: { width: 360, height: 760 },
   });
   offline.setDefaultTimeout(10000);
