@@ -117,7 +117,7 @@ export default function Players({
       </Action>
     );
   }
-  function details(p, card = false) {
+  function details(p) {
     if (!ready) return <p>{tr("Loading players…")}</p>;
     const list = records(p.id);
     if (!list.length) return <p>Outside the top 50 this season</p>;
@@ -127,7 +127,7 @@ export default function Players({
         {list.map((r) => (
           <p key={r.league}>
             {r.league} · {r.apps} apps · {r.goals} goals · {r.assists} assists
-            {card && (
+            {
               <small>
                 {r.apps > 0 &&
                   " · " +
@@ -136,7 +136,7 @@ export default function Players({
                 {r.goalsRank && " · Goals #" + r.goalsRank}
                 {r.assistsRank && " · Assists #" + r.assistsRank}
               </small>
-            )}
+            }
           </p>
         ))}
         <p>
@@ -190,25 +190,54 @@ export default function Players({
               }
             />
           </div>
-          {details(player, true)}
+          {details(player)}
         </Sheet>
       )}
       {personal ? (
         saved.length > 0 && (
-          <section className="card p-4 mb-5">
-            <h2>{tr("Your Players")}</h2>
+          <section className="card p-4 mb-5 roster">
+            <div className="flex items-center gap-2 mb-2">
+              <h2>{tr("Your Players")}</h2>
+              <Badge>{saved.length}</Badge>
+              <small className="ml-auto">{tr("Season total")}</small>
+            </div>
             <div
               className="scroll-list"
               role="region"
               aria-label={tr("Tracked players")}
               tabIndex={0}
             >
-              {saved.map((p) => (
-                <article key={p.id} className="my-2">
-                  {name(p)} · {p.team} {star(p)}
-                  {details(p)}
-                </article>
-              ))}
+              {saved.map((p) => {
+                const list = records(p.id);
+                return (
+                  <article key={p.id}>
+                    <ClubCrest
+                      team={clubs[p.teamId]?.[0] ?? { name: p.team }}
+                      size={32}
+                    />
+                    <div className="min-w-0">
+                      {name(p)}
+                      <small className="block">{p.team}</small>
+                    </div>
+                    <dl>
+                      {["Apps", "Goals", "Assists"].map((label) => (
+                        <div key={label}>
+                          <dt>{tr(label)}</dt>
+                          <dd>
+                            {ready && list.length
+                              ? list.reduce(
+                                  (sum, r) => sum + r[label.toLowerCase()],
+                                  0,
+                                )
+                              : "—"}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {star(p)}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )
