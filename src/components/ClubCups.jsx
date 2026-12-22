@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
 import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { useMatchOptions } from "./Reminder.jsx";
@@ -78,7 +79,12 @@ export function ClubCups({ team, compact = false }) {
             matchLabel(game, hour12);
         const detail = round + " · " + result + " vs " + opponent.name;
         return (
-          <a key={id} href={competitionPath(id, current, true)} title={detail}>
+          <a
+            ref={revealOnEntry}
+            key={id}
+            href={competitionPath(id, current, true)}
+            title={detail}
+          >
             {compact ? (
               <>
                 <Trophy size={13} />

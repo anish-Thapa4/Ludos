@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
 import { useState } from "react";
@@ -64,7 +65,11 @@ export default function RoundPanel({
           <>
             <small>{tr("Pick a winner or a draw. Tap again to clear.")}</small>
             {fixtures.map(({ teams: [home, away] }, i) => (
-              <fieldset key={i} aria-label={home.name + " vs " + away.name}>
+              <fieldset
+                ref={revealOnEntry}
+                key={i}
+                aria-label={home.name + " vs " + away.name}
+              >
                 {["H", "D", "A"].map((value, j) => {
                   const team = [home, null, away][j];
                   return (

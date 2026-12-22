@@ -1,3 +1,4 @@
+import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
 import { Badge } from "@anish-thapa4/forma";
@@ -79,7 +80,11 @@ function MatchGroup({ team, games, hour12, upcoming }) {
           const [club, other] = home ? teams : [teams[1], teams[0]];
           const result = club.win ? "W" : other.win ? "L" : "D";
           return (
-            <div key={at + other.id + competition} className="club-game">
+            <div
+              ref={revealOnEntry}
+              key={at + other.id + competition}
+              className="club-game"
+            >
               <time dateTime={at} className="text-muted">
                 {date(at, { month: "short", day: "numeric" })}
               </time>

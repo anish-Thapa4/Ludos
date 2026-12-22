@@ -3,7 +3,7 @@ import { EmptyState, Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { scrollBehavior } from "../utils/motion.js";
+import { revealOnEntry, scrollBehavior } from "../utils/motion.js";
 import { Reminder, useMatchOptions } from "./Reminder.jsx";
 import {
   matchLabel,
@@ -123,6 +123,7 @@ function MatchDay({
             )}
             {groups[key].map((match) => (
               <div
+                ref={revealOnEntry}
                 className="match"
                 onClick={
                   onGame
