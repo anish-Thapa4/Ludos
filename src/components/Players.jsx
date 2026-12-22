@@ -149,6 +149,10 @@ export default function Players({
     return (
       <article
         ref={revealOnEntry}
+        className="cursor-pointer"
+        onClick={(event) => {
+          if (!event.target.closest("button, a")) open(p.id);
+        }}
         key={p.id + "-" + p.teamId}
         data-followed={!!rank && trackedIds.includes(p.teamId)}
       >
