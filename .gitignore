@@ -5,3 +5,7 @@ clubs.json
 .DS_Store
 test-results/
 docs/
+**/*-instructions.md
+**/*-walkthrough.md
+**/*handoff*.md
+**/AGENTS.md
