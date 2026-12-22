@@ -23,18 +23,26 @@ jobs:
       - run: npm ci
       - run: npm run lint && npm run format:check && npm run typecheck
       - run: npx playwright install --with-deps chrome
+      - name: Verify committed snapshots
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: npm test && npm run budget
       - uses: actions/cache@v4
+        if: github.event_name != 'pull_request'
         with:
           path: snapshots
           key: snapshots-v2-${{ github.run_id }}
           restore-keys: snapshots-v2-
       - run: npm run refresh
+        if: github.event_name != 'pull_request'
       - run: npm run archive
+        if: github.event_name != 'pull_request'
       - name: Build and test the refreshed site
+        if: github.event_name != 'pull_request'
         run: npm test
         env:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - run: npm run budget
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
