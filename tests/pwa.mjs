@@ -47,7 +47,7 @@ try {
   });
   page.setDefaultTimeout(15000);
   page.on("pageerror", (error) => console.error(error.message));
-  await page.route("https://**", (r) => r.abort());
+  await page.route(/^https:/, (r) => r.abort());
   await page.clock.setFixedTime(new Date(feed.updated));
   await page.addInitScript(() => {
     if (!localStorage.ludos)
@@ -71,6 +71,12 @@ try {
   };
   await page.goto(base);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  // Chrome resolves a supplied manifest id from the origin. Defaulting to
+  // start_url keeps distinct project sites on the same host independent.
+  const session = await page.context().newCDPSession(page);
+  await session.send("Page.enable");
+  const app = await session.send("Page.getAppId");
+  assert.equal(app.appId, base);
   const info = await page.evaluate(async () =>
     (await navigator.serviceWorker.getRegistrations()).map((r) => [
       r.scope,

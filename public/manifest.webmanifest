@@ -1,7 +1,6 @@
 {
   "name": "Ludos",
   "short_name": "Ludos",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
