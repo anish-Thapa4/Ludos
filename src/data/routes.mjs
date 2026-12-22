@@ -88,7 +88,7 @@ export function competitionPath(id, year, knockout = false) {
 export function pageMeta(page, team) {
   if (team)
     return {
-      title: team.name + " Stats, Fixtures & Results | Ludos",
+      title: team.name + " | Ludos",
       description:
         "See " +
         team.name +
@@ -97,7 +97,12 @@ export function pageMeta(page, team) {
     };
   const [, path, title, description] = pages[page];
   return {
-    title: page === Page.about ? title : title + " | Ludos",
+    title:
+      page === Page.about
+        ? title
+        : page === Page.home
+          ? "Ludos"
+          : pages[page][0] + " | Ludos",
     description,
     path,
   };

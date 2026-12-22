@@ -72,12 +72,10 @@ export function fileName(id, year, knockout = false) {
   );
 }
 export function titleFor(id, year, current, knockout = false) {
-  const label = knockout
-    ? "Bracket & Results"
-    : year === current
-      ? "Table, Fixtures & Results"
-      : "Final Standings & Results";
   return (
-    competitionNames[id] + " " + seasonLabel(year) + " " + label + " | Ludos"
+    competitionNames[id] +
+    (knockout && european.includes(id) ? " Knockout" : "") +
+    (year === current ? "" : " " + seasonLabel(year)) +
+    " | Ludos"
   );
 }

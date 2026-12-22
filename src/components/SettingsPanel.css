@@ -39,3 +39,14 @@
   background: color-mix(in srgb, var(--accent) 15%, var(--card));
   border-color: var(--ink);
 }
+
+.settings-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.settings-choice .ludos-picker {
+  min-width: 105px;
+  margin: 0;
+}

@@ -80,3 +80,11 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
+
+.recent-games .size-5 .forma-badge {
+  color: inherit;
+  background: none;
+  padding: 0;
+  line-height: inherit;
+  display: block;
+}

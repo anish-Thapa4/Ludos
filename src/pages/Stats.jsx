@@ -153,7 +153,7 @@ function ClubHonours({
   return (
     <aside
       ref={focusRef}
-      tabIndex={-1}
+      tabIndex={0}
       className="card honours"
       aria-live="polite"
     >
@@ -343,7 +343,7 @@ export function Stats({
       ) : (
         <>
           <div className="stats-title">
-            <h1>Trophy counts</h1>
+            <h1>Trophies</h1>
             <small>Checked 15 December 2026</small>
           </div>
           <div className="stats-layout">

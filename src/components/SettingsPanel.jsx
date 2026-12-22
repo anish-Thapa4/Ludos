@@ -68,16 +68,24 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                 }
               />
             </div>
-            <div>
-              <b>Visible standings rows</b>
-              <Tabs
-                items={["All", "5", "10", "15"]}
-                value={sizes.indexOf(preferences.visibleRows)}
-                onChange={(index) => change("visibleRows", sizes[index])}
+            <div className="settings-choice">
+              <b>Standings rows</b>
+              <Picker
+                label="Standings rows"
+                value={preferences.visibleRows}
+                options={sizes.map((id) => ({
+                  id,
+                  name: id ? String(id) : "All",
+                }))}
+                onChange={(value) => change("visibleRows", value)}
               />
             </div>
             {[
-              ["dense", "Compact standings", "Fit more clubs on the screen."],
+              [
+                "dense",
+                "Compact rows",
+                "Reduce spacing in standings and stats.",
+              ],
               [
                 "showForm",
                 "Recent form",
@@ -274,7 +282,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
         )}
       </div>
       <div className="flex justify-between items-center pt-3">
-        <small>Saved automatically on this device</small>
+        <small>Saved on this device</small>
         <Badge>{preferences.design}</Badge>
       </div>
     </div>

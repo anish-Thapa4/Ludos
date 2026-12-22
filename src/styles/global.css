@@ -804,10 +804,10 @@ main:has(nav.mini) .masthead {
   max-width: 940px;
   margin: auto;
 }
-[data-dense="true"] .row .columns {
+[data-dense="true"] .league-layout .row .columns {
   min-height: 42px;
 }
-[data-dense="true"] .team {
+[data-dense="true"] .league-layout .team {
   padding-block: 3px;
 }
 /* Navigation and snapshot status */

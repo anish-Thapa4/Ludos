@@ -350,7 +350,8 @@ try {
   await checkRows(10);
   for (const size of [5, 15, 0, 10]) {
     await click("Settings");
-    await click(size ? String(size) : "All");
+    await p.getByRole("button",{name:/^Standings rows,/}).click();
+    await p.getByRole("option",{name:size ? String(size) : "All",exact:true}).click();
     await p.keyboard.press("Escape");
     if (size) await checkRows(size);
     else assert.equal(await table.count(), 0);
