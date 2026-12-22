@@ -56,7 +56,6 @@ export default function Players({
     }
   }, []);
 
-  const [expanded, expand] = useState(false);
   const [index, choose] = useState(leagues[0]);
   const [mode, change] = useState("Goals");
   const boot = mode === "Golden Boot";
@@ -122,8 +121,8 @@ export default function Players({
       </Action>
     );
   }
-  function totals(list) {
-    if (!ready || !list.length)
+  function totals(list, highlight) {
+    if ((!highlight && !ready) || !list.length)
       return (
         <small className="player-missing">
           {tr(!ready ? "Loading players…" : "No season data available")}
@@ -132,12 +131,34 @@ export default function Players({
     return (
       <dl className="player-totals">
         {["Apps", "Goals", "Assists"].map((label) => (
-          <div key={label}>
+          <div key={label} data-leading={highlight === label}>
             <dt>{tr(label)}</dt>
             <dd>{list.reduce((sum, r) => sum + r[label.toLowerCase()], 0)}</dd>
           </div>
         ))}
       </dl>
+    );
+  }
+  function playerRow(p, rank) {
+    return (
+      <article
+        key={p.id + "-" + p.teamId}
+        data-followed={!!rank && trackedIds.includes(p.teamId)}
+      >
+        {rank && <Badge>{rank}</Badge>}
+        <ClubCrest
+          team={clubs[p.teamId]?.[0] ?? { name: p.team }}
+          size={rank ? 26 : 32}
+        />
+        <div className="min-w-0">
+          {name(p)}
+          <small className="block">{p.team}</small>
+        </div>
+        {rank
+          ? totals([p], mode === "Assists" ? "Assists" : "Goals")
+          : totals(records(p.id))}
+        {star(p)}
+      </article>
     );
   }
   function details(p) {
@@ -231,23 +252,7 @@ export default function Players({
               aria-label={tr("Tracked players")}
               tabIndex={0}
             >
-              {saved.map((p) => {
-                const list = records(p.id);
-                return (
-                  <article key={p.id}>
-                    <ClubCrest
-                      team={clubs[p.teamId]?.[0] ?? { name: p.team }}
-                      size={32}
-                    />
-                    <div className="min-w-0">
-                      {name(p)}
-                      <small className="block">{p.team}</small>
-                    </div>
-                    {totals(list)}
-                    {star(p)}
-                  </article>
-                );
-              })}
+              {saved.map((p) => playerRow(p))}
             </div>
           </section>
         )
@@ -263,10 +268,7 @@ export default function Players({
                   id,
                   name: competitionNames[id],
                 }))}
-                onChange={(id) => {
-                  choose(id);
-                  expand(false);
-                }}
+                onChange={choose}
               />
             )}
             <Segments
@@ -274,10 +276,7 @@ export default function Players({
               label={tr("Player rankings")}
               values={["Goals", "Assists", "Golden Boot"]}
               value={mode}
-              onChange={(value) => {
-                change(value);
-                expand(false);
-              }}
+              onChange={change}
             />
           </div>
           {boot && <small>{tr("Across Europe's top five leagues")}</small>}
@@ -286,93 +285,15 @@ export default function Players({
           ) : !rows.length ? (
             <p>{tr("No player data for this competition yet.")}</p>
           ) : (
-            <>
-              <div
-                key={mode + index}
-                className="leader-columns scroll-list"
-                role="region"
-                aria-label="Player rankings table"
-                tabIndex={0}
-                data-expanded={expanded}
-              >
-                {[0, 10]
-                  .filter((start) => start < rows.length)
-                  .map((start) => (
-                    <table
-                      key={start}
-                      aria-label={
-                        mode +
-                        " rankings " +
-                        (start + 1) +
-                        " to " +
-                        Math.min(start + 10, rows.length)
-                      }
-                    >
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>{tr("Player")}</th>
-                          <th>{tr("Apps")}</th>
-                          <th title={tr("Goals")}>G</th>
-                          <th title={tr("Assists")}>A</th>
-                          <th>
-                            <span className="sr-only">{tr("Track")}</span>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.slice(start, start + 10).map((p, i) => (
-                          <tr
-                            key={p.id + p.teamId}
-                            data-followed={trackedIds.includes(p.teamId)}
-                          >
-                            <td>{boot ? start + i + 1 : p[field]}</td>
-                            <td>
-                              <div className="leader-name">
-                                <ClubCrest
-                                  team={
-                                    clubs[p.teamId]?.[0] ?? { name: p.team }
-                                  }
-                                  size={22}
-                                />
-                                <div>
-                                  {name(p)}
-                                  <small>{p.team}</small>
-                                </div>
-                              </div>
-                            </td>
-                            <td>{p.apps}</td>
-                            <td>
-                              {mode === "Assists" ? (
-                                p.goals
-                              ) : (
-                                <Badge>{p.goals}</Badge>
-                              )}
-                            </td>
-                            <td>
-                              {mode === "Assists" ? (
-                                <Badge>{p.assists}</Badge>
-                              ) : (
-                                p.assists
-                              )}
-                            </td>
-                            <td>{star(p)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ))}
-              </div>
-              {rows.length > 10 && (
-                <Action
-                  className="pill more-leaders"
-                  aria-expanded={expanded}
-                  onClick={() => expand(!expanded)}
-                >
-                  {expanded ? "Show top 10" : "Show all " + rows.length}
-                </Action>
-              )}
-            </>
+            <div
+              key={mode + index}
+              className="leader-columns scroll-list"
+              role="region"
+              aria-label={tr("Player rankings")}
+              tabIndex={0}
+            >
+              {rows.map((p, i) => playerRow(p, boot ? i + 1 : p[field]))}
+            </div>
           )}
         </section>
       )}
