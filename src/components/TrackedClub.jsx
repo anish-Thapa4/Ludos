@@ -1,3 +1,5 @@
+import { seasonStory, stakes } from "../utils/season.mjs";
+import { current, useArchive } from "../data/season.js";
 import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
 import { useState } from "react";
@@ -15,6 +17,7 @@ import { FormGuide } from "./FormGuide.jsx";
 
 // Each saved club links directly to its rows in the domestic and European tables.
 export function TrackedClub({
+  data,
   teams,
   remove,
   onLeagueSelect,
@@ -26,6 +29,8 @@ export function TrackedClub({
 }) {
   const team = teams[0];
   const [details, setDetails] = useState(null);
+  const feed = data[team.leagueIndex];
+  const line = next && stakes(data[next.competitionIndex]?.table, next);
   const opponent = next?.teams.find((t) => t.id !== team.id);
   return (
     <article
@@ -83,6 +88,8 @@ export function TrackedClub({
         </span>
         <ChevronRight size={15} />
       </FormaAction>
+      {line && <small>{line}</small>}
+      {feed && !feed.file && <Story team={team} feed={feed} />}
       {teams.map((entry) => {
         const index = entry.leagueIndex;
         const title = competitionNames[index];
@@ -125,5 +132,73 @@ export function TrackedClub({
       })}
       <ClubCups team={team} />
     </article>
+  );
+}
+
+function Pace({ team, played }) {
+  const { feed } = useArchive(team.leagueIndex, current - 1);
+  if (!feed?.table.some((t) => t.id === team.id)) return null;
+  const { results } = seasonStory(feed.table, feed.games, team.id);
+  if (results.length < played) return null;
+  const last = results
+    .slice(0, played)
+    .reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
+  return (
+    <small>
+      {team.stats[8]} pts vs {last} at this stage last season
+    </small>
+  );
+}
+
+function Story({ team, feed }) {
+  const { history, played, streak, deduction, next5Count, next5AvgRank } =
+    seasonStory(feed.table, feed.games, team.id);
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Your season</summary>
+      <p>
+        {played} played{streak && " · streak " + streak}
+        {next5Count > 0 &&
+          " · next " +
+            next5Count +
+            " opponents average " +
+            formatPosition(next5AvgRank)}
+      </p>
+      {played > 0 && (
+        <>
+          <small>Approximate position history</small>
+          <svg
+            width="100%"
+            height="48"
+            viewBox={`0 0 ${Math.max(1, played - 1)} ${feed.table.length}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+              points={(played === 1 ? [...history, ...history] : history)
+                .map((rank, i) => i + "," + (rank - 0.5))
+                .join(" ")}
+            />
+          </svg>
+          <span className="sr-only">
+            Positions after each game: {history.map(formatPosition).join(", ")}.
+          </span>
+          {deduction !== 0 && (
+            <p>
+              <small>
+                Position history is approximate (points deductions/tiebreakers
+                not shown).
+              </small>
+            </p>
+          )}
+          {open && <Pace team={team} played={played} />}
+        </>
+      )}
+    </details>
   );
 }

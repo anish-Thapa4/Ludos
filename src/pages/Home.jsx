@@ -149,7 +149,7 @@ export function Home({
         ) : personal ? (
           <YourMatchday
             games={schedule}
-            {...{ clubs, trackedIds, changes, now, hour12 }}
+            {...{ data, clubs, trackedIds, changes, now, hour12 }}
           />
         ) : (
           <FootballOverview

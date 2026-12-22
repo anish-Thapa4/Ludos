@@ -1,3 +1,4 @@
+import { stakes } from "../utils/season.mjs";
 import * as standing from "../data/stats.mjs";
 import { useState } from "react";
 import { ArrowRight, CalendarDays, ChevronRight, Plus } from "lucide-react";
@@ -217,6 +218,7 @@ function ClubSummary({ team, changes, result }) {
 }
 
 export function YourMatchday({
+  data,
   clubs,
   trackedIds,
   changes,
@@ -237,6 +239,8 @@ export function YourMatchday({
     ...new Set(summaries.map((s) => s.next).filter(Boolean)),
   ].sort((a, b) => a.date.localeCompare(b.date));
   const featured = summaries[0].next ?? upcoming[0];
+  const line =
+    featured && stakes(data[featured.competitionIndex]?.table, featured);
   const other = upcoming.filter((g) => g !== featured);
   return (
     <section className="personal-day card" key={primary}>
@@ -253,7 +257,10 @@ export function YourMatchday({
         </a>
       </div>
       {featured ? (
-        <Feature game={featured} {...{ now, hour12 }} />
+        <>
+          <Feature game={featured} {...{ now, hour12 }} />
+          {line && <small>{line}</small>}
+        </>
       ) : (
         <p>No upcoming fixtures scheduled.</p>
       )}

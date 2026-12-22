@@ -148,6 +148,7 @@ export function MyClubs({
           >
             {saved.map((id) => (
               <TrackedClub
+                data={data}
                 key={id}
                 teams={clubs[id]}
                 primary={id === saved[0]}
