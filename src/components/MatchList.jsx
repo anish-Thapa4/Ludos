@@ -22,6 +22,7 @@ function MatchDay({
   competition,
   future,
   title,
+  onGame,
   renderActions,
 }) {
   const [selected, choose] = useState(future ? days[0] : days.at(-1));
@@ -122,6 +123,16 @@ function MatchDay({
             {groups[key].map((match) => (
               <div
                 className="match"
+                onClick={
+                  onGame
+                    ? (e) => {
+                        if (
+                          !e.target.closest("button,a,form,input,select,label")
+                        )
+                          onGame(match);
+                      }
+                    : undefined
+                }
                 key={[match.competition, match.date, match.teams[0].id].join(
                   "-",
                 )}
@@ -129,7 +140,22 @@ function MatchDay({
                 {match.competition && (
                   <small className="mb-3">{match.competition}</small>
                 )}
-                <div className="scoreline">
+                <div
+                  className="scoreline"
+                  role={onGame ? "button" : undefined}
+                  tabIndex={onGame ? 0 : undefined}
+                  style={onGame ? { cursor: "pointer" } : undefined}
+                  onKeyDown={
+                    onGame
+                      ? (e) => {
+                          if (["Enter", " "].includes(e.key)) {
+                            e.preventDefault();
+                            onGame(match);
+                          }
+                        }
+                      : undefined
+                  }
+                >
                   {match.teams.map((team) => (
                     <div
                       key={team.id}
@@ -173,6 +199,7 @@ function MatchDay({
 }
 
 export function MatchList({
+  onGame,
   renderActions,
   hour12,
   games,
@@ -235,6 +262,7 @@ export function MatchList({
             competition,
             future,
             title,
+            onGame,
             renderActions,
           }}
         />

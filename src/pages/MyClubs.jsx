@@ -22,6 +22,7 @@ const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
 
 // Build a single chronological schedule, including cup games and shared fixtures only once.
 export function MyClubs({
+  onGame,
   setPlayerOpen,
   shared,
   clubSearchOrder,
@@ -187,6 +188,7 @@ export function MyClubs({
               onChange={setView}
             />
             <MatchList
+              onGame={(game) => onGame({ game, index: game.competitionIndex })}
               renderActions={renderActions}
               games={schedule}
               filter={filter}

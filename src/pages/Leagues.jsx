@@ -79,6 +79,7 @@ function Table({ teams, visibleRows, ...props }) {
 }
 
 export function Leagues({
+  onGame,
   focusClub,
   setFocusClub,
   hour12,
@@ -224,6 +225,7 @@ export function Leagues({
             .map((i) => (
               <div key={i}>
                 <MatchList
+                  onGame={(game) => onGame({ game, index: league })}
                   hour12={hour12}
                   competition={title}
                   games={games}

@@ -46,6 +46,7 @@ import { current, useArchive, yearsFor } from "./data/season.js";
 import { codes } from "./data/competitions.mjs";
 import { SeasonLinks, SeasonPicker, Share } from "./components/Season.jsx";
 import { planFirstStar, trackEvent } from "./utils/analytics.mjs";
+const MatchPage = lazy(() => import("./components/MatchPage.jsx"));
 const Install = lazy(() => import("./components/Install.jsx"));
 const MyClubs = lazy(() =>
   import("./pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
@@ -180,6 +181,9 @@ export function App() {
           ? cup
           : league
         : null;
+  const [match, onGame] = useState(() =>
+    new URLSearchParams(location.search).get("match"),
+  );
   const [playerOpen, setPlayerOpen] = useState(false);
   const [compareLink] = useState(
     () => new URLSearchParams(location.search).get("compare")?.split("-") ?? [],
@@ -482,6 +486,7 @@ export function App() {
                   )}
                   {page === Page.leagues && competition && (
                     <Leagues
+                      onGame={onGame}
                       focusClub={focusClub}
                       setFocusClub={setFocusClub}
                       hour12={hour12}
@@ -532,6 +537,7 @@ export function App() {
                   )}
                   {page === Page.myClubs && (
                     <MyClubs
+                      onGame={onGame}
                       setPlayerOpen={setPlayerOpen}
                       shared={sharedPair}
                       clubSearchOrder={preferences.clubSearchOrder}
@@ -576,7 +582,15 @@ export function App() {
         <Suspense fallback={null}>
           <Install
             tracked={saved.length > 0}
-            busy={!!(feedback || modal || shared || playerOpen)}
+            busy={!!(feedback || modal || shared || playerOpen || match)}
+          />
+        </Suspense>
+      )}
+      {match && !needs.loading && !shared && !modal && !playerOpen && (
+        <Suspense fallback={null}>
+          <MatchPage
+            {...{ match, data, hour12 }}
+            onClose={() => onGame(null)}
           />
         </Suspense>
       )}
