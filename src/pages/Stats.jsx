@@ -33,11 +33,12 @@ import {
   ChevronRight,
   BookOpen,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import "./stats.css";
+const Players = lazy(() => import("../components/Players.jsx"));
 
 const sources = [
   "SK_Slavia_Prague",
@@ -560,6 +561,9 @@ export function Stats({
           teams={teams}
         />
       </div>
+      <Suspense fallback={<p>Loading players…</p>}>
+        <Players trackedIds={trackedIds} />
+      </Suspense>
       <section className="stats-sources">
         <Accordion
           items={[

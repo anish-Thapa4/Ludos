@@ -356,3 +356,25 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
+.player-board select {
+  max-width: 100%;
+  color: inherit;
+  background: transparent;
+}
+.player-board table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.player-board td {
+  padding: 8px 2px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.player-board td:is(:nth-child(2), :nth-child(3)) {
+  overflow-wrap: anywhere;
+  width: 34%;
+}
+.player-board tr[data-followed="true"] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 700;
+}

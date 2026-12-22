@@ -1,3 +1,4 @@
+import { refreshPlayers } from "./players.mjs";
 import { leagues } from "../src/data/competitions.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -57,3 +58,5 @@ if (process.argv.includes("--update"))
     } catch (e) {
       console.warn("Keeping cached", c, e.message);
     }
+if (process.argv.includes("--update"))
+  await refreshPlayers(leagues.map((i) => codes[i]));

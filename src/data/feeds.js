@@ -119,3 +119,13 @@ export function prepareCompetition(feed, code) {
   }));
   return { ...feed, code, games, table };
 }
+export async function fetchPlayers(code) {
+  try {
+    const res = await fetch("./players/" + code + ".json");
+    if (!res.ok) return [];
+    const { players } = await res.json();
+    return Array.isArray(players) ? players : [];
+  } catch {
+    return [];
+  }
+}
