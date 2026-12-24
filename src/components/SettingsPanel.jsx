@@ -1,8 +1,12 @@
 import { tr } from "../utils/i18n.js";
 import { Page } from "../data/routes.mjs";
 import "./SettingsPanel.css";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
+import {
+  Action as FormaAction,
+  Toggle,
+  Dropdown,
+  Badge,
+} from "@anish-thapa4/forma";
 import { accents, fonts, designs } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";

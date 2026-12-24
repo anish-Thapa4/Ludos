@@ -5,8 +5,7 @@ import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/tracking.mjs";
 import "../styles/clubs.css";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Accordion } from "@anish-thapa4/forma";
+import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";

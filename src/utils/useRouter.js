@@ -123,7 +123,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
     setView(next);
   }
   useLayoutEffect(() => {
-    const url = urlFor(view);
+    const url = new URL(path, root);
     if (location.search) url.search = location.search;
     if (location.hash) url.hash = location.hash;
     history.replaceState({ view: selection }, "", url);

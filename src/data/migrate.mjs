@@ -1,3 +1,6 @@
+// Validate each part of a saved record independently. Preserve unrecognised
+// keys so an older build can still open a save from a newer one.
+import { validLearn } from "./learn.mjs";
 import { codes, leagues } from "./competitions.mjs";
 import { Page, pages } from "./routes.mjs";
 export const schemaVersion = 1;
@@ -75,29 +78,13 @@ function validFeed(feed, id) {
         )))
   );
 }
-// Preserve pre-versioned records and unknown view
-// keys. Only invalid fields are discarded, so damaged caches cannot lose clubs.
-export function migrate(value) {
-  const state = record(value) ? { ...value } : {};
-  const learnIds = [
-    "match",
-    "positions",
-    "play",
-    "restarts",
-    "table",
-    "finishes",
-    "europe",
-  ];
-  const learn = record(state.learn) ? state.learn : {};
-  state.learn = {
-    done: Array.isArray(learn.done)
-      ? [...new Set(learn.done.filter((id) => learnIds.includes(id)))]
-      : [],
-    size: [14, 16, 18, 20, 22, 24, 26, 28].includes(learn.size)
-      ? learn.size
-      : 16,
-  };
+
+function migrateLearn(state) {
+  state.learn = validLearn(state.learn);
   if (!state.learn.done.length && state.learn.size === 16) delete state.learn;
+}
+
+function migrateFavourites(state) {
   const players = state.trackedPlayers;
   if (
     !Array.isArray(players) ||
@@ -125,39 +112,6 @@ export function migrate(value) {
     !state.predictions.every(validPrediction)
   )
     delete state.predictions;
-  const p = record(state.preferences) ? { ...state.preferences } : {};
-  if (p.visibleRows == null && p.pageSize != null) p.visibleRows = p.pageSize;
-  if (p.startPage == null && p.home === Page.myClubs)
-    p.startPage = Page.myClubs;
-  if (p.startPage === "last") p.startPage = Page.home;
-  delete p.pageSize;
-  delete p.home;
-  for (const key of [
-    "still",
-    "dense",
-    "autoRefresh",
-    "showZones",
-    "showForm",
-    "collapse",
-    "fixturesFirst",
-  ])
-    if (typeof p[key] !== "boolean") delete p[key];
-  delete p.name;
-  if (![true, false, "auto"].includes(p.hour12)) delete p.hour12;
-  if (![1, 3, 5, 7].includes(p.matchdays)) delete p.matchdays;
-  if (![5, 15, 30, 60].includes(p.minutes)) delete p.minutes;
-  if (![0, 5, 10, 15].includes(p.visibleRows)) delete p.visibleRows;
-  if (
-    p.startPage !== "recent" &&
-    !(Number.isInteger(p.startPage) && pages[p.startPage])
-  )
-    delete p.startPage;
-  if (!["popular", "league"].includes(p.clubSearchOrder))
-    delete p.clubSearchOrder;
-  if (p.startLeague !== "last" && !leagues.includes(p.startLeague))
-    delete p.startLeague;
-  if (!["en", "es", "fr", "de", "pt"].includes(p.language)) delete p.language;
-  state.preferences = p;
   state.trackedClubs = Array.isArray(state.trackedClubs)
     ? [
         ...new Set(
@@ -173,8 +127,57 @@ export function migrate(value) {
   )
     state.primaryClub = String(state.primaryClub);
   else delete state.primaryClub;
-  if (![0, 1, 2, "0", "1", "2"].includes(state.theme)) delete state.theme;
-  if (typeof state.onboarded !== "boolean") delete state.onboarded;
+}
+
+function migratePreferences(value) {
+  const preferences = record(value) ? { ...value } : {};
+  if (preferences.visibleRows == null && preferences.pageSize != null)
+    preferences.visibleRows = preferences.pageSize;
+  if (preferences.startPage == null && preferences.home === Page.myClubs)
+    preferences.startPage = Page.myClubs;
+  if (preferences.startPage === "last") preferences.startPage = Page.home;
+  delete preferences.pageSize;
+  delete preferences.home;
+  for (const key of [
+    "still",
+    "dense",
+    "autoRefresh",
+    "showZones",
+    "showForm",
+    "collapse",
+    "fixturesFirst",
+  ])
+    if (typeof preferences[key] !== "boolean") delete preferences[key];
+  delete preferences.name;
+  if (![true, false, "auto"].includes(preferences.hour12))
+    delete preferences.hour12;
+  if (![1, 3, 5, 7].includes(preferences.matchdays))
+    delete preferences.matchdays;
+  if (![5, 15, 30, 60].includes(preferences.minutes))
+    delete preferences.minutes;
+  if (![0, 5, 10, 15].includes(preferences.visibleRows))
+    delete preferences.visibleRows;
+  if (
+    preferences.startPage !== "recent" &&
+    !(Number.isInteger(preferences.startPage) && pages[preferences.startPage])
+  )
+    delete preferences.startPage;
+  if (!["popular", "league"].includes(preferences.clubSearchOrder))
+    delete preferences.clubSearchOrder;
+  if (
+    preferences.startLeague !== "last" &&
+    !leagues.includes(preferences.startLeague)
+  )
+    delete preferences.startLeague;
+  if (!["en", "es", "fr", "de", "pt"].includes(preferences.language))
+    delete preferences.language;
+  for (const name of ["design", "headingFont", "bodyFont", "accent"])
+    if (typeof preferences[name] !== "string") delete preferences[name];
+
+  return preferences;
+}
+
+function migrateActivity(state) {
   const analytics = record(state.analytics) ? state.analytics : {};
   state.analytics = {
     ...(Number.isFinite(analytics.firstVisit)
@@ -203,8 +206,10 @@ export function migrate(value) {
       ),
     );
   else delete state.clubPositions;
-  for (const name of ["design", "headingFont", "bodyFont", "accent"])
-    if (typeof p[name] !== "string") delete p[name];
+}
+
+// Preview entries may have no games yet. A full schedule must contain games.
+function validateCaches(state) {
   for (const key of Object.keys(state)) {
     if (
       /^snapshot\d+$/.test(key) &&
@@ -224,6 +229,17 @@ export function migrate(value) {
     )
   )
     delete state.directory;
+}
+
+export function migrate(value) {
+  const state = record(value) ? { ...value } : {};
+  migrateLearn(state);
+  migrateFavourites(state);
+  state.preferences = migratePreferences(state.preferences);
+  if (![0, 1, 2, "0", "1", "2"].includes(state.theme)) delete state.theme;
+  if (typeof state.onboarded !== "boolean") delete state.onboarded;
+  migrateActivity(state);
+  validateCaches(state);
   state.schemaVersion = schemaVersion;
   return state;
 }

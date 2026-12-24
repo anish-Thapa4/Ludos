@@ -54,7 +54,6 @@ export function stakes(table, game) {
       me.pts - 3 >= Math.max(...r.slice(1).map((x) => x.pts))
     )
       lines.push(`${me.name} stay top whatever happens this round`);
-    const zone = r.filter((x) => x.zone && x.zone === me.zone);
     const below = r.find((x) => x.rank > me.rank && x.zone !== me.zone);
     if (me.zone && below && me.pts + 1 > below.pts + 3)
       lines.push(

@@ -12,9 +12,14 @@ import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
   ChevronDown,
+  Trophy,
+  Medal,
+  Shield,
+  Globe,
+  ChevronRight,
+  BookOpen,
 } from "lucide-react";
-import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
-import { Accordion } from "@anish-thapa4/forma";
+import { Badge, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../components/ClubMatches.jsx";
 import { LeagueFilter } from "../components/LeagueFilter.jsx";
 import { revealOnEntry } from "../utils/motion.js";
@@ -26,14 +31,6 @@ import {
   matchesSearch,
   scrollToTop,
 } from "../utils/football.js";
-import {
-  Trophy,
-  Medal,
-  Shield,
-  Globe,
-  ChevronRight,
-  BookOpen,
-} from "lucide-react";
 import { lazy, Suspense, useRef, useState } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";

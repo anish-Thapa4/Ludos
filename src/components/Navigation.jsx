@@ -1,6 +1,8 @@
 import { tr } from "../utils/i18n.js";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
+import {
+  Action as FormaAction,
+  Navigation as FormaNavigation,
+} from "@anish-thapa4/forma";
 import {
   House,
   ArrowUpRight,
