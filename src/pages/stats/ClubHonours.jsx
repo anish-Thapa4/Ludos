@@ -1,0 +1,200 @@
+// The current club profile and the sources for its historical totals.
+import { tr } from "../../utils/i18n.js";
+import * as standing from "../../data/stats.mjs";
+import { ClubCups } from "../../components/ClubCups.jsx";
+import { scheduleFor } from "../../utils/matchday.mjs";
+import { coverage } from "../../utils/clubs.js";
+import {
+  Star,
+  Trophy,
+  Medal,
+  Shield,
+  Globe,
+  ChevronRight,
+  BookOpen,
+} from "lucide-react";
+import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
+import { ClubMatches } from "../../components/ClubMatches.jsx";
+import { competitionNames, formatPosition } from "../../utils/football.js";
+import { ClubCrest } from "../../components/ClubCrest.jsx";
+import { records, trophyCount } from "./rankings.js";
+
+const sources = [
+  "SK_Slavia_Prague",
+  "ŠK_Slovan_Bratislava",
+  "Sabah_FC_(Azerbaijan)",
+  "List_of_English_football_champions",
+  "List_of_German_football_champions",
+  "List_of_Spanish_football_champions",
+  "List_of_Italian_football_champions",
+  "List_of_FA_Cup_finals",
+  "DFB-Pokal",
+  "Copa_del_Rey",
+  "Coppa_Italia",
+  "List_of_Coupe_de_France_finals",
+  "List_of_European_Cup_and_UEFA_Champions_League_finals",
+  "List_of_UEFA_Cup_and_Europa_League_finals",
+  ...[
+    "Austrian",
+    "Belgian",
+    "Dutch",
+    "French",
+    "Greek",
+    "Norwegian",
+    "Portuguese",
+    "Turkish",
+    "Ukrainian",
+  ].map((s) => "List_of_" + s + "_football_champions"),
+];
+const domesticCups = [
+  "FA Cup",
+  "DFB-Pokal",
+  "Copa del Rey",
+  "Coppa Italia",
+  "Domestic cups",
+];
+const categories = [
+  ["leagueTitles", "League titles", Medal],
+  ["domesticCups", "Domestic cups", Shield],
+  ["championsLeague", "European Cup / Champions League", Trophy],
+  ["europaLeague", "UEFA Cup / Europa League", Globe],
+];
+
+// Show the same totals and current competition positions for every selected club.
+export function ClubHonours({
+  loading,
+  focusRef,
+  teams,
+  data,
+  hour12,
+  tracked,
+  track,
+}) {
+  const team = teams[0];
+  const record = records[team.id];
+  const matches = scheduleFor(data, [team.id]);
+  const wiki = record?.wiki
+    ? "https://en.wikipedia.org/wiki/" +
+      encodeURIComponent(record.wiki.replaceAll(" ", "_"))
+    : "https://en.wikipedia.org/wiki/Special:Search?search=" +
+      encodeURIComponent(team.name + " football club");
+  const total = trophyCount(record, "total");
+  return (
+    <aside
+      ref={focusRef}
+      tabIndex={0}
+      className="card honours"
+      aria-live="polite"
+    >
+      <div className="profile-heading">
+        <ClubCrest team={team} size={46} />
+        <div className="grow min-w-0">
+          <h1>{team.name}</h1>
+          <small>{coverage(team)}</small>
+        </div>
+        <div className="text-right">
+          <strong>{record ? total : "—"}</strong>
+          <small>{tr("Trophies")}</small>
+        </div>
+      </div>
+      <FormaAction
+        className="watch-club"
+        aria-pressed={tracked}
+        onClick={() => track(team.id)}
+      >
+        <Star size={16} fill={tracked ? "currentColor" : "none"} />
+        {tracked ? tr("Remove from My Clubs") : tr("Add to My Clubs")}
+      </FormaAction>
+      {record ? (
+        <dl className="honours-grid">
+          {categories.map(([field, label, Icon]) => {
+            if (field === "domesticCups")
+              label =
+                team.leagueIndex === 15
+                  ? "Coupe de France"
+                  : (domesticCups[team.leagueIndex] ?? "Domestic cups");
+            if (field === "leagueTitles" && team.leagueIndex === 1)
+              label = "German championships";
+            return (
+              <div key={field}>
+                <dt>
+                  <Icon size={16} />
+                  {tr(label)}
+                </dt>
+                <dd>{record?.[field] ?? "—"}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
+        <small>{tr("Trophy counts are not available for this club.")}</small>
+      )}
+      <div className="season-positions">
+        {teams.map((entry) => (
+          <div key={entry.leagueIndex}>
+            <span>{competitionNames[entry.leagueIndex]}</span>
+            <b>{formatPosition(standing.rank(entry))}</b>
+            <span>{standing.points(entry)} pts</span>
+          </div>
+        ))}
+      </div>
+      <a
+        className="mt-3 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold"
+        href={wiki}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <BookOpen size={17} /> {team.name} {tr("on Wikipedia")}{" "}
+        <ChevronRight className="ml-auto" size={16} />
+      </a>
+      {loading ? (
+        <div role="status">{tr("Loading matches…")}</div>
+      ) : (
+        <>
+          <ClubCups team={team} />
+          <ClubMatches team={team} games={matches} hour12={hour12} />
+        </>
+      )}
+    </aside>
+  );
+}
+
+export function TrophySources() {
+  return (
+    <section className="stats-sources">
+      <Accordion
+        items={[
+          {
+            title: tr("Sources and counting rules"),
+            content: (
+              <>
+                <p>
+                  Totals include the four competitions shown. A dash means the
+                  count is unavailable. Domestic cup counts cover England,
+                  Germany, Spain, Italy and France. Supercups and smaller cups
+                  are excluded.
+                </p>
+                <div className="source-links">
+                  <a href="https://www.fff.fr/448-les-clubs-les-plus-titres-en-coupe-de-france.html">
+                    French Football Federation cup records
+                  </a>
+                  <a href="https://rsssf.org/tablesf/franchamp.html">
+                    French league champions by club
+                  </a>
+                  {sources.map((source) => (
+                    <a
+                      key={source}
+                      href={"https://en.wikipedia.org/wiki/" + source}
+                    >
+                      {source.replaceAll("_", " ")}
+                    </a>
+                  ))}
+                </div>
+              </>
+            ),
+          },
+        ]}
+      />
+    </section>
+  );
+}
