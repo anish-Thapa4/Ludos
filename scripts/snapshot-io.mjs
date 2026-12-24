@@ -1,3 +1,6 @@
+// Validate before replacing a known-good file. Atomic rename protects each
+// individual write, while update-snapshots stages cross-season changes.
+import { updaterTimeout, updaterAttempts } from "../src/data/refreshPolicy.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -8,8 +11,8 @@ export async function requestJSON(
   {
     fetcher = fetch,
     sleep = delay,
-    attempts = 3,
-    timeout = 15000,
+    attempts = updaterAttempts,
+    timeout = updaterTimeout,
     validate = () => {},
   } = {},
 ) {

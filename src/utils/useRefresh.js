@@ -1,9 +1,16 @@
+// Limit simultaneous requests and back off independently per competition.
+// A failed attempt leaves the last usable schedule on screen.
+import {
+  pollInterval,
+  maxRetryDelay,
+  refreshConcurrency,
+} from "../data/refreshPolicy.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { update, prepareCompetition } from "../data/feeds.js";
+import { prepareCompetition } from "../data/feeds.js";
 import { codes } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
 import { save } from "./storage.js";
-import { activeFeeds, minute } from "./matchday.mjs";
+import { activeFeeds } from "./matchday.mjs";
 
 export function useRefresh(data, setData, enabled, trackedIds) {
   const [refreshing, setRefreshing] = useState(false);
@@ -20,11 +27,12 @@ export function useRefresh(data, setData, enabled, trackedIds) {
       setRefreshing(true);
       let failed = false;
       await Promise.all(
-        Array.from({ length: 3 }, async () => {
+        Array.from({ length: refreshConcurrency }, async () => {
           while (jobs.length && !(automatic && document.hidden)) {
             const i = jobs.shift();
             const last = attempts.current.get(i);
             try {
+              const { update } = await import("../data/live.js");
               const res = await update(i, automatic ? data[i] : null);
               if (res.year !== current || !res.games?.length)
                 throw Error("Invalid season");
@@ -34,12 +42,15 @@ export function useRefresh(data, setData, enabled, trackedIds) {
                 old.map((competition, j) => (j === i ? feed : competition)),
               );
               attempts.current.set(i, {
-                after: Date.now() + minute,
-                delay: minute,
+                after: Date.now() + pollInterval,
+                delay: pollInterval,
               });
             } catch {
               failed = true;
-              const delay = Math.min((last?.delay ?? minute) * 2, 8 * minute);
+              const delay = Math.min(
+                (last?.delay ?? pollInterval) * 2,
+                maxRetryDelay,
+              );
               attempts.current.set(i, { after: Date.now() + delay, delay });
             }
           }
@@ -66,13 +77,13 @@ export function useRefresh(data, setData, enabled, trackedIds) {
       if (document.hidden) return;
       const at = Date.now();
       tick(at);
-      let delay = minute;
+      let delay = pollInterval;
       if (enabled) {
         const jobs = [];
         for (const i of activeFeeds(data, trackedIds, at)) {
           const wait =
             Math.max(
-              data[i].updated + minute,
+              data[i].updated + pollInterval,
               attempts.current.get(i)?.after ?? 0,
             ) - at;
           if (wait <= 0) jobs.push(i);

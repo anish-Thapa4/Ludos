@@ -1,47 +1,65 @@
-import { leagues } from "../src/data/competitions.mjs";
+// Read ESPN inputs for the updater, archive builder and development API.
+// Only the explicit seed command writes files from this module.
 import fs from "node:fs";
-import { codes, normalize } from "../src/data/normalize.mjs";
+import { codes, leagues } from "../src/data/competitions.mjs";
+import {
+  scoreboardUrl,
+  standingsUrl,
+  seasonStart,
+} from "../src/data/provider.mjs";
+import { normalize } from "../src/data/normalize.mjs";
 import { atomicJSON, requestJSON, validateSnapshot } from "./snapshot-io.mjs";
-export { codes };
-export async function get(code, year, season) {
-  const url =
-    "https://site.api.espn.com/apis/" +
-    (year ? "site/" : "") +
-    "v2/sports/soccer/" +
-    code +
-    (year
-      ? "/scoreboard?dates=" + year + "&limit=1000"
-      : "/standings" + (season ? "?season=" + season : ""));
-  return requestJSON(url, {
+
+export function loadScoreboard(code, year) {
+  return requestJSON(scoreboardUrl(code, year), {
     validate(value) {
-      if (year ? !Array.isArray(value?.events) : !value?.children?.length)
-        throw Error("Malformed ESPN response");
+      if (!Array.isArray(value?.events)) throw Error("Malformed ESPN response");
     },
   });
 }
-export const read = (c) => {
-  try {
-    return JSON.parse(fs.readFileSync("snapshots/" + c + ".json"));
-  } catch {
-    return null;
-  }
-};
-export async function refresh(c, seed = false, persist = true, year) {
-  const date = new Date();
-  const y = year ?? date.getFullYear() - Number(date.getMonth() < 6);
-  const fetchPart = (n) =>
-    seed ? JSON.parse(fs.readFileSync("raw/" + c + n)) : get(c, n, y);
-  const [a, b, s] = await Promise.all([
-    fetchPart(y),
-    fetchPart(y + 1),
-    leagues.includes(codes.indexOf(c)) ? fetchPart(0) : null,
+export function loadStandings(code, year) {
+  return requestJSON(standingsUrl(code, year), {
+    validate(value) {
+      if (!value?.children?.length) throw Error("Malformed ESPN response");
+    },
+  });
+}
+
+export async function loadSeason(
+  code,
+  year,
+  { archive = false, seed = false } = {},
+) {
+  const raw = (key) => JSON.parse(fs.readFileSync("raw/" + code + key));
+  const scores = (date) => (seed ? raw(date) : loadScoreboard(code, date));
+  const table = () => (seed ? raw(0) : loadStandings(code, year));
+  const [first, second, standings] = await Promise.all([
+    scores(year),
+    scores(year + 1),
+    leagues.includes(codes.indexOf(code)) ? table() : null,
   ]);
-  const previous = read(c);
-  const d = validateSnapshot(normalize(c, y, a, b, s), c, y, previous);
-  if (persist) {
-    if (previous && previous.year !== y)
-      throw Error("Use npm run refresh for safe season rollover");
-    atomicJSON("snapshots/" + c + ".json", d);
+  return normalize(code, year, first, second, standings, archive);
+}
+
+export async function refresh(code, { seed = false } = {}) {
+  const year = seasonStart();
+  const file = "snapshots/" + code + ".json";
+  let previous = null;
+  try {
+    previous = JSON.parse(fs.readFileSync(file));
+  } catch {
+    /* A new competition has no baseline yet. */
   }
-  return d;
+  const feed = validateSnapshot(
+    await loadSeason(code, year, { seed }),
+    code,
+    year,
+    previous,
+  );
+  if (seed) {
+    if (previous && previous.year !== year)
+      throw Error("Use npm run refresh for safe season rollover");
+    atomicJSON(file, feed);
+  }
+  return feed;
 }

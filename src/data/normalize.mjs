@@ -1,6 +1,7 @@
+// Convert provider statuses, fixtures and standings into the same shape for
+// full builds, live merges and archived seasons.
 import * as standing from "./stats.mjs";
 import { codes, leagues, domestic, seasonLabel } from "./competitions.mjs";
-export { codes };
 // ESPN exposes both specific statuses and the broader pre/in/post state.
 /** @param {import("./types").ESPNStatus} status
  * @returns {{state:import("./types").State,status?:string,detail?:string}} */
@@ -43,72 +44,83 @@ export function matchState({ type = {}, displayClock, clock, period } = {}) {
 
 export { withState } from "./withState.mjs";
 
-/** @param {import("./types").Game[]} previous
- * @returns {import("./types").Competition} */
-export function normalize(c, y, a, b, s, archive = false, previous = []) {
-  const league = leagues.includes(codes.indexOf(c));
-  const domesticLeague = domestic.includes(codes.indexOf(c));
-  const changes = [...a.events, ...b.events]
+function seasonGames(code, year, firstYear, secondYear, archive) {
+  const domesticLeague = domestic.includes(codes.indexOf(code));
+  return [...firstYear.events, ...secondYear.events]
     .filter(
-      (e) =>
-        e.season.year === y &&
+      (event) =>
+        event.season.year === year &&
         // Paris FC and Lyon were both disqualified after the abandoned tie.
-        !(c === "fra.coupe_de_france" && e.date === "2021-12-17T20:00Z") &&
-        (!c.startsWith("uefa.") || !/qualifying|^playoff/.test(e.season.slug)),
+        !(
+          code === "fra.coupe_de_france" && event.date === "2021-12-17T20:00Z"
+        ) &&
+        (!code.startsWith("uefa.") ||
+          !/qualifying|^playoff/.test(event.season.slug)),
     )
-    .map((e) => {
-      const m = e.competitions[0];
+    .map((event) => {
+      const match = event.competitions[0];
       // Some historical winners still have a scheduled status. Ligue 1
       // confirmed the interrupted Nantes–Toulouse draw on 27 May 2026.
       const historicalFinal =
         archive &&
-        (m.competitors.some((t) => t.winner) ||
-          (c === "fra.1" &&
-            e.date === "2026-05-17T19:00Z" &&
-            e.status.type.name === "STATUS_ABANDONED"));
-      const mapped = matchState(e.status);
+        (match.competitors.some((t) => t.winner) ||
+          (code === "fra.1" &&
+            event.date === "2026-05-17T19:00Z" &&
+            event.status.type.name === "STATUS_ABANDONED"));
+      const mapped = matchState(event.status);
       /** @type {ReturnType<typeof matchState>} */
       const result =
         historicalFinal && mapped.state !== "final"
           ? { state: "final" }
           : mapped;
       return {
-        date: e.date,
-        venue: m.venue?.fullName,
-        endDate: e.endDate ?? m.endDate,
+        date: event.date,
+        venue: match.venue?.fullName,
+        endDate: event.endDate ?? match.endDate,
         ...result,
-        timeTBD: m.timeValid === false || !!result.status || undefined,
-        round: e.season.slug,
+        timeTBD: match.timeValid === false || !!result.status || undefined,
+        round: event.season.slug,
         done: result.state === "final",
-        note: m.notes?.[0]?.headline,
-        eventId: e.id,
-        teams: m.competitors.map((t, i) => ({
+        note: match.notes?.[0]?.headline,
+        eventId: event.id,
+        teams: match.competitors.map((t, i) => ({
           id: t.team.id,
           name: t.team.displayName,
           logo: t.team.logo,
           score: t.score,
           win:
             archive && domesticLeague
-              ? Number(t.score) > Number(m.competitors[1 - i].score)
+              ? Number(t.score) > Number(match.competitors[1 - i].score)
               : t.winner,
           pens: t.shootoutScore,
         })),
       };
     })
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Include cancellations in the replacement keys so they remove old fixtures.
+// A partial poll must preserve all fixtures outside the dates it returned.
+function mergeGames(changes, previous) {
   const gameKey = (game) =>
     game.date.slice(0, 10) + ":" + game.teams.map((t) => t.id).join("-");
   const replaced = new Set(changes.map(gameKey));
   if (previous.length && !changes.length) throw Error("No matchday update");
   const kept = changes.filter((game) => game.state !== "cancelled");
-  const games = previous.length
+  return previous.length
     ? [...previous.filter((g) => !replaced.has(gameKey(g))), ...kept].sort(
         (a, b) => a.date.localeCompare(b.date),
       )
     : kept;
-  const groups = s?.children;
-  const table = groups?.flatMap((group) => {
-    if (group.standings.season != null && Number(group.standings.season) !== y)
+}
+
+function standingsTable(code, year, standings, games, archive) {
+  const groups = standings?.children;
+  return groups?.flatMap((group) => {
+    if (
+      group.standings.season != null &&
+      Number(group.standings.season) !== year
+    )
       throw Error("Wrong season");
 
     return group.standings.entries
@@ -118,7 +130,7 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
         );
         // The ESPN final table omitted the confirmed draw, moving Toulouse below Lorient.
         // https://www.fcnantes.com/articles/20252026/classement.php
-        if (archive && c === "fra.1" && y === 2025) {
+        if (archive && code === "fra.1" && year === 2025) {
           if (["165", "179"].includes(team.id) && values.gamesPlayed === "33") {
             values.gamesPlayed = "34";
             values.ties = String(Number(values.ties) + 1);
@@ -127,8 +139,8 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
           if (team.id === "179") values.rank = "9";
           if (team.id === "273") values.rank = "10";
         }
-        const matches = games.filter((m) =>
-          m.teams.some((t) => t.id === team.id),
+        const matches = games.filter((game) =>
+          game.teams.some((t) => t.id === team.id),
         );
         return {
           id: team.id,
@@ -149,31 +161,48 @@ export function normalize(c, y, a, b, s, archive = false, previous = []) {
           ].map((k) => values[k]),
           form: matches
             .filter(
-              (m) =>
-                m.done &&
-                (!c.startsWith("uefa.") ||
-                  ["league-phase", "group-stage"].includes(m.round)) &&
-                m.round !== "relegation-playoff",
+              (game) =>
+                game.done &&
+                (!code.startsWith("uefa.") ||
+                  ["league-phase", "group-stage"].includes(game.round)) &&
+                game.round !== "relegation-playoff",
             )
             .slice(-5)
-            .map((m) => {
-              let w = m.teams.find((t) => t.win);
-              return !w ? "D" : w.id === team.id ? "W" : "L";
+            .map((game) => {
+              const winner = game.teams.find((t) => t.win);
+              return !winner ? "D" : winner.id === team.id ? "W" : "L";
             }),
-          next: matches.find((m) => !m.done),
+          next: matches.find((game) => !game.done),
         };
       })
       .sort((a, b) => Number(standing.rank(a)) - Number(standing.rank(b)));
   });
+}
+
+/** @param {import("./types").Game[]} previous
+ * @returns {import("./types").Competition} */
+export function normalize(
+  code,
+  year,
+  firstYear,
+  secondYear,
+  standings,
+  archive = false,
+  previous = [],
+) {
+  const league = leagues.includes(codes.indexOf(code));
+
+  const changes = seasonGames(code, year, firstYear, secondYear, archive);
+  const games = mergeGames(changes, previous);
+  const table = standingsTable(code, year, standings, games, archive);
   if (archive && games.some((game) => !game.done))
     throw Error("Unfinished archive");
   if (!games.length || (league && !table?.length)) throw Error("Empty feed");
-  const d = {
+  return {
     updated: Date.now(),
-    year: y,
-    season: seasonLabel(y),
+    year,
+    season: seasonLabel(year),
     table,
     games,
   };
-  return d;
 }

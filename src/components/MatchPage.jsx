@@ -1,3 +1,4 @@
+import { summaryUrl } from "../data/provider.mjs";
 import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";
 import { codes, competitionNames } from "../data/competitions.mjs";
@@ -13,13 +14,7 @@ function Details({ code, id }) {
   useEffect(() => {
     if (!id) return;
     const abort = new AbortController();
-    fetch(
-      "https://site.api.espn.com/apis/site/v2/sports/soccer/" +
-        code +
-        "/summary?event=" +
-        encodeURIComponent(id),
-      { signal: abort.signal },
-    )
+    fetch(summaryUrl(code, id), { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then(set)
       .catch(() => {

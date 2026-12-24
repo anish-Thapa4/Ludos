@@ -1,3 +1,5 @@
+// A directory preview carries a file path until its full schedule arrives.
+// Never let a slow static response overwrite a live update that cleared it.
 import { useCallback, useEffect, useState, useRef } from "react";
 import { codes } from "./competitions.mjs";
 import { initial, prepareCompetition, fetchCurrent } from "./feeds.js";
@@ -53,12 +55,12 @@ export function useCurrent(data, setData, selected, clubs) {
     },
     [setData],
   );
-  const required = initial.flatMap((entry, i) =>
-    data[i].file &&
-    (i === selected || clubs.some((id) => entry.members.includes(id)))
-      ? [i]
-      : [],
-  );
+  const required = [];
+  for (const [index, entry] of initial.entries()) {
+    if (!data[index].file) continue;
+    if (index === selected || clubs.some((id) => entry.members.includes(id)))
+      required.push(index);
+  }
   const key = required.join(",");
   useEffect(() => {
     if (!key) return;

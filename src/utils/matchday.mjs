@@ -1,3 +1,10 @@
+// Match labels and schedule selection share one definition of an active fixture.
+import {
+  beforeKickoff,
+  scheduledWindow,
+  liveWindow,
+  pollInterval,
+} from "../data/refreshPolicy.mjs";
 import { competitionNames, leagues } from "../data/competitions.mjs";
 export const time = (competition, hour12 = false) =>
   new Date(competition).toLocaleTimeString(hour12 ? "en-US" : "en-GB", {
@@ -12,15 +19,10 @@ export const gameKey = (game) =>
   [game.competition, game.date, ...game.teams.map((t) => t.id)].join("-");
 export const inWindow = (game, now) => {
   const elapsed = now - Date.parse(game.date);
-  if (!game.done && (game.state === "live" || game.state === "suspended"))
-    return elapsed >= -900000 && elapsed <= 6 * 3600000;
-  return (
-    !game.done &&
-    !game.timeTBD &&
-    !game.status &&
-    elapsed >= -900000 &&
-    elapsed <= 10800000
-  );
+  if (game.done || elapsed < -beforeKickoff) return false;
+  if (game.state === "live" || game.state === "suspended")
+    return elapsed <= liveWindow;
+  return !game.timeTBD && !game.status && elapsed <= scheduledWindow;
 };
 export const pending = (g, now = Date.now()) =>
   !g.done &&
@@ -108,7 +110,6 @@ export function nextMatchday(games, now) {
     : [];
 }
 
-export const minute = 60000;
 export function activeFeeds(data, tracked, now) {
   return data.flatMap(({ games }, id) =>
     games.some(
@@ -128,5 +129,8 @@ export function freshness(data, active, now, ids) {
   const updated = Math.min(
     ...(relevant.length ? relevant : ids).map((i) => data[i].updated),
   );
-  return { updated, stale: relevant.length > 0 && now - updated > minute };
+  return {
+    updated,
+    stale: relevant.length > 0 && now - updated > pollInterval,
+  };
 }

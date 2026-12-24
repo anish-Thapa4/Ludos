@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { codes, leagues } from "../src/data/competitions.mjs";
-import { normalize } from "../src/data/normalize.mjs";
+import { seasonStart } from "../src/data/provider.mjs";
 import { pack, unpack } from "../src/data/pack.mjs";
-import { get, refresh } from "./espn.mjs";
+import { loadSeason } from "./espn.mjs";
 import { refreshPlayers } from "./players.mjs";
 import { atomicJSON, validateSnapshot } from "./snapshot-io.mjs";
 
@@ -13,18 +13,8 @@ export async function runRefresh({
   environment = process.env,
   targets = codes,
   now = new Date(),
-  load = (code, year) => refresh(code, false, false, year),
-  loadArchive = async (code, year) =>
-    normalize(
-      code,
-      year,
-      ...(await Promise.all([
-        get(code, year, year),
-        get(code, year + 1, year),
-        leagues.includes(codes.indexOf(code)) ? get(code, 0, year) : null,
-      ])),
-      true,
-    ),
+  load = (code, year) => loadSeason(code, year),
+  loadArchive = (code, year) => loadSeason(code, year, { archive: true }),
   players = () =>
     refreshPlayers(
       leagues.map((i) => codes[i]),
@@ -41,7 +31,7 @@ export async function runRefresh({
       "Mixed baseline seasons; restore consistent snapshots before updating",
     );
   const previousYear = [...years][0];
-  const year = now.getFullYear() - Number(now.getMonth() < 6);
+  const year = seasonStart(now);
   if (year < previousYear)
     throw Error("Clock is older than the committed season");
   for (const [code, feed] of old) validateSnapshot(feed, code, previousYear);
@@ -49,23 +39,28 @@ export async function runRefresh({
   const results = [];
   for (const code of targets) {
     try {
-      if (year !== previousYear) {
-        // Backfill every intervening season after prolonged inactivity. Existing archives are immutable.
-        for (let y = previousYear; y < year; y++) {
-          const file = `public/archive/${y}/${code}.json`;
-          if (fs.existsSync(path.join(root, file))) {
-            validateSnapshot(unpack(read(file)), code, y, undefined, true);
-          } else {
-            const archive = validateSnapshot(
-              await loadArchive(code, y),
-              code,
-              y,
-              y === previousYear ? old.get(code) : undefined,
-              true,
-            );
-            staged.set(file, pack(archive));
-          }
+      for (
+        let archivedYear = previousYear;
+        archivedYear < year;
+        archivedYear++
+      ) {
+        const file = `public/archive/${archivedYear}/${code}.json`;
+        if (fs.existsSync(path.join(root, file))) {
+          // Existing archives are immutable, but must still pass validation.
+          validateSnapshot(
+            unpack(read(file)),
+            code,
+            archivedYear,
+            undefined,
+            true,
+          );
+          continue;
         }
+        const baseline =
+          archivedYear === previousYear ? old.get(code) : undefined;
+        const archive = await loadArchive(code, archivedYear);
+        validateSnapshot(archive, code, archivedYear, baseline, true);
+        staged.set(file, pack(archive));
       }
       const feed = validateSnapshot(
         await load(code, year),
@@ -102,9 +97,31 @@ export async function runRefresh({
       "Season rollover blocked; all current snapshots and archives preserved",
     );
   if (!rolloverBlocked) results.push(...(await players()));
+  return writeReport({
+    root,
+    environment,
+    now,
+    season: rolloverBlocked ? previousYear : year,
+    rolloverBlocked,
+    results,
+  });
+}
+
+// Only a complete run advances lastSuccessfulUpdate. Keep detailed provider
+// errors in the CI artifact and expose just a failure count on the public site.
+function writeReport({
+  root,
+  environment,
+  now,
+  season,
+  rolloverBlocked,
+  results,
+}) {
   let previousStatus = {};
   try {
-    previousStatus = read("public/snapshot-status.json");
+    previousStatus = JSON.parse(
+      fs.readFileSync(path.join(root, "public/snapshot-status.json")),
+    );
   } catch {
     /* First automated run. */
   }
@@ -115,7 +132,7 @@ export async function runRefresh({
     lastSuccessfulUpdate: failures.length
       ? (previousStatus.lastSuccessfulUpdate ?? null)
       : now.toISOString(),
-    season: rolloverBlocked ? previousYear : year,
+    season,
     rolloverBlocked,
     results,
     failures,

@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";
-import { codes, refresh } from "./scripts/refresh.mjs";
+import { codes } from "./src/data/competitions.mjs";
+import { refresh } from "./scripts/espn.mjs";
 import { catalog } from "./scripts/catalog.mjs";
 import { formaStyles } from "./scripts/forma.mjs";
 const { directory, files } = catalog();
@@ -16,7 +17,7 @@ function install(server) {
     const c = req.url.slice(1);
     if (!codes.includes(c)) return res.writeHead(404).end();
     try {
-      res.end(JSON.stringify(await refresh(c, false, false)));
+      res.end(JSON.stringify(await refresh(c)));
     } catch {
       res.writeHead(503).end();
     }
@@ -32,7 +33,8 @@ export default defineConfig({
           groups: [
             {
               name: "shared",
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|calendar\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              // Feature-only helpers stay with the pages that use them.
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
               minShareCount: 2,
             },
           ],

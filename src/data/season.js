@@ -1,3 +1,4 @@
+// Archive responses are keyed by path so switching seasons never displays the previous table.
 import { useEffect, useState } from "react";
 import { initial, prepareCompetition } from "./feeds.js";
 import { codes, seasonYears } from "./competitions.mjs";
