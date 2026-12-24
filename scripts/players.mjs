@@ -1,35 +1,30 @@
-import fs from "node:fs";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import path from "node:path";
 import { normalizePlayers } from "../src/utils/players.mjs";
-export async function refreshPlayers(codes) {
-  fs.mkdirSync("public/players", { recursive: true });
+import { atomicJSON, requestJSON, validatePlayers } from "./snapshot-io.mjs";
+export async function refreshPlayers(
+  codes,
+  { root = ".", load = requestJSON } = {},
+) {
+  const results = [];
   for (const code of codes) {
     try {
-      const { stdout } = await promisify(execFile)(
-        "curl",
-        [
-          "-fsSL",
-          "--max-time",
-          "40",
-          "https://site.api.espn.com/apis/site/v2/sports/soccer/" +
-            code +
-            "/statistics",
-        ],
-        { maxBuffer: 10000000 },
+      const payload = await load(
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/" +
+          code +
+          "/statistics",
+        { validate: (value) => validatePlayers(normalizePlayers(value)) },
       );
-      const players = normalizePlayers(JSON.parse(stdout));
-      if (!players.length) throw Error("Empty feed");
-      fs.writeFileSync(
-        "public/players/" + code + ".json",
-        JSON.stringify({ updated: Date.now(), players }),
-      );
+      const players = validatePlayers(normalizePlayers(payload));
+      atomicJSON(path.join(root, "public/players/" + code + ".json"), {
+        updated: Date.now(),
+        players,
+      });
+      results.push({ code, kind: "players", ok: true });
+      console.log(`Updated players ${code}: ${players.length}`);
     } catch (error) {
-      console.warn(
-        "Keeping cached players",
-        code,
-        error.message.split("\n").at(-2) || error.message.slice(0, 80),
-      );
+      console.warn(`Keeping cached players ${code}: ${error.message}`);
+      results.push({ code, kind: "players", ok: false, error: error.message });
     }
   }
+  return results;
 }

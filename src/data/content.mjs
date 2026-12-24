@@ -25,6 +25,6 @@ export const purpose =
 export const clubs =
   "If you follow a local side and a club abroad, you can star both. My Clubs brings their results and upcoming matches together, with every kickoff in your time zone.";
 export const sources =
-  "ESPN supplies match schedules, results, tables and team crests. Ludos saves a daily snapshot and keeps the last available data if a refresh fails. Scores can lag behind play. You can refresh from the toolbar at any time.";
+  "ESPN supplies match schedules, results, tables and team crests. Ludos saves snapshots every Monday and Friday and keeps the last available data if a refresh fails. Scores can lag behind play. You can refresh from the toolbar at any time.";
 export const privacy =
   "This browser saves your clubs, preferences and reminders. Clearing site data removes them. Anyone with a shared club list or calendar link can see the clubs it includes. Ludos counts visits, first stars, returns, shares, imports, calendar exports, installs and completed Learn guides through GoatCounter. Analytics uses no cookies and receives no club details or personal identifiers. Do Not Track and Global Privacy Control turn analytics off. Keep Ludos open for match alerts. Desktop notifications require browser permission.";

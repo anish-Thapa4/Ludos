@@ -3,6 +3,10 @@ import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
 import "./LudosFooter.css";
+import {
+  lastSuccessfulUpdate,
+  failureCount,
+} from "../../public/snapshot-status.json";
 
 const links = [
   { label: "About", href: "./about/" },
@@ -57,6 +61,27 @@ export function LudosFooter({
     >
       <Footer links={links}>
         Ludos · ESPN
+        {lastSuccessfulUpdate && (
+          <span className="snapshot-update">
+            {" · Snapshot updated "}
+            <time dateTime={lastSuccessfulUpdate}>
+              {new Date(lastSuccessfulUpdate).toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12,
+              })}
+            </time>
+          </span>
+        )}
+        {failureCount > 0 && (
+          <span className="snapshot-update">
+            {" "}
+            · Some feeds unavailable; showing saved data
+          </span>
+        )}
         {updated && (
           <span className="footer-update">
             {" "}

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { get } from "./refresh.mjs";
 import { normalize } from "../src/data/normalize.mjs";
 import { codes, leagues, seasonYears } from "../src/data/competitions.mjs";
+import { atomicJSON, validateSnapshot } from "./snapshot-io.mjs";
 import { pack } from "../src/data/pack.mjs";
 
 const date = new Date();
@@ -37,8 +38,8 @@ for (const [id, code] of codes.entries()) {
       leagues.includes(id) ? load(year, true) : null,
     ]);
     const feed = normalize(code, year, ...inputs, archive);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path, JSON.stringify(archive ? pack(feed) : feed));
+    validateSnapshot(feed, code, year, undefined, archive);
+    atomicJSON(path, archive ? pack(feed) : feed);
     console.log(path, feed.games.length);
   }
 }

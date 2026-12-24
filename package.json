@@ -2,7 +2,7 @@
   "name": "ludos",
   "version": "1.4.4",
   "scripts": {
-    "test": "npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
+    "test": "npm run test:snapshots && npm run build && node --test --test-concurrency=2 tests/seasons.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs && node scripts/worker.mjs",
     "archive": "node scripts/archive.mjs",
@@ -12,7 +12,8 @@
     "lint": "eslint src scripts tests vite.config.mjs",
     "format:check": "prettier --check src scripts tests vite.config.mjs eslint.config.mjs",
     "budget": "node scripts/budget.mjs",
-    "typecheck": "npm exec --yes --prefer-offline --package=typescript@5.9.3 -- tsc -p tsconfig.data.json"
+    "typecheck": "npm exec --yes --prefer-offline --package=typescript@5.9.3 -- tsc -p tsconfig.data.json",
+    "test:snapshots": "node --test tests/snapshots.mjs"
   },
   "keywords": [
     "football",
