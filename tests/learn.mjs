@@ -6,7 +6,11 @@ import {
   offsideVerdict,
   searchLearn,
 } from "../src/data/learn.mjs";
-assert.equal(LESSONS.length, 7);
+import { lessonIds } from "../src/data/learnProgress.mjs";
+assert.deepEqual(
+  LESSONS.map(({ id }) => id),
+  lessonIds,
+);
 assert.equal(nextLesson([]).id, "match");
 assert.equal(nextLesson(LESSONS.map((l) => l.id)), null);
 assert.deepEqual(validLearn({ done: ["table", "table", "nope"], size: 99 }), {

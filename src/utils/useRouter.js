@@ -2,6 +2,7 @@ import { tr } from "../utils/i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { read, save } from "./storage.js";
 import { leagues, cups } from "../data/competitions.mjs";
+import { lessonIds } from "../data/learnProgress.mjs";
 import { initial } from "../data/feeds.js";
 import { current, yearsFor } from "../data/season.js";
 import {
@@ -166,13 +167,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
   }, [selection, league, cup, title, description, path, page, year, club]);
   useEffect(() => {
     function back(event) {
-      if (
-        location.hash &&
-        !/^#(match|positions|play|restarts|table|finishes|europe)$/.test(
-          location.hash,
-        )
-      )
-        return;
+      if (location.hash && !lessonIds.includes(location.hash.slice(1))) return;
       const route = match(location);
       setView(
         (previous) =>

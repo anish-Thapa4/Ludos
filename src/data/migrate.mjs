@@ -1,6 +1,6 @@
 // Validate each part of a saved record independently. Preserve unrecognised
 // keys so an older build can still open a save from a newer one.
-import { validLearn } from "./learn.mjs";
+import { validLearn } from "./learnProgress.mjs";
 import { codes, leagues } from "./competitions.mjs";
 import { Page, pages } from "./routes.mjs";
 export const schemaVersion = 1;

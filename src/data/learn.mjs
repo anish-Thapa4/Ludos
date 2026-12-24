@@ -50,19 +50,9 @@ export const LESSONS = [
     words: ["league phase", "aggregate", "knockout"],
   },
 ];
-export const lessonIndex = (id) => LESSONS.findIndex((l) => l.id === id);
+export { validLearn } from "./learnProgress.mjs";
 export const nextLesson = (done = []) =>
   LESSONS.find((l) => !done.includes(l.id)) || null;
-export const validLearn = (value) => {
-  const ids = new Set(LESSONS.map((l) => l.id));
-  const done = Array.isArray(value?.done)
-    ? [...new Set(value.done.filter((id) => ids.has(id)))]
-    : [];
-  const size = [14, 16, 18, 20, 22, 24, 26, 28].includes(value?.size)
-    ? value.size
-    : 16;
-  return { done, size };
-};
 // Offside position only (involvement is taught in prose). Positions are
 // metres from the goal line; smaller = nearer goal. Level is onside, and
 // a player behind the ball can never be offside.
