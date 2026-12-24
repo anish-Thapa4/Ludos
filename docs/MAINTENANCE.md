@@ -1,0 +1,72 @@
+# Maintenance and release checks
+
+## Diagnose a problem
+
+Reproduce the URL, season, saved choices, viewport and browser clock first. Compare a fresh browser profile with the affected one. Keep the original profile intact. Clearing site data removes followed clubs, predictions and reminders along with the cache.
+
+| Symptom | First checks |
+| --- | --- |
+| Empty dashboard | In Network, inspect `current/directory-*.json` and the matching full file. Check the deployment base, whether the response is JSON and whether the directory has one entry per competition. Restart Vite after changing snapshot files. |
+| A result looks stale | Compare the feed's `updated` timestamp with `public/snapshot-status.json`. Check the visible tab, auto-refresh, kickoff window and last provider response. Manual refresh retries all competitions. |
+| One archive fails | Check `public/archive/<year>/<code>.json` and `yearsFor` in [season.js](../src/data/season.js). An absent file hides that year. Use the archive retry control after a failed request. |
+| Player statistics or match details missing | Inspect `players/<code>.json` and the ESPN summary request separately. Verify event ID and leaderboard coverage. A match can exist before the provider supplies its lineup. |
+| Preference disappears | Inspect the `ludos` record in Application → Local Storage. Check the validator in [migrate.mjs](../src/data/migrate.mjs), storage quota and blocked writes. Use `node --test tests/storage.mjs` after a build to exercise recovery. |
+| Wrong styles after navigation | Inspect the root theme attributes, loaded lazy styles and winning CSS rule. Compare a direct load with a visit from another page. Check the production worker's version and use the app's Refresh prompt. |
+| Build cannot launch a browser | Install Google Chrome and check that Playwright can use the `chrome` channel. CI uses `npx playwright install --with-deps chrome` on Linux. |
+| A route exceeds its budget | Run `npm run budget` after building. Trace static imports in `dist/.vite/manifest.json`. Check for page-only code moving into a shared chunk. Limits include shared modules and are 120,000 JS bytes and 24,000 CSS bytes per initial route, gzipped. |
+
+## Configuration
+
+| Setting | Source and current behavior |
+| --- | --- |
+| API roots, queries and season boundary | [provider.mjs](../src/data/provider.mjs) uses July 1 in local time. The hosted runner uses UTC. |
+| Competition registry and season range | [competitions.mjs](../src/data/competitions.mjs) offers the current year and up to five prior seasons. |
+| Polling | [refreshPolicy.mjs](../src/data/refreshPolicy.mjs) sets one minute between successful polls, three simultaneous competition jobs and exponential retry delays up to eight minutes. |
+| Active matches | [matchday.mjs](../src/utils/matchday.mjs) uses the policy's 15 minutes before kickoff, three hours after for scheduled matches and six hours for live or suspended matches. |
+| Timeouts | The same policy sets directory, schedule and live requests to 12, 15 and 30 seconds. The Node updater makes up to three 15-second attempts with one- and two-second waits. |
+| UI defaults | [usePreferences.js](../src/utils/usePreferences.js) sets the starting page, clock, matchday count, reminders, appearance and auto-refresh. |
+| Hosting | `SITE_URL` controls absolute links in [pages.mjs](../scripts/pages.mjs). The default is `https://anish-thapa4.github.io/Ludos/`. Vite uses relative assets. |
+
+## Update football data
+
+Ordinary development and builds read committed inputs. Run a refresh only for an intentional data update. Start from a clean working tree so you can isolate every change.
+
+```sh
+npm run test:snapshots
+npm run refresh
+git status --short
+git diff --stat -- snapshots public/archive public/players public/snapshot-status.json
+```
+
+Read `test-results/snapshot-update.json` even if the command exits with an error. A partial refresh can write successful feeds before returning a nonzero exit code. The public status exposes the last attempt and last complete success. The detailed report identifies each failure. After reviewing the diff, run the [full checks](../README.md#check-a-change).
+
+- **Same season.** [snapshot-io.mjs](../scripts/snapshot-io.mjs) checks game IDs, dates, teams, final scores and the nine standings values. A replacement must retain completed results, at least 90% of fixtures and the table size or more. Invalid competitions keep the previous file.
+- **Rollover.** [update-snapshots.mjs](../scripts/update-snapshots.mjs) requires a single valid baseline year. It validates existing archives and stages missing completed seasons before advancing the current year. A competition failure blocks the whole rollover and skips player updates. Each file is replaced by atomic rename. An interrupted series of writes can still leave files from different years. Restore a consistent reviewed set from one known-good revision before retrying.
+- **Players.** After competition writes, each leaderboard refreshes independently. Failed player requests retain the previous file and flag a partial run. Only full success advances `lastSuccessfulUpdate`.
+- **Archive repair.** `npm run archive` fills missing historical files. `ESPN_CACHE` can point to captured inputs named `<code>-<year>` and `<code>-<year>-s` for standings. `-- --rebuild` rewrites existing archives. `-- --current` writes current files individually and bypasses rollover staging. Use `npm run refresh` for normal season changes.
+- **Historical exceptions.** The 2021 Emirates Cup edition is absent. Keep the 2025–26 Nantes–Toulouse correction in [normalize.mjs](../src/data/normalize.mjs) scoped to that archive. See the [league decision](https://ligue1.com/fr/articles/l1_article_5189-discipline-toutes-les-decisions-l1-270526) and [Nantes final table](https://www.fcnantes.com/articles/20252026/classement.php).
+
+## Compare two builds
+
+Keep the same snapshots, Chrome version, fonts, OS and timezone. Build the earlier revision in a separate directory and build the candidate in this checkout. Run the candidate's capture script against both outputs.
+
+```sh
+LUDOS_REPORTS=test-results/before npm run test:visual -- /path/to/earlier/dist
+LUDOS_REPORTS=test-results/after npm run test:visual
+diff -qr test-results/before test-results/after
+```
+
+Each of 11 views produces a PNG and a JSON file at six combinations of design, color mode and width. The script freezes the clock at the English league update, disables motion and blocks external HTTPS requests so crest fallbacks are repeatable. It captures visible element tags, bounds, typography, colors and corner radii. A differing PNG may have identical geometry. Inspect the corresponding JSON and screenshots before deciding whether the change is significant. The script captures results and leaves comparison to the reviewer.
+
+Run `npm test` separately for keyboard navigation, storage, live states, offline behavior, reflow and axe. The accessibility suite writes `axe.json` and selected screenshots. Horizontal overflow and serious or critical violations fail verification. Review lower-impact findings too. Manually check motion, live crests and any new states outside the captured views.
+
+## GitHub Pages
+
+[Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a fixed Tuesday/Saturday 04:59 UTC schedule. That is Monday/Friday 23:59 at UTC−5. The cron does not adjust for daylight saving time.
+
+1. **verify** uses read-only repository access, installs dependencies, checks code and types, installs Chrome, tests committed data and checks the production budgets. Pull requests stop here.
+2. **update** checks out main again on eligible non-PR main runs. It sets `SITE_URL` from the repository owner and name. `npm run refresh -- --allow-partial` permits retained feeds. All checks run again on the exact candidate. The bot commits only snapshots, archives, players and status. A concurrent push can reject its normal push. Inspect the new main and rerun instead of forcing the update.
+3. **deploy** publishes the tested `dist/` artifact with GitHub Pages. There is no second build. A failed deployment leaves the previous site available.
+4. **notify** opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
+
+Download `verification-reports` and `snapshot-update-reports` from Actions within 30 days. For a transient provider outage, verify the feed has recovered, then dispatch **Deploy Ludos** on main. For a code regression, review a corrective change through a pull request. Confirm the deployed sitemap, one direct season link, a club calendar and the footer's last successful update.

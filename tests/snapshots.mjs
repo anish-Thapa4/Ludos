@@ -13,6 +13,39 @@ import { runRefresh } from "../scripts/update-snapshots.mjs";
 import { refreshPlayers } from "../scripts/players.mjs";
 import { pack } from "../src/data/pack.mjs";
 
+import {
+  seasonStart,
+  scoreboardUrl,
+  standingsUrl,
+  statisticsUrl,
+  summaryUrl,
+} from "../src/data/provider.mjs";
+
+test("season boundary uses July in local time", () => {
+  assert.equal(seasonStart(new Date(2026, 5, 30, 23, 59)), 2025);
+  assert.equal(seasonStart(new Date(2026, 6, 1)), 2026);
+});
+
+test("provider URLs distinguish calendar years, live days and season standings", () => {
+  const root = "https://site.api.espn.com/apis/";
+  const league = "v2/sports/soccer/eng.1/";
+  for (const dates of [2026, "20270103"]) {
+    assert.equal(
+      scoreboardUrl("eng.1", dates),
+      root + "site/" + league + "scoreboard?dates=" + dates + "&limit=1000",
+    );
+  }
+  assert.equal(
+    standingsUrl("eng.1", 2026),
+    root + league + "standings?season=2026",
+  );
+  assert.equal(statisticsUrl("eng.1"), root + "site/" + league + "statistics");
+  assert.equal(
+    summaryUrl("eng.1", "1/2"),
+    root + "site/" + league + "summary?event=1%2F2",
+  );
+});
+
 const codes = ["eng.1", "ger.1"];
 const originals = Object.fromEntries(
   codes.map((c) => [c, JSON.parse(fs.readFileSync(`snapshots/${c}.json`))]),

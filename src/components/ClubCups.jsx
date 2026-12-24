@@ -7,13 +7,16 @@ import { ChevronRight, Trophy } from "lucide-react";
 import { competitionNames, cups } from "../data/competitions.mjs";
 import { competitionPath } from "../data/routes.mjs";
 import { current } from "../data/season.js";
-import { rounds } from "../utils/rounds.js";
+import { rounds } from "../utils/rounds.mjs";
 import { date } from "../utils/football.js";
 
 const CupContext = createContext({});
 
-// Keep one tie per club per competition, preferring the next scheduled tie.
-// Use the same round labels and phase exclusions as the bracket.
+/**
+ * Indexes current-season knockout ties per club and competition, preferring live or next scheduled fixtures.
+ * Uses the same round labels and phase exclusions as the Bracket component.
+ * @param data
+ */
 function cupIndex(data) {
   const byTeam = {};
   for (const id of cups) {
@@ -38,11 +41,19 @@ function cupIndex(data) {
   return byTeam;
 }
 
+/**
+ * Provides the memoized club-to-cup-ties lookup index to descendant club cards and summaries.
+ * @param props
+ */
 export function CupProvider({ data, children }) {
   const index = useMemo(() => cupIndex(data), [data]);
   return <CupContext value={index}>{children}</CupContext>;
 }
 
+/**
+ * Displays a club's active or latest current-season cup ties linked directly to each knockout bracket.
+ * @param props
+ */
 export function ClubCups({ team, compact = false }) {
   const index = useContext(CupContext);
   const { hour12 } = useMatchOptions();

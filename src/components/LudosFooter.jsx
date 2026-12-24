@@ -3,19 +3,19 @@ import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
 import "./LudosFooter.css";
-import {
-  lastSuccessfulUpdate,
-  failureCount,
-} from "../../public/snapshot-status.json";
-
+import snapshotStatus from "virtual:snapshot-status";
+const { lastSuccessfulUpdate, failureCount } = snapshotStatus;
 const links = [
   { label: "About", href: "./about/" },
   { label: "Learn", href: "./learn/" },
   { label: "Preferences", href: "./#preferences" },
 ];
 
-// Forma renders real links. Consume the fragment once, including in a new tab,
-// then let Ludos remember the page as it does for the main navigation.
+/**
+ * Site footer displaying snapshot timestamps and intercepting `#learn`, `#about`, and `#preferences` fragment links.
+ * Consumes each fragment once so navigation behaves consistently even when opened in a new tab.
+ * @param props
+ */
 export function LudosFooter({
   navigate,
   setCompact,

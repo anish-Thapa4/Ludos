@@ -6,7 +6,10 @@ import { Dropdown } from "../components/Dropdown.jsx";
 
 import { Bracket } from "../components/Bracket.jsx";
 
-// Shows the selected cup and its bracket, including European play-offs.
+/**
+ * Renders the cup competition selector and knockout bracket view, including European play-off ties.
+ * @param props
+ */
 export function Cups({ cup, competition, picker, select }) {
   return (
     <>

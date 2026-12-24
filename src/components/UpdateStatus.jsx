@@ -2,7 +2,10 @@ import { tr } from "../utils/i18n.js";
 import { seasonLabel } from "../data/competitions.mjs";
 import { time } from "../utils/football.js";
 import { Clock3, RefreshCw } from "lucide-react";
-// Shows the local timestamp of the current snapshot and transient refresh feedback.
+/**
+ * Status line showing snapshot freshness, archive label, live refresh spinner, or transient update notice.
+ * @param props
+ */
 export function UpdateStatus({
   hour12,
   updated,

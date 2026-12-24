@@ -13,11 +13,17 @@ import { useState, useEffect, useRef } from "react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
-// Expands a team’s standing to show its season record and form.
+/**
+ * Expandable standings row revealing a club's full season record, cup ties, and recent/next matches.
+ * @param props
+ */
 export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
   const [open, setOpen] = useState(false);
   const row = useRef(null);
 
+  /**
+   * Scrolls the expanded row into view within its table scroller, aligning to the start if taller than the viewport.
+   */
   function revealDetails() {
     const scroller = row.current.closest(".standings-scroll");
     const bottom = Math.min(

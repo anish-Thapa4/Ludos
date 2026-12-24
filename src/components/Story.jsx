@@ -1,6 +1,10 @@
-import { seasonStory } from "../utils/season.mjs";
+import { seasonStory } from "../utils/season/story.mjs";
 import { current, useArchive } from "../data/season.js";
 import { formatPosition } from "../utils/football.js";
+/**
+ * Compares a club's current points against its points after the same number of matches in the prior archived season.
+ * @param props
+ */
 function Pace({ team, played }) {
   const { feed } = useArchive(team.leagueIndex, current - 1);
   if (!feed?.table.some((t) => t.id === team.id)) return null;
@@ -16,6 +20,10 @@ function Pace({ team, played }) {
   );
 }
 
+/**
+ * Displays a club's approximate position sparkline, streak, upcoming opponent difficulty, and year-over-year pace.
+ * @param props
+ */
 export default function Story({ team, feed }) {
   const { history, played, streak, deduction, next5Count, next5AvgRank } =
     seasonStory(feed.table, feed.games, team.id);

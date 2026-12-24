@@ -1,6 +1,9 @@
 import { useState } from "react";
 
-// Keep the row aligned even when a club has no badge in the ESPN feed.
+/**
+ * Renders a club's crest image with fade-in loading and an initials fallback to keep rows aligned when missing or failed.
+ * @param props
+ */
 export function ClubCrest({ team, size = 24 }) {
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(null);

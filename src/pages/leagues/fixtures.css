@@ -1,0 +1,130 @@
+.league-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.league-tabs .segments {
+  flex: 1;
+  min-width: 0;
+}
+.europe-menu {
+  width: 20%;
+  min-width: 194px;
+  padding-right: 4px;
+}
+.europe-menu .forma-dropdown > span {
+  display: none;
+}
+.europe-menu .picker-trigger.field {
+  margin: 0;
+  padding: 0 14px;
+  min-height: 40px;
+  border: none;
+  border-radius: var(--pill);
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--soft);
+  justify-content: center;
+  gap: 9px;
+}
+.europe-menu.active .picker-trigger.field,
+.europe-menu .picker-trigger.field:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (min-width: 800px) and (max-width: 975px) {
+  .europe-menu {
+    min-width: 168px;
+  }
+  .europe-menu .picker-trigger.field {
+    padding: 0 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+.match-panel:has(.forma-empty) {
+  justify-content: center;
+}
+@media (min-width: 800px) and (max-width: 950px) {
+  .competition-head .league-title .forma-badge:nth-of-type(2) {
+    display: none;
+  }
+}
+.league-layout .match-panel .match {
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding: 8px 12px;
+  position: relative;
+}
+.league-layout .match .side {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.24;
+  gap: 7px;
+}
+.league-layout .side:first-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.league-layout .side img {
+  width: 22px !important;
+  height: 22px !important;
+  flex-shrink: 0;
+}
+.league-layout .scoreline {
+  gap: 9px;
+}
+.league-layout .score .forma-badge {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.league-layout .match:has(.reminder-action) {
+  padding-right: 43px;
+}
+.league-layout .match .reminder-action {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: 38px;
+  height: 40px;
+  justify-content: center;
+}
+.league-layout .reminder-action span {
+  display: none;
+}
+.league-layout .reminder-action[aria-pressed="true"] {
+  background: var(--soft);
+  border-radius: 50%;
+}
+@media (max-width: 480px) {
+  .league-layout .match .side {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .league-layout .scoreline {
+    gap: 6px;
+  }
+  .league-layout .score .forma-badge {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .league-layout .match-panel .match {
+    min-height: 61px;
+  }
+}
+@media (max-width: 365px) {
+  .league-layout .match .side {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+.league-layout .match-panel .day-games:has(> .match:only-child) {
+  justify-content: safe center;
+}
+.league-layout .match-panel .match:only-child {
+  min-height: 110px;
+}

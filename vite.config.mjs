@@ -1,7 +1,9 @@
+// Serve the same hashed football catalog in development and production. Only local servers expose /api/update.
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";
-import { codes, refresh } from "./scripts/refresh.mjs";
+import { codes } from "./src/data/competitions.mjs";
+import { refresh } from "./scripts/espn.mjs";
 import { catalog } from "./scripts/catalog.mjs";
 import { formaStyles } from "./scripts/forma.mjs";
 const { directory, files } = catalog();
@@ -16,7 +18,7 @@ function install(server) {
     const c = req.url.slice(1);
     if (!codes.includes(c)) return res.writeHead(404).end();
     try {
-      res.end(JSON.stringify(await refresh(c, false, false)));
+      res.end(JSON.stringify(await refresh(c)));
     } catch {
       res.writeHead(503).end();
     }
@@ -32,7 +34,8 @@ export default defineConfig({
           groups: [
             {
               name: "shared",
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!(season|calendar)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              // Feature-only helpers stay with the pages that use them.
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
               minShareCount: 2,
             },
           ],
@@ -58,10 +61,22 @@ export default defineConfig({
           this.emitFile({ type: "asset", fileName, source });
       },
       resolveId(id) {
-        if (["virtual:archives", "virtual:snapshots"].includes(id))
+        if (
+          [
+            "virtual:archives",
+            "virtual:snapshots",
+            "virtual:snapshot-status",
+          ].includes(id)
+        )
           return "\0" + id;
       },
       load(id) {
+        // The same status file is published for monitoring and embedded for offline use.
+        if (id === "\0virtual:snapshot-status")
+          return (
+            "export default " +
+            fs.readFileSync("public/snapshot-status.json", "utf8")
+          );
         if (id === "\0virtual:archives") {
           const files = fs
             .readdirSync("public/archive", { recursive: true })

@@ -1,0 +1,192 @@
+.story,
+.lesson .forma-quiz {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 22px);
+  margin: 18px 0;
+  line-height: 1.55;
+}
+.story [aria-live] {
+  min-height: 4.65em;
+}
+.lesson .offside [aria-live] {
+  min-height: 0;
+}
+.lesson .forma-quiz legend {
+  float: left;
+  width: 100%;
+}
+.lesson .forma-quiz label {
+  clear: both;
+  cursor: pointer;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lesson .forma-term {
+  font: inherit;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.offside-track {
+  position: relative;
+  height: 34px;
+  margin: 14px 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #0c423c, #196653);
+}
+.offside-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffda83;
+}
+.offside-ball {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border-radius: 100%;
+  background: white;
+}
+.offside-player {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  translate: -50% -50%;
+  border-radius: 100%;
+  background: #f5fff8;
+  border: 3px solid #163932;
+  transition: left 0.18s var(--settle, ease);
+}
+.learn .score-example {
+  padding: clamp(6px, 3cqw, 18px);
+  min-width: 0;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--accent) 32%, var(--card)),
+    color-mix(in srgb, var(--accent) 12%, var(--card))
+  );
+}
+.score-example .circle {
+  width: clamp(30px, 8vw, 40px);
+  height: clamp(30px, 8vw, 40px);
+  font-size: 19px;
+  color: var(--ink);
+  background: var(--card);
+}
+.score-example .text-2xl {
+  font: 750 32px/1 var(--heading-face);
+  min-width: 1ch;
+}
+.score-outcome {
+  text-align: center;
+  border-radius: 16px;
+  padding: 12px;
+  background: var(--card);
+}
+.learn-glossary > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+}
+.learn-glossary dt {
+  padding: 5px 0;
+  text-align: center;
+  min-width: 42px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 25%, var(--card));
+  font-size: 13px;
+  font-weight: 700;
+}
+.form-example {
+  margin-top: 12px;
+}
+.lesson .segments {
+  background: var(--soft);
+  margin-top: 18px;
+  padding: 4px;
+}
+.lesson .segments button {
+  min-height: 40px;
+  flex: 1;
+  font-size: 14px;
+  padding: 0 4px;
+}
+.formation {
+  display: grid;
+  grid-template-columns: minmax(225px, 1fr) 1fr;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 30px);
+  margin: 18px 0;
+}
+.pitch {
+  width: 100%;
+  max-width: 335px;
+  aspect-ratio: 5/6;
+  margin: auto;
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, #ffffff08 0 10%, transparent 10% 20%),
+    linear-gradient(145deg, #196653, #0c423c);
+  border-radius: 15px;
+  box-shadow: inset 0 0 20px #092e2c44;
+}
+.pitch svg {
+  width: 100%;
+  height: 100%;
+  stroke: #fff7;
+  stroke-width: 1.5;
+  fill: none;
+}
+.pitch button {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 13cqw, 44px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  font: 750 13px/1 var(--body-face);
+  color: #152921;
+  background: #f5fff8;
+  border: 2px solid #163932;
+  box-shadow: 0 3px 6px #08221c33;
+  transition:
+    top 0.44s var(--settle),
+    left 0.44s var(--settle),
+    scale 0.25s var(--spring);
+}
+.pitch button:hover {
+  scale: 1.09;
+}
+.pitch button[aria-pressed="true"] {
+  background: #ffda83;
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.pitch button:focus-visible {
+  outline: 3px dashed white;
+  outline-offset: 2px;
+}
+.role-copy h3 {
+  margin: 0 0 0.8em;
+  font-size: 1.36em;
+}
+.role-copy p {
+  font-size: 1em;
+  line-height: 1.48;
+  margin: 4px 0 12px;
+}
+.role-copy b {
+  font-size: 0.9em;
+  color: var(--sub);
+}

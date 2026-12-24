@@ -1,5 +1,5 @@
 import { tr } from "../utils/i18n.js";
-import { stakes } from "../utils/season.mjs";
+import { stakes } from "../utils/season/standings.mjs";
 
 import * as standing from "../data/stats.mjs";
 import { ClubCups } from "./ClubCups.jsx";
@@ -20,7 +20,11 @@ const StandingDetails = lazy(() =>
   import("./StandingDetails.jsx").then((m) => ({ default: m.StandingDetails })),
 );
 const Story = lazy(() => import("./Story.jsx"));
-// Each saved club links directly to its rows in the domestic and European tables.
+/**
+ * My Clubs card showing a club's next fixture, stakes, expandable season story, league rows, and cup ties.
+ * Links each competition row directly to its highlighted position in the corresponding table.
+ * @param props
+ */
 export function TrackedClub({
   data,
   teams,

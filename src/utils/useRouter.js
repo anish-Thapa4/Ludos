@@ -1,7 +1,9 @@
+// Resolve deep links before saved defaults. Keep history, canonical links and saved selections in sync.
 import { tr } from "../utils/i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { read, save } from "./storage.js";
-import { leagues, cups } from "../data/competitions.mjs";
+import { leagues, cups, domesticCup } from "../data/competitions.mjs";
+import { lessonIds } from "../data/learnProgress.mjs";
 import { initial } from "../data/feeds.js";
 import { current, yearsFor } from "../data/season.js";
 import {
@@ -35,6 +37,12 @@ const match = (url) =>
   url.origin === root.origin && url.pathname.startsWith(root.pathname)
     ? routes.get(pathOf(url))
     : undefined;
+/**
+ * Merges a partial route descriptor into the current view state, clamping invalid years to the current season.
+ * @param {object} view
+ * @param {object} route
+ * @returns {object}
+ */
 function resolve(view, route) {
   const page = route.page;
   const league =
@@ -50,6 +58,11 @@ function resolve(view, route) {
     club: route.club ?? view.club,
   };
 }
+/**
+ * Determines the initial route by preferring deep links over saved defaults and user preferences.
+ * @param {object} preferences
+ * @returns {object}
+ */
 function start(preferences) {
   const last = read("view.page");
   const page =
@@ -96,9 +109,14 @@ function urlFor(view) {
   return new URL(meta(view).path, root);
 }
 
-// A small History API router shared by Forma controls and regular links.
-// The build writes the same paths to disk so direct visits work on GitHub Pages.
-const domesticCup = { 0: 5, 1: 9, 2: 11, 3: 13, 15: 18 };
+/**
+ * Synchronizes the History API URL, canonical/OpenGraph tags, and saved view defaults with app navigation.
+ * Shares the same path table used to pre-render static HTML pages for GitHub Pages.
+ * @param {object} preferences
+ * @param {number} [primaryLeague]
+ * @param {() => void} onBack Callback run on popstate or intercepted same-origin link clicks.
+ * @returns {object}
+ */
 export function useRouter(preferences, primaryLeague, onBack) {
   const [selection, setView] = useState(() => start(preferences));
   // Inferred competitions follow the primary club until a visitor chooses one.
@@ -123,7 +141,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
     setView(next);
   }
   useLayoutEffect(() => {
-    const url = urlFor(view);
+    const url = new URL(path, root);
     if (location.search) url.search = location.search;
     if (location.hash) url.hash = location.hash;
     history.replaceState({ view: selection }, "", url);
@@ -166,13 +184,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
   }, [selection, league, cup, title, description, path, page, year, club]);
   useEffect(() => {
     function back(event) {
-      if (
-        location.hash &&
-        !/^#(match|positions|play|restarts|table|finishes|europe)$/.test(
-          location.hash,
-        )
-      )
-        return;
+      if (location.hash && !lessonIds.includes(location.hash.slice(1))) return;
       const route = match(location);
       setView(
         (previous) =>

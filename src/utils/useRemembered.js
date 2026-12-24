@@ -1,7 +1,13 @@
 import { read, save } from "../utils/storage.js";
 import { useEffect, useState } from "react";
 
-// Each mounted view owns a fixed key. Validate saved selections against current data.
+/**
+ * Persists a UI selection under `view.<name>` in storage, falling back when invalid or unavailable.
+ * @param {string} name
+ * @param {unknown} fallback
+ * @param {(value: unknown) => boolean} valid
+ * @returns {[unknown, Function]}
+ */
 export function useRemembered(name, fallback, valid) {
   const key = "view." + name;
   const [value, setValue] = useState(() => {

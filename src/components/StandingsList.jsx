@@ -2,7 +2,11 @@ import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef } from "react";
 import { StandingsRow } from "./StandingsRow.jsx";
 
-// Measure closed rows so wrapping, fonts and compact mode all respect the chosen count.
+/**
+ * Renders standings rows inside a container capped to the measured height of `visibleRows` closed rows.
+ * Remeasures via ResizeObserver so wrapping, fonts, and compact mode respect the chosen row limit.
+ * @param props
+ */
 export function StandingsList({
   teams,
   hour12,

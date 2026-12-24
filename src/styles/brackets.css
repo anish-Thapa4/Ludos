@@ -1,0 +1,70 @@
+/* Cup brackets */
+.bracket {
+  @apply flex gap-7.5 overflow-auto;
+  scroll-snap-type: x mandatory;
+  margin-right: -13px;
+  padding-right: 13px;
+  scrollbar-width: thin;
+}
+.bracket section {
+  @apply flex flex-col;
+  flex: 0 0 min(79%, 290px);
+  scroll-snap-align: start;
+}
+.bracket section > b,
+.bracket section > small {
+  @apply pl-1;
+}
+.ties {
+  @apply flex-1 flex flex-col justify-around gap-3;
+  padding: 12px 0;
+}
+.tie {
+  @apply p-3 font-semibold overflow-visible relative mb-2.5;
+  min-height: 110px;
+  box-shadow: 0 2px 5px #00000006;
+}
+.ties .tie {
+  @apply m-0;
+}
+.tie small {
+  font-size: 11px;
+  color: var(--sub);
+}
+.tie > div {
+  @apply mt-2.5;
+  font-size: 15px;
+}
+.bracket section:not(:last-child) .tie:after,
+.bracket section + section .tie:before {
+  @apply absolute;
+  content: "";
+  top: 50%;
+  left: 100%;
+  width: 15px;
+  border-top: 2px solid var(--line);
+}
+.bracket section + section .tie:before {
+  left: -15px;
+}
+.explainer {
+  margin: 16px 0 12px;
+}
+.explainer > div {
+  @apply relative;
+  padding: 18px 16px 18px 30px;
+}
+.explainer h3 {
+  display: inline;
+  margin-right: 7px;
+}
+.explainer b {
+  @apply text-muted font-medium;
+}
+.explainer p {
+  @apply mt-1.5;
+}
+.explainer em {
+  @apply top-7.5 w-1.5 h-7;
+  left: 13px;
+}

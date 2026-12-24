@@ -17,12 +17,22 @@ export const popularClubs = [
   "1068",
 ];
 export const europeOnly = "European competitions only";
+/**
+ * Returns the display label describing which domestic league covers a club, or a European-only fallback.
+ * @param {object} team
+ * @returns {string}
+ */
 export function coverage(team) {
   return domestic.includes(team.leagueIndex)
     ? competitionNames[team.leagueIndex]
     : europeOnly;
 }
 
+/**
+ * Indexes all league table entries by ESPN club ID, annotating each copy with its `leagueIndex`.
+ * @param {Array<object>} data
+ * @returns {Record<string, Array<object>>}
+ */
 export function clubIndex(data) {
   return Object.groupBy(
     leagues.flatMap((leagueIndex) =>
@@ -32,6 +42,12 @@ export function clubIndex(data) {
   );
 }
 
+/**
+ * Filters indexed clubs against a normalized search query and sorts matches alphabetically.
+ * @param {Record<string, Array<object>>} clubs
+ * @param {string} query
+ * @returns {Array<object>}
+ */
 export function matchingClubs(clubs, query) {
   return Object.values(clubs)
     .map(([team]) => team)
@@ -39,6 +55,13 @@ export function matchingClubs(clubs, query) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * Groups matching clubs into ordered sections, optionally surfacing featured popular clubs first.
+ * @param {Record<string, Array<object>>} clubs
+ * @param {string} query
+ * @param {string} order Pass `"league"` to omit the featured section.
+ * @returns {Array<[string, Array<object>]>}
+ */
 export function clubGroups(clubs, query, order) {
   const teams = matchingClubs(clubs, query);
   const featured =

@@ -4,6 +4,10 @@ import { competitionNames } from "../data/competitions.mjs";
 import { date } from "../utils/football.js";
 import { involves, score } from "../utils/matchday.mjs";
 
+/**
+ * Displays archived head-to-head results between two clubs when both share a loaded competition feed.
+ * @param props
+ */
 export function HeadToHead({ data, teams, index }) {
   const [a, b] = teams;
   const meeting = (g) => involves(g, a.id) && involves(g, b.id);
@@ -12,6 +16,10 @@ export function HeadToHead({ data, teams, index }) {
   const years = yearsFor(id).filter((y) => y !== current);
   return <History {...{ data, teams, id, years, meeting }} />;
 }
+/**
+ * Fetches up to five prior archived seasons for a competition and aggregates W/D/L plus the most recent meeting.
+ * @param props
+ */
 function History({ data, teams, id, years, meeting }) {
   const archives = [
     useArchive(id, years[0] ?? current),

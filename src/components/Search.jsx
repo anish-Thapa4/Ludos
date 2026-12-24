@@ -1,3 +1,4 @@
+// Search the local club directory immediately and request schedules only after typing pauses.
 import { tr } from "../utils/i18n.js";
 import { Fragment, useEffect, useState } from "react";
 import { SearchBox } from "./SearchBox.jsx";
@@ -11,6 +12,10 @@ import { fetchPlayers } from "../data/feeds.js";
 import { scheduleFor, gameKey } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 let leaders;
+/**
+ * Global search and club-tracking sheet. Filters the local directory immediately and debounces schedule fetches for matches.
+ * @param props
+ */
 export default function Search({
   clubs,
   preferences,

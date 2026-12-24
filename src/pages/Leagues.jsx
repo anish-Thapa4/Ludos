@@ -1,7 +1,8 @@
+// Arrange the competition picker, filtered tables and match panels by viewport.
 import { tr } from "../utils/i18n.js";
-import { nextRound } from "../utils/season.mjs";
-
-import "./leagues.css";
+import "./leagues/layout.css";
+import "./leagues/fixtures.css";
+import "./leagues/simulator.css";
 import "../styles/clubs.css";
 import { pending } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
@@ -12,79 +13,22 @@ import {
   Action,
   EmptyState,
 } from "@anish-thapa4/forma";
-import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
-import {
-  useRef,
-  lazy,
-  Suspense,
-  useMemo,
-  useState,
-  useLayoutEffect,
-} from "react";
-import {
-  competitionNames,
-  statLabels,
-  statDefinitions,
-  matchesSearch,
-} from "../utils/football.js";
-import { codes, domestic, european } from "../data/competitions.mjs";
+import { useMemo, useLayoutEffect } from "react";
+import { competitionNames, matchesSearch } from "../utils/football.js";
+import { domestic, european } from "../data/competitions.mjs";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
-import { StandingsList } from "../components/StandingsList.jsx";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
 import { competitionPath } from "../data/routes.mjs";
+import { Table, Standings } from "./leagues/Standings.jsx";
 
-function Table({ teams, visibleRows, ...props }) {
-  const [expanded, expand] = useState(false);
-  const limited = visibleRows > 0 && teams.length > visibleRows;
-  return (
-    <div className="card standings-card">
-      <div role="table" aria-label={teams[0].group || "League standings"}>
-        <div className="columns labels" role="row">
-          <span role="columnheader" aria-label={tr("Position")}>
-            #
-          </span>
-          <span role="columnheader">{tr("Team")}</span>
-          {statLabels.slice(1, 8).map((f, i) => (
-            <span
-              role="columnheader"
-              aria-label={f + " · " + statDefinitions[i + 1]}
-              title={statDefinitions[i + 1]}
-              className={i === 0 || i === 6 ? "key-stat" : "desktop"}
-              key={f}
-            >
-              {f}
-            </span>
-          ))}
-          <span role="columnheader">Pts</span>
-          <span role="columnheader" className="desktop form-column">
-            {tr("Form")}
-          </span>
-        </div>
-        <StandingsList
-          {...props}
-          teams={teams}
-          visibleRows={expanded ? 0 : visibleRows}
-        />
-      </div>
-      {limited && (
-        <Action
-          className="expand-table"
-          aria-expanded={expanded}
-          onClick={() => expand(!expanded)}
-        >
-          {expanded ? <ChevronUp size={15} /> : <ChevronsUpDown size={15} />}
-          {expanded
-            ? tr("Show fewer clubs")
-            : tr("Show all") + " " + teams.length + " " + tr("clubs")}
-        </Action>
-      )}
-    </div>
-  );
-}
-
+/**
+ * Renders the Leagues page with competition pickers, filtered standings, results, and upcoming fixtures.
+ * Scrolls a requested `focusClub` into view after navigation from My Clubs or search.
+ * @param props
+ */
 export function Leagues({
   onGame,
   focusClub,
@@ -253,95 +197,6 @@ export function Leagues({
         <a className="knockout-link" href={competitionPath(league, year, true)}>
           View {title} knockout rounds in Cups <span aria-hidden="true">→</span>
         </a>
-      )}
-    </>
-  );
-}
-
-const RoundPanel = lazy(() => import("../components/RoundPanel.jsx"));
-function Standings({ competition, league, heading, children, tab, setTab }) {
-  if (!domestic.includes(league) || competition.archived || competition.file)
-    return (
-      <>
-        {heading(null)}
-        {children}
-      </>
-    );
-  const fixtures = nextRound(competition.games);
-  if (!fixtures.length)
-    return (
-      <>
-        {heading(null)}
-        {children}
-      </>
-    );
-  return (
-    <Simulator
-      key={fixtures.map((g) => g.teams.map((t) => t.id).join("-")).join(",")}
-      {...{ fixtures, competition, league, heading, tab, setTab }}
-    >
-      {children}
-    </Simulator>
-  );
-}
-
-function Simulator({
-  competition,
-  league,
-  fixtures,
-  heading,
-  children,
-  tab,
-  setTab,
-}) {
-  const code = codes[league];
-  const [open, toggle] = useState(false);
-  const [picks, setPicks] = useState({});
-  const counted = useRef(false);
-
-  useLayoutEffect(() => {
-    const url = new URL(location.href);
-    const sim = url.searchParams.get("sim");
-    if (!sim?.startsWith(code + ":")) return;
-    const values = sim.slice(code.length + 1);
-    if (values.length !== fixtures.length || !/^[HDA-]+$/.test(values)) return;
-    setPicks(
-      Object.fromEntries([...values].map((v, i) => [i, v === "-" ? null : v])),
-    );
-    toggle(true);
-    if (tab) setTab(0);
-    url.searchParams.delete("sim");
-    history.replaceState(history.state, "", url);
-  }, [code, fixtures.length, tab, setTab]);
-  const path =
-    competitionPath(league, competition.year) +
-    "?sim=" +
-    code +
-    ":" +
-    fixtures.map((_, i) => picks[i] || "-").join("");
-  const action = (
-    <Action
-      className={"pill simulate" + (open ? " on" : "")}
-      aria-label={open ? tr("Back to standings") : tr("Simulate next round")}
-      tooltip={open ? tr("Back to standings") : tr("Simulate next round")}
-      aria-expanded={open}
-      onClick={() => toggle(!open)}
-    >
-      <Shuffle size={16} />
-      <span>{open ? tr("Back to standings") : tr("Simulate next round")}</span>
-    </Action>
-  );
-  return (
-    <>
-      {open ? action : heading(action)}
-      {open ? (
-        <Suspense fallback={<small>{tr("Loading fixtures…")}</small>}>
-          <RoundPanel
-            {...{ competition, fixtures, picks, setPicks, path, counted }}
-          />
-        </Suspense>
-      ) : (
-        children
       )}
     </>
   );

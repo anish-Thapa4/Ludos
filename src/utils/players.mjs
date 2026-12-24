@@ -1,4 +1,8 @@
-// Pure logic for 1.4.2. Input: ESPN statistics payload. Output: compact.
+/**
+ * Merges ESPN goals and assists leaderboards by athlete ID while retaining each list's original rank.
+ * @param {object} payload
+ * @returns {Array<object>}
+ */
 export function normalizePlayers(payload) {
   const byId = new Map();
   for (const cat of payload?.stats || []) {
@@ -34,7 +38,11 @@ export function normalizePlayers(payload) {
     (a, b) => b.goals - a.goals || b.assists - a.assists || a.apps - b.apps,
   );
 }
-// leagues: [{code, name, players}] -> one cross-league race.
+/**
+ * Combines per-league player arrays into a single cross-league top-50 Golden Boot ranking.
+ * @param {Array<{ code: string, name: string, players: Array<object> }>} leagues
+ * @returns {Array<object>}
+ */
 export function goldenBoot(leagues) {
   return leagues
     .flatMap((l) =>
@@ -46,7 +54,13 @@ export function goldenBoot(leagues) {
     .slice(0, 50);
 }
 
-// Recover a stale saved ID only when the same club and name identify one player.
+/**
+ * Looks up a player across rows by ID, recovering stale saved IDs only when club and name match one unique athlete.
+ * @param {Array<object>} rows
+ * @param {string} id
+ * @param {{ teamId: string, name: string }} [saved]
+ * @returns {Array<object>}
+ */
 export function playerRecords(rows, id, saved) {
   const direct = rows.filter((p) => String(p.id) === id);
   if (direct.length || !saved) return direct;

@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
+/**
+ * Checks whether animations should be suppressed via the app's still toggle or OS reduced-motion preference.
+ * @returns {boolean}
+ */
 export function reducedMotion() {
   return (
     document.documentElement.dataset.still === "true" ||
@@ -11,7 +15,11 @@ export function scrollBehavior() {
   return reducedMotion() ? "instant" : "smooth";
 }
 
-// Retain the last open panel through its exit. Reopening cancels the cleanup.
+/**
+ * Keeps a closing panel mounted until its CSS animations settle, cancelling teardown if reopened.
+ * @param {boolean} value
+ * @returns {{ present: boolean, ref: object, closing: boolean }}
+ */
 export function usePresence(value) {
   const [last, setLast] = useState(value);
   const ref = useRef(null);
@@ -32,7 +40,12 @@ export function usePresence(value) {
   return { present: value || last, ref, closing: !value };
 }
 
-// Measure sibling buttons so the selected background also fits variable-width labels.
+/**
+ * Animates the active button's `.indicator` element between siblings using FLIP measurements.
+ * Handles variable-width labels by scaling and translating from the previously selected button.
+ * @param {unknown} selection Dependency triggering measurement when the active tab changes.
+ * @returns {object} Ref to attach to the button container.
+ */
 export function useIndicator(selection) {
   const group = useRef(null);
   const previous = useRef(null);
@@ -74,6 +87,11 @@ const entries = new IntersectionObserver((changes) => {
   }
 });
 
+/**
+ * Ref callback that staggers reveal animations as items enter the viewport via a shared IntersectionObserver.
+ * @param {Element | null} node
+ * @returns {(() => void) | undefined}
+ */
 export function revealOnEntry(node) {
   if (!node || reducedMotion()) return;
   node.dataset.entry = "pending";

@@ -1,11 +1,10 @@
+import { rounds, bracketColumns } from "../src/utils/rounds.mjs";
 import assert from "node:assert";
-import {
-  nextRound,
-  stakes,
-  seasonStory,
-  simulate,
-  predictionPoints,
-} from "../src/utils/season.mjs";
+
+import { nextRound, stakes } from "../src/utils/season/standings.mjs";
+import { seasonStory } from "../src/utils/season/story.mjs";
+import { simulate } from "../src/utils/season/simulation.mjs";
+import { predictionPoints } from "../src/utils/season/predictions.mjs";
 const team = (id, name, rank, pts, zone = "") => ({
   id,
   name,
@@ -61,5 +60,25 @@ assert.equal(
 assert.equal(
   predictionPoints({ home: 1, away: 0 }, g("2027-01-02", "1", "2")),
   null,
+);
+assert.deepEqual(bracketColumns(["Final"], false, false), ["Final"]);
+assert.deepEqual(bracketColumns(["Semi-finals"], false, false), [
+  "Semi-finals",
+  "Final",
+]);
+assert.equal(bracketColumns([], true, true)[0], "Round of 16");
+assert.equal(bracketColumns([], true, false)[0], "Knockout Round Playoffs");
+assert.deepEqual(
+  Object.keys(
+    rounds({
+      code: "eng.league_cup",
+      games: [
+        { round: "group-stage" },
+        { round: "fourth-round" },
+        { round: "finals" },
+      ],
+    }),
+  ),
+  ["Round of 16", "Final"],
 );
 console.log("season logic OK");

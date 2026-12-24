@@ -15,6 +15,10 @@ function installed() {
   save("pwaInstalled", true);
   trackEvent("pwa_install");
 }
+/**
+ * Registers the service worker and reports waiting or newly installed updates when the tab regains focus.
+ * @param ready Callback invoked with the waiting/installed ServiceWorker.
+ */
 function watchWorker(ready) {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker
@@ -39,6 +43,10 @@ function watchWorker(ready) {
     })
     .catch(() => {});
 }
+/**
+ * Surfaces PWA install prompts and service worker update toasts when no higher-priority dialog is open.
+ * @param props
+ */
 export default function Install({ tracked, busy }) {
   const [prompt, setPrompt] = useState(null);
   const [hidden, hide] = useState(

@@ -40,6 +40,9 @@ const moments = [
   },
 ];
 
+/**
+ * Interactive timeline scrubbing through key moments of a 90-minute match for the Learn reader.
+ */
 export function MatchStory() {
   const [moment, setMoment] = useState(0);
   return (
@@ -73,6 +76,9 @@ export function MatchStory() {
   );
 }
 
+/**
+ * Short Learn guide introducing overlaps, counter-attacks, and pressing with inline definitions.
+ */
 export function Tactics() {
   return (
     <>
@@ -109,6 +115,9 @@ export function Tactics() {
   );
 }
 
+/**
+ * Interactive offside position visualizer allowing learners to drag an attacker across the defensive line.
+ */
 export function OffsideSlider() {
   const [attacker, setAttacker] = useState(14);
   const secondLast = 10;
@@ -158,6 +167,9 @@ export function OffsideSlider() {
   );
 }
 
+/**
+ * Learn lesson explaining restarts, fouls, cards, and offside with the interactive offside diagram.
+ */
 export function Restarts() {
   return (
     <>
@@ -205,6 +217,10 @@ export function Restarts() {
   );
 }
 
+/**
+ * Multiple-choice comprehension check used inside Learn lessons, calling `onCorrect` on the right choice.
+ * @param props
+ */
 export function CheckQuestion({
   question,
   choices,

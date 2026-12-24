@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Action, Badge } from "@anish-thapa4/forma";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
-import { simulate } from "../utils/season.mjs";
+import { simulate } from "../utils/season/simulation.mjs";
 import { trackEvent } from "../utils/analytics.mjs";
 function Team({ team }) {
   return (
@@ -15,6 +15,10 @@ function Team({ team }) {
     </span>
   );
 }
+/**
+ * Interactive next-round simulator panel letting users pick H/D/A outcomes and view the projected league table.
+ * @param props
+ */
 export default function RoundPanel({
   competition,
   fixtures,

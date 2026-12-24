@@ -1,19 +1,21 @@
+// Preserve reset confirmation while moving between settings sections.
 import { tr } from "../utils/i18n.js";
-import { Page } from "../data/routes.mjs";
 import "./SettingsPanel.css";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Toggle, Dropdown, Badge } from "@anish-thapa4/forma";
+import { Action as FormaAction, Dropdown, Badge } from "@anish-thapa4/forma";
 import { accents, fonts, designs } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Tabs } from "./Tabs.jsx";
+import { GeneralSettings } from "./GeneralSettings.jsx";
 
-import { Dropdown as Picker } from "./Dropdown.jsx";
-import { leagueOptions } from "../data/competitions.mjs";
 const intervals = [5, 15, 30, 60];
 const days = [1, 3, 5, 7];
-const sizes = [0, 5, 10, 15];
-// Group local preferences so a phone can preview each style without a long scroll.
+
+/**
+ * Tabbed preferences dialog grouping general, match, design, and font options for mobile-friendly browsing.
+ * Preserves reset confirmation state while switching sections.
+ * @param props
+ */
 export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
   const [confirming, confirmReset] = useState(false);
   const [section, setSection] = useState(0);
@@ -27,150 +29,9 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
       />
       <div className="settings-body" key={section}>
         {section === 0 && (
-          <>
-            <div className="settings-choice">
-              <b>{tr("Language")}</b>
-              <Picker
-                label={tr("Language")}
-                value={preferences.language}
-                onChange={(code) => change("language", code)}
-                options={[
-                  { id: "en", name: "English" },
-                  { id: "es", name: "Español" },
-                  { id: "fr", name: "Français" },
-                  { id: "de", name: "Deutsch" },
-                  { id: "pt", name: "Português" },
-                ]}
-              />
-            </div>
-            <div>
-              <b>{tr("Start page")}</b>
-              <Tabs
-                items={["Home", "Last", "Leagues", "My Clubs"]}
-                value={[
-                  Page.home,
-                  "recent",
-                  Page.leagues,
-                  Page.myClubs,
-                ].indexOf(preferences.startPage)}
-                onChange={(index) =>
-                  change(
-                    "startPage",
-                    [Page.home, "recent", Page.leagues, Page.myClubs][index],
-                  )
-                }
-              />
-            </div>
-            <div>
-              <b>{tr("Starting league")}</b>
-              <Picker
-                label={tr("Starting league")}
-                value={preferences.startLeague}
-                options={[
-                  { id: "last", name: "Last league" },
-                  ...leagueOptions,
-                ]}
-                onChange={(v) => change("startLeague", v)}
-              />
-            </div>
-            <div>
-              <b>{tr("Club search")}</b>
-              <Tabs
-                label={tr("Club search")}
-                items={["Popular first", "By league"]}
-                value={Number(preferences.clubSearchOrder === "league")}
-                onChange={(i) =>
-                  change("clubSearchOrder", i ? "league" : "popular")
-                }
-              />
-            </div>
-            <div className="settings-choice">
-              <b>{tr("Standings rows")}</b>
-              <Picker
-                label={tr("Standings rows")}
-                value={preferences.visibleRows}
-                options={sizes.map((id) => ({
-                  id,
-                  name: id ? String(id) : "All",
-                }))}
-                onChange={(value) => change("visibleRows", value)}
-              />
-            </div>
-            {[
-              [
-                "dense",
-                "Compact rows",
-                "Reduce spacing in standings and stats.",
-              ],
-              [
-                "showForm",
-                "Recent form",
-                "Show the last five results beside each club.",
-              ],
-              [
-                "showZones",
-                "Qualification colours",
-                "Mark promotion, European places and relegation.",
-              ],
-              [
-                "autoRefresh",
-                "Automatic updates",
-                "Refresh day-old data when you open Ludos.",
-              ],
-              [
-                "collapse",
-                "Collapse navigation",
-                "Use a smaller menu when scrolling down.",
-              ],
-              [
-                "still",
-                "Reduce motion",
-                "Turn off entrance and scroll effects.",
-              ],
-            ].map(([key, label, description]) => (
-              <div
-                key={key}
-                className="flex justify-between items-center gap-2"
-              >
-                <span>
-                  <b>{tr(label)}</b>
-                  <small>{tr(description)}</small>
-                </span>
-                <Toggle
-                  shortTooltip
-                  label={tr(label)}
-                  value={preferences[key]}
-                  onChange={(v) => change(key, v)}
-                />
-              </div>
-            ))}
-            <div className="reset-options">
-              {confirming ? (
-                <>
-                  <small>
-                    {tr(
-                      "Restore default settings? Saved clubs and reminders will stay.",
-                    )}
-                  </small>
-                  <FormaAction
-                    onClick={() => {
-                      reset();
-                      confirmReset(false);
-                    }}
-                  >
-                    {tr("Restore defaults")}
-                  </FormaAction>{" "}
-                  <FormaAction onClick={() => confirmReset(false)}>
-                    {tr("Cancel")}
-                  </FormaAction>
-                </>
-              ) : (
-                <FormaAction onClick={() => confirmReset(true)}>
-                  {tr("Reset settings")}
-                </FormaAction>
-              )}
-            </div>
-          </>
+          <GeneralSettings
+            {...{ preferences, change, reset, confirming, confirmReset }}
+          />
         )}
         {section === 1 && (
           <>

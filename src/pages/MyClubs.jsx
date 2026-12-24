@@ -1,12 +1,13 @@
+// Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
 import { tr } from "../utils/i18n.js";
-import "./my-clubs.css";
+import "./my-clubs/layout.css";
+import "./my-clubs/fixtures.css";
 import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/tracking.mjs";
 import "../styles/clubs.css";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Accordion } from "@anish-thapa4/forma";
+import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";
@@ -22,7 +23,11 @@ const Players = lazy(() => import("../components/Players.jsx"));
 const Compare = lazy(() => import("../components/Compare.jsx"));
 const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
 
-// Build a single chronological schedule, including cup games and shared fixtures only once.
+/**
+ * Personal dashboard uniting tracked clubs, combined chronological schedule, calendar export, and club comparisons.
+ * Deduplicates shared fixtures across followed clubs into a single match list.
+ * @param props
+ */
 export function MyClubs({
   onGame,
   setPlayerOpen,
@@ -44,6 +49,10 @@ export function MyClubs({
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
   const { summary, renderActions } = useFixtures(data, saved);
+  /**
+   * Switches the combined calendar to upcoming fixtures filtered to one club and scrolls it into focus.
+   * @param id
+   */
   function showSchedule(id) {
     setFilter(id);
     setView("Up next");

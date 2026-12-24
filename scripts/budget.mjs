@@ -1,3 +1,4 @@
+// Count compressed assets once per initial route. A lazy sibling page must never enter that route.
 import fs from "node:fs";
 import { gzipSync } from "node:zlib";
 const manifest = JSON.parse(fs.readFileSync("dist/.vite/manifest.json"));

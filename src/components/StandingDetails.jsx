@@ -7,6 +7,10 @@ import { ClubMatches } from "./ClubMatches.jsx";
 import { color } from "../utils/football.js";
 import "./StandingDetails.css";
 
+/**
+ * Expanded club panel inside a standings row or tracked-club card showing record bar, cup ties, and recent/next games.
+ * @param props
+ */
 export function StandingDetails({
   team,
   tracked,

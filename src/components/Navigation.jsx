@@ -1,6 +1,8 @@
 import { tr } from "../utils/i18n.js";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Navigation as FormaNavigation } from "@anish-thapa4/forma";
+import {
+  Action as FormaAction,
+  Navigation as FormaNavigation,
+} from "@anish-thapa4/forma";
 import {
   House,
   ArrowUpRight,
@@ -16,33 +18,15 @@ import {
 } from "lucide-react";
 import { Page, isCompetition, pages as routes } from "../data/routes.mjs";
 import { scrollToTop } from "../utils/football.js";
-
-const shortNames = [
-  "PL",
-  "Bundesliga",
-  "La Liga",
-  "Serie A",
-  "UCL",
-  "FA Cup",
-  "EFL Cup",
-  "Emirates",
-  "FA Shield",
-  "DFB-Pokal",
-  "Supercup DE",
-  "Copa del Rey",
-  "Supercopa ES",
-  "Coppa Italia",
-  "Supercoppa IT",
-  "Ligue 1",
-  "UEL",
-  "UECL",
-  "Coupe de France",
-  "Trophée FR",
-];
+import { shortNames } from "../data/competitions.mjs";
 
 const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, House];
 
-// The brand and utility buttons sit outside the sticky page switcher.
+/**
+ * Masthead and primary page switcher, collapsing to a compact pill bar when scrolled down on pointer devices.
+ * Brand and utility actions stay outside the sticky switcher.
+ * @param props
+ */
 export function Navigation({
   count,
   compact,

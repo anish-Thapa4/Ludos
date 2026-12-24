@@ -13,6 +13,9 @@ import {
 } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
 
+/**
+ * Renders the About page covering Ludos's purpose, competition scope, data sources, and privacy FAQ.
+ */
 export function About() {
   return (
     <article className="about">

@@ -1,3 +1,4 @@
+// Build subpath-safe season and sharing links for both live and archived competitions.
 import { tr } from "../utils/i18n.js";
 import { competitionPath } from "../data/routes.mjs";
 import { Action } from "@anish-thapa4/forma";
@@ -28,6 +29,10 @@ export function SeasonPicker({ id, year, change }) {
   );
 }
 
+/**
+ * Subpath-safe share button using the Web Share API with clipboard and prompt fallbacks.
+ * @param props
+ */
 export function Share({
   path,
   pageType,
@@ -56,6 +61,10 @@ export function Share({
   );
 }
 
+/**
+ * Expandable directory of archived season and competition links for the current league or cup.
+ * @param props
+ */
 export function SeasonLinks({ id, year, knockout }) {
   return (
     <details className="archive-links">

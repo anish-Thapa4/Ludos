@@ -1,3 +1,4 @@
+// Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
@@ -10,7 +11,7 @@ import {
   fixtureId,
   predictionLocked,
   predictionPoints,
-} from "../utils/season.mjs";
+} from "../utils/season/predictions.mjs";
 const FixtureCalendar = lazy(() =>
   import("./CalendarExport.jsx").then((m) => ({ default: m.FixtureCalendar })),
 );
@@ -25,6 +26,10 @@ function useSaved(key) {
     },
   ];
 }
+/**
+ * Dialog form for submitting a score prediction; ignores submissions once kickoff locks the match.
+ * @param props
+ */
 function ScoreForm({ game, pick, submit }) {
   return (
     <form
@@ -53,6 +58,11 @@ function ScoreForm({ game, pick, submit }) {
     </form>
   );
 }
+/**
+ * Joins persisted fixture stars and score predictions against current schedules and renders their summary and row actions.
+ * Keeps prediction locks tied to kickoff time and caps stored stars at 50 by evicting the oldest past fixture.
+ * @param props
+ */
 export function useFixtures(data, saved) {
   const [stars, setStars] = useSaved("starredFixtures");
   const [picks, setPicks] = useSaved("predictions");
@@ -83,6 +93,10 @@ export function useFixtures(data, saved) {
     pair.push(game);
     meetings.set(key, pair);
   }
+  /**
+   * Matches a saved fixture reference back to its live schedule entry, disambiguating repeat meetings by date.
+   * @param item
+   */
   function resolve(item) {
     const pair = meetings.get(item.id.replace(/:\d+$/, ":0"));
     return pair?.length === 1
@@ -155,6 +169,10 @@ export function useFixtures(data, saved) {
       )}
     </>
   );
+  /**
+   * Renders star/unstar and prediction controls for a single fixture row inside My Clubs.
+   * @param game
+   */
   function renderActions(game) {
     const key = gameKey(game),
       item = metadata.get(key);

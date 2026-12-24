@@ -1,9 +1,14 @@
+// A directory preview carries a file path until its full schedule arrives.
+// Never let a slow static response overwrite a live update that cleared it.
 import { useCallback, useEffect, useState, useRef } from "react";
 import { codes } from "./competitions.mjs";
 import { initial, prepareCompetition, fetchCurrent } from "./feeds.js";
 
 import { read, save } from "../utils/storage.js";
 
+/**
+ * Initializes competition state from the bundled directory, preferring newer same-season snapshots cached locally.
+ */
 export function startingFeeds() {
   return initial.map((entry, i) => {
     const old = read("snapshot" + i);
@@ -16,6 +21,14 @@ export function startingFeeds() {
   });
 }
 
+/**
+ * Loads full current-season schedules on demand for the selected competition and any feeds containing requested clubs.
+ * Leaves live-updated feeds untouched and falls back to season-matching cache entries if a new file fails to load.
+ * @param data Current competition feeds.
+ * @param setData State setter for feeds.
+ * @param selected Explicitly requested competition index, if any.
+ * @param clubs Club IDs whose competitions must be loaded.
+ */
 export function useCurrent(data, setData, selected, clubs) {
   const inflight = useRef(new Set());
   const [failed, setFailed] = useState([]);
@@ -53,12 +66,12 @@ export function useCurrent(data, setData, selected, clubs) {
     },
     [setData],
   );
-  const required = initial.flatMap((entry, i) =>
-    data[i].file &&
-    (i === selected || clubs.some((id) => entry.members.includes(id)))
-      ? [i]
-      : [],
-  );
+  const required = [];
+  for (const [index, entry] of initial.entries()) {
+    if (!data[index].file) continue;
+    if (index === selected || clubs.some((id) => entry.members.includes(id)))
+      required.push(index);
+  }
   const key = required.join(",");
   useEffect(() => {
     if (!key) return;

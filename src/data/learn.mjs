@@ -1,4 +1,4 @@
-// Pure logic for the Learn redesign. No DOM, no fetch.
+// Lesson order, completion and handbook search are independent of the reader UI.
 export const LESSONS = [
   {
     id: "match",
@@ -50,22 +50,16 @@ export const LESSONS = [
     words: ["league phase", "aggregate", "knockout"],
   },
 ];
-export const lessonIndex = (id) => LESSONS.findIndex((l) => l.id === id);
+export { validLearn } from "./learnProgress.mjs";
 export const nextLesson = (done = []) =>
   LESSONS.find((l) => !done.includes(l.id)) || null;
-export const validLearn = (value) => {
-  const ids = new Set(LESSONS.map((l) => l.id));
-  const done = Array.isArray(value?.done)
-    ? [...new Set(value.done.filter((id) => ids.has(id)))]
-    : [];
-  const size = [14, 16, 18, 20, 22, 24, 26, 28].includes(value?.size)
-    ? value.size
-    : 16;
-  return { done, size };
-};
-// Offside position only (involvement is taught in prose). Positions are
-// metres from the goal line; smaller = nearer goal. Level is onside, and
-// a player behind the ball can never be offside.
+/**
+ * Evaluates offside position only using distances in metres from the goal line (smaller means nearer goal).
+ * A player behind the ball or level with the second-last opponent is onside.
+ * @param attacker Attacker distance from the goal line.
+ * @param secondLast Second-last opponent distance from the goal line.
+ * @param ball Ball distance from the goal line.
+ */
 export function offsideVerdict(attacker, secondLast, ball) {
   if (attacker >= ball)
     return { offside: false, text: "Behind the ball — onside." };
@@ -89,7 +83,12 @@ const norm = (s) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-// entries: [{kind:"lesson"|"word"|"faq", id, title, text}] -> ranked matches
+/**
+ * Ranks up to eight matching lessons, glossary words, or FAQ entries by title/text relevance.
+ * Ignores queries shorter than two characters after accent stripping.
+ * @param query
+ * @param entries Search items with `kind`, `id`, `title`, and optional `text`.
+ */
 export function searchLearn(query, entries) {
   const q = norm(query).trim();
   if (q.length < 2) return [];

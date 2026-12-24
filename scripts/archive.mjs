@@ -1,12 +1,13 @@
+// Adjacent seasons share a scoreboard year. Cache the requests per competition.
 import fs from "node:fs";
-import { get } from "./refresh.mjs";
+import { loadScoreboard, loadStandings } from "./espn.mjs";
+import { seasonStart } from "../src/data/provider.mjs";
 import { normalize } from "../src/data/normalize.mjs";
 import { codes, leagues, seasonYears } from "../src/data/competitions.mjs";
 import { atomicJSON, validateSnapshot } from "./snapshot-io.mjs";
 import { pack } from "../src/data/pack.mjs";
 
-const date = new Date();
-const current = date.getFullYear() - Number(date.getMonth() < 6);
+const current = seasonStart();
 const cache = process.env.ESPN_CACHE;
 for (const [id, code] of codes.entries()) {
   const years = new Map();
@@ -17,7 +18,9 @@ for (const [id, code] of codes.entries()) {
         key,
         cache
           ? JSON.parse(fs.readFileSync(cache + "/" + key))
-          : get(code, standings ? 0 : y, y),
+          : standings
+            ? loadStandings(code, y)
+            : loadScoreboard(code, y),
       );
     return years.get(key);
   }

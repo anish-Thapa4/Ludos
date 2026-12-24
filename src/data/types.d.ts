@@ -1,3 +1,4 @@
+// Contracts for normalized feeds and user preferences. Runtime checks live in migrate and snapshot-io.
 export type Club = { id: string; name: string; logo?: string };
 export type Side = Club & {
   score?: string;

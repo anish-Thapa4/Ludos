@@ -1,3 +1,5 @@
+// Resolve shared match IDs against local fixtures and request extra detail only while the sheet is open.
+import { summaryUrl } from "../data/provider.mjs";
 import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";
 import { codes, competitionNames } from "../data/competitions.mjs";
@@ -8,18 +10,16 @@ import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+/**
+ * Lazily fetches ESPN match summary data (goals, cards, lineups, venue) while the match sheet is open.
+ * @param props
+ */
 function Details({ code, id }) {
   const [summary, set] = useState(undefined);
   useEffect(() => {
     if (!id) return;
     const abort = new AbortController();
-    fetch(
-      "https://site.api.espn.com/apis/site/v2/sports/soccer/" +
-        code +
-        "/summary?event=" +
-        encodeURIComponent(id),
-      { signal: abort.signal },
-    )
+    fetch(summaryUrl(code, id), { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then(set)
       .catch(() => {
@@ -76,6 +76,10 @@ function Details({ code, id }) {
     </>
   );
 }
+/**
+ * Match detail modal syncing `?match=code:id` with the URL and combining summary events, head-to-head, share, and `.ics` export.
+ * @param props
+ */
 export default function MatchPage({ match, data, hour12, onClose }) {
   const linked = typeof match === "string";
   const [code, id] = linked

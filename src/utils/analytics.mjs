@@ -26,11 +26,21 @@ const DAY = 86400000;
 const record = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
+/**
+ * Reports whether browser privacy flags permit sending aggregate analytics events.
+ * @param {Navigator} [nav]
+ * @returns {boolean}
+ */
 export function analyticsAllowed(nav = globalThis.navigator) {
   return !(nav?.doNotTrack === "1" || nav?.globalPrivacyControl === true);
 }
 
-// Pure: given the saved analytics state, which visit events fire now?
+/**
+ * Determines which visit milestone event should fire from persisted analytics state without mutating it.
+ * @param {object} state
+ * @param {number} [now]
+ * @returns {{ events: string[], state: object }}
+ */
 export function planVisit(state, now = Date.now()) {
   const saved = record(state) ? state : {};
   if (!Number.isFinite(saved.firstVisit))
@@ -49,6 +59,11 @@ export function planVisit(state, now = Date.now()) {
   return { events: [], state: saved };
 }
 
+/**
+ * Fires the first-club-starred milestone at most once per stored analytics state.
+ * @param {object} state
+ * @returns {{ events: string[], state: object }}
+ */
 export function planFirstStar(state) {
   const saved = record(state) ? state : {};
   if (saved.starCounted) return { events: [], state: saved };
@@ -62,6 +77,12 @@ let enabled = false;
 let queue = [];
 let transport = (payload) => queue.push(payload);
 
+/**
+ * Queues or sends a fixed-vocabulary analytics event without attaching page URLs or club names.
+ * @param {string} event
+ * @param {string} [pageType] Required when event is `share_tap`.
+ * @returns {boolean}
+ */
 export function trackEvent(event, pageType) {
   if (!enabled || !ANALYTICS_EVENTS.includes(event)) return false;
   if (event === "share_tap" && !SHARE_PAGE_TYPES.includes(pageType))
@@ -76,9 +97,11 @@ export function trackEvent(event, pageType) {
   return true;
 }
 
-// Returns false (and sends nothing, sets no flags) when there is no site
-// code yet or the visitor opted out via Do Not Track / Global Privacy
-// Control.
+/**
+ * Loads the GoatCounter script when a site code is configured and privacy signals allow tracking.
+ * @param {string} code
+ * @returns {boolean} False when disabled, unconfigured, or running outside a browser document.
+ */
 export function initAnalytics(code) {
   if (!code || !analyticsAllowed() || typeof document === "undefined")
     return false;
@@ -104,7 +127,10 @@ export function initAnalytics(code) {
   return true;
 }
 
-// Test seam: capture payloads instead of sending them.
+/**
+ * Replaces the analytics transport in tests to capture event payloads without network requests.
+ * @param {(payload: object) => void} fn
+ */
 export function setTransportForTests(fn) {
   enabled = true;
   transport = fn;

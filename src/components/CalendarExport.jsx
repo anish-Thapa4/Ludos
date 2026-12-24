@@ -4,6 +4,10 @@ import { Sheet } from "./Sheet.jsx";
 import { current } from "../data/season.js";
 import { calendar, calendarPath } from "../utils/calendar.mjs";
 import { trackEvent } from "../utils/analytics.mjs";
+/**
+ * Dialog for exporting upcoming confirmed fixtures as an `.ics` file or subscribing to a single club's feed.
+ * @param props
+ */
 export default function CalendarExport({ teams, schedule, close }) {
   const [id, select] = useState(teams.length === 1 ? teams[0].id : "");
   const club = teams.find((t) => t.id === id);
@@ -82,6 +86,11 @@ export default function CalendarExport({ teams, schedule, close }) {
     </Sheet>
   );
 }
+/**
+ * Triggers a browser download of an `.ics` calendar blob and records a `calendar_export` event.
+ * @param text
+ * @param name
+ */
 function downloadFile(text, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -93,6 +102,10 @@ function downloadFile(text, name) {
   trackEvent("calendar_export");
 }
 
+/**
+ * Inline button that downloads an `.ics` invite for one confirmed fixture, or renders nothing if unscheduled.
+ * @param props
+ */
 export function FixtureCalendar({ game }) {
   const { text, count } = calendar(
     [game],

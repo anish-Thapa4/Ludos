@@ -1,0 +1,285 @@
+/* Expand in flow so nearby teams move with the selected record. */
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+.disclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: unfold 260ms var(--settle);
+}
+.disclosure > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.disclosure[data-closing="true"] {
+  animation: fold 155ms ease-in both;
+}
+@keyframes fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.expanded dl > div,
+.honours-grid > div,
+.league-guide .zone-line {
+  animation: focus-in 310ms var(--settle) calc(35ms + var(--step, 0) * 42ms)
+    backwards;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(2) {
+  --step: 1;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(3) {
+  --step: 2;
+}
+:is(.form, .expanded dl, .honours-grid, .league-guide .zone-list)
+  > :nth-child(4) {
+  --step: 3;
+}
+:is(.form, .expanded dl, .league-guide .zone-list) > :nth-child(5) {
+  --step: 4;
+}
+:is(.form, .expanded dl, .league-guide .zone-list) > :nth-child(n + 6) {
+  --step: 5;
+}
+@keyframes fill-record {
+  from {
+    clip-path: inset(0 100% 0 0 round 12px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 12px);
+  }
+}
+.record-bar {
+  animation: fill-record 540ms var(--settle) 90ms backwards;
+}
+.record-actions,
+.expanded p,
+.season-positions {
+  animation: focus-in 280ms var(--settle) 140ms backwards;
+}
+
+/* A picker rises from the phone edge or settles into the desktop centre. */
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes sheet-out {
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+  }
+}
+.shade {
+  animation: fade 220ms ease-out;
+}
+.sheet {
+  animation: sheet-in 340ms var(--settle);
+}
+.shade[data-closing="true"] {
+  animation: dismiss 200ms ease-in both;
+}
+.shade[data-closing="true"] .sheet {
+  animation: sheet-out 200ms ease-in both;
+}
+@media (min-width: 800px) {
+  @keyframes dialog-out {
+    to {
+      scale: 0.96;
+      translate: 0 6px;
+    }
+  }
+  .sheet {
+    animation: settle-in 280ms var(--settle);
+  }
+  .shade[data-closing="true"] .sheet {
+    animation: dialog-out 200ms ease-in both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  [data-entry="pending"] {
+    opacity: 1 !important;
+  }
+}
+[data-still="true"] *,
+[data-still="true"] *::before,
+[data-still="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+[data-still="true"] [data-entry="pending"] {
+  opacity: 1 !important;
+}
+
+.alert-notice {
+  animation: fade 180ms ease-out;
+}
+.reminder-action[aria-pressed="true"] svg {
+  animation: fade 170ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-still="true"]) {
+    nav:not(.mini) button:not(.on):hover {
+      color: var(--ink);
+    }
+    .reminder-action:hover {
+      background: var(--soft);
+    }
+  }
+}
+
+/* Button artwork follows the same motion vocabulary as the page switcher. */
+@keyframes turn-control {
+  45% {
+    rotate: 55deg;
+  }
+  80% {
+    rotate: -9deg;
+  }
+}
+@keyframes slide-control {
+  40% {
+    translate: 4px 0;
+  }
+  75% {
+    translate: -1px 0;
+  }
+}
+@keyframes flip-page {
+  45% {
+    scale: 0.55 1.08;
+    rotate: -7deg;
+  }
+  75% {
+    scale: 1.12 1;
+  }
+}
+:is(button:enabled, a):is(:hover, :active, :focus-visible):not(.forma-nav *) {
+  > :is(.lucide-star, .lucide-pin) {
+    animation: star-turn 480ms ease-out;
+  }
+  > :is(.lucide-settings, .lucide-plus, .lucide-refresh-cw, .lucide-undo-2) {
+    animation: turn-control 500ms ease-out;
+  }
+  > :is(.lucide-calendar-days, .lucide-bell, .lucide-trophy) {
+    animation: trophy-tilt 510ms ease-out;
+  }
+  > :is(.lucide-book-open, .lucide-share-2) {
+    animation: flip-page 460ms ease-out;
+  }
+  > :is(.lucide-chevron-right, .lucide-arrow-right, .lucide-arrow-up-right):not(
+      .rank-club *
+    ) {
+    animation: slide-control 410ms ease-out;
+  }
+  > :is(.lucide-arrow-up, .lucide-chevron-down) {
+    animation: home-lift 400ms ease-out;
+  }
+  > .lucide-sliders-horizontal path {
+    animation: list-slide 380ms ease-out backwards;
+    &:nth-child(even) {
+      animation-delay: 65ms;
+    }
+  }
+}
+
+@keyframes shake-feedback {
+  20%,
+  60% {
+    translate: -3px 0;
+  }
+  40%,
+  80% {
+    translate: 3px 0;
+  }
+}
+.welcome-links
+  a:is(:hover, :active, :focus-visible)
+  .lucide-chart-column
+  path:not(:first-child) {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: chart-rise 0.4s ease-out backwards;
+  &:nth-child(3) {
+    animation-delay: 65ms;
+  }
+  &:nth-child(4) {
+    animation-delay: 130ms;
+  }
+}
+.guide .lesson,
+.settings-body,
+.extra-filters,
+.score-outcome {
+  animation: fade 400ms ease-out;
+}
+.welcome-links a,
+.club-shortcuts button,
+.club-cups a {
+  animation: settle-in 310ms var(--spring) backwards;
+  &:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  &:nth-child(3) {
+    animation-delay: 90ms;
+  }
+}
+.pitch button[aria-pressed="true"],
+.story .forma-slider-value,
+.notice-action {
+  animation: pop-in 300ms var(--settle);
+}
+.search-miss p,
+.start-clubs > [role="status"],
+.club-results > p:only-child,
+.forma-quiz label:has(input:checked):has(~ label) {
+  animation: shake-feedback 300ms ease-out;
+}
+
+@keyframes sort-bounce {
+  35% {
+    translate: 0 var(--sort-offset);
+  }
+  70% {
+    translate: 0 calc(var(--sort-offset) * -0.4);
+  }
+}
+.sort-direction:is(:hover, :focus-visible, :active) svg {
+  --sort-offset: 3px;
+  animation: sort-bounce 460ms ease-out;
+  &.lucide-arrow-up-narrow-wide {
+    --sort-offset: -3px;
+  }
+  path:nth-child(n + 3) {
+    animation: list-slide 360ms ease-out backwards;
+    &:nth-child(4) {
+      animation-delay: 55ms;
+    }
+    &:nth-child(5) {
+      animation-delay: 110ms;
+    }
+  }
+}

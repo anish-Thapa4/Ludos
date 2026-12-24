@@ -1,6 +1,11 @@
 import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@anish-thapa4/forma";
+/**
+ * Modal dialog wrapper with Tab focus trapping, arrow-key navigation over `.choice` items, and focus restoration.
+ * Falls back to looking up `trigger.id` when the opener was unmounted (e.g., on first club follow).
+ * @param props
+ */
 export function Sheet({ title, children, close }) {
   const [trigger] = useState(() => document.activeElement);
   const content = useRef(null);
