@@ -11,8 +11,11 @@ const links = [
   { label: "Preferences", href: "./#preferences" },
 ];
 
-// Forma renders real links. Consume the fragment once, including in a new tab,
-// then let Ludos remember the page as it does for the main navigation.
+/**
+ * Site footer displaying snapshot timestamps and intercepting `#learn`, `#about`, and `#preferences` fragment links.
+ * Consumes each fragment once so navigation behaves consistently even when opened in a new tab.
+ * @param props
+ */
 export function LudosFooter({
   navigate,
   setCompact,

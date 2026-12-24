@@ -1,6 +1,16 @@
 // A win projects a one-goal margin. Keep the original rank as the final tie-breaker.
 import { rows } from "./standings.mjs";
 import { fixtureId } from "./predictions.mjs";
+/**
+ * Projects a league table by applying user fixture picks as 1-0, 0-1, or 0-0 results.
+ * Preserves the original ESPN rank as the final tie-breaker after points, goal difference, and goals scored.
+ * @param {Array<object>} table
+ * @param {Array<object>} fixtures
+ * @param {Record<string, "H" | "D" | "A">} picks
+ * @param {string} [code]
+ * @param {string | number} [season]
+ * @returns {Array<object>}
+ */
 export function simulate(table, fixtures, picks, code = "", season = "") {
   const projection = rows(table);
   const byId = Object.fromEntries(projection.map((x) => [x.id, x]));

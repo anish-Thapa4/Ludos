@@ -7,6 +7,13 @@ import { current, yearsFor } from "../data/season.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { useRouter } from "../utils/useRouter.js";
 
+/**
+ * Manages client-side route state, remembered league tabs, modal/search controls, and scroll-linked chrome.
+ * Resets transient UI when navigating away while keeping each competition's last selected tab.
+ * @param {object} preferences
+ * @param {number} [primaryLeague]
+ * @returns {object}
+ */
 export function useNavigation(preferences, primaryLeague) {
   const [wide, setWide] = useState(innerWidth >= 800);
   useEffect(() => {
@@ -93,6 +100,11 @@ export function useNavigation(preferences, primaryLeague) {
     window.addEventListener("keydown", search);
     return () => window.removeEventListener("keydown", search);
   }, [modal]);
+  /**
+   * Switches to the league table for a club and highlights that club once the view mounts.
+   * @param {number} leagueIndex
+   * @param {string} clubId
+   */
   function showClubInLeague(leagueIndex, clubId) {
     navigate(Page.leagues, { id: leagueIndex, year: current });
     setQuery("");

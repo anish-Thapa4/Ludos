@@ -6,6 +6,10 @@ import { Star } from "lucide-react";
 import { save } from "../utils/storage.js";
 import { trackEvent } from "../utils/analytics.mjs";
 import { ClubCrest } from "./ClubCrest.jsx";
+/**
+ * Star toggle button persisting tracked players to storage (capped at 20).
+ * @param props
+ */
 export function PlayerStar({ player, saved, setSaved }) {
   const active = saved.some((v) => v.id === player.id);
   const full = !active && saved.length >= 20;
@@ -48,6 +52,10 @@ function Totals({ list, highlight, ready }) {
     </dl>
   );
 }
+/**
+ * Shared row layout for both the player leaderboard and the saved players roster.
+ * @param props
+ */
 export function PlayerRow({
   player,
   rank,
@@ -97,6 +105,10 @@ export function PlayerRow({
     </article>
   );
 }
+/**
+ * Displays a player's combined season totals plus per-competition breakdowns and rank badges.
+ * @param props
+ */
 export function PlayerBreakdown({ list, ready }) {
   return (
     <div className="player-breakdown">

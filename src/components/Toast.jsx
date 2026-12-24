@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { Action, Notice } from "@anish-thapa4/forma";
 import { ArrowRight, Undo2 } from "lucide-react";
 
-// Render inside an open dialog so announcements and actions remain accessible.
+/**
+ * Accessible auto-dismissing toast banner that pauses its timer while hovered or focused.
+ * Rendered inside open dialogs so announcements and undo actions remain reachable.
+ * @param props
+ */
 export function Toast({ notice, dismiss }) {
   const [paused, setPaused] = useState(false);
   useEffect(() => {

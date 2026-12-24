@@ -12,6 +12,9 @@ import { KnockoutGuide } from "../../components/KnockoutGuide.jsx";
 import { MatchStory, Tactics, Restarts } from "../FootballGuide.jsx";
 
 const Positions = lazy(() => import("../../components/Positions.jsx"));
+/**
+ * Interactive goal counter demonstrating how match results affect league points and goal difference.
+ */
 function ScoreExample() {
   const [home, setHome] = useState(2);
   const [away, setAway] = useState(1);
@@ -64,6 +67,10 @@ function ScoreExample() {
   );
 }
 
+/**
+ * Dispatches each Learn lesson ID to its interactive prose, diagram, or standings example.
+ * @param props
+ */
 export function LessonBody({ lesson, data, league, setLeague }) {
   if (lesson.id === "match") return <MatchStory />;
   if (lesson.id === "positions")

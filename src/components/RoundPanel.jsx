@@ -15,6 +15,10 @@ function Team({ team }) {
     </span>
   );
 }
+/**
+ * Interactive next-round simulator panel letting users pick H/D/A outcomes and view the projected league table.
+ * @param props
+ */
 export default function RoundPanel({
   competition,
   fixtures,

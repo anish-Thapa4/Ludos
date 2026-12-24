@@ -4,7 +4,10 @@ import { Dialog, Action } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { color } from "../utils/football.js";
 
-// Keep separate runs distinct when a cup result changes the qualifying places.
+/**
+ * Collapses contiguous table ranks sharing a qualification zone into readable ranges (keeping gaps distinct).
+ * @param entries
+ */
 function positionRanges(entries) {
   const ranges = [];
   for (const team of entries) {
@@ -18,7 +21,10 @@ function positionRanges(entries) {
     .join(", ");
 }
 
-// Both the league guide and Learn use the complete table, even when a search is active.
+/**
+ * Renders qualification zone definitions inline (for Learn) or inside a dialog triggered by a help button.
+ * @param props
+ */
 export function QualificationLegend({ table, places = false }) {
   const [open, setOpen] = useState(false);
   const zones = Object.entries(

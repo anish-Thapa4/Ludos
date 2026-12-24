@@ -9,6 +9,10 @@ import { codes, domestic } from "../../data/competitions.mjs";
 import { StandingsList } from "../../components/StandingsList.jsx";
 import { competitionPath } from "../../data/routes.mjs";
 
+/**
+ * Renders the standings table card with column headers, optional row cap, and show-all toggle.
+ * @param props
+ */
 export function Table({ teams, visibleRows, ...props }) {
   const [expanded, expand] = useState(false);
   const limited = visibleRows > 0 && teams.length > visibleRows;
@@ -59,6 +63,10 @@ export function Table({ teams, visibleRows, ...props }) {
 }
 
 const RoundPanel = lazy(() => import("../../components/RoundPanel.jsx"));
+/**
+ * Wraps the league standings content and mounts the next-round simulator when a live domestic round is available.
+ * @param props
+ */
 export function Standings({
   competition,
   league,
@@ -87,6 +95,10 @@ export function Standings({
   );
 }
 
+/**
+ * Owns simulator toggle state and picks, hydrating shared `?sim=` query links before stripping them from the URL.
+ * @param props
+ */
 function Simulator({
   competition,
   league,

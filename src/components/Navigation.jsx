@@ -22,7 +22,11 @@ import { shortNames } from "../data/competitions.mjs";
 
 const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, House];
 
-// The brand and utility buttons sit outside the sticky page switcher.
+/**
+ * Masthead and primary page switcher, collapsing to a compact pill bar when scrolled down on pointer devices.
+ * Brand and utility actions stay outside the sticky switcher.
+ * @param props
+ */
 export function Navigation({
   count,
   compact,

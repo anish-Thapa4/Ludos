@@ -7,6 +7,9 @@ import { codes } from "./competitions.mjs";
 import { unpack } from "./pack.mjs";
 import directory from "virtual:snapshots";
 import { read, save } from "../utils/storage.js";
+/**
+ * Fetches the compact competition directory, falling back to the cached copy if the request fails.
+ */
 async function loadDirectory() {
   try {
     const response = await fetch("./" + directory, {
@@ -32,6 +35,10 @@ async function loadDirectory() {
 export const initial = await loadDirectory();
 
 const pending = new Map();
+/**
+ * Fetches and unpacks the full current-season schedule for one competition, deduplicating in-flight requests.
+ * @param i Competition index.
+ */
 export function fetchCurrent(i) {
   if (!pending.has(i)) {
     pending.set(
@@ -49,7 +56,12 @@ export function fetchCurrent(i) {
   }
   return pending.get(i);
 }
-// Apply the same display names and match history to bundled, cached and live feeds.
+/**
+ * Normalizes display names, attaches explicit match state, and links each table row to its matches.
+ * Applied identically to bundled, cached, and live competition feeds.
+ * @param feed
+ * @param code ESPN competition code.
+ */
 export function prepareCompetition(feed, code) {
   if (!feed) return feed;
   const club = (team) =>
@@ -67,6 +79,10 @@ export function prepareCompetition(feed, code) {
   }));
   return { ...feed, code, games, table };
 }
+/**
+ * Loads the published player leaderboard JSON for a competition, returning an empty list on failure.
+ * @param code ESPN competition code.
+ */
 export async function fetchPlayers(code) {
   try {
     const res = await fetch("./players/" + code + ".json");

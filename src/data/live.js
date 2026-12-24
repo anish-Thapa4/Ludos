@@ -15,6 +15,12 @@ async function request(url) {
   return response.json();
 }
 
+/**
+ * Fetches live ESPN data (or the local `/api/update` proxy in dev) for one competition.
+ * Manual refreshes replace the full season; automatic polls merge only active UTC match dates.
+ * @param index Competition index.
+ * @param liveFeed Current feed for incremental merges, or `null` for a full season fetch.
+ */
 export async function update(index, liveFeed) {
   const code = codes[index];
   if (import.meta.env.DEV) {

@@ -27,6 +27,10 @@ import { Reminder } from "../../components/Reminder.jsx";
 import { FormGuide } from "../../components/FormGuide.jsx";
 import { GameList } from "./FootballOverview.jsx";
 
+/**
+ * Highlighted hero fixture card on Home featuring crests, kickoff countdown or live score, and a reminder action.
+ * @param props
+ */
 function Feature({ game, now, hour12 }) {
   return (
     <div ref={revealOnEntry} className="feature">
@@ -56,6 +60,10 @@ function Feature({ game, now, hour12 }) {
   );
 }
 
+/**
+ * Summarizes a followed club's current league position, form guide, movement since last visit, and latest result.
+ * @param props
+ */
 function ClubSummary({ team, changes, result }) {
   const change = changes.find((c) => c.id === team.leagueIndex + "-" + team.id);
   const other = result?.teams.find((t) => t.id !== team.id);
@@ -109,6 +117,10 @@ function ClubSummary({ team, changes, result }) {
   );
 }
 
+/**
+ * Personalized Home matchday panel prioritizing the primary club and deduplicating shared upcoming fixtures.
+ * @param props
+ */
 export function YourMatchday({
   data,
   clubs,

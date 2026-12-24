@@ -11,6 +11,10 @@ import { Dropdown } from "./Dropdown.jsx";
 import { KnockoutGuide } from "./KnockoutGuide.jsx";
 import { CupTie } from "./CupTie.jsx";
 
+/**
+ * Formats a compact date range spanning the first and last fixtures in a knockout round.
+ * @param games
+ */
 function roundDates(games) {
   const a = new Date(games[0].date),
     b = new Date(games.at(-1).date);
@@ -23,7 +27,10 @@ function roundDates(games) {
           ? b.getDate()
           : date(b, { month: "short", day: "numeric" }));
 }
-// Builds swipeable rounds from the selected cup or European fixtures.
+/**
+ * Renders a cup competition's knockout bracket or round-by-round list, remembering the selected view per cup.
+ * @param props
+ */
 export function Bracket({ competition, cup = 4, isEuropean }) {
   const grouped = !!competition.table?.[0]?.group;
   const gamesByRound = rounds(competition);

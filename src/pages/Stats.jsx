@@ -19,7 +19,11 @@ import { rankClubs } from "./stats/rankings.js";
 
 const Players = lazy(() => import("../components/Players.jsx"));
 
-// Preserve the selected club while the user searches or reorders the standings.
+/**
+ * Stats page presenting searchable club trophy rankings, detailed club honours, and the lazy-loaded player leaderboard.
+ * Preserves selected club and filter state when switching between Club and Player sections.
+ * @param props
+ */
 export function Stats({
   statsSection,
   setStatsSection,
@@ -53,6 +57,10 @@ export function Stats({
   const teams = clubs[id] || Object.values(clubs)[0];
   const search = useRef(null);
   const profile = useRef(null);
+  /**
+   * Navigates to a club's profile and, on narrow viewports, collapses the browser list and focuses the profile.
+   * @param team
+   */
   function selectClub(team) {
     setClubId(team.id);
     browse(false);
@@ -64,6 +72,10 @@ export function Stats({
       );
     }
   }
+  /**
+   * Handles arrow navigation, Enter selection, and Escape dismissal across the club search input and result links.
+   * @param event
+   */
   function keyboard(event) {
     const input = search.current.querySelector("input");
     const links = [...search.current.querySelectorAll(".rank-club")];

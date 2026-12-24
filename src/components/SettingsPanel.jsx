@@ -11,7 +11,11 @@ import { GeneralSettings } from "./GeneralSettings.jsx";
 const intervals = [5, 15, 30, 60];
 const days = [1, 3, 5, 7];
 
-// Group local preferences so a phone can preview each style without a long scroll.
+/**
+ * Tabbed preferences dialog grouping general, match, design, and font options for mobile-friendly browsing.
+ * Preserves reset confirmation state while switching sections.
+ * @param props
+ */
 export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
   const [confirming, confirmReset] = useState(false);
   const [section, setSection] = useState(0);

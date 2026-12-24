@@ -1,6 +1,12 @@
 import { rows, scheduled, numberOrZero } from "./standings.mjs";
-// Replay a club's season from final games. Position is approximate
-// (unequal games played, deductions, tiebreakers) and must be labelled so.
+/**
+ * Replays completed league results chronologically to reconstruct a club's approximate rank history and form.
+ * Ranks ignore deductions and tie-breakers, so callers must present the curve as approximate.
+ * @param {Array<object>} table
+ * @param {Array<object>} [games]
+ * @param {string} clubId
+ * @returns {{ history: number[], results: string[], played: number, streak: string, deduction: number, next5AvgRank: number | null, next5Count: number }}
+ */
 export function seasonStory(table, games = [], clubId) {
   const standings = rows(table);
   const ids = standings.map((team) => team.id);

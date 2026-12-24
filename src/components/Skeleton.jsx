@@ -1,4 +1,8 @@
 import { Page } from "../data/routes.mjs";
+/**
+ * Loading placeholder skeleton matching either a single-card or split-column page layout.
+ * @param props
+ */
 export function Skeleton({ page, label = "Loading…", compact = false }) {
   const split =
     !compact &&

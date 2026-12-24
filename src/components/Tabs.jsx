@@ -1,6 +1,9 @@
 import { tr } from "../utils/i18n.js";
 import { Segments as FormaSegments } from "@anish-thapa4/forma";
-// Keep the original values for state, routing and comparisons.
+/**
+ * Translates visible labels while passing original untranslated values back for state, routing, and comparisons.
+ * @param props
+ */
 export function Segments({ values, value, onChange, ...props }) {
   const labels = values.map(tr);
   return (
@@ -12,6 +15,10 @@ export function Segments({ values, value, onChange, ...props }) {
     />
   );
 }
+/**
+ * Index-based segmented tab wrapper around `Segments` for compact view switching.
+ * @param props
+ */
 export function Tabs({ items, value, onChange, label, className = "" }) {
   return (
     <div className={"ludos-segments " + className}>

@@ -1,5 +1,10 @@
 // The saved standings array follows ESPN column order. Convert display values once before doing arithmetic.
 export const numberOrZero = (v) => Number(v) || 0;
+/**
+ * Converts raw ESPN table rows (positional `stats` array) into numeric objects suitable for arithmetic.
+ * @param {Array<object>} [table]
+ * @returns {Array<object>}
+ */
 export const rows = (table = []) =>
   table.map((t) => ({
     id: t.id,
@@ -18,7 +23,11 @@ export const rows = (table = []) =>
   }));
 export const scheduled = (g) =>
   !g.done && (!g.state || g.state === "scheduled") && !g.timeTBD;
-// Earliest set of upcoming fixtures where no team appears twice.
+/**
+ * Returns the earliest chronological batch of scheduled fixtures in which no club appears twice.
+ * @param {Array<object>} [games]
+ * @returns {Array<object>}
+ */
 export function nextRound(games = []) {
   const seen = new Set();
   const fixtures = [];
@@ -31,7 +40,12 @@ export function nextRound(games = []) {
   return fixtures;
 }
 
-// Return the first applicable stakes line, without assuming tie-break rules.
+/**
+ * Returns the first applicable headline stakes sentence for a scheduled match without assuming tie-break rules.
+ * @param {Array<object>} table
+ * @param {object} game
+ * @returns {string}
+ */
 export function stakes(table, game) {
   if (!table?.length || !scheduled(game)) return "";
   const standings = rows(table);

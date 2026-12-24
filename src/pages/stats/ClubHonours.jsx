@@ -60,7 +60,10 @@ const categories = [
   ["europaLeague", "UEFA Cup / Europa League", Globe],
 ];
 
-// Show the same totals and current competition positions for every selected club.
+/**
+ * Renders the selected club's trophy breakdown, current table positions, cup ties, and recent/upcoming matches.
+ * @param props
+ */
 export function ClubHonours({
   loading,
   focusRef,
@@ -159,6 +162,9 @@ export function ClubHonours({
   );
 }
 
+/**
+ * Collapsible disclaimer and reference links explaining which competitions feed the club trophy counts.
+ */
 export function TrophySources() {
   return (
     <section className="stats-sources">

@@ -13,7 +13,14 @@ function readPositions() {
   }
 }
 
-// Compare with the last viewed snapshot, keeping the same comparison across page switches.
+/**
+ * Compares tracked clubs' current ranks and points against the last viewed snapshot stored in localStorage.
+ * Updates the saved baseline only while `viewing` is true so page switches preserve the comparison.
+ * @param {Array<object>} data
+ * @param {string[]} trackedIds
+ * @param {boolean} viewing
+ * @returns {Array<object>}
+ */
 export function useClubChanges(data, trackedIds, viewing) {
   const previous = useRef(null);
   if (!previous.current) previous.current = readPositions();

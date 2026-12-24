@@ -24,6 +24,11 @@ import { MatchList } from "../components/MatchList.jsx";
 import { competitionPath } from "../data/routes.mjs";
 import { Table, Standings } from "./leagues/Standings.jsx";
 
+/**
+ * Renders the Leagues page with competition pickers, filtered standings, results, and upcoming fixtures.
+ * Scrolls a requested `focusClub` into view after navigation from My Clubs or search.
+ * @param props
+ */
 export function Leagues({
   onGame,
   focusClub,

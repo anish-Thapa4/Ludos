@@ -2,7 +2,10 @@ import { tr } from "../utils/i18n.js";
 import "./Dropdown.css";
 import { Dropdown as FormaDropdown } from "@anish-thapa4/forma";
 
-// Forma selects labels. Ludos stores stable club and competition IDs.
+/**
+ * Bridges Forma's label-based Dropdown to Ludos's stable numeric/string option IDs with translation support.
+ * @param props
+ */
 export function Dropdown({
   label,
   options,

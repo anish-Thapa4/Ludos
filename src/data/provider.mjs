@@ -12,6 +12,10 @@ export const summaryUrl = (code, eventId) =>
 
 // A season is named for its first calendar year. Use local time as in the
 // schedule picker and updater (UTC on the hosted runner).
+/**
+ * Returns the season's starting calendar year (seasons roll over in July using local time).
+ * @param [date]
+ */
 export function seasonStart(date = new Date()) {
   return date.getFullYear() - (date.getMonth() < 6 ? 1 : 0);
 }

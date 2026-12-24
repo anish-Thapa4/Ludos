@@ -10,6 +10,10 @@ import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+/**
+ * Lazily fetches ESPN match summary data (goals, cards, lineups, venue) while the match sheet is open.
+ * @param props
+ */
 function Details({ code, id }) {
   const [summary, set] = useState(undefined);
   useEffect(() => {
@@ -72,6 +76,10 @@ function Details({ code, id }) {
     </>
   );
 }
+/**
+ * Match detail modal syncing `?match=code:id` with the URL and combining summary events, head-to-head, share, and `.ics` export.
+ * @param props
+ */
 export default function MatchPage({ match, data, hour12, onClose }) {
   const linked = typeof match === "string";
   const [code, id] = linked

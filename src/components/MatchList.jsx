@@ -10,6 +10,10 @@ import { pending } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { MatchRow } from "./MatchRow.jsx";
 
+/**
+ * Horizontal day strip and match panel that centers the selected matchday and updates on container resize.
+ * @param props
+ */
 function MatchDay({
   days,
   groups,
@@ -136,6 +140,10 @@ function MatchDay({
   );
 }
 
+/**
+ * Filters a competition or personal schedule into upcoming fixtures or completed results grouped by local calendar day.
+ * @param props
+ */
 export function MatchList({
   onGame,
   renderActions,

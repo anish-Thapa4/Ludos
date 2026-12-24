@@ -9,7 +9,11 @@ export function useMatchOptions() {
   return useContext(Alerts);
 }
 
-// Mobile browsers may require persistent notifications via a service worker.
+/**
+ * Sends a browser notification via the active service worker when possible, falling back to `new Notification`.
+ * @param message
+ * @param tag
+ */
 async function notify(message, tag) {
   if (window.Notification?.permission !== "granted") return;
   const options = {
@@ -28,7 +32,10 @@ async function notify(message, tag) {
   }
 }
 
-// Recheck on resume because a background tab can suspend its timers.
+/**
+ * Provides shared match display options and schedules in-tab kickoff reminders, rechecking on visibility resume.
+ * @param props
+ */
 export function ReminderProvider({
   children,
   hour12,
@@ -109,6 +116,10 @@ export function ReminderProvider({
   );
 }
 
+/**
+ * Toggle button scheduling or cancelling an alert ahead of kickoff when reminders are still eligible.
+ * @param props
+ */
 export function Reminder({ game, competition }) {
   const { alerts, toggle, lead, minutes } = useContext(Alerts);
   const at = Date.parse(game.date);

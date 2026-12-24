@@ -14,6 +14,11 @@ import "./home/preview.css";
 import "./home/matchday.css";
 import { LeaguePreview } from "./home/LeaguePreview.jsx";
 
+/**
+ * Home page combining first-visit club onboarding, personalized or global matchday view, and a live league preview.
+ * Refreshes the displayed matchday clock every 30 seconds and on tab visibility changes.
+ * @param props
+ */
 export function Home({
   loading,
   preview,
@@ -51,6 +56,9 @@ export function Home({
     () => scheduleFor(data, personal ? trackedIds : null),
     [data, trackedIds, personal],
   );
+  /**
+   * Marks onboarding complete, hides the initial club picker, and resets scroll and transient feedback.
+   */
   function finish() {
     save("onboarded", true);
     showPicker(false);

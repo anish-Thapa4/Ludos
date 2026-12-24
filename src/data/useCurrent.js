@@ -6,6 +6,9 @@ import { initial, prepareCompetition, fetchCurrent } from "./feeds.js";
 
 import { read, save } from "../utils/storage.js";
 
+/**
+ * Initializes competition state from the bundled directory, preferring newer same-season snapshots cached locally.
+ */
 export function startingFeeds() {
   return initial.map((entry, i) => {
     const old = read("snapshot" + i);
@@ -18,6 +21,14 @@ export function startingFeeds() {
   });
 }
 
+/**
+ * Loads full current-season schedules on demand for the selected competition and any feeds containing requested clubs.
+ * Leaves live-updated feeds untouched and falls back to season-matching cache entries if a new file fails to load.
+ * @param data Current competition feeds.
+ * @param setData State setter for feeds.
+ * @param selected Explicitly requested competition index, if any.
+ * @param clubs Club IDs whose competitions must be loaded.
+ */
 export function useCurrent(data, setData, selected, clubs) {
   const inflight = useRef(new Set());
   const [failed, setFailed] = useState([]);

@@ -23,6 +23,11 @@ const competitionAliases = {
   16: "uel",
   17: "uecl",
 };
+/**
+ * Checks whether any of a club's competition entries match a multi-word club or league alias query.
+ * @param entries
+ * @param query
+ */
 function matchesQuery(entries, query) {
   const term = query.trim().toLowerCase();
   const [team] = entries;
@@ -49,13 +54,23 @@ function matchesQuery(entries, query) {
 const trophyFields = metrics
   .filter((metric) => metric.field !== "total")
   .map((metric) => metric.field);
+/**
+ * Returns a club's win count for one trophy field, or sums the four tracked categories for `"total"`.
+ * @param record
+ * @param field
+ */
 export function trophyCount(record, field) {
   if (!record) return null;
   if (field !== "total") return record[field] ?? null;
   return trophyFields.reduce((sum, key) => sum + (record[key] ?? 0), 0);
 }
 
-// Unknown totals sort last in both directions. Equal totals use club name.
+/**
+ * Filters, scores, and sorts unique clubs by trophy count, placing unknown totals last in both directions.
+ * @param clubs
+ * @param trackedIds
+ * @param options
+ */
 export function rankClubs(
   clubs,
   trackedIds,

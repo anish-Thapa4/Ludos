@@ -46,6 +46,11 @@ const entries = [
   })),
 ];
 
+/**
+ * Learn page coordinating lesson progress, reading preferences, full-text handbook search, and comprehension checks.
+ * Keeps lesson progress and search state intact when switching between lessons or opening reference FAQs.
+ * @param props
+ */
 export function Learn({ data }) {
   const [league, setLeague] = useState(0);
   const [learn, setLearn] = useState(() => validLearn(read("learn")));
@@ -57,12 +62,20 @@ export function Learn({ data }) {
   const next = nextLesson(learn.done);
   const shown = view ?? next?.id ?? "match";
 
+  /**
+   * Persists a validated partial update to the user's Learn progress and font-size preferences.
+   * @param patch
+   */
   function update(patch) {
     const nextState = validLearn({ ...learn, ...patch });
     setLearn(nextState);
     save("learn", nextState);
   }
 
+  /**
+   * Opens a lesson by ID, syncs the URL hash, and scrolls focus to its heading.
+   * @param id
+   */
   function open(id) {
     setQuery("");
     setView(id);
@@ -90,6 +103,11 @@ export function Learn({ data }) {
     );
   }
 
+  /**
+   * Records a correct check answer and marks the lesson (and `learn_completed` analytics) complete when all pass.
+   * @param id
+   * @param index
+   */
   function markCorrect(id, index) {
     const ids = new Set(correct[id]);
     ids.add(index);

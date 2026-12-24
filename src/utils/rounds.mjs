@@ -15,6 +15,12 @@ const stageLabels = {
   "fifth-round": stages[1],
 };
 
+/**
+ * Normalizes ESPN round slugs into consistent knockout stage labels across competitions.
+ * @param {string} slug
+ * @param {string} code
+ * @returns {string}
+ */
 function roundName(slug, code) {
   if (slug === "fourth-round" && code === "eng.league_cup") return stages[1];
   if (stageLabels[slug]) return stageLabels[slug];
@@ -26,6 +32,11 @@ function roundName(slug, code) {
     .replace(" Of ", " of ");
 }
 
+/**
+ * Groups non-league/group fixtures of a competition by normalized knockout stage name.
+ * @param {object} competition
+ * @returns {Record<string, Array<object>>}
+ */
 export function rounds(competition) {
   const fixtures = (competition?.games ?? []).filter(
     (game) => !["league-phase", "group-stage"].includes(game.round),
@@ -35,8 +46,14 @@ export function rounds(competition) {
   );
 }
 
-// Older European group stages went straight to the last 16. Short domestic
-// cups may begin at the semi-finals or consist of a single final.
+/**
+ * Chooses the ordered bracket columns for a cup based on format and which rounds exist.
+ * Older European group stages skip playoffs, and short domestic cups may start at semi-finals or a single final.
+ * @param {string[]} keys
+ * @param {boolean} isEuropean
+ * @param {boolean} grouped
+ * @returns {string[]}
+ */
 export function bracketColumns(keys, isEuropean, grouped) {
   if (isEuropean)
     return grouped && !keys.includes(stages[0]) ? stages.slice(1) : stages;

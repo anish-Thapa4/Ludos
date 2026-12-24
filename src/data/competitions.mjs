@@ -42,6 +42,12 @@ export const leagueOptions = leagues.map((id) => ({
 export const seasonLabel = (year) => year + "–" + String(year + 1).slice(-2);
 export const seasonYears = (current) =>
   Array.from({ length: 6 }, (_, i) => current - i);
+/**
+ * Builds the static HTML filename for a competition and season slug.
+ * @param id Competition index.
+ * @param year Starting calendar year of the season.
+ * @param [knockout] Whether to emit the European knockout-specific filename.
+ */
 export function fileName(id, year, knockout = false) {
   const slug = competitionNames[id]
     .normalize("NFD")
@@ -56,6 +62,13 @@ export function fileName(id, year, knockout = false) {
     ".html"
   );
 }
+/**
+ * Builds the page `<title>` string for a competition view, omitting the season for the current year.
+ * @param id Competition index.
+ * @param year Starting calendar year of the season.
+ * @param current Starting year of the active season.
+ * @param [knockout]
+ */
 export function titleFor(id, year, current, knockout = false) {
   return (
     competitionNames[id] +

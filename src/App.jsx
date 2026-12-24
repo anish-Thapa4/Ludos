@@ -25,6 +25,15 @@ import { useClubChanges } from "./utils/useClubChanges.js";
 import { ReminderProvider } from "./components/Reminder.jsx";
 import { codes } from "./data/competitions.mjs";
 
+/**
+ * Collects club IDs whose current-season competition schedules must be loaded for the active page.
+ * Includes sides from starred fixtures and predictions on My Clubs so they still load after an unfollow.
+ * @param {number} page
+ * @param {string} statsId
+ * @param {{ saved: string[], clubs: object }} tracking
+ * @param {string[]} sharedPair
+ * @returns {string[]}
+ */
 function clubsForPage(page, statsId, { saved, clubs }, sharedPair) {
   if (page === Page.stats) return [statsId];
   if (page === Page.home) return saved;
@@ -42,6 +51,13 @@ function clubsForPage(page, statsId, { saved, clubs }, sharedPair) {
   return ids;
 }
 
+/**
+ * Builds the canonical share path and page type for the current route and active Stats section.
+ * @param {{ page: number, path: string }} route
+ * @param {string} section
+ * @param {object} [team]
+ * @returns {{ path: string, pageType: string | undefined }}
+ */
 function shareTarget({ page, path }, section, team) {
   if (page === Page.stats) {
     if (section === "Player")
@@ -54,6 +70,10 @@ function shareTarget({ page, path }, section, team) {
   };
 }
 
+/**
+ * Root application shell coordinating preferences, routing, live refresh, club tracking, and page rendering.
+ * @returns {import("react").JSX.Element}
+ */
 export function App() {
   const settings = usePreferences();
   const { preferences } = settings;
@@ -125,6 +145,10 @@ export function App() {
       ? codes.map((_, i) => i)
       : [competitionIndex],
   );
+  /**
+   * Toggles a club in the tracked list while keeping its profile visible if it was the default Stats club.
+   * @param {string} id
+   */
   function track(id) {
     const remove = trackedIds.includes(id);
     // Removing the default club on Stats should keep its profile on screen.

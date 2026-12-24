@@ -12,6 +12,15 @@ import { current } from "../data/season.js";
 import { save } from "./storage.js";
 import { activeFeeds } from "./matchday.mjs";
 
+/**
+ * Polls active competition feeds with bounded concurrency and per-feed exponential backoff on failure.
+ * Keeps the last usable snapshot on screen when a refresh attempt fails or the tab is hidden.
+ * @param {Array<object>} data
+ * @param {Function} setData
+ * @param {boolean} enabled
+ * @param {string[]} trackedIds
+ * @returns {{ refresh: () => Promise<void>, refreshing: boolean, notice: string, active: number[], now: number }}
+ */
 export function useRefresh(data, setData, enabled, trackedIds) {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");

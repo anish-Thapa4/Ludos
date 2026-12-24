@@ -12,6 +12,11 @@ import { seasonStory } from "../utils/season/story.mjs";
 import { trackEvent } from "../utils/analytics.mjs";
 
 const seen = new Set();
+/**
+ * Side-by-side comparison card for two clubs covering standings, form, season streak, next match, and head-to-head.
+ * Strips `?compare=` from the URL after hydrating a shared link and records `compare_view` once per pair per session.
+ * @param props
+ */
 export default function Compare({ clubs, data, saved, shared }) {
   const [selection, select] = useState(shared);
   const pair =

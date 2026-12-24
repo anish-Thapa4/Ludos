@@ -93,6 +93,9 @@ function observePitch(node) {
   return () => observer.disconnect();
 }
 
+/**
+ * Interactive pitch diagram letting learners switch formations and tap positions to inspect attacking and defensive roles.
+ */
 export default function Positions() {
   const [shape, setShape] = useState("4–3–3");
   const [selected, select] = useState(9);

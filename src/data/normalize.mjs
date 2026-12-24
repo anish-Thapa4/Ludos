@@ -3,7 +3,8 @@
 import * as standing from "./stats.mjs";
 import { codes, leagues, domestic, seasonLabel } from "./competitions.mjs";
 // ESPN exposes both specific statuses and the broader pre/in/post state.
-/** @param {import("./types").ESPNStatus} status
+/** Maps ESPN status payloads to normalized match state, display status, and clock/result detail.
+ * @param {import("./types").ESPNStatus} status
  * @returns {{state:import("./types").State,status?:string,detail?:string}} */
 export function matchState({ type = {}, displayClock, clock, period } = {}) {
   const { name = "", state, completed, shortDetail, detail } = type;
@@ -44,6 +45,15 @@ export function matchState({ type = {}, displayClock, clock, period } = {}) {
 
 export { withState } from "./withState.mjs";
 
+/**
+ * Converts ESPN scoreboard events for a season into chronologically sorted fixtures.
+ * Applies documented archive corrections where ESPN kept historical results marked abandoned or scheduled.
+ * @param code ESPN competition code.
+ * @param year Season start year.
+ * @param firstYear First calendar year scoreboard payload.
+ * @param secondYear Second calendar year scoreboard payload.
+ * @param archive Whether normalizing a completed historical season.
+ */
 function seasonGames(code, year, firstYear, secondYear, archive) {
   const domesticLeague = domestic.includes(codes.indexOf(code));
   return [...firstYear.events, ...secondYear.events]
@@ -99,8 +109,11 @@ function seasonGames(code, year, firstYear, secondYear, archive) {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-// Include cancellations in the replacement keys so they remove old fixtures.
-// A partial poll must preserve all fixtures outside the dates it returned.
+/**
+ * Merges updated matchday fixtures into a previous schedule, dropping cancelled entries after using their keys to evict stale fixtures.
+ * @param changes
+ * @param previous
+ */
 function mergeGames(changes, previous) {
   const gameKey = (game) =>
     game.date.slice(0, 10) + ":" + game.teams.map((t) => t.id).join("-");
@@ -114,6 +127,14 @@ function mergeGames(changes, previous) {
     : kept;
 }
 
+/**
+ * Normalizes ESPN standings entries, attaches last-5 form and next fixture, and applies documented archive fixes.
+ * @param code ESPN competition code.
+ * @param year Season start year.
+ * @param standings ESPN standings response.
+ * @param games Normalized fixture list for deriving form and next match.
+ * @param archive Whether normalizing a completed historical season.
+ */
 function standingsTable(code, year, standings, games, archive) {
   const groups = standings?.children;
   return groups?.flatMap((group) => {
@@ -179,7 +200,8 @@ function standingsTable(code, year, standings, games, archive) {
   });
 }
 
-/** @param {import("./types").Game[]} previous
+/** Normalizes ESPN scoreboard and standings payloads into Ludos's shared competition shape.
+ * @param {import("./types").Game[]} previous
  * @returns {import("./types").Competition} */
 export function normalize(
   code,

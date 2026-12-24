@@ -29,6 +29,10 @@ export function SeasonPicker({ id, year, change }) {
   );
 }
 
+/**
+ * Subpath-safe share button using the Web Share API with clipboard and prompt fallbacks.
+ * @param props
+ */
 export function Share({
   path,
   pageType,
@@ -57,6 +61,10 @@ export function Share({
   );
 }
 
+/**
+ * Expandable directory of archived season and competition links for the current league or cup.
+ * @param props
+ */
 export function SeasonLinks({ id, year, knockout }) {
   return (
     <details className="archive-links">

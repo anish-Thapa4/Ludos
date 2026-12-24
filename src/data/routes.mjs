@@ -77,6 +77,12 @@ export const clubPath = (team) =>
   "-" +
   team.id +
   "/";
+/**
+ * Builds the canonical URL path for a competition season (optionally for its knockout bracket view).
+ * @param id Competition index.
+ * @param year Season start year.
+ * @param [knockout]
+ */
 export function competitionPath(id, year, knockout = false) {
   return (
     (knockout ? "cups/" : "leagues/") +
@@ -86,6 +92,11 @@ export function competitionPath(id, year, knockout = false) {
     "/"
   );
 }
+/**
+ * Returns title, description, and canonical path metadata for non-competition routes and club Stats profiles.
+ * @param page Page ID from `Page`.
+ * @param team Selected club when rendering a Stats profile.
+ */
 export function pageMeta(page, team) {
   if (team)
     return {
@@ -108,6 +119,13 @@ export function pageMeta(page, team) {
     path,
   };
 }
+/**
+ * Returns title, description, and canonical path metadata for a league table or cup bracket season.
+ * @param id Competition index.
+ * @param year Season start year.
+ * @param current Active season start year.
+ * @param knockout
+ */
 export function competitionMeta(id, year, current, knockout) {
   const name = competitionNames[id] + " " + seasonLabel(year);
   return {
@@ -125,6 +143,12 @@ export function competitionMeta(id, year, current, knockout) {
         " and results. Compare points, goal difference and recent form.",
   };
 }
+/**
+ * Builds the lookup table mapping public directory paths and legacy `.html` filenames to route descriptors.
+ * @param current Active season start year.
+ * @param available Predicate checking whether an archive exists for `(id, year)`.
+ * @param teams Known club entries to register under Stats profile URLs.
+ */
 export function routeMap(current, available, teams) {
   /** @type {Map<string,{page:number,id?:number,year?:number,club?:string}>} */
   const routes = new Map(pages.map(([, path], page) => [path, { page }]));

@@ -6,6 +6,12 @@ import { read, save } from "../utils/storage.js";
 import { clubIndex } from "../utils/clubs.js";
 import { planFirstStar, trackEvent } from "../utils/analytics.mjs";
 
+/**
+ * Manages persisted tracked clubs, the primary club selection, undoable feedback, and shared-link imports.
+ * Preserves unavailable club IDs in storage so returning clubs reappear next season, but filters them from active views.
+ * @param {Array<object>} data
+ * @returns {object}
+ */
 export function useTrackedClubs(data) {
   const [trackedIds, setTrackedIds] = useState(
     () => read("trackedClubs") || [],
@@ -29,6 +35,9 @@ export function useTrackedClubs(data) {
   const [shared, setShared] = useState(() =>
     proposal(new URL(location.href), new URL(document.baseURI), clubs),
   );
+  /**
+   * Removes shared-club query parameters from the URL and closes the import confirmation dialog.
+   */
   function dismissImport() {
     const url = new URL(location.href);
     url.searchParams.delete("track");
@@ -36,6 +45,11 @@ export function useTrackedClubs(data) {
     history.replaceState(history.state, "", url);
     setShared(null);
   }
+  /**
+   * Merges or replaces tracked clubs with the shared link proposal and persists the updated selection.
+   * @param {boolean} replace
+   * @param {() => void} viewClubs
+   */
   function acceptImport(replace, viewClubs) {
     const next = importClubs(shared, trackedIds, primaryId, replace);
     storeClubs(next.ids);
@@ -57,6 +71,11 @@ export function useTrackedClubs(data) {
     setTrackedIds(ids);
     save("trackedClubs", ids);
   }
+  /**
+   * Adds or removes a club from storage, reassigns the primary club if removed, and exposes undo/view toast actions.
+   * @param {string} id
+   * @param {() => void} viewClubs
+   */
   function toggleClub(id, viewClubs) {
     const remove = trackedIds.includes(id);
     const next = remove

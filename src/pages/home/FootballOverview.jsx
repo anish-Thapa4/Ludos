@@ -15,6 +15,10 @@ import {
 import { ClubCrest } from "../../components/ClubCrest.jsx";
 import { Reminder } from "../../components/Reminder.jsx";
 
+/**
+ * Renders one matchday row with club crests, live/final scores, and a reminder button for upcoming games.
+ * @param props
+ */
 function MatchRow({ game, hour12, now }) {
   return (
     <div ref={revealOnEntry} className="day-row">
@@ -38,6 +42,10 @@ function MatchRow({ game, hour12, now }) {
   );
 }
 
+/**
+ * Displays a scrollable list of match rows with an expandable show-all toggle when exceeding `limit`.
+ * @param props
+ */
 export function GameList({ games, hour12, now, limit = 4 }) {
   const [all, expand] = useState(false);
   return (
@@ -67,6 +75,10 @@ export function GameList({ games, hour12, now, limit = 4 }) {
   );
 }
 
+/**
+ * Home matchday overview shown when the visitor has not followed any clubs yet.
+ * @param props
+ */
 export function FootballOverview({
   games,
   hour12,

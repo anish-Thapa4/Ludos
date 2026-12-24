@@ -1,7 +1,20 @@
+/**
+ * Builds the shareable query string encoding tracked club IDs and an optional primary club.
+ * @param {string[]} ids
+ * @param {string | null} [primary]
+ * @returns {string}
+ */
 export function trackingPath(ids, primary) {
   return "?track=v1." + ids.join(".") + (primary ? "&primary=" + primary : "");
 }
 
+/**
+ * Parses and validates a `?track=v1...` share link against the current origin, path, and known club index.
+ * @param {URL} url
+ * @param {URL} base
+ * @param {Record<string, unknown>} clubs
+ * @returns {{ ids: string[], primary: string | null, skipped: number } | null}
+ */
 export function proposal(url, base, clubs) {
   const params = url.searchParams;
   if (
@@ -30,6 +43,14 @@ export function proposal(url, base, clubs) {
     : null;
 }
 
+/**
+ * Combines a validated shared club proposal with existing tracked clubs in add or replace mode.
+ * @param {{ ids: string[], primary: string | null }} shared
+ * @param {string[]} existing
+ * @param {string | null} primary
+ * @param {boolean} [replace]
+ * @returns {{ ids: string[], primary: string }}
+ */
 export function importClubs(shared, existing, primary, replace = false) {
   const ids = replace ? shared.ids : [...new Set([...existing, ...shared.ids])];
   return {

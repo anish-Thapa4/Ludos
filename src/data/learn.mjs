@@ -53,9 +53,13 @@ export const LESSONS = [
 export { validLearn } from "./learnProgress.mjs";
 export const nextLesson = (done = []) =>
   LESSONS.find((l) => !done.includes(l.id)) || null;
-// Offside position only (involvement is taught in prose). Positions are
-// metres from the goal line; smaller = nearer goal. Level is onside, and
-// a player behind the ball can never be offside.
+/**
+ * Evaluates offside position only using distances in metres from the goal line (smaller means nearer goal).
+ * A player behind the ball or level with the second-last opponent is onside.
+ * @param attacker Attacker distance from the goal line.
+ * @param secondLast Second-last opponent distance from the goal line.
+ * @param ball Ball distance from the goal line.
+ */
 export function offsideVerdict(attacker, secondLast, ball) {
   if (attacker >= ball)
     return { offside: false, text: "Behind the ball — onside." };
@@ -79,7 +83,12 @@ const norm = (s) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-// entries: [{kind:"lesson"|"word"|"faq", id, title, text}] -> ranked matches
+/**
+ * Ranks up to eight matching lessons, glossary words, or FAQ entries by title/text relevance.
+ * Ignores queries shorter than two characters after accent stripping.
+ * @param query
+ * @param entries Search items with `kind`, `id`, `title`, and optional `text`.
+ */
 export function searchLearn(query, entries) {
   const q = norm(query).trim();
   if (q.length < 2) return [];

@@ -17,6 +17,12 @@ export const localDay = (value) => new Date(value).toDateString();
 export const involves = (game, id) => game.teams.some((team) => team.id === id);
 export const gameKey = (game) =>
   [game.competition, game.date, ...game.teams.map((t) => t.id)].join("-");
+/**
+ * Reports whether a match falls inside its active polling window based on kickoff time and status.
+ * @param {object} game
+ * @param {number} now
+ * @returns {boolean}
+ */
 export const inWindow = (game, now) => {
   const elapsed = now - Date.parse(game.date);
   if (game.done || elapsed < -beforeKickoff) return false;
@@ -41,6 +47,13 @@ export const updating = (game, now = Date.now()) =>
   !game.status &&
   !game.timeTBD &&
   Date.parse(game.date) <= now;
+/**
+ * Formats the primary status or kickoff label for a match row (live clock, final result, or kickoff time).
+ * @param {object} game
+ * @param {boolean} hour12
+ * @param {number} [now]
+ * @returns {string}
+ */
 export function matchLabel(game, hour12, now = Date.now()) {
   if (game.state === "live")
     return ["LIVE", game.detail].filter(Boolean).join(" · ");
@@ -58,6 +71,12 @@ export function kickoff(game, hour12) {
   return game.status || (game.timeTBD ? "TBD" : time(game.date, hour12));
 }
 
+/**
+ * Returns a human-readable countdown to kickoff, comparing local calendar days so DST shifts stay accurate.
+ * @param {object} game
+ * @param {number} now
+ * @returns {string}
+ */
 export function countdown(game, now) {
   if (game.status || game.timeTBD || scored(game)) return "";
   const minutes = Math.ceil((Date.parse(game.date) - now) / 60000);
@@ -73,7 +92,13 @@ export function countdown(game, now) {
     : "In " + Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
 }
 
-// Scan each competition once even when both sides are followed.
+/**
+ * Merges and deduplicates fixtures across feeds, sorting chronologically.
+ * Scans each competition once even when both teams in a fixture are followed.
+ * @param {Array<object>} data
+ * @param {string[]} [ids] Club IDs to filter by; when omitted, includes all league fixtures.
+ * @returns {Array<object>}
+ */
 export function scheduleFor(data, ids) {
   const unique = new Map();
   const filter = ids && new Set(ids);
@@ -92,6 +117,12 @@ export function scheduleFor(data, ids) {
   return [...unique.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * Selects the highest-priority upcoming fixture: live first, then next un-postponed match.
+ * @param {Array<object>} games
+ * @param {number} now
+ * @returns {object | undefined}
+ */
 export function nextGame(games, now) {
   const upcoming = games.filter((g) => pending(g, now));
   return (
@@ -101,6 +132,12 @@ export function nextGame(games, now) {
   );
 }
 
+/**
+ * Returns all fixtures falling on today's local calendar date, or on the date of the next upcoming fixture.
+ * @param {Array<object>} games
+ * @param {number} now
+ * @returns {Array<object>}
+ */
 export function nextMatchday(games, now) {
   const today = localDay(now);
   const first =
@@ -110,6 +147,13 @@ export function nextMatchday(games, now) {
     : [];
 }
 
+/**
+ * Returns feed indices that currently have an active fixture worth polling.
+ * @param {Array<object>} data
+ * @param {string[]} tracked
+ * @param {number} now
+ * @returns {number[]}
+ */
 export function activeFeeds(data, tracked, now) {
   return data.flatMap(({ games }, id) =>
     games.some(
@@ -124,6 +168,14 @@ export function activeFeeds(data, tracked, now) {
       : [],
   );
 }
+/**
+ * Computes the oldest relevant update timestamp and whether active feeds have fallen behind the poll interval.
+ * @param {Array<object>} data
+ * @param {number[]} active
+ * @param {number} now
+ * @param {number[]} ids
+ * @returns {{ updated: number, stale: boolean }}
+ */
 export function freshness(data, active, now, ids) {
   const relevant = active.filter((i) => ids.includes(i));
   const updated = Math.min(

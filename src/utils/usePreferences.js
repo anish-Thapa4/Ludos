@@ -29,6 +29,10 @@ export const defaults = {
   bodyFont: "Instrument Sans",
 };
 
+/**
+ * Loads validated user preferences and theme, keeps Forma and CSS data attributes in sync, and persists changes.
+ * @returns {object}
+ */
 export function usePreferences() {
   const [theme, setTheme] = useState(() => Number(read("theme")) || 0);
   const [preferences, setPreferences] = useState(() => {
@@ -51,6 +55,11 @@ export function usePreferences() {
     };
   });
   useLanguage(preferences.language);
+  /**
+   * Updates one preference key; pairs Gamja Flower body text with Gaegu headings automatically.
+   * @param {string} key
+   * @param {unknown} value
+   */
   function changePreference(key, value) {
     setPreferences((previous) => ({
       ...previous,

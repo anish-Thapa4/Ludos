@@ -27,6 +27,11 @@ const statDefinitions = [
   "Goal difference (GF − GA)",
   "Points · 3 for a win, 1 for a draw",
 ];
+/**
+ * Maps a qualification or relegation zone description string to its badge accent color.
+ * @param {string} [z]
+ * @returns {string}
+ */
 const color = (z) =>
   !z
     ? "transparent"
@@ -43,6 +48,11 @@ const color = (z) =>
               : /Conference/.test(z)
                 ? "#16bc60"
                 : "#367aff";
+/**
+ * Strips diacritics and non-alphanumeric characters for accent-insensitive search matching.
+ * @param {string} text
+ * @returns {string}
+ */
 export const simplify = (text) =>
   text
     .normalize("NFD")
@@ -55,6 +65,12 @@ const aliases = {
   382: "Man City",
   132: "Bayern München",
 };
+/**
+ * Checks whether a team matches a search query by official name or common nickname aliases (e.g., PSG, Man Utd).
+ * @param {object} team
+ * @param {string} query
+ * @returns {boolean}
+ */
 const matchesSearch = (team, query) => {
   const key = simplify(query);
   return (

@@ -29,6 +29,11 @@ const Home = lazy(() =>
   import("../pages/Home.jsx").then((m) => ({ default: m.Home })),
 );
 
+/**
+ * Renders the active route inside a Suspense boundary, showing schedule errors and skeletons when needed.
+ * Home and Stats render immediately with directory previews while full schedules load.
+ * @param {object} props
+ */
 export function PageView(props) {
   const {
     needs,
@@ -61,6 +66,10 @@ export function PageView(props) {
   );
 }
 
+/**
+ * Dispatches the current route to its lazy-loaded page component or archive loading/error fallback.
+ * @param {object} props
+ */
 function SelectedPage({
   navigation,
   tracking,

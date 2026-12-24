@@ -17,6 +17,11 @@ const SettingsPanel = lazy(() =>
 const MatchPage = lazy(() => import("../components/MatchPage.jsx"));
 const Install = lazy(() => import("../components/Install.jsx"));
 
+/**
+ * Renders foreground overlays and ensures only one takes focus at a time.
+ * Shared club imports take precedence over match links, and the install prompt waits while busy.
+ * @param {object} props
+ */
 export function AppDialogs({
   navigation,
   settings,

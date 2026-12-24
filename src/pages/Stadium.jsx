@@ -39,6 +39,9 @@ function Stand({ mirror = false }) {
     </g>
   );
 }
+/**
+ * Decorative SVG stadium backdrop for the About hero with mirrored floodlight stands framing the pitch.
+ */
 export function Stadium() {
   return (
     <svg aria-hidden="true" viewBox="0 0 1000 390" className="stadium">

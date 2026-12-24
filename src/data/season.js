@@ -10,6 +10,11 @@ export const yearsFor = (id) =>
   seasonYears(current).filter(
     (year) => year === current || archives.includes(year + "/" + codes[id]),
   );
+/**
+ * Fetches and unpacks an archived competition season, keying results by path so stale tables never flash on switch.
+ * @param id Competition index.
+ * @param year Season start year.
+ */
 export function useArchive(id, year) {
   const [result, setResult] = useState({});
   const [attempt, retry] = useState(0);

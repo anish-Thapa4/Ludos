@@ -13,7 +13,11 @@ const escape = (s) =>
     .replace(/\r\n?|\n/g, "\\n")
     .replace(/[,;]/g, "\\$&");
 const encoder = new TextEncoder();
-// Fold at 75 octets, including the continuation space, without splitting UTF-8.
+/**
+ * Folds an iCalendar line at 75 UTF-8 octets (including the leading space on continuation lines) without splitting multi-byte characters.
+ * @param {string} line
+ * @returns {string}
+ */
 function fold(line) {
   if (encoder.encode(line).length <= 75) return line;
   let out = "",
@@ -29,6 +33,16 @@ function fold(line) {
   }
   return out;
 }
+/**
+ * Serializes upcoming confirmed fixtures for the selected clubs into an RFC 5545 `.ics` calendar string.
+ * Uses the season start date in each UID so rescheduled matches update the same event rather than duplicating.
+ * @param {Array<object>} games
+ * @param {Array<object>} clubs
+ * @param {number} year
+ * @param {string} base
+ * @param {number} [now]
+ * @returns {{ text: string, count: number, skipped: number }}
+ */
 export function calendar(games, clubs, year, base, now = Date.now()) {
   const lines = [
     "BEGIN:VCALENDAR",

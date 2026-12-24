@@ -21,6 +21,10 @@ import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { PlayerRow, PlayerStar, PlayerBreakdown } from "./PlayerRow.jsx";
 
+/**
+ * Lazily fetches and caches player leaderboard JSON feeds for the requested competition indices.
+ * @param ids
+ */
 function useFeeds(ids) {
   const [feeds, set] = useState({});
   const key = ids.filter((i) => !feeds[i]).join(",");
@@ -39,6 +43,13 @@ function useFeeds(ids) {
   return feeds;
 }
 
+/**
+ * Builds the sorted leaderboard for a single competition or the cross-league domestic Golden Boot table.
+ * @param feeds
+ * @param index
+ * @param field
+ * @param boot
+ */
 function leaderboard(feeds, index, field, boot) {
   if (!boot)
     return feeds[index]
@@ -54,13 +65,23 @@ function leaderboard(feeds, index, field, boot) {
   ).map((player, i) => ({ ...player, bootRank: i + 1 }));
 }
 
-// A shared player or a saved roster needs cross-league totals. Avoid loading
-// eight feeds just to show an empty roster or a single competition.
+/**
+ * Selects only the competition feeds needed for the current view (all eight only for shared profiles or non-empty rosters).
+ * @param selected
+ * @param roster
+ * @param saved
+ * @param boot
+ * @param index
+ */
 function requiredLeagues(selected, roster, saved, boot, index) {
   if (selected || (roster && saved.length)) return leagues;
   if (roster) return [];
   return boot ? domestic : [index];
 }
+/**
+ * Player leaderboard and saved-player roster, supporting cross-league Golden Boot rankings and `?player=` deep links.
+ * @param props
+ */
 export default function Players({
   trackedIds,
   personal,

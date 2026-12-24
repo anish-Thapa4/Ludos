@@ -8,6 +8,11 @@ import { SearchBox } from "./SearchBox.jsx";
 
 import "./ClubPicker.css";
 
+/**
+ * Interactive club selection grid used during first-visit onboarding and empty My Clubs states.
+ * Supports search, featured popular clubs, or browsing grouped by league.
+ * @param props
+ */
 export function ClubPicker({
   clubs,
   trackedIds,

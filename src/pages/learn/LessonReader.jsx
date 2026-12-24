@@ -6,6 +6,10 @@ import { CheckQuestion } from "../FootballGuide.jsx";
 import { KEY_POINTS, CHECKS } from "./lessonContent.js";
 import { LessonBody } from "./LessonBody.jsx";
 
+/**
+ * Renders a single Learn chapter with font-size controls, key points, interactive body, quiz, and next-lesson navigation.
+ * @param props
+ */
 export function LessonReader({
   shown,
   learn,

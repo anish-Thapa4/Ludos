@@ -14,6 +14,10 @@ const team = (t) =>
   [t.score, t.pens, t.logo, t.zone, t.group].every(primitive);
 const primitive = (v) =>
   v == null || typeof v === "string" || typeof v === "number";
+/**
+ * Validates and cleans a persisted fixture reference, ensuring its ID matches code, season, and teams.
+ * @param item
+ */
 function validFixture(item) {
   if (
     !record(item) ||
@@ -44,6 +48,11 @@ function validPrediction(p) {
     )
   );
 }
+/**
+ * Validates a saved competition feed snapshot and, for leagues, requires a complete standings table.
+ * @param feed
+ * @param id Competition index.
+ */
 function validFeed(feed, id) {
   return (
     record(feed) &&
@@ -129,6 +138,10 @@ function migrateFavourites(state) {
   else delete state.primaryClub;
 }
 
+/**
+ * Sanitizes saved preferences, remapping legacy keys (`pageSize`, `home`, `"last"`) to current names.
+ * @param value
+ */
 function migratePreferences(value) {
   const preferences = record(value) ? { ...value } : {};
   if (preferences.visibleRows == null && preferences.pageSize != null)
@@ -208,7 +221,10 @@ function migrateActivity(state) {
   else delete state.clubPositions;
 }
 
-// Preview entries may have no games yet. A full schedule must contain games.
+/**
+ * Drops invalid feed snapshots and directories while allowing directory previews without games.
+ * @param state
+ */
 function validateCaches(state) {
   for (const key of Object.keys(state)) {
     if (
@@ -231,6 +247,11 @@ function validateCaches(state) {
     delete state.directory;
 }
 
+/**
+ * Validates and normalizes every section of a saved localStorage record independently.
+ * Preserves unrecognized keys so older builds can safely open saves from newer ones.
+ * @param value
+ */
 export function migrate(value) {
   const state = record(value) ? { ...value } : {};
   migrateLearn(state);

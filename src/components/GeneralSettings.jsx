@@ -7,6 +7,10 @@ import { Dropdown as Picker } from "./Dropdown.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 
 const sizes = [0, 5, 10, 15];
+/**
+ * Renders general app preferences (language, start route, league, table options, and non-destructive reset confirmation).
+ * @param props
+ */
 export function GeneralSettings({
   preferences,
   change,

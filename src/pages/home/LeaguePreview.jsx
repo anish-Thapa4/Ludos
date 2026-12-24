@@ -22,6 +22,10 @@ import {
 } from "../../utils/matchday.mjs";
 
 const views = ["Standings", "Results", "Fixtures"];
+/**
+ * Groups previewed fixtures or results by calendar day inside the Home league preview card.
+ * @param props
+ */
 function PreviewGames({ games, hour12, future }) {
   if (!games.length)
     return (
@@ -65,6 +69,11 @@ function PreviewGames({ games, hour12, future }) {
   ));
 }
 
+/**
+ * Self-contained league preview card on Home that tracks its own season archive and tab independently of the Leagues page.
+ * Defaults to fixtures/results when matches are on today for visitors without followed clubs.
+ * @param props
+ */
 export function LeaguePreview({
   id,
   select,

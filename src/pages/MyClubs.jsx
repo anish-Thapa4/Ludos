@@ -23,7 +23,11 @@ const Players = lazy(() => import("../components/Players.jsx"));
 const Compare = lazy(() => import("../components/Compare.jsx"));
 const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
 
-// Build a single chronological schedule, including cup games and shared fixtures only once.
+/**
+ * Personal dashboard uniting tracked clubs, combined chronological schedule, calendar export, and club comparisons.
+ * Deduplicates shared fixtures across followed clubs into a single match list.
+ * @param props
+ */
 export function MyClubs({
   onGame,
   setPlayerOpen,
@@ -45,6 +49,10 @@ export function MyClubs({
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
   const { summary, renderActions } = useFixtures(data, saved);
+  /**
+   * Switches the combined calendar to upcoming fixtures filtered to one club and scrolls it into focus.
+   * @param id
+   */
   function showSchedule(id) {
     setFilter(id);
     setView("Up next");

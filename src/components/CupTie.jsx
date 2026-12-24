@@ -5,7 +5,10 @@ import { date } from "../utils/football.js";
 import { Check } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 
-// Shows the two teams, score and winner for a fixture, or a pending draw.
+/**
+ * Renders a single knockout tie card with teams, scores, winner mark, or a TBD placeholder before the draw.
+ * @param props
+ */
 export function CupTie({ match }) {
   const { hour12 } = useMatchOptions();
   return (

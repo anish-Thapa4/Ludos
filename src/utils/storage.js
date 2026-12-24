@@ -2,6 +2,11 @@
 import { migrate } from "../data/migrate.mjs";
 // Consolidate old keys only after the combined record has been written successfully.
 const key = "ludos";
+/**
+ * Loads, merges legacy `ludos.*` and `snapshot*` keys, and migrates the versioned localStorage record.
+ * Deletes legacy keys only after the consolidated record is persisted successfully.
+ * @returns {object}
+ */
 function load() {
   try {
     let state = {};
@@ -47,6 +52,12 @@ window.addEventListener("storage", (event) => {
   if (event.key === key || event.key === null) state = load();
 });
 export const read = (name) => state[name];
+/**
+ * Persists a single field into the versioned `ludos` storage record.
+ * Drops replaceable feed snapshots on quota errors before giving up on user preferences.
+ * @param {string} name
+ * @param {unknown} value
+ */
 export function save(name, value) {
   if (state[name] === value && typeof value !== "object") return;
   state[name] = value;

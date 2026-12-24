@@ -7,7 +7,11 @@ import { pending, matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 
-// The competition feed and the merged club schedule are both oldest first.
+/**
+ * Renders a club's next 5 fixtures and last 5 completed results, with compact mobile tabs when both exist.
+ * Assumes `games` is sorted oldest first.
+ * @param props
+ */
 export function ClubMatches({
   team,
   games = team.matches,
@@ -48,6 +52,10 @@ export function ClubMatches({
   );
 }
 
+/**
+ * Renders a section of upcoming or completed match cards from the perspective of `team` (club score first).
+ * @param props
+ */
 function MatchGroup({ team, games, hour12, upcoming }) {
   const title = upcoming ? "Next fixtures" : "Recent results";
   return (

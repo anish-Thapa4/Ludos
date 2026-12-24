@@ -11,6 +11,10 @@ import {
 } from "../utils/matchday.mjs";
 import { ClubCrest } from "./ClubCrest.jsx";
 
+/**
+ * Renders one fixture or result row while keeping nested reminder and prediction controls independent of the row's click handler.
+ * @param props
+ */
 export function MatchRow({
   match,
   onGame,

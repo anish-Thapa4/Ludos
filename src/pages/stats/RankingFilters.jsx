@@ -17,6 +17,9 @@ import { metrics } from "./rankings.js";
 import { useState } from "react";
 import { useRemembered } from "../../utils/useRemembered.js";
 
+/**
+ * Holds search, filter, mobile browse state, and persisted sort metric for the Stats club trophy table.
+ */
 export function useRankingFilters() {
   const [query, setQuery] = useState("");
   const [expanded, expand] = useState(false);
@@ -67,6 +70,10 @@ export function useRankingFilters() {
   };
 }
 
+/**
+ * Renders the search box, quick club shortcuts, expandable filter drawer, and sort controls for club rankings.
+ * @param props
+ */
 export function RankingFilters({
   filters,
   clubSearchOrder,

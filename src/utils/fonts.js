@@ -1,3 +1,7 @@
+/**
+ * Dynamically imports optional font stylesheets only when selected in user preferences.
+ * @param {{ headingFont: string, bodyFont: string }} preferences
+ */
 export function loadFonts({ headingFont, bodyFont }) {
   if ([headingFont, bodyFont].includes("Source Serif 4"))
     import("@fontsource-variable/source-serif-4");

@@ -37,6 +37,12 @@ const match = (url) =>
   url.origin === root.origin && url.pathname.startsWith(root.pathname)
     ? routes.get(pathOf(url))
     : undefined;
+/**
+ * Merges a partial route descriptor into the current view state, clamping invalid years to the current season.
+ * @param {object} view
+ * @param {object} route
+ * @returns {object}
+ */
 function resolve(view, route) {
   const page = route.page;
   const league =
@@ -52,6 +58,11 @@ function resolve(view, route) {
     club: route.club ?? view.club,
   };
 }
+/**
+ * Determines the initial route by preferring deep links over saved defaults and user preferences.
+ * @param {object} preferences
+ * @returns {object}
+ */
 function start(preferences) {
   const last = read("view.page");
   const page =
@@ -98,8 +109,14 @@ function urlFor(view) {
   return new URL(meta(view).path, root);
 }
 
-// A small History API router shared by Forma controls and regular links.
-// The build writes the same paths to disk so direct visits work on GitHub Pages.
+/**
+ * Synchronizes the History API URL, canonical/OpenGraph tags, and saved view defaults with app navigation.
+ * Shares the same path table used to pre-render static HTML pages for GitHub Pages.
+ * @param {object} preferences
+ * @param {number} [primaryLeague]
+ * @param {() => void} onBack Callback run on popstate or intercepted same-origin link clicks.
+ * @returns {object}
+ */
 export function useRouter(preferences, primaryLeague, onBack) {
   const [selection, setView] = useState(() => start(preferences));
   // Inferred competitions follow the primary club until a visitor chooses one.
