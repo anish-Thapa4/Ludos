@@ -25,7 +25,8 @@ import {
   localDay,
   scheduleFor,
 } from "../utils/matchday.mjs";
-import "./home.css";
+import "./home/preview.css";
+import "./home/matchday.css";
 
 const views = ["Standings", "Results", "Fixtures"];
 function PreviewGames({ games, hour12, future }) {

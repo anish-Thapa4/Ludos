@@ -1,0 +1,112 @@
+/* Base typography */
+body {
+  @apply m-0 bg-canvas text-ink font-sans text-sm leading-[1.4] antialiased;
+}
+button {
+  @apply cursor-pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+svg {
+  @apply shrink-0 object-contain;
+}
+small {
+  @apply block text-muted font-normal;
+  font-size: 13px;
+  line-height: 18px;
+}
+h1,
+h2,
+h3,
+strong {
+  @apply font-display font-bold;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
+h2 {
+  font-size: 20px;
+  line-height: 26px;
+}
+h3,
+strong {
+  font-size: 18px;
+  line-height: 24px;
+}
+p {
+  @apply text-muted;
+  line-height: 1.6;
+}
+main {
+  @apply m-auto;
+  max-width: 1140px;
+  padding: 12px 13px 0;
+}
+.desktop {
+  display: none !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--active) 55%, var(--card))
+    transparent;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sub);
+  border-radius: 10px;
+  border: 2px solid var(--bg);
+}
+/* Learn and Stats */
+.narrow > :is(.page-content, footer, .sync-line) {
+  margin-inline: auto;
+  max-width: 728px;
+}
+.narrow .page-content > h2,
+.narrow .page-content > h3,
+.page-content > div > h2 {
+  margin: 28px 0 12px;
+}
+.narrow .page-content > p {
+  font-size: 16px;
+  margin: 6px 0 20px;
+}
+.pad,
+.card > p:only-child {
+  @apply p-4.5;
+}
+.narrow .page-content > .card {
+  @apply mb-5;
+}
+.pad p {
+  margin-top: 5px;
+}
+.stat {
+  @apply bg-canvas text-muted font-medium;
+  border-radius: 22px;
+  padding: 15px;
+  font-size: 13px;
+}
+.stat h1 {
+  @apply text-ink mb-1.5;
+  font-size: 34px;
+  line-height: 40px;
+}
+a {
+  @apply block underline;
+  margin: 8px 0;
+}
+
+footer {
+  @apply mt-13.5 border-t border-line text-muted;
+  padding: 20px 0;
+}
+.top {
+  @apply fixed right-4.5 bottom-4.5 h-11.5 shadow-panel;
+  padding: 0 17px;
+}

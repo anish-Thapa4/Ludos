@@ -1,0 +1,89 @@
+.fixture-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-block: 6px;
+}
+.fixture-tools input {
+  width: 3.4rem;
+  font-size: 16px;
+  padding: 6px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.compare-row {
+  text-align: center;
+  padding: 14px 0;
+}
+.compare-row + .compare-row,
+.club-compare > section {
+  border-top: 1px solid var(--line);
+}
+.compare-row .kicker {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: var(--sub);
+}
+.compare-row .form {
+  justify-content: center;
+}
+.compare-row small {
+  margin-top: 3px;
+}
+.compare-picker {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.compare-picker .ludos-picker {
+  max-width: 100%;
+}
+.compare-picker .picker-trigger.field {
+  padding: 7px 10px;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 42px;
+}
+.club-compare > section {
+  padding-top: 16px;
+  text-align: center;
+}
+.compare-picker .picker-trigger.field > span:first-child {
+  white-space: normal;
+  line-height: 1.2;
+  font-size: 14px;
+}
+.compare-row strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.club-compare > section h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+@media (max-width: 380px) {
+  .compare-picker .picker-trigger.field {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  .compare-picker .picker-trigger.field > span:first-child {
+    font-size: 13px;
+  }
+}
+
+.favorites .scroll-list {
+  max-height: clamp(190px, 38dvh, 380px);
+  padding: 3px;
+}
+.favorites .scroll-list > :is(article, div) + :is(article, div) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}

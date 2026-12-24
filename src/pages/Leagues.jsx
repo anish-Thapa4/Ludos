@@ -1,7 +1,9 @@
 import { tr } from "../utils/i18n.js";
 import { nextRound } from "../utils/season.mjs";
 
-import "./leagues.css";
+import "./leagues/layout.css";
+import "./leagues/fixtures.css";
+import "./leagues/simulator.css";
 import "../styles/clubs.css";
 import { pending } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";

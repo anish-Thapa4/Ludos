@@ -1,0 +1,52 @@
+/* Brand and quick tools share the first line on phones. */
+.masthead {
+  @apply flex items-center justify-between mb-3;
+}
+.tools {
+  @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface shadow-panel p-1;
+}
+.tools button {
+  @apply grid size-9 place-items-center rounded-full text-muted hover:bg-canvas;
+}
+.masthead img {
+  width: 40px;
+  height: 40px;
+}
+nav:not(.mini) {
+  max-width: 490px;
+}
+main:has(nav.mini) .masthead {
+  visibility: hidden;
+}
+@media (min-width: 800px) {
+  .masthead {
+    height: 56px;
+    margin-bottom: -56px;
+  }
+  nav:not(.mini) {
+    width: min(60%, 490px);
+  }
+}
+@media (max-width: 799px) {
+  nav:not(.mini) button:first-child {
+    flex-grow: 1.2;
+  }
+}
+@media (min-width: 800px) and (max-width: 950px) {
+  nav button svg.desktop {
+    display: none !important;
+  }
+}
+@media (min-width: 800px), (max-width: 799px) {
+  nav.mini {
+    height: 56px;
+  }
+}
+/* Compact competition names stay on one line at every font setting. */
+nav.mini {
+  width: fit-content;
+  max-width: 100%;
+}
+nav.mini button {
+  white-space: nowrap;
+}

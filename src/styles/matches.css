@@ -1,0 +1,81 @@
+/* Results and fixtures */
+.match {
+  @apply text-center;
+  padding: 12px 17px;
+}
+.scoreline {
+  @apply grid items-center gap-2;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.scoreline .side {
+  @apply flex flex-col items-center gap-1 text-xs text-balance;
+  overflow-wrap: anywhere;
+}
+.scoreline .score {
+  @apply rounded-xl px-3 py-2 text-sm tabular-nums whitespace-nowrap;
+  grid-area: 1 / 2;
+}
+.tracked-list {
+  @apply grid gap-3 min-w-0;
+  scroll-snap-type: y proximity;
+}
+.favorite {
+  scroll-snap-align: start;
+}
+.match-tools {
+  @apply flex items-center justify-between gap-2 mb-3;
+}
+.match-tools h3 {
+  margin: 0;
+}
+.day-strip {
+  @apply relative flex flex-1 gap-1 overflow-x-auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.day-strip button {
+  @apply shrink-0 rounded-2xl px-3 py-2 font-bold text-sm;
+  scroll-snap-align: center;
+}
+.match small {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.muted {
+  color: var(--sub);
+}
+
+.favorites .pill {
+  height: 40px;
+  padding: 0 16px;
+}
+.favorites .favorite h3 {
+  margin: 0;
+}
+.favorites {
+  max-width: 940px;
+  margin: auto;
+}
+
+.reminder-action {
+  @apply mt-1 inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted hover:bg-canvas hover:text-ink;
+}
+.favorites .reminder-action {
+  @apply -ml-3;
+}
+.reminder-action[aria-pressed="true"] {
+  color: var(--ink);
+}
+.alert-notice {
+  @apply fixed bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-2xl px-5 py-3 text-sm font-semibold shadow-panel;
+  width: min(90%, 420px);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.score.am-pm {
+  white-space: nowrap;
+  font-size: 13px;
+  padding-inline: 9px;
+}

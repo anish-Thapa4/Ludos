@@ -1,6 +1,7 @@
 import { Segments } from "../components/Tabs.jsx";
 import { tr } from "../utils/i18n.js";
-import "./my-clubs.css";
+import "./my-clubs/layout.css";
+import "./my-clubs/fixtures.css";
 import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/tracking.mjs";

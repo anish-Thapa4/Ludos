@@ -1,0 +1,126 @@
+/* Standings and form */
+.row {
+  @apply block w-full text-left font-semibold;
+}
+.columns {
+  @apply grid items-center text-center;
+  grid-template-columns: 46px minmax(0, 1fr) 50px 20px;
+  padding: 0 10px;
+  min-height: 59px;
+  font-size: 15px;
+}
+.labels {
+  @apply uppercase font-semibold text-muted;
+  min-height: 38px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+.labels span:nth-child(2) {
+  @apply text-left pl-8.5;
+}
+.position {
+  @apply relative;
+}
+em {
+  @apply inline-block w-1 h-8 absolute;
+  border-radius: 5px;
+  left: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.team {
+  @apply flex items-center gap-2.5 text-left;
+  line-height: 19px;
+  letter-spacing: -0.025em;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.form {
+  @apply flex gap-0.5;
+  margin-top: 3px;
+}
+.form i {
+  @apply font-sans text-[10px] leading-4 font-bold not-italic text-white w-4 h-4 text-center rounded-full;
+}
+.W {
+  background: #087738;
+}
+.D {
+  background: #58616b;
+}
+.L {
+  background: #c9322b;
+}
+.tracked,
+.chosen {
+  @apply bg-canvas;
+}
+.row.tracked {
+  background: var(--soft);
+}
+[data-dense="true"] .league-layout .row .columns {
+  min-height: 42px;
+}
+[data-dense="true"] .league-layout .team {
+  padding-block: 3px;
+}
+.record-actions button[aria-pressed="true"] {
+  background: var(--active);
+  color: var(--inverse);
+}
+.standings-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: 4px;
+}
+.standings-scroll:focus-visible {
+  outline: 2px solid var(--sub);
+  outline-offset: -2px;
+}
+/* League places remain readable when labels wrap or ranks are nonconsecutive. */
+.league-guide {
+  @apply mb-5 px-4;
+}
+.league-guide > button {
+  @apply min-h-12;
+}
+.zone-list {
+  @apply mt-3 text-[13px] font-medium;
+}
+.league-guide .zone-list {
+  @apply mt-0 border-t border-line py-1.5;
+}
+.zone-line {
+  @apply flex items-center justify-between gap-4 py-2;
+}
+.zone-line dt {
+  @apply flex items-center gap-2.5 leading-5;
+}
+.zone-line dt span {
+  @apply h-4 w-1 shrink-0 rounded-full;
+}
+.zone-line dd {
+  @apply shrink-0 text-right font-semibold tabular-nums text-muted;
+}
+@media (min-width: 800px) {
+  .league-guide {
+    @apply px-5;
+  }
+  .league-guide .zone-list {
+    @apply grid grid-cols-2 gap-x-12 py-2.5 text-sm;
+  }
+  .league-guide .zone-line {
+    @apply py-2;
+  }
+  .heading h1 {
+    @apply leading-9;
+  }
+}
+@media (max-width: 799px) {
+  .page-content .select {
+    @apply min-h-14 px-4;
+  }
+  .select small {
+    @apply mt-1;
+  }
+}

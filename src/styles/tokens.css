@@ -1,0 +1,48 @@
+/* Theme tokens */
+@theme inline {
+  --font-sans: var(--body-face, "Instrument Sans Variable");
+  --font-display: var(--heading-face, "Bricolage Grotesque Variable");
+  --color-surface: var(--card);
+  --color-canvas: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--sub);
+  --color-line: var(--line);
+  --shadow-panel: var(--shadow);
+}
+:root {
+  --bg: #f4f4f5;
+  --card: #fff;
+  --surface: var(--card);
+  --muted: var(--sub);
+  --ink: #18181b;
+  --sub: #52525b;
+  --line: #e4e4e7;
+  --active: #27272a;
+  --inverse: white;
+  --soft: #ededee;
+  --shadow: 0 1px 2px #00000006, 0 9px 22px #0000000c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --card: #18181b;
+  --ink: #fafafa;
+  --sub: #a1a1aa;
+  --line: #303034;
+  --active: #e4e4e7;
+  --inverse: #18181b;
+  --soft: #27272a;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --bg: #09090b;
+    --card: #18181b;
+    --ink: #fafafa;
+    --sub: #a1a1aa;
+    --line: #303034;
+    --active: #e4e4e7;
+    --inverse: #18181b;
+    --soft: #27272a;
+  }
+}

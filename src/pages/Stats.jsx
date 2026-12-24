@@ -35,7 +35,9 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs, Segments } from "../components/Tabs.jsx";
-import "./stats.css";
+import "./stats/profile.css";
+import "./stats/rankings.css";
+import "./stats/leaderboard.css";
 const Players = lazy(() => import("../components/Players.jsx"));
 
 const sources = [

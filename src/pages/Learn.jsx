@@ -35,7 +35,9 @@ import {
   Restarts,
   CheckQuestion,
 } from "./FootballGuide.jsx";
-import "./learn.css";
+import "./learn/reader.css";
+import "./learn/exercises.css";
+import "./learn/responsive.css";
 
 const Positions = lazy(() => import("../components/Positions.jsx"));
 const KEY_POINTS = {

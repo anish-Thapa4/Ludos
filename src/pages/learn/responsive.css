@@ -1,0 +1,96 @@
+@media (min-width: 1024px) {
+  .learn-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+  }
+  .learn-rail {
+    position: sticky;
+    top: 82px;
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+  }
+}
+@media (max-width: 1023px) {
+  .learn.is-lesson :is(.learn-hero, .learn-rail, .learn-reference),
+  .learn:not(.is-lesson) .learn-lesson {
+    display: none;
+  }
+  .learn-lesson .lesson-back {
+    display: inline-flex;
+  }
+  .lesson-head .kicker {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .learn {
+    gap: 12px;
+  }
+  .learn-hero.card {
+    padding: 16px;
+    gap: 14px;
+  }
+  .learn-hero .btn {
+    width: 100%;
+  }
+  .lesson-head .btn {
+    padding-inline: 6px;
+  }
+  .lesson-key {
+    padding: 14px;
+  }
+}
+@container (max-width:540px) {
+  .formation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-copy {
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--soft);
+  }
+  .lesson .segments button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 600px) {
+  #root:has(.pitch[data-in-view]) > .top {
+    visibility: hidden;
+  }
+  .formation {
+    scroll-margin-top: 85px;
+  }
+  .pitch {
+    max-width: min(335px, 42dvh);
+    min-width: min(100%, 255px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offside-player {
+    transition: none;
+  }
+  .pass-line {
+    animation: none;
+  }
+}
+
+@container (max-width:300px) {
+  .score-example .circle {
+    width: 32px;
+    height: 32px;
+  }
+  .score-example .text-2xl {
+    font-size: 24px;
+  }
+}
+.offside-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--sub);
+}
+.learn-row .n::before {
+  content: attr(data-step);
+}
