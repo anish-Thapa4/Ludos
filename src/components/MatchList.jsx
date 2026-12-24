@@ -1,20 +1,14 @@
+// Filter a schedule and centre the selected day as its container resizes.
 import { tr } from "../utils/i18n.js";
-import { EmptyState, Badge, Action as FormaAction } from "@anish-thapa4/forma";
+import { EmptyState, Action as FormaAction } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { revealOnEntry, scrollBehavior } from "../utils/motion.js";
-import { Reminder, useMatchOptions } from "./Reminder.jsx";
-import {
-  matchLabel,
-  kickoff,
-  pending,
-  score,
-  scored,
-  updating,
-} from "../utils/matchday.mjs";
+import { scrollBehavior } from "../utils/motion.js";
+import { useMatchOptions } from "./Reminder.jsx";
+import { pending } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
-import { ClubCrest } from "./ClubCrest.jsx";
+import { MatchRow } from "./MatchRow.jsx";
 
 function MatchDay({
   days,
@@ -40,7 +34,6 @@ function MatchDay({
   const rail = useRef(null);
   useLayoutEffect(() => {
     const strip = rail.current;
-    if (!strip) return;
     if (!strip) return;
     const item = strip.children[index];
     function center() {
@@ -122,76 +115,19 @@ function MatchDay({
               </div>
             )}
             {groups[key].map((match) => (
-              <div
-                ref={revealOnEntry}
-                className="match"
-                onClick={
-                  onGame
-                    ? (e) => {
-                        if (
-                          !e.target.closest("button,a,form,input,select,label")
-                        )
-                          onGame(match);
-                      }
-                    : undefined
-                }
+              <MatchRow
                 key={[match.competition, match.date, match.teams[0].id].join(
                   "-",
                 )}
-              >
-                {match.competition && (
-                  <small className="mb-3">{match.competition}</small>
-                )}
-                <div
-                  className="scoreline"
-                  role={onGame ? "button" : undefined}
-                  tabIndex={onGame ? 0 : undefined}
-                  style={onGame ? { cursor: "pointer" } : undefined}
-                  onKeyDown={
-                    onGame
-                      ? (e) => {
-                          if (["Enter", " "].includes(e.key)) {
-                            e.preventDefault();
-                            onGame(match);
-                          }
-                        }
-                      : undefined
-                  }
-                >
-                  {match.teams.map((team) => (
-                    <div
-                      key={team.id}
-                      className={
-                        "side " +
-                        (team.win ? "font-bold" : match.done ? "muted" : "")
-                      }
-                    >
-                      <ClubCrest team={team} size={25} />
-                      <span>{team.name}</span>
-                    </div>
-                  ))}
-                  <b className="score">
-                    <Badge>
-                      {scored(match) ? score(match) : kickoff(match, hour12)}
-                    </Badge>
-                  </b>
-                </div>
-                {(scored(match) || updating(match)) && (
-                  <small data-state={match.state}>
-                    {scored(match)
-                      ? matchLabel(match, hour12)
-                      : "Score updating…"}
-                  </small>
-                )}
-                {renderActions?.(match)}
-                {match.note && <small>{match.note}</small>}
-                {future && (
-                  <Reminder
-                    game={match}
-                    competition={match.competition || competition}
-                  />
-                )}
-              </div>
+                {...{
+                  match,
+                  onGame,
+                  competition,
+                  future,
+                  hour12,
+                  renderActions,
+                }}
+              />
             ))}
           </Fragment>
         ))}

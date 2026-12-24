@@ -1,0 +1,150 @@
+// Table expansion and the optional next-round simulator share the same heading.
+import { tr } from "../../utils/i18n.js";
+import { nextRound } from "../../utils/season/standings.mjs";
+import { Action } from "@anish-thapa4/forma";
+import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
+import { useRef, lazy, Suspense, useState, useLayoutEffect } from "react";
+import { statLabels, statDefinitions } from "../../utils/football.js";
+import { codes, domestic } from "../../data/competitions.mjs";
+import { StandingsList } from "../../components/StandingsList.jsx";
+import { competitionPath } from "../../data/routes.mjs";
+
+export function Table({ teams, visibleRows, ...props }) {
+  const [expanded, expand] = useState(false);
+  const limited = visibleRows > 0 && teams.length > visibleRows;
+  return (
+    <div className="card standings-card">
+      <div role="table" aria-label={teams[0].group || "League standings"}>
+        <div className="columns labels" role="row">
+          <span role="columnheader" aria-label={tr("Position")}>
+            #
+          </span>
+          <span role="columnheader">{tr("Team")}</span>
+          {statLabels.slice(1, 8).map((f, i) => (
+            <span
+              role="columnheader"
+              aria-label={f + " · " + statDefinitions[i + 1]}
+              title={statDefinitions[i + 1]}
+              className={i === 0 || i === 6 ? "key-stat" : "desktop"}
+              key={f}
+            >
+              {f}
+            </span>
+          ))}
+          <span role="columnheader">Pts</span>
+          <span role="columnheader" className="desktop form-column">
+            {tr("Form")}
+          </span>
+        </div>
+        <StandingsList
+          {...props}
+          teams={teams}
+          visibleRows={expanded ? 0 : visibleRows}
+        />
+      </div>
+      {limited && (
+        <Action
+          className="expand-table"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+        >
+          {expanded ? <ChevronUp size={15} /> : <ChevronsUpDown size={15} />}
+          {expanded
+            ? tr("Show fewer clubs")
+            : tr("Show all") + " " + teams.length + " " + tr("clubs")}
+        </Action>
+      )}
+    </div>
+  );
+}
+
+const RoundPanel = lazy(() => import("../../components/RoundPanel.jsx"));
+export function Standings({
+  competition,
+  league,
+  heading,
+  children,
+  tab,
+  setTab,
+}) {
+  const canSimulate =
+    domestic.includes(league) && !competition.archived && !competition.file;
+  const fixtures = canSimulate ? nextRound(competition.games) : [];
+  if (!fixtures.length)
+    return (
+      <>
+        {heading(null)}
+        {children}
+      </>
+    );
+  return (
+    <Simulator
+      key={fixtures.map((g) => g.teams.map((t) => t.id).join("-")).join(",")}
+      {...{ fixtures, competition, league, heading, tab, setTab }}
+    >
+      {children}
+    </Simulator>
+  );
+}
+
+function Simulator({
+  competition,
+  league,
+  fixtures,
+  heading,
+  children,
+  tab,
+  setTab,
+}) {
+  const code = codes[league];
+  const [open, toggle] = useState(false);
+  const [picks, setPicks] = useState({});
+  const counted = useRef(false);
+
+  useLayoutEffect(() => {
+    const url = new URL(location.href);
+    const sim = url.searchParams.get("sim");
+    if (!sim?.startsWith(code + ":")) return;
+    const values = sim.slice(code.length + 1);
+    if (values.length !== fixtures.length || !/^[HDA-]+$/.test(values)) return;
+    setPicks(
+      Object.fromEntries([...values].map((v, i) => [i, v === "-" ? null : v])),
+    );
+    toggle(true);
+    if (tab) setTab(0);
+    url.searchParams.delete("sim");
+    history.replaceState(history.state, "", url);
+  }, [code, fixtures.length, tab, setTab]);
+  const path =
+    competitionPath(league, competition.year) +
+    "?sim=" +
+    code +
+    ":" +
+    fixtures.map((_, i) => picks[i] || "-").join("");
+  const action = (
+    <Action
+      className={"pill simulate" + (open ? " on" : "")}
+      aria-label={open ? tr("Back to standings") : tr("Simulate next round")}
+      tooltip={open ? tr("Back to standings") : tr("Simulate next round")}
+      aria-expanded={open}
+      onClick={() => toggle(!open)}
+    >
+      <Shuffle size={16} />
+      <span>{open ? tr("Back to standings") : tr("Simulate next round")}</span>
+    </Action>
+  );
+  return (
+    <>
+      {open ? action : heading(action)}
+      {open ? (
+        <Suspense fallback={<small>{tr("Loading fixtures…")}</small>}>
+          <RoundPanel
+            {...{ competition, fixtures, picks, setPicks, path, counted }}
+          />
+        </Suspense>
+      ) : (
+        children
+      )}
+    </>
+  );
+}

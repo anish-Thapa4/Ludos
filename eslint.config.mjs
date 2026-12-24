@@ -11,6 +11,7 @@ export default [
       "no-duplicate-imports": "error",
       "no-unused-vars": ["error", { args: "none", caughtErrors: "none" }],
       "react/jsx-uses-vars": "error",
+      "react/jsx-no-undef": "error",
       "react/jsx-key": "error",
       "react/jsx-no-duplicate-props": "error",
       "react-hooks/rules-of-hooks": "error",

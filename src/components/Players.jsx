@@ -1,10 +1,9 @@
-import { revealOnEntry } from "../utils/motion.js";
+// Choose player feeds and preserve the selected player across filters.
 import { SearchBox } from "./SearchBox.jsx";
 import { simplify } from "../utils/football.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
-import { Action, Badge } from "@anish-thapa4/forma";
-import { Star } from "lucide-react";
+import { Badge } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { useState, useEffect } from "react";
 import {
@@ -14,14 +13,14 @@ import {
   domestic,
 } from "../data/competitions.mjs";
 import { fetchPlayers } from "../data/feeds.js";
-
-import { read, save } from "../utils/storage.js";
-import { trackEvent } from "../utils/analytics.mjs";
+import { read } from "../utils/storage.js";
 import "./Players.css";
 import { goldenBoot, playerRecords } from "../utils/players.mjs";
 import { Sheet } from "./Sheet.jsx";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
+import { PlayerRow, PlayerStar, PlayerBreakdown } from "./PlayerRow.jsx";
+
 function useFeeds(ids) {
   const [feeds, set] = useState({});
   const key = ids.filter((i) => !feeds[i]).join(",");
@@ -40,6 +39,28 @@ function useFeeds(ids) {
   return feeds;
 }
 
+function leaderboard(feeds, index, field, boot) {
+  if (!boot)
+    return feeds[index]
+      ?.filter((player) => player[field])
+      .sort((a, b) => a[field] - b[field]);
+  if (!domestic.every((i) => feeds[i])) return null;
+  return goldenBoot(
+    domestic.map((i) => ({
+      code: codes[i],
+      name: competitionNames[i],
+      players: feeds[i],
+    })),
+  ).map((player, i) => ({ ...player, bootRank: i + 1 }));
+}
+
+// A shared player or a saved roster needs cross-league totals. Avoid loading
+// eight feeds just to show an empty roster or a single competition.
+function requiredLeagues(selected, roster, saved, boot, index) {
+  if (selected || (roster && saved.length)) return leagues;
+  if (roster) return [];
+  return boot ? domestic : [index];
+}
 export default function Players({
   trackedIds,
   personal,
@@ -65,15 +86,8 @@ export default function Players({
   const [query, setQuery] = useState("");
   const mine = scope === "My Players";
   const boot = mode === "Golden Boot";
-  const feeds = useFeeds(
-    selected || ((personal || mine) && saved.length)
-      ? leagues
-      : personal || mine
-        ? []
-        : boot
-          ? domestic
-          : [index],
-  );
+  const roster = personal || mine;
+  const feeds = useFeeds(requiredLeagues(selected, roster, saved, boot, index));
   const ready = leagues.every((i) => feeds[i]);
   const entries = leagues.flatMap((i) =>
     (feeds[i] ?? []).map((p) => ({ ...p, league: competitionNames[i] })),
@@ -92,139 +106,28 @@ export default function Players({
     setPlayerOpen(showing);
     return () => setPlayerOpen(false);
   }, [showing, setPlayerOpen]);
-  function star(p) {
-    const active = saved.some((v) => v.id === p.id);
-    const full = !active && saved.length >= 20;
+
+  function playerRow(player, rank) {
     return (
-      <Action
-        className={active ? "circle on" : "circle"}
-        aria-label={(active ? "Unstar " : "Star ") + p.name}
-        aria-pressed={active}
-        disabled={full}
-        title={full ? "20 players saved" : undefined}
-        onClick={() => {
-          const { id, name, teamId, team } = p;
-          const next = active
-            ? saved.filter((v) => v.id !== id)
-            : [...saved, { id, name, teamId, team }];
-          save("trackedPlayers", next);
-          setSaved(next);
-          if (!active) trackEvent("player_starred");
+      <PlayerRow
+        key={player.id + "-" + player.teamId}
+        {...{
+          player,
+          rank,
+          trackedIds,
+          clubs,
+          open,
+          mode,
+          records,
+          ready,
+          saved,
+          setSaved,
         }}
-      >
-        <Star size={16} fill={active ? "currentColor" : "none"} />
-      </Action>
-    );
-  }
-  function name(p) {
-    return (
-      <Action
-        className="table-link"
-        style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
-        onClick={() => open(p.id)}
-      >
-        {p.name}
-      </Action>
-    );
-  }
-  function totals(list, highlight) {
-    if ((!highlight && !ready) || !list.length)
-      return (
-        <small className="player-missing">
-          {tr(!ready ? "Loading players…" : "No season data available")}
-        </small>
-      );
-    return (
-      <dl className="player-totals">
-        {["Apps", "Goals", "Assists"].map((label) => (
-          <div key={label} data-leading={highlight === label}>
-            <dt>{tr(label)}</dt>
-            <dd>{list.reduce((sum, r) => sum + r[label.toLowerCase()], 0)}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  }
-  function playerRow(p, rank) {
-    return (
-      <article
-        ref={revealOnEntry}
-        className="cursor-pointer"
-        onClick={(event) => {
-          if (!event.target.closest("button, a")) open(p.id);
-        }}
-        key={p.id + "-" + p.teamId}
-        data-followed={!!rank && trackedIds.includes(p.teamId)}
-      >
-        {rank && <Badge>{rank}</Badge>}
-        <ClubCrest
-          team={clubs[p.teamId]?.[0] ?? { name: p.team }}
-          size={rank ? 26 : 32}
-        />
-        <div className="min-w-0">
-          {name(p)}
-          <small className="block">{p.team}</small>
-        </div>
-        {rank
-          ? totals([p], mode === "Assists" ? "Assists" : "Goals")
-          : totals(records(p.id))}
-        {star(p)}
-      </article>
-    );
-  }
-  function details(p) {
-    const list = records(p.id);
-    return (
-      <div className="player-breakdown">
-        <strong>{tr("Season total")}</strong>
-        {totals(list)}
-        {ready &&
-          list.map((r) => (
-            <section key={r.league}>
-              <div className="player-line">
-                <strong>{r.league}</strong>
-                {r.apps > 0 && (
-                  <small>
-                    {(r.goals / r.apps).toFixed(2)} {tr("Goals")}/{tr("Apps")}
-                  </small>
-                )}
-              </div>
-              <div className="player-line">
-                {[
-                  ["Apps", r.apps],
-                  ["Goals", r.goals, r.goalsRank],
-                  ["Assists", r.assists, r.assistsRank],
-                ].map(([label, value, rank]) => (
-                  <div key={label}>
-                    <small>{tr(label)}</small>
-                    <div>
-                      <b>{value}</b> {rank && <Badge>#{rank}</Badge>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-      </div>
+      />
     );
   }
   const field = mode.toLowerCase() + "Rank";
-  const ranking =
-    personal || mine
-      ? saved
-      : boot
-        ? domestic.every((i) => feeds[i])
-          ? goldenBoot(
-              domestic.map((i) => ({
-                code: codes[i],
-                name: competitionNames[i],
-                players: feeds[i],
-              })),
-            ).map((p, i) => ({ ...p, bootRank: i + 1 }))
-          : null
-        : feeds[index]
-            ?.filter((p) => p[field])
-            .sort((a, b) => a[field] - b[field]);
+  const ranking = roster ? saved : leaderboard(feeds, index, field, boot);
   const key = simplify(query);
   const rows = key
     ? ranking?.filter(
@@ -241,7 +144,7 @@ export default function Players({
               team={clubs[player.teamId]?.[0] ?? { name: player.team }}
             />
             <strong>{player.team}</strong>
-            {star(player)}
+            <PlayerStar {...{ player, saved, setSaved }} />
             <Share
               path={
                 location.pathname.slice(
@@ -252,7 +155,7 @@ export default function Players({
               }
             />
           </div>
-          {details(player)}
+          <PlayerBreakdown list={records(player.id)} ready={ready} />
         </Sheet>
       )}
       {personal ? (
