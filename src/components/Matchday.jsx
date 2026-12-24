@@ -1,6 +1,6 @@
 import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
-import { stakes } from "../utils/season.mjs";
+import { stakes } from "../utils/season/standings.mjs";
 import * as standing from "../data/stats.mjs";
 import { useState } from "react";
 import { ArrowRight, CalendarDays, ChevronRight, Plus } from "lucide-react";

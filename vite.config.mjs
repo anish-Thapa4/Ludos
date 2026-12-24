@@ -32,7 +32,7 @@ export default defineConfig({
           groups: [
             {
               name: "shared",
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!(season|calendar)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|calendar\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
               minShareCount: 2,
             },
           ],
@@ -58,10 +58,22 @@ export default defineConfig({
           this.emitFile({ type: "asset", fileName, source });
       },
       resolveId(id) {
-        if (["virtual:archives", "virtual:snapshots"].includes(id))
+        if (
+          [
+            "virtual:archives",
+            "virtual:snapshots",
+            "virtual:snapshot-status",
+          ].includes(id)
+        )
           return "\0" + id;
       },
       load(id) {
+        // The same status file is published for monitoring and embedded for offline use.
+        if (id === "\0virtual:snapshot-status")
+          return (
+            "export default " +
+            fs.readFileSync("public/snapshot-status.json", "utf8")
+          );
         if (id === "\0virtual:archives") {
           const files = fs
             .readdirSync("public/archive", { recursive: true })

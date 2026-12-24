@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Action, Badge } from "@anish-thapa4/forma";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
-import { simulate } from "../utils/season.mjs";
+import { simulate } from "../utils/season/simulation.mjs";
 import { trackEvent } from "../utils/analytics.mjs";
 function Team({ team }) {
   return (

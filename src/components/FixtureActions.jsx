@@ -10,7 +10,7 @@ import {
   fixtureId,
   predictionLocked,
   predictionPoints,
-} from "../utils/season.mjs";
+} from "../utils/season/predictions.mjs";
 const FixtureCalendar = lazy(() =>
   import("./CalendarExport.jsx").then((m) => ({ default: m.FixtureCalendar })),
 );

@@ -1,5 +1,5 @@
 import { tr } from "../utils/i18n.js";
-import { nextRound } from "../utils/season.mjs";
+import { nextRound } from "../utils/season/standings.mjs";
 
 import "./leagues/layout.css";
 import "./leagues/fixtures.css";

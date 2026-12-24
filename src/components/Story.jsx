@@ -1,4 +1,4 @@
-import { seasonStory } from "../utils/season.mjs";
+import { seasonStory } from "../utils/season/story.mjs";
 import { current, useArchive } from "../data/season.js";
 import { formatPosition } from "../utils/football.js";
 function Pace({ team, played }) {

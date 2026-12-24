@@ -1,11 +1,9 @@
 import assert from "node:assert";
-import {
-  nextRound,
-  stakes,
-  seasonStory,
-  simulate,
-  predictionPoints,
-} from "../src/utils/season.mjs";
+
+import { nextRound, stakes } from "../src/utils/season/standings.mjs";
+import { seasonStory } from "../src/utils/season/story.mjs";
+import { simulate } from "../src/utils/season/simulation.mjs";
+import { predictionPoints } from "../src/utils/season/predictions.mjs";
 const team = (id, name, rank, pts, zone = "") => ({
   id,
   name,

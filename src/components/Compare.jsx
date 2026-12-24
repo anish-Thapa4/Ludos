@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Share } from "./Season.jsx";
 import { competitionNames, date, formatPosition } from "../utils/football.js";
 import { involves, nextGame, scheduleFor } from "../utils/matchday.mjs";
-import { seasonStory } from "../utils/season.mjs";
+import { seasonStory } from "../utils/season/story.mjs";
 import { trackEvent } from "../utils/analytics.mjs";
 
 const seen = new Set();

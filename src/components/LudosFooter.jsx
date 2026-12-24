@@ -3,11 +3,8 @@ import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
 import "./LudosFooter.css";
-import {
-  lastSuccessfulUpdate,
-  failureCount,
-} from "../../public/snapshot-status.json";
-
+import snapshotStatus from "virtual:snapshot-status";
+const { lastSuccessfulUpdate, failureCount } = snapshotStatus;
 const links = [
   { label: "About", href: "./about/" },
   { label: "Learn", href: "./learn/" },
