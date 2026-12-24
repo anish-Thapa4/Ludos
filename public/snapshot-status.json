@@ -1,8 +1,1 @@
-{
-  "schemaVersion": 1,
-  "lastAttempt": null,
-  "lastSuccessfulUpdate": null,
-  "season": 2026,
-  "rolloverBlocked": false,
-  "failureCount": 0
-}
+{"schemaVersion":1,"lastAttempt":"2026-12-24T15:30:35.115Z","lastSuccessfulUpdate":"2026-12-24T15:30:35.115Z","season":2026,"rolloverBlocked":false,"failureCount":0}
