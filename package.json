@@ -13,6 +13,7 @@
     "format:check": "prettier --check src scripts tests vite.config.mjs eslint.config.mjs",
     "budget": "node scripts/budget.mjs",
     "typecheck": "npm exec --yes --prefer-offline --package=typescript@5.9.3 -- tsc -p tsconfig.data.json",
+    "test:visual": "node tests/accessibility.mjs --visual",
     "test:snapshots": "node --test tests/snapshots.mjs"
   },
   "keywords": [
