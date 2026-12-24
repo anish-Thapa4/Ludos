@@ -1,3 +1,4 @@
+// Resolve shared match IDs against local fixtures and request extra detail only while the sheet is open.
 import { summaryUrl } from "../data/provider.mjs";
 import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect, useState } from "react";

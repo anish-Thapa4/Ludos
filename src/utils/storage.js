@@ -1,3 +1,4 @@
+// The versioned ludos record is the only persistent source of personal settings and followed clubs.
 import { migrate } from "../data/migrate.mjs";
 // Consolidate old keys only after the combined record has been written successfully.
 const key = "ludos";

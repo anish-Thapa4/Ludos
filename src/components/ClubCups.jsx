@@ -7,7 +7,7 @@ import { ChevronRight, Trophy } from "lucide-react";
 import { competitionNames, cups } from "../data/competitions.mjs";
 import { competitionPath } from "../data/routes.mjs";
 import { current } from "../data/season.js";
-import { rounds } from "../utils/rounds.js";
+import { rounds } from "../utils/rounds.mjs";
 import { date } from "../utils/football.js";
 
 const CupContext = createContext({});

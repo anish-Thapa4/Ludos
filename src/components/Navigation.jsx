@@ -18,29 +18,7 @@ import {
 } from "lucide-react";
 import { Page, isCompetition, pages as routes } from "../data/routes.mjs";
 import { scrollToTop } from "../utils/football.js";
-
-const shortNames = [
-  "PL",
-  "Bundesliga",
-  "La Liga",
-  "Serie A",
-  "UCL",
-  "FA Cup",
-  "EFL Cup",
-  "Emirates",
-  "FA Shield",
-  "DFB-Pokal",
-  "Supercup DE",
-  "Copa del Rey",
-  "Supercopa ES",
-  "Coppa Italia",
-  "Supercoppa IT",
-  "Ligue 1",
-  "UEL",
-  "UECL",
-  "Coupe de France",
-  "Trophée FR",
-];
+import { shortNames } from "../data/competitions.mjs";
 
 const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, House];
 

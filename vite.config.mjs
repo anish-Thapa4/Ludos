@@ -1,3 +1,4 @@
+// Serve the same hashed football catalog in development and production. Only local servers expose /api/update.
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";

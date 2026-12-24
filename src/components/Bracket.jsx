@@ -4,14 +4,14 @@ import { Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
-import { rounds, cupProgress, stages } from "../utils/rounds.js";
+import { rounds, bracketColumns } from "../utils/rounds.mjs";
 import { useState } from "react";
 import { Tabs } from "./Tabs.jsx";
 import { Dropdown } from "./Dropdown.jsx";
 import { KnockoutGuide } from "./KnockoutGuide.jsx";
 import { CupTie } from "./CupTie.jsx";
 
-function range(games) {
+function roundDates(games) {
   const a = new Date(games[0].date),
     b = new Date(games.at(-1).date);
   const first = date(a, { month: "short", day: "numeric" });
@@ -26,33 +26,26 @@ function range(games) {
 // Builds swipeable rounds from the selected cup or European fixtures.
 export function Bracket({ competition, cup = 4, isEuropean }) {
   const grouped = !!competition.table?.[0]?.group;
-  let gamesByRound = rounds(competition),
-    keys = Object.keys(gamesByRound),
-    columns = isEuropean
-      ? grouped && !keys.includes(stages[0])
-        ? stages.slice(1)
-        : stages
-      : keys.length === 1 && keys[0] === "Final"
-        ? ["Final"]
-        : stages.slice(
-            keys.includes("Semi-finals") && !keys.includes("Quarter-finals")
-              ? 3
-              : 1,
-          );
-  let all = [...new Set([...keys, ...columns])],
-    [tab, setTab] = useRemembered(
-      "bracket." + cup,
-      !isEuropean && keys.length && !columns.some((c) => keys.includes(c))
-        ? 1
-        : 0,
-      (value) => [0, 1].includes(value),
-    ),
-    [selectedRound, setRound] = useRemembered(
-      "round." + cup + "." + competition.year,
-      keys.at(-1) || all[0],
-      (value) => all.includes(value),
-    ),
-    [focus, setFocus] = useState(-1);
+  const gamesByRound = rounds(competition);
+  const keys = Object.keys(gamesByRound);
+  const columns = bracketColumns(keys, isEuropean, grouped);
+  const finalWinner = gamesByRound.Final?.find((game) => game.done)?.teams.find(
+    (team) => team.win,
+  );
+  const all = [...new Set([...keys, ...columns])];
+  const [tab, setTab] = useRemembered(
+    "bracket." + cup,
+    !isEuropean && keys.length && !columns.some((c) => keys.includes(c))
+      ? 1
+      : 0,
+    (value) => [0, 1].includes(value),
+  );
+  const [selectedRound, setRound] = useRemembered(
+    "round." + cup + "." + competition.year,
+    keys.at(-1) || all[0],
+    (value) => all.includes(value),
+  );
+  const [focus, setFocus] = useState(-1);
   if (keys.length === 1 && gamesByRound.Final?.length === 1) {
     const match = gamesByRound.Final[0];
     const winner = match.teams.find((t) => t.win);
@@ -71,9 +64,9 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
       {isEuropean && !grouped && <KnockoutGuide />}
-      {cupProgress(competition).startsWith("Winners") && (
+      {finalWinner && (
         <h3 aria-level={2}>
-          <Badge>{cupProgress(competition)}</Badge>
+          <Badge>Winners: {finalWinner.name}</Badge>
         </h3>
       )}
       {tab ? (
@@ -131,7 +124,9 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
               <section id={"round" + i} key={s}>
                 <b>{s}</b>
                 <small>
-                  {gamesByRound[s] ? range(gamesByRound[s]) : "Not drawn yet"}
+                  {gamesByRound[s]
+                    ? roundDates(gamesByRound[s])
+                    : "Not drawn yet"}
                 </small>
                 <div className="ties">
                   {(

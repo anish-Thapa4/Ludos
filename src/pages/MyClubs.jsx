@@ -1,3 +1,4 @@
+// Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
 import { tr } from "../utils/i18n.js";
 import "./my-clubs/layout.css";

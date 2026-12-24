@@ -1,3 +1,4 @@
+// Older browser snapshots have done and status fields but no explicit match state.
 export function withState(game) {
   const state =
     game.state ??

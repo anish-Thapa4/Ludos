@@ -6,29 +6,37 @@ export function seasonStory(table, games = [], clubId) {
   const ids = standings.map((team) => team.id);
   const pts = Object.fromEntries(ids.map((id) => [id, 0]));
 
-  const all = games
+  const completed = games
     .filter((g) => g.done)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const mine = all.filter((game) =>
+  const clubGames = completed.filter((game) =>
     game.teams.some((team) => team.id === clubId),
   );
   const history = [],
     results = [];
   let nextResult = 0;
-  for (const g of mine) {
-    while (nextResult < all.length && all[nextResult].date <= g.date) {
-      const [a, b] = all[nextResult++].teams,
-        sa = numberOrZero(a.score),
-        sb = numberOrZero(b.score);
-      if (pts[a.id] != null) pts[a.id] += sa > sb ? 3 : sa === sb ? 1 : 0;
-      if (pts[b.id] != null) pts[b.id] += sb > sa ? 3 : sa === sb ? 1 : 0;
+  for (const game of clubGames) {
+    // Apply all simultaneous results before recording this club’s rank.
+    while (
+      nextResult < completed.length &&
+      completed[nextResult].date <= game.date
+    ) {
+      const [home, away] = completed[nextResult++].teams,
+        homeGoals = numberOrZero(home.score),
+        awayGoals = numberOrZero(away.score);
+      if (pts[home.id] != null)
+        pts[home.id] +=
+          homeGoals > awayGoals ? 3 : homeGoals === awayGoals ? 1 : 0;
+      if (pts[away.id] != null)
+        pts[away.id] +=
+          awayGoals > homeGoals ? 3 : homeGoals === awayGoals ? 1 : 0;
     }
-    const me = g.teams.find((t) => t.id === clubId);
-    const opp = g.teams.find((t) => t.id !== clubId);
+    const club = game.teams.find((t) => t.id === clubId);
+    const opponent = game.teams.find((t) => t.id !== clubId);
     results.push(
-      numberOrZero(me.score) > numberOrZero(opp.score)
+      numberOrZero(club.score) > numberOrZero(opponent.score)
         ? "W"
-        : numberOrZero(me.score) === numberOrZero(opp.score)
+        : numberOrZero(club.score) === numberOrZero(opponent.score)
           ? "D"
           : "L",
     );
@@ -42,16 +50,15 @@ export function seasonStory(table, games = [], clubId) {
     .filter((g) => scheduled(g) && g.teams.some((t) => t.id === clubId))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5)
-    .map(
-      (g) =>
-        standings.find((r) => r.id === g.teams.find((t) => t.id !== clubId)?.id)
-          ?.rank,
-    )
+    .map((game) => {
+      const opponent = game.teams.find((team) => team.id !== clubId);
+      return standings.find((row) => row.id === opponent?.id)?.rank;
+    })
     .filter(Boolean);
   return {
     history,
     results,
-    played: mine.length,
+    played: clubGames.length,
     streak: results.length ? `${streak}${results.at(-1)}` : "",
     deduction: row ? row.pts - (pts[clubId] || 0) : 0,
     next5AvgRank: next5.length

@@ -14,7 +14,6 @@ import { ClubCrest } from "../../components/ClubCrest.jsx";
 import { SearchBox } from "../../components/SearchBox.jsx";
 import { Tabs } from "../../components/Tabs.jsx";
 import { metrics } from "./rankings.js";
-
 import { useState } from "react";
 import { useRemembered } from "../../utils/useRemembered.js";
 

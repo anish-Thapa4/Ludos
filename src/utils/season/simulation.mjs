@@ -2,38 +2,39 @@
 import { rows } from "./standings.mjs";
 import { fixtureId } from "./predictions.mjs";
 export function simulate(table, fixtures, picks, code = "", season = "") {
-  const r = rows(table);
-  const byId = Object.fromEntries(r.map((x) => [x.id, x]));
-  fixtures.forEach((g, i) => {
-    const pick = picks[fixtureId(code, season, g, i)] || picks[i];
+  const projection = rows(table);
+  const byId = Object.fromEntries(projection.map((x) => [x.id, x]));
+  fixtures.forEach((game, i) => {
+    const pick = picks[fixtureId(code, season, game, i)] || picks[i];
     if (!pick) return;
-    const [h, a] = g.teams.map((t) => byId[t.id]);
-    if (!h || !a) return;
-    const [hs, as] = pick === "H" ? [1, 0] : pick === "A" ? [0, 1] : [0, 0];
-    h.played++;
-    a.played++;
-    h.gf += hs;
-    h.ga += as;
-    a.gf += as;
-    a.ga += hs;
-    h.gd = h.gf - h.ga;
-    a.gd = a.gf - a.ga;
-    if (hs > as) {
-      h.pts += 3;
-      h.w++;
-      a.l++;
-    } else if (as > hs) {
-      a.pts += 3;
-      a.w++;
-      h.l++;
+    const [home, away] = game.teams.map((t) => byId[t.id]);
+    if (!home || !away) return;
+    const [homeGoals, awayGoals] =
+      pick === "H" ? [1, 0] : pick === "A" ? [0, 1] : [0, 0];
+    home.played++;
+    away.played++;
+    home.gf += homeGoals;
+    home.ga += awayGoals;
+    away.gf += awayGoals;
+    away.ga += homeGoals;
+    home.gd = home.gf - home.ga;
+    away.gd = away.gf - away.ga;
+    if (homeGoals > awayGoals) {
+      home.pts += 3;
+      home.w++;
+      away.l++;
+    } else if (awayGoals > homeGoals) {
+      away.pts += 3;
+      away.w++;
+      home.l++;
     } else {
-      h.pts++;
-      a.pts++;
-      h.d++;
-      a.d++;
+      home.pts++;
+      away.pts++;
+      home.d++;
+      away.d++;
     }
   });
-  return r
+  return projection
     .sort(
       (x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.rank - y.rank,
     )

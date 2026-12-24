@@ -1,3 +1,4 @@
+// Search the local club directory immediately and request schedules only after typing pauses.
 import { tr } from "../utils/i18n.js";
 import { Fragment, useEffect, useState } from "react";
 import { SearchBox } from "./SearchBox.jsx";

@@ -1,3 +1,4 @@
+// Version the offline shell after Vite and static HTML generation have finished.
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 

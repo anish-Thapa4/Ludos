@@ -1,3 +1,4 @@
+// Shared by the browser router, static pages and share previews. Keep public paths stable.
 import {
   competitionNames,
   leagues,

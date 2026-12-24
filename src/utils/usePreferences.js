@@ -1,3 +1,4 @@
+// Merge validated local choices with defaults, then apply Forma and Ludos appearance settings.
 import { useLanguage } from "./i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { apply } from "@anish-thapa4/forma";

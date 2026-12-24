@@ -1,3 +1,4 @@
+// Build subpath-safe season and sharing links for both live and archived competitions.
 import { tr } from "../utils/i18n.js";
 import { competitionPath } from "../data/routes.mjs";
 import { Action } from "@anish-thapa4/forma";

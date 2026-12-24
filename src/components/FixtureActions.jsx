@@ -1,3 +1,4 @@
+// Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";

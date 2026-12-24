@@ -1,4 +1,4 @@
-// Pure logic for 1.4.2. Input: ESPN statistics payload. Output: compact.
+// Merge the goals and assists lists by athlete ID, retaining each list’s original rank.
 export function normalizePlayers(payload) {
   const byId = new Map();
   for (const cat of payload?.stats || []) {

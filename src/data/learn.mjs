@@ -1,4 +1,4 @@
-// Pure logic for the Learn redesign. No DOM, no fetch.
+// Lesson order, completion and handbook search are independent of the reader UI.
 export const LESSONS = [
   {
     id: "match",

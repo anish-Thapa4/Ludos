@@ -6,7 +6,6 @@ import { clubPath } from "../data/routes.mjs";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
-
 import { scrollToTop } from "../utils/football.js";
 import { lazy, Suspense, useRef } from "react";
 import { ClubCrest } from "../components/ClubCrest.jsx";

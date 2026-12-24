@@ -1,7 +1,8 @@
+// Resolve deep links before saved defaults. Keep history, canonical links and saved selections in sync.
 import { tr } from "../utils/i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { read, save } from "./storage.js";
-import { leagues, cups } from "../data/competitions.mjs";
+import { leagues, cups, domesticCup } from "../data/competitions.mjs";
 import { lessonIds } from "../data/learnProgress.mjs";
 import { initial } from "../data/feeds.js";
 import { current, yearsFor } from "../data/season.js";
@@ -99,7 +100,6 @@ function urlFor(view) {
 
 // A small History API router shared by Forma controls and regular links.
 // The build writes the same paths to disk so direct visits work on GitHub Pages.
-const domesticCup = { 0: 5, 1: 9, 2: 11, 3: 13, 15: 18 };
 export function useRouter(preferences, primaryLeague, onBack) {
   const [selection, setView] = useState(() => start(preferences));
   // Inferred competitions follow the primary club until a visitor chooses one.
