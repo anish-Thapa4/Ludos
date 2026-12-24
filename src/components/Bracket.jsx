@@ -66,7 +66,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       {isEuropean && !grouped && <KnockoutGuide />}
       {finalWinner && (
         <h3 aria-level={2}>
-          <Badge>Winners: {finalWinner.name}</Badge>
+          <Badge>{"Winners: " + finalWinner.name}</Badge>
         </h3>
       )}
       {tab ? (
