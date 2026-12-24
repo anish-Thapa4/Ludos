@@ -1,0 +1,58 @@
+# How Ludos works
+
+Ludos has two entry points. The browser runs React from [main.jsx](../src/main.jsx). The production build runs Vite, [pages.mjs](../scripts/pages.mjs) and [worker.mjs](../scripts/worker.mjs) in that order. Both paths consume the same committed football data. The deployed site needs only static hosting.
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| [src/app](../src/app) and [App.jsx](../src/App.jsx) | Navigation, selected view, followed clubs, shared state and dialogs |
+| [src/pages](../src/pages) | One lazy entry component per page. Subdirectories hold its views, helpers and styles |
+| [src/components](../src/components) | Shared UI, including standings, match rows, club pickers and settings |
+| [src/styles](../src/styles) | Theme tokens, shared UI rules, responsive overrides and motion |
+| [src/data](../src/data) | Provider input, normalized records, configuration, routes and React data hooks |
+| [src/utils](../src/utils) | Football calculations, browser integrations and preferences |
+| [scripts](../scripts) and [vite.config.mjs](../vite.config.mjs) | Node updater, data catalog, static rendering, development API and size checks |
+| [snapshots](../snapshots) and [public](../public) | Current seasons, packed archives, player lists, update status and static assets |
+| [tests](../tests) | Node tests and Playwright journeys. Feature-specific browser steps live in `tests/browser/` |
+
+## From a URL to a screen
+
+1. Each generated page has a relative `<base>`. The entry module resolves it before History API navigation so data and asset URLs still point to the deployment root.
+2. [routes.mjs](../src/data/routes.mjs) defines page numbers, paths and titles. [useRouter.js](../src/utils/useRouter.js) reads the URL and handles history. An explicit link wins over remembered choices. The primary club can supply a default league and cup.
+3. [useNavigation.js](../src/app/useNavigation.js) coordinates the route, dialogs, scrolling and keyboard shortcuts. [useTrackedClubs.js](../src/app/useTrackedClubs.js) owns follow, unfollow, primary club and shared list actions.
+4. `App` selects the feeds needed for the page and connects providers. [PageView.jsx](../src/app/PageView.jsx) passes the relevant data and callbacks to one page. [AppDialogs.jsx](../src/app/AppDialogs.jsx) handles overlays such as search, settings and match details.
+5. Changing the displayed season affects the competition view. My Clubs, reminders and predictions still use current fixtures. An unfollowed club can still have a saved fixture or prediction, so `clubsForPage` includes those teams.
+
+## From ESPN to a match row
+
+`ESPN → normalize → validate → snapshots → catalog → browser cache → React`
+
+**Fetch and normalize.** [espn.mjs](../scripts/espn.mjs) requests scoreboards for both calendar years of a season, plus standings for competitions with tables. The first year names the season. [normalize.mjs](../src/data/normalize.mjs) selects season events, translates statuses, orders fixtures by kickoff and derives form. Provider team IDs remain strings. Cancelled matches are removed. League tables retain group and qualification information.
+
+**Check and store.** [update-snapshots.mjs](../scripts/update-snapshots.mjs) validates replacements against the existing seasons before writing. `snapshots/<code>.json` contains readable current data. `public/archive/<year>/<code>.json` is packed. [pack.mjs](../src/data/pack.mjs) stores repeated club names and crests once per competition and omits the table's derived next match. [Maintenance](MAINTENANCE.md) covers partial success and rollover.
+
+**Build the catalog.** [catalog.mjs](../scripts/catalog.mjs) produces content-hashed JSON under `current/`. Each directory entry contains the table, up to six recent finals, unfinished games through two days after the next kickoff or update, known club IDs and the full file path. This lets Home show a preview without downloading twenty schedules. Vite exposes the directory path, archive inventory and update summary through `virtual:snapshots`, `virtual:archives` and `virtual:snapshot-status`.
+
+**Load a competition.** [feeds.js](../src/data/feeds.js) loads the directory once, with a saved fallback, and shares pending schedule requests. [useCurrent.js](../src/data/useCurrent.js) prefers a valid saved schedule for the same season at least as new as the directory. The presence of `file` marks a preview that still needs its full schedule. A failed download can show an older same-season copy and keep `file` for retry. A late download cannot replace a live result that already cleared `file`.
+
+**Render.** `prepareCompetition` applies display names and attaches each team's matches. [MatchList.jsx](../src/components/MatchList.jsx) groups matches into days. [MatchRow.jsx](../src/components/MatchRow.jsx) renders a fixture using [matchday.mjs](../src/utils/matchday.mjs) for time and score labels. [season.js](../src/data/season.js) loads historical selections separately, aborts superseded requests and only exposes a response for the selected path.
+
+### Other data sources
+
+- [players.mjs](../scripts/players.mjs) updates `public/players/<code>.json`. [Player calculations](../src/utils/players.mjs) combine available leaderboards. Coverage is limited to players in the provider lists. [MatchPage.jsx](../src/components/MatchPage.jsx) requests event details on demand.
+- [records.json](../src/data/records.json) supplies historical honours separately from current results. The Stats page lists the sources.
+- [stats.mjs](../src/data/stats.mjs) reads the nine saved columns in order — rank, played, wins, draws, losses, goals for, goals against, goal difference and points. [standings.mjs](../src/utils/season/standings.mjs) converts display values to numbers for projections.
+
+## Live scores and offline state
+
+[useRefresh.js](../src/utils/useRefresh.js) checks active feeds while the tab is visible. [live.js](../src/data/live.js) fetches full seasons on manual refresh. Production polling fetches active UTC dates and merges results into the full schedule by date and ordered team IDs. Cancellation keys also remove previous fixtures. A failed request retains the last scores. Development uses Vite's read-only `/api/update/<code>` endpoint. Production requests ESPN directly.
+
+Two different browser stores are involved.
+
+- [storage.js](../src/utils/storage.js) manages the `ludos` localStorage record. [migrate.mjs](../src/data/migrate.mjs) validates fields individually, including saved clubs, learning progress and feed caches. Legacy keys are removed only after a successful combined write. On quota failure, the app drops replaceable `snapshotN` entries and retries. Further writes may persist for the session only.
+- [alerts.js](../public/alerts.js) handles notification clicks and the production offline cache. The build injects a shell version scoped to the deployment. The worker serves cached JSON while revalidating, excludes query strings from cache keys and bypasses external requests and calendar subscriptions. Reminders require an open tab.
+
+## Static output
+
+[pages.mjs](../scripts/pages.mjs) enumerates routes and writes HTML, legacy redirects, the sitemap, robots file and club calendars. [static-html.mjs](../scripts/static-html.mjs) renders metadata and fallback content. [cards.mjs](../scripts/cards.mjs) renders share previews with Chrome. My Clubs stays out of the sitemap and uses `noindex`. Finally the worker script versions the shell against the generated files. Hosting and review instructions are in [Maintenance](MAINTENANCE.md).
