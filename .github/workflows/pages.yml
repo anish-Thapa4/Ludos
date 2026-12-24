@@ -13,6 +13,7 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  # Check committed inputs on every trigger, including fork pull requests.
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -25,8 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint && npm run format:check && npm run typecheck
-      - run: npx playwright install --with-deps chrome
+      - name: Check code and data types
+        run: npm run lint && npm run format:check && npm run typecheck
+      - name: Install Chrome for previews and browser tests
+        run: npx playwright install --with-deps chrome
       - name: Verify committed snapshots and site
         run: npm test && npm run budget
       - uses: actions/upload-artifact@v4
@@ -36,6 +39,8 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 30
+
+  # Only main may update feeds. The same checkout produces the commit and artifact.
   update:
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -60,7 +65,8 @@ jobs:
       - name: Refresh and validate ESPN snapshots (retain failed feeds)
         id: refresh
         run: npm run refresh -- --allow-partial
-      - run: npx playwright install --with-deps chrome
+      - name: Install Chrome for previews and browser tests
+        run: npx playwright install --with-deps chrome
       - name: Test the exact site to be committed and deployed
         run: npm run lint && npm run format:check && npm run typecheck && npm test && npm run budget
       - name: Commit validated snapshots and activity status
@@ -84,6 +90,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # Deploy exactly what update tested. No checkout or second build here.
   deploy:
     needs: update
     permissions:
@@ -97,6 +105,8 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  # Partial refreshes can deploy retained feeds and still need attention.
   notify:
     needs: [verify, update, deploy]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -114,13 +124,30 @@ jobs:
           DEGRADED: ${{ needs.update.outputs.degraded }}
         with:
           script: |
-            const failed = [process.env.VERIFY, process.env.UPDATE, process.env.DEPLOY].some(s => s !== 'success') || process.env.DEGRADED === 'true';
+            const { VERIFY, UPDATE, DEPLOY, DEGRADED } = process.env;
+            const failed = DEGRADED === 'true' ||
+              [VERIFY, UPDATE, DEPLOY].some(result => result !== 'success');
             const title = 'Ludos snapshot automation needs attention';
             const marker = '<!-- ludos-snapshot-automation -->';
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', per_page: 100 });
-            const incident = issues.find(i => i.title === title && i.body?.includes(marker) && i.user?.login === 'github-actions[bot]');
-            const body = `${marker}\n\n${failed ? 'Snapshot refresh, checks, commit or deployment failed, or a provider was unavailable. Failed feeds retain their previous snapshots. A failed deployment leaves the previous Pages site live.' : 'All feeds refreshed, checks passed and deployment succeeded.'}\n\n[Workflow logs and reports](${run})\n\nVerification: ${process.env.VERIFY}; update: ${process.env.UPDATE}; deployment: ${process.env.DEPLOY}; partial update: ${process.env.DEGRADED || 'unknown'}.\n\nInspect the Snapshot update job summary and snapshot-update-reports artifact. After fixing the cause, run Deploy Ludos manually. Watch this issue or enable Actions failure notifications in GitHub settings.`;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo, state: 'open', per_page: 100
+            });
+            const incident = issues.find(issue =>
+              issue.title === title &&
+              issue.body?.includes(marker) &&
+              issue.user?.login === 'github-actions[bot]'
+            );
+            const summary = failed
+              ? 'Snapshot refresh, checks, commit or deployment failed, or a provider was unavailable. Failed feeds retain their previous snapshots. A failed deployment leaves the previous Pages site live.'
+              : 'All feeds refreshed, checks passed and deployment succeeded.';
+            const body = [
+              marker,
+              summary,
+              `[Workflow logs and reports](${run})`,
+              `Verification: ${VERIFY}; update: ${UPDATE}; deployment: ${DEPLOY}; partial update: ${DEGRADED || 'unknown'}.`,
+              'Inspect the Snapshot update job summary and snapshot-update-reports artifact. After fixing the cause, run Deploy Ludos manually. Watch this issue or enable Actions failure notifications in GitHub settings.'
+            ].join('\n\n');
             try {
               if (failed) {
                 if (incident) await github.rest.issues.update({ ...context.repo, issue_number: incident.number, body });

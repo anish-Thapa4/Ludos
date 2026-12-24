@@ -1,6 +1,15 @@
+// Generate route HTML, share cards, calendar subscriptions and discovery
+// files from the same validated inputs as the browser directory.
+import {
+  escape,
+  link,
+  renderPage,
+  standings,
+  matches,
+} from "./static-html.mjs";
 import { cardsFor, renderCards } from "./cards.mjs";
 import { calendar, calendarPath } from "../src/utils/calendar.mjs";
-import { scheduleFor, scored } from "../src/utils/matchday.mjs";
+import { scheduleFor } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
@@ -33,15 +42,7 @@ const site = new URL(
 const template = fs.readFileSync("dist/index.html", "utf8");
 const read = (path) => JSON.parse(fs.readFileSync(path));
 const current = read("snapshots/eng.1.json").year;
-const escape = (value) =>
-  String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 const urls = [];
-const link = (file, text) =>
-  '<a href="./' + file + '">' + escape(text) + "</a>";
 const links = (ids, knockout) =>
   ids
     .map((id) =>
@@ -57,57 +58,18 @@ function write(file, title, description, content, hidden = false) {
   const url = escape(new URL(file, site).href);
   if (!hidden) urls.push(url);
   const card = cards.get(file);
-  const meta =
-    "<title>" +
-    escape(title) +
-    "</title>\n" +
-    '<meta name="description" content="' +
-    escape(description) +
-    '">\n' +
-    '<meta name="robots" content="' +
-    (hidden ? "noindex" : "index") +
-    ',follow">\n' +
-    '<link rel="canonical" data-root="' +
-    escape(site.href) +
-    '" href="' +
-    url +
-    '">\n' +
-    '<meta property="og:site_name" content="Ludos">\n' +
-    '<meta property="og:type" content="website">\n' +
-    '<meta property="og:image" content="' +
-    escape(new URL(card?.image ?? "ludos-preview.png", site).href) +
-    '">\n' +
-    '<meta property="og:image:width" content="1200">\n' +
-    '<meta property="og:image:height" content="630">\n' +
-    '<meta property="og:image:alt" content="' +
-    escape(
-      card?.alt ??
-        "Ludos — Your matchday. Football tables, fixtures and results.",
-    ) +
-    '">\n' +
-    '<meta name="twitter:card" content="summary_large_image">\n' +
-    '<meta property="og:title" content="' +
-    escape(title) +
-    '">\n' +
-    '<meta property="og:description" content="' +
-    escape(description) +
-    '">\n' +
-    '<meta property="og:url" content="' +
-    url +
-    '">';
-  const base = "../".repeat(file.split("/").filter(Boolean).length) || "./";
-  const html = template
-    .replace('<base href="./"', '<base href="' + base + '"')
-    .replace(/<title>.*?<\/title>/, () => meta)
-    .replace(
-      '<div id="root"></div>',
-      () =>
-        '<div id="root"><main class="static-page">' +
-        content +
-        "<nav>" +
-        pages.map(([name, url]) => link(url, name)).join(" · ") +
-        "</nav></main></div>",
-    );
+
+  const html = renderPage({
+    template,
+    site,
+    file,
+    url,
+    card,
+    title,
+    description,
+    content,
+    hidden,
+  });
   fs.mkdirSync("dist/" + file, { recursive: true });
   fs.writeFileSync("dist/" + file + "index.html", html);
 }
@@ -125,64 +87,28 @@ for (const team of clubs.values()) {
   fs.writeFileSync("dist/" + calendarPath(team), file.text);
 }
 console.timeEnd("Calendar generation");
-function standings(table) {
-  return Object.entries(Object.groupBy(table, (t) => t.group || "Standings"))
-    .map(
-      ([name, teams]) =>
-        "<h2>" +
-        escape(name) +
-        "</h2><table><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>" +
-        teams
-          .map(
-            (t) =>
-              "<tr>" +
-              [
-                standing.rank(t),
-                t.name,
-                standing.played(t),
-                standing.goalDifference(t),
-                standing.points(t),
-              ]
-                .map(
-                  (v, i) =>
-                    "<td>" +
-                    (i === 1 && clubs.has(t.id)
-                      ? link(clubPath(clubs.get(t.id)), v)
-                      : escape(v)) +
-                    "</td>",
-                )
-                .join("") +
-              "</tr>",
-          )
-          .join("") +
-        "</tbody></table>",
-    )
-    .join("");
-}
-function matches(games) {
-  return games
-    .map(
-      (g) =>
-        "<p>" +
-        escape(
-          g.date.slice(0, 10) +
-            " · " +
-            (g.done
-              ? "FT"
-              : g.state === "live"
-                ? "LIVE " + (g.detail || "")
-                : g.status ||
-                  (g.timeTBD ? "TBD" : g.date.slice(11, 16) + " UTC")),
-        ) +
-        " · " +
-        escape(
-          g.teams
-            .map((t) => t.name + (scored(g) ? " " + t.score : ""))
-            .join(" – "),
-        ) +
-        "</p>",
-    )
-    .join("");
+
+function pageContent(page) {
+  if (page === Page.learn)
+    return content.questions
+      .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
+      .join("");
+  if (page === Page.about)
+    return [
+      content.intro,
+      content.purpose,
+      content.clubs,
+      content.sources,
+      content.privacy,
+    ]
+      .map((p) => "<p>" + escape(p) + "</p>")
+      .join("");
+  if (page === Page.stats)
+    return [...clubs.values()]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((team) => link(clubPath(team), team.name))
+      .join(" · ");
+  return page === Page.myClubs ? "" : directory;
 }
 write(
   "",
@@ -193,29 +119,7 @@ write(
 for (const [i] of pages.entries()) {
   if (i === Page.home) continue;
   const { path, title, description } = pageMeta(i);
-  const list =
-    i === Page.learn
-      ? content.questions
-          .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
-          .join("")
-      : i === Page.about
-        ? [
-            content.intro,
-            content.purpose,
-            content.clubs,
-            content.sources,
-            content.privacy,
-          ]
-            .map((p) => "<p>" + escape(p) + "</p>")
-            .join("")
-        : i === Page.stats
-          ? [...clubs.values()]
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .map((team) => link(clubPath(team), team.name))
-              .join(" · ")
-          : i === Page.myClubs
-            ? ""
-            : directory;
+  const list = pageContent(i);
   write(
     path,
     title,
@@ -284,7 +188,7 @@ for (const [knockout, ids] of [
     for (const y of years) {
       const feed =
         y === current
-          ? read("snapshots/" + code + ".json")
+          ? feeds[id]
           : unpack(read("public/archive/" + y + "/" + code + ".json"));
       if (feed.year !== y) throw Error("Inconsistent season for " + code);
       const games = feed.games.filter(
@@ -319,7 +223,7 @@ for (const [knockout, ids] of [
         "</h1><p>" +
         escape(description) +
         "</p>" +
-        (knockout ? "" : standings(feed.table)) +
+        (knockout ? "" : standings(feed.table, clubs)) +
         (recent.length ? "<h2>Results</h2>" + matches(recent) : "") +
         (upcoming.length ? "<h2>Fixtures</h2>" + matches(upcoming) : "") +
         "<h2>Seasons</h2>" +
