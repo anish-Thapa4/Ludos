@@ -71,10 +71,16 @@ export function twoLegTies(games) {
       .sort()
       .join(":"),
   );
-  return Object.values(pairs).map((pair) => {
+  return Object.values(pairs).flatMap((pair) => {
     pair.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
-    return pair.length === 1 && /^(2nd|second) leg/i.test(pair[0].note)
-      ? [null, pair[0]]
-      : [pair[0], pair[1]];
+    if (pair.length === 1 && /^(2nd|second) leg/i.test(pair[0].note))
+      return [[null, pair[0]]];
+    // Chunk rather than truncate: a third meeting in one round (a
+    // replay or a rescheduled leg) still gets its own card instead
+    // of silently disappearing from the bracket.
+    const ties = [];
+    for (let i = 0; i < pair.length; i += 2)
+      ties.push([pair[i], pair[i + 1] ?? null]);
+    return ties;
   });
 }
