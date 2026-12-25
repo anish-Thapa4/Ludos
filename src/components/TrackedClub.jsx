@@ -6,16 +6,22 @@ import { ClubCups } from "./ClubCups.jsx";
 import { lazy, Suspense, useState } from "react";
 
 import { Disclosure } from "./Disclosure.jsx";
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Action as FormaAction, Button } from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
-import { CalendarDays,ChevronUp, ChevronDown, ChevronRight, Pin, X } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronUp,
+  ChevronDown,
+  ChevronRight,
+  Pin,
+  X,
+} from "lucide-react";
 import { clubPath } from "../data/routes.mjs";
 import { coverage, europeOnly } from "../utils/clubs.js";
 import { matchLabel, score, scored } from "../utils/matchday.mjs";
 import { competitionNames, formatPosition, date } from "../utils/football.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
-import { Button } from "@anish-thapa4/forma";
 const StandingDetails = lazy(() =>
   import("./StandingDetails.jsx").then((m) => ({ default: m.StandingDetails })),
 );
@@ -46,7 +52,8 @@ export function TrackedClub({
     <article
       ref={revealOnEntry}
       className="card favorite p-4"
-      data-primary={primary}>
+      data-primary={primary}
+    >
       <div className="mb-3 flex items-center gap-3">
         <ClubCrest team={team} size={36} />
         <div className="grow min-w-0">
@@ -63,7 +70,8 @@ export function TrackedClub({
               className="primary-label"
               aria-label={"Make " + team.name + " primary"}
               tooltip="Feature this club on Home"
-              onClick={makePrimary}>
+              onClick={makePrimary}
+            >
               <Pin size={12} /> {tr("Make primary")}
             </FormaAction>
           )}
@@ -71,11 +79,16 @@ export function TrackedClub({
         <FormaAction
           className="circle"
           aria-label={"Remove " + team.name}
-          onClick={remove}>
+          onClick={remove}
+        >
           <X size={16} />
         </FormaAction>
       </div>
-      <FormaAction className="next-for-club" onClick={showSchedule} aria-label={"Show schedule for " + team.name}>
+      <FormaAction
+        className="next-for-club"
+        onClick={showSchedule}
+        aria-label={"Show schedule for " + team.name}
+      >
         <span className="sr-only">Show schedule for {team.name}</span>
         <CalendarDays size={17} />
         <span>
@@ -121,7 +134,8 @@ export function TrackedClub({
               <FormaAction
                 className="table-link"
                 tooltip={"Open " + title + " table"}
-                onClick={() => onLeagueSelect(index, team.id)}>
+                onClick={() => onLeagueSelect(index, team.id)}
+              >
                 <span>
                   <b>{title}</b>
                   <small>
@@ -135,7 +149,8 @@ export function TrackedClub({
                 className="detail-toggle"
                 aria-expanded={open}
                 tooltip={open ? "Hide details" : "Show details"}
-                onClick={() => setDetails(open ? null : index)}>
+                onClick={() => setDetails(open ? null : index)}
+              >
                 <span className="sr-only">
                   {team.name} {title} details
                 </span>

@@ -8,7 +8,7 @@ import { ClubCrest } from "./ClubCrest.jsx";
 
 const KnockoutDetails = lazy(() => import("./KnockoutDetails.jsx"));
 
-function OpenGame({ games, hour12 }) {
+function OpenGame({ games, hour12, code }) {
   const [open, setOpen] = useState(false);
   const game = games.find(Boolean);
   if (!game) return null;
@@ -28,6 +28,7 @@ function OpenGame({ games, hour12 }) {
         <Suspense fallback={<small>Loading…</small>}>
           <KnockoutDetails
             games={games}
+            code={code}
             hour12={hour12}
             close={() => setOpen(false)}
           />
@@ -41,14 +42,16 @@ function OpenGame({ games, hour12 }) {
  * Renders a single knockout tie card with teams, scores, winner mark, or a TBD placeholder before the draw.
  * @param props
  */
-export function CupTie({ match, legs, showDetails }) {
+export function CupTie({ match, legs, showDetails, code }) {
   const { hour12 } = useMatchOptions();
-  if (legs) return <TwoLegTie legs={legs} hour12={hour12} />;
+  if (legs) return <TwoLegTie legs={legs} hour12={hour12} code={code} />;
   return (
     <div ref={revealOnEntry} className="card tie">
       {match ? (
         <>
-          {showDetails && <OpenGame games={[match]} hour12={hour12} />}
+          {showDetails && (
+            <OpenGame games={[match]} hour12={hour12} code={code} />
+          )}
           <small>
             <time dateTime={match.date}>
               {date(match.date, {
@@ -94,13 +97,13 @@ export function CupTie({ match, legs, showDetails }) {
   );
 }
 
-function TwoLegTie({ legs, hour12 }) {
+function TwoLegTie({ legs, hour12, code }) {
   const [first, second] = legs;
   const teams = (first ?? second)?.teams ?? [null, null];
   const note = second?.note?.replace(/^2nd leg\s*[-–]?\s*/i, "");
   return (
     <div ref={revealOnEntry} className="card tie two-leg">
-      <OpenGame games={legs} hour12={hour12} />
+      <OpenGame games={legs} hour12={hour12} code={code} />
       <table>
         <thead>
           <tr>
@@ -140,6 +143,13 @@ function TwoLegTie({ legs, hour12 }) {
                 <td>{scores[1] ?? "–"}</td>
                 <td>
                   <b>{total}</b>
+                  {second?.done &&
+                    second.teams.find((t) => t.id === team?.id)?.pens !=
+                      null && (
+                      <small className="block">
+                        ({second.teams.find((t) => t.id === team.id).pens} pens)
+                      </small>
+                    )}
                 </td>
               </tr>
             );

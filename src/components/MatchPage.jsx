@@ -49,6 +49,7 @@ export default function MatchPage({ match, data, hour12, onClose }) {
         <HeadToHead
           data={data}
           teams={game.teams}
+          exclude={game}
           index={codes.indexOf(code)}
         />
         <div className="flex flex-wrap gap-2">

@@ -37,24 +37,27 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   const gamesByRound = rounds(competition);
   const keys = Object.keys(gamesByRound);
   const columns = bracketColumns(keys, isEuropean, grouped);
+  // All three European competitions play two-legged ties before the
+  // single-match final, and all three have saved match details.
   const twoLegged = (round) =>
-    codes[cup] === "uefa.champions" &&
-    columns.includes(round) &&
-    round !== "Final";
+    isEuropean && columns.includes(round) && round !== "Final";
   function cards(round) {
-    const count = tab ? 2 ** (columns.length - columns.indexOf(round) - 1) : 1;
+    const count = 2 ** (columns.length - columns.indexOf(round) - 1);
     const games = gamesByRound[round];
     if (twoLegged(round)) {
       const ties = games
         ? twoLegTies(games)
         : Array.from({ length: count }, () => []);
-      return ties.map((legs, i) => <CupTie key={round + i} legs={legs} />);
+      return ties.map((legs, i) => (
+        <CupTie key={round + i} legs={legs} code={codes[cup]} />
+      ));
     }
     return (games || Array.from({ length: count })).map((match, i) => (
       <CupTie
         key={round + i}
         match={match}
-        showDetails={codes[cup] === "uefa.champions"}
+        showDetails={isEuropean}
+        code={codes[cup]}
       />
     ));
   }
@@ -85,16 +88,14 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <h2>{tr("Final")}</h2>
           {winner && <Badge>Winners: {winner.name}</Badge>}
         </div>
-        <CupTie match={match} showDetails={codes[cup] === "uefa.champions"} />
+        <CupTie match={match} showDetails={isEuropean} code={codes[cup]} />
       </section>
     );
   }
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
-      {isEuropean && !grouped && (
-          <KnockoutGuide />
-      )}
+      {isEuropean && !grouped && <KnockoutGuide />}
       {finalWinner && (
         <h3 aria-level={2}>
           <Badge>{"Winners: " + finalWinner.name}</Badge>
