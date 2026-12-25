@@ -62,3 +62,19 @@ export function bracketColumns(keys, isEuropean, grouped) {
     keys.includes("Semi-finals") && !keys.includes("Quarter-finals");
   return stages.slice(startsAtSemis ? 3 : 1);
 }
+
+// The return fixture reverses home and away. Pair within a single round only.
+export function twoLegTies(games) {
+  const pairs = Object.groupBy(games, (game) =>
+    game.teams
+      .map((team) => team.id)
+      .sort()
+      .join(":"),
+  );
+  return Object.values(pairs).map((pair) => {
+    pair.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    return pair.length === 1 && /^(2nd|second) leg/i.test(pair[0].note)
+      ? [null, pair[0]]
+      : [pair[0], pair[1]];
+  });
+}

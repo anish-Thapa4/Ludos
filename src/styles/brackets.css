@@ -1,23 +1,39 @@
+@reference "./global.css";
 /* Cup brackets */
+.knockout-guide summary {
+  cursor: pointer;
+  color: var(--sub);
+  font-size: 13px;
+  margin-block: 10px;
+}
 .bracket {
-  @apply flex gap-7.5 overflow-auto;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  overflow: auto;
   scroll-snap-type: x mandatory;
-  margin-right: -13px;
-  padding-right: 13px;
   scrollbar-width: thin;
 }
 .bracket section {
-  @apply flex flex-col;
-  flex: 0 0 min(79%, 290px);
+  min-width: 0;
   scroll-snap-align: start;
 }
-.bracket section > b,
-.bracket section > small {
-  @apply pl-1;
+.bracket section > header {
+  padding: 6px 3px 10px;
+}
+.bracket section > header b {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.bracket section > header small {
+  font-size: 12px;
 }
 .ties {
-  @apply flex-1 flex flex-col justify-around gap-3;
-  padding: 12px 0;
+  display: grid;
+  gap: 8px;
 }
 .tie {
   @apply p-3 font-semibold overflow-visible relative mb-2.5;
@@ -35,17 +51,29 @@
   @apply mt-2.5;
   font-size: 15px;
 }
-.bracket section:not(:last-child) .tie:after,
-.bracket section + section .tie:before {
-  @apply absolute;
-  content: "";
-  top: 50%;
-  left: 100%;
-  width: 15px;
-  border-top: 2px solid var(--line);
+.bracket .tie {
+  min-height: 0;
+  padding: 8px 10px;
+  border-radius: 14px;
 }
-.bracket section + section .tie:before {
-  left: -15px;
+.bracket .tie > div {
+  font-size: 13px;
+  margin-top: 4px;
+  gap: 6px;
+}
+.bracket .two-leg table {
+  margin: 0;
+  font-size: 13px;
+}
+.bracket .two-leg tbody th {
+  padding-block: 4px;
+}
+.bracket .two-leg tbody tr:last-child {
+  border: 0;
+}
+.bracket .leg-detail:not([data-state="live"], [data-state="scheduled"]),
+.bracket .leg-note {
+  display: none;
 }
 .explainer {
   margin: 16px 0 12px;
@@ -67,4 +95,85 @@
 .explainer em {
   @apply top-7.5 w-1.5 h-7;
   left: 13px;
+}
+.two-leg .advanced td:last-child b {
+  display: inline-block;
+  min-width: 22px;
+  border-radius: 6px;
+  color: var(--card);
+  background: var(--active);
+}
+.two-leg table {
+  width: 100%;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.two-leg th {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.two-leg thead {
+  font-size: 11px;
+  color: var(--sub);
+}
+.two-leg tr > :not(:first-child) {
+  width: 15%;
+  text-align: center;
+  white-space: nowrap;
+}
+.two-leg tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+.two-leg tbody th {
+  padding-block: 6px;
+}
+
+.bracket {
+  container-type: inline-size;
+  padding-bottom: 8px;
+}
+.bracket section {
+  flex: 0 0 100%;
+}
+@container (min-width: 520px) {
+  .bracket section {
+    flex-basis: calc((100% - 14px) / 2);
+  }
+}
+@container (min-width: 780px) {
+  .bracket section {
+    flex-basis: calc((100% - 28px) / 3);
+  }
+}
+@container (min-width: 1020px) {
+  .bracket section {
+    flex-basis: calc((100% - 42px) / 4);
+  }
+}
+@container (min-width: 1260px) {
+  .bracket section {
+    flex-basis: calc((100% - 56px) / 5);
+  }
+}
+.bracket .current-stage b {
+  color: var(--ink);
+}
+.tie:has(.open-game) {
+  padding-right: 25px;
+}
+.tie .open-game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 5px;
+  color: var(--sub);
+  z-index: 1;
+}
+.tie .open-game:is(:hover, :focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

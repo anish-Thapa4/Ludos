@@ -1,10 +1,11 @@
 import { tr } from "../utils/i18n.js";
-import { Trophy } from "lucide-react";
+import { codes } from "../data/competitions.mjs";
+import { ChevronRight, Trophy } from "lucide-react";
 import { Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
-import { rounds, bracketColumns } from "../utils/rounds.mjs";
+import { rounds, bracketColumns, twoLegTies } from "../utils/rounds.mjs";
 import { useState } from "react";
 import { Tabs } from "./Tabs.jsx";
 import { Dropdown } from "./Dropdown.jsx";
@@ -36,6 +37,27 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   const gamesByRound = rounds(competition);
   const keys = Object.keys(gamesByRound);
   const columns = bracketColumns(keys, isEuropean, grouped);
+  const twoLegged = (round) =>
+    codes[cup] === "uefa.champions" &&
+    columns.includes(round) &&
+    round !== "Final";
+  function cards(round) {
+    const count = tab ? 2 ** (columns.length - columns.indexOf(round) - 1) : 1;
+    const games = gamesByRound[round];
+    if (twoLegged(round)) {
+      const ties = games
+        ? twoLegTies(games)
+        : Array.from({ length: count }, () => []);
+      return ties.map((legs, i) => <CupTie key={round + i} legs={legs} />);
+    }
+    return (games || Array.from({ length: count })).map((match, i) => (
+      <CupTie
+        key={round + i}
+        match={match}
+        showDetails={codes[cup] === "uefa.champions"}
+      />
+    ));
+  }
   const finalWinner = gamesByRound.Final?.find((game) => game.done)?.teams.find(
     (team) => team.win,
   );
@@ -52,7 +74,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
     keys.at(-1) || all[0],
     (value) => all.includes(value),
   );
-  const [focus, setFocus] = useState(-1);
+  const [focus, setFocus] = useState(0);
   if (keys.length === 1 && gamesByRound.Final?.length === 1) {
     const match = gamesByRound.Final[0];
     const winner = match.teams.find((t) => t.win);
@@ -63,14 +85,16 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <h2>{tr("Final")}</h2>
           {winner && <Badge>Winners: {winner.name}</Badge>}
         </div>
-        <CupTie match={match} />
+        <CupTie match={match} showDetails={codes[cup] === "uefa.champions"} />
       </section>
     );
   }
   return (
     <>
       <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
-      {isEuropean && !grouped && <KnockoutGuide />}
+      {isEuropean && !grouped && (
+          <KnockoutGuide />
+      )}
       {finalWinner && (
         <h3 aria-level={2}>
           <Badge>{"Winners: " + finalWinner.name}</Badge>
@@ -97,9 +121,9 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             aria-label={selectedRound}
             tabIndex={0}
           >
-            {gamesByRound[selectedRound]?.map((match, i) => (
-              <CupTie key={selectedRound + i} match={match} />
-            )) || (
+            {gamesByRound[selectedRound] || twoLegged(selectedRound) ? (
+              cards(selectedRound)
+            ) : (
               <p className="card">
                 Not drawn yet — this round is still to come.
               </p>
@@ -114,10 +138,12 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             className="chips"
             onChange={(i) => {
               setFocus(i);
-              document.getElementById("round" + i).scrollIntoView({
+              const target = document.getElementById("round" + i);
+              const bracket = target.parentElement;
+              bracket.scrollTo({
+                top: 0,
+                left: target.offsetLeft,
                 behavior: scrollBehavior(),
-                inline: "start",
-                block: "nearest",
               });
             }}
           />
@@ -125,24 +151,34 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             className="bracket"
             role="region"
             aria-label={tr("Knockout rounds")}
+            onScroll={(event) => {
+              const bar = event.currentTarget;
+              if (bar.children[1]?.offsetLeft >= bar.clientWidth) {
+                setFocus(
+                  Math.round(bar.scrollLeft / bar.children[1].offsetLeft),
+                );
+              }
+            }}
             tabIndex={0}
           >
             {columns.map((s, i) => (
               <section id={"round" + i} key={s}>
-                <b>{s}</b>
-                <small>
-                  {gamesByRound[s]
-                    ? roundDates(gamesByRound[s])
-                    : "Not drawn yet"}
-                </small>
-                <div className="ties">
-                  {(
-                    gamesByRound[s] ||
-                    Array.from({ length: 2 ** (columns.length - i - 1) })
-                  ).map((match, j) => (
-                    <CupTie key={j} match={match} />
-                  ))}
-                </div>
+                <header className={i === focus ? "current-stage" : ""}>
+                  <b>
+                    {s}
+                    {i < columns.length - 1 && (
+                      <ChevronRight size={15} aria-hidden="true" />
+                    )}
+                  </b>
+                  <small>
+                    {gamesByRound[s]
+                      ? roundDates(gamesByRound[s])
+                      : 2 ** (columns.length - i - 1) +
+                        (s === "Final" ? " match" : " ties") +
+                        " · Not drawn yet"}
+                  </small>
+                </header>
+                <div className="ties">{cards(s)}</div>
               </section>
             ))}
           </div>

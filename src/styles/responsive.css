@@ -116,9 +116,6 @@
   .sheet {
     border-radius: 26px;
   }
-  .bracket section {
-    flex-basis: calc((100% - 90px) / 4);
-  }
   .choice:hover,
   .row:hover,
   .pill:hover {

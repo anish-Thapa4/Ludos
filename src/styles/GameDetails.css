@@ -1,0 +1,140 @@
+.game-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.game-date b {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 11px;
+  padding: 3px 7px;
+  margin-left: 4px;
+}
+.game-teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+}
+.game-teams strong {
+  font-size: 28px;
+  white-space: nowrap;
+}
+.game-teams b {
+  align-self: start;
+  line-height: 1.2;
+}
+.game-teams b:last-child {
+  grid-column: 3;
+}
+.game-details h3 {
+  font-size: 16px;
+  text-align: left;
+  margin: 0 0 6px;
+}
+.scorer-list,
+.stat-comparison,
+.game-panel {
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  text-align: left;
+  min-width: 0;
+}
+.scorer,
+.game-panel li,
+.squad-player {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 6px;
+  font-size: 13px;
+}
+.scorer + .scorer,
+.game-panel li + li,
+.squad-player + .squad-player {
+  border-top: 1px solid var(--line);
+}
+.scorer span,
+.game-panel li span,
+.squad-player span {
+  flex: 1;
+  min-width: 0;
+}
+.scorer b {
+  text-align: right;
+  max-width: 42%;
+  font-size: 12px;
+}
+.stat-clubs {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -26px;
+}
+.stat-comparison h3 {
+  text-align: center;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  row-gap: 5px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.stat-row span {
+  color: var(--sub);
+}
+.stat-row b:last-of-type {
+  text-align: right;
+}
+.stat-track {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  background: var(--soft);
+  border-radius: 5px;
+}
+.stat-track i {
+  background: var(--active);
+  border-radius: 5px;
+}
+.stat-track i + i {
+  background: var(--accent);
+}
+
+.game-panel li b {
+  min-width: 28px;
+  font-size: 12px;
+}
+.game-panel li small {
+  font-size: 11px;
+  font-weight: 600;
+}
+.game-panel li small[data-event$="card"]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 10px;
+  background: #e9b42b;
+  border-radius: 1px;
+  margin-right: 4px;
+}
+.game-panel li small[data-event="Red card"]::before {
+  background: #dc4545;
+}
+.squad-player b {
+  background: var(--soft);
+  border-radius: 6px;
+  width: 26px;
+  line-height: 24px;
+  text-align: center;
+}
+.forma-badge {
+  text-align: center;
+}

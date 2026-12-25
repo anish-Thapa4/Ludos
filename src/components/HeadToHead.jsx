@@ -1,4 +1,5 @@
-import { tr } from "../utils/i18n.js";
+import { ClubCrest } from "./ClubCrest.jsx";
+import "../styles/HeadToHead.css";
 import { current, useArchive, yearsFor } from "../data/season.js";
 import { competitionNames } from "../data/competitions.mjs";
 import { date } from "../utils/football.js";
@@ -45,17 +46,37 @@ function History({ data, teams, id, years, meeting }) {
   const left = wins(a),
     right = wins(b);
   return (
-    <section className="my-2">
-      <h3>Head to head · {competitionNames[id]}</h3>
-      <p>
-        Played {games.length} · {a.name} {left} wins ·{" "}
-        {games.length - left - right} draws · {b.name} {right} {tr("wins")}
-      </p>
+    <section className="meeting-history">
+      <h3>Head to head</h3>
+      <small>
+        {competitionNames[id]} · {games.length}{" "}
+        {games.length === 1 ? "match" : "matches"}
+      </small>
+      <div className="meeting-totals">
+        <div>
+          <ClubCrest team={a} size={22} />
+          <b>{left}</b>
+          <span>{a.name} wins</span>
+        </div>
+        <div>
+          <b>{games.length - left - right}</b>
+          <span>Draws</span>
+        </div>
+        <div>
+          <ClubCrest team={b} size={22} />
+          <b>{right}</b>
+          <span>{b.name} wins</span>
+        </div>
+      </div>
       <small>
         Last meeting ·{" "}
-        {date(last.date, { day: "numeric", month: "short", year: "numeric" })} ·{" "}
-        {last.teams[0].name} {score(last)} {last.teams[1].name}
+        {date(last.date, { day: "numeric", month: "short", year: "numeric" })}
       </small>
+      <div className="last-meeting">
+        <span>{last.teams[0].name}</span>
+        <b>{score(last)}</b>
+        <span>{last.teams[1].name}</span>
+      </div>
     </section>
   );
 }
