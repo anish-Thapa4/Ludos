@@ -17,17 +17,11 @@ Open the local URL Vite prints. Start with [App.jsx](src/App.jsx) for shared sta
 
 ## Check a change
 
-Install Google Chrome for Playwright. The production build uses it to generate share images, even when you skip the browser tests.
+For everyday changes, run `npm run check`. It runs ESLint and TypeScript without building the site or opening Chrome. npm may fetch the pinned compiler on first use. Open the folder containing `package.json` in VS Code with the Prettier extension installed to format JS, JSX, TypeScript and CSS on save.
 
-```sh
-npm run lint
-npm run format:check
-npm run typecheck
-npm test
-npm run budget
-```
+Run `npm test` when you want the full snapshot, build, Node and browser suite. Google Chrome is required even for `npm run build` because it generates share images. Run `npm run budget` after a build to check bundle sizes.
 
-`typecheck` runs the pinned TypeScript compiler through npm and may fetch it on first use. `npm test` checks snapshot logic, builds the site and runs Node and Chrome tests against it. Run the size check against that same build. For a faster build without tests use `npm run build`.
+For a one-off check on GitHub, choose **Actions → Full tests → Run workflow**. This also checks formatting and bundle sizes. It uses committed data and never deploys. See [GitHub Pages](docs/MAINTENANCE.md#github-pages) for automatic checks.
 
 To inspect production links, subscriptions and offline behavior, run `npm run preview -- --base=/Ludos/` after building and open the printed address under `/Ludos/`. The contents of `dist/` are generated.
 

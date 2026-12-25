@@ -1,6 +1,10 @@
 // Continue in the same profile after the preferences checks have cleared the clubs.
 import assert from "node:assert/strict";
-import { checkMotion, checkSchedule } from "./assertions.mjs";
+import {
+  checkMobileNavigation,
+  checkMotion,
+  checkSchedule,
+} from "./assertions.mjs";
 export async function checkStandings(p, click, shot) {
   await click("Leagues");
   await p.locator(".select .picker-trigger").click();
@@ -125,8 +129,7 @@ export async function checkStandings(p, click, shot) {
   await click("Table");
   await p.setViewportSize({ width: 320, height: 720 });
   await shot("dark");
-  await p.evaluate(() => scrollTo(0, 720));
-  await p.locator("nav.mini").waitFor();
+  await checkMobileNavigation(p, 720);
   await click("Top");
   await p.waitForFunction(() => scrollY === 0);
   await checkMotion(p, click);

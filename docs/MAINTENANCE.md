@@ -64,9 +64,16 @@ Run `npm test` separately for keyboard navigation, storage, live states, offline
 
 [Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a fixed Tuesday/Saturday 04:59 UTC schedule. That is Monday/Friday 23:59 at UTC−5. The cron does not adjust for daylight saving time.
 
-1. **verify** uses read-only repository access, installs dependencies, checks code and types, installs Chrome, tests committed data and checks the production budgets. Pull requests stop here.
-2. **update** checks out main again on eligible non-PR main runs. It sets `SITE_URL` from the repository owner and name. `npm run refresh -- --allow-partial` permits retained feeds. All checks run again on the exact candidate. The bot commits only snapshots, archives, players and status. A concurrent push can reject its normal push. Inspect the new main and rerun instead of forcing the update.
-3. **deploy** publishes the tested `dist/` artifact with GitHub Pages. There is no second build. A failed deployment leaves the previous site available.
-4. **notify** opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
+Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) without Chrome.
 
-Download `verification-reports` and `snapshot-update-reports` from Actions within 30 days. For a transient provider outage, verify the feed has recovered, then dispatch **Deploy Ludos** on main. For a code regression, review a corrective change through a pull request. Confirm the deployed sitemap, one direct season link, a club calendar and the footer's last successful update.
+Main pushes, scheduled runs and manual runs on main follow this path.
+
+1. **update** runs `npm run check` once, refreshes and validates feeds with `--allow-partial`, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. The bot commits only snapshots, archives, players and status. A concurrent push can reject its normal push. Inspect the new main and rerun instead of forcing the update.
+2. **deploy** publishes that same `dist/` artifact. A failed deployment leaves the previous site available.
+3. **notify** opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
+
+For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and run **Deploy Ludos** on main. Confirm the deployed sitemap, one direct season link and a club calendar.
+
+## Run the full checks on demand
+
+Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm test` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.

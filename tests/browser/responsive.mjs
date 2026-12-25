@@ -24,20 +24,6 @@ export async function checkResponsive(p, shot) {
     /Bricolage Grotesque/,
   );
   await shot("home");
-  const footer = p.locator("footer.forma-footer");
-  assert.equal(await footer.locator("nav a").count(), 3);
-  assert(
-    await footer.evaluate(
-      (el) =>
-        el.getBoundingClientRect().top > innerHeight &&
-        getComputedStyle(el.parentElement).position === "static",
-    ),
-  );
-  await footer.getByRole("link", { name: "Preferences" }).click();
-  await p.getByRole("dialog", { name: "Settings" }).waitFor();
-  await p.keyboard.press("Escape");
-  await p.locator("dialog").waitFor({ state: "detached" });
-  await p.evaluate(() => scrollTo(0, 0));
   async function checkTip(button, label) {
     await button.hover();
     await p.getByRole("tooltip", { name: label, exact: true }).waitFor();
@@ -51,6 +37,21 @@ export async function checkResponsive(p, shot) {
     p.locator(".row .standing-toggle").first(),
     bundesliga.table[0].name,
   );
+
+  const footer = p.locator("footer.forma-footer");
+  assert.equal(await footer.locator("nav a").count(), 3);
+  assert(
+    await footer.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top > innerHeight &&
+        getComputedStyle(el.parentElement).position === "static",
+    ),
+  );
+  await footer.getByRole("link", { name: "Preferences" }).click();
+  await p.getByRole("dialog", { name: "Settings" }).waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("dialog").waitFor({ state: "detached" });
+  await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 
   const guide = p.getByRole("button", { name: "League places", exact: true });
   async function checkGuide() {
@@ -93,7 +94,11 @@ export async function checkResponsive(p, shot) {
   assert.equal(await p.locator('[role="option"]:focus').count(), 1);
   await p.keyboard.press("Escape");
   for (const name of ["Cups", "Stats", "Learn", "Leagues"]) {
-    await p.getByRole("button", { name, exact: true }).first().click();
+    if (name === "Learn") {
+      await footer.getByRole("link", { name, exact: true }).click();
+    } else {
+      await p.getByRole("button", { name, exact: true }).first().click();
+    }
     if (name === "Learn") {
       await p.evaluate(() => scrollTo(0, 0));
       await p.locator("#learn-reference").scrollIntoViewIfNeeded();

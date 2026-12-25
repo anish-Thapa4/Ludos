@@ -151,7 +151,10 @@ try {
   assert.match(await p.locator(".feature").innerText(), /Arsenal/);
   await p.setViewportSize({ width: 1280, height: 900 });
   await layout(p, "personal-wide");
-  await button(p, "Learn").click();
+  await p
+    .locator("footer")
+    .getByRole("link", { name: "Learn", exact: true })
+    .click();
   await p.locator(".learn-hero").waitFor();
   await layout(p, "learn");
   await p.setViewportSize({ width: 360, height: 760 });

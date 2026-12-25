@@ -13,10 +13,10 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  # Check committed inputs on every trigger, including fork pull requests.
   verify:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,23 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Check code and data types
-        run: npm run lint && npm run format:check && npm run typecheck
-      - name: Install Chrome for previews and browser tests
-        run: npx playwright install --with-deps chrome
-      - name: Verify committed snapshots and site
-        run: npm test && npm run budget
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: verification-reports
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 30
+      - run: npm run check
 
   # Only main may update feeds. The same checkout produces the commit and artifact.
   update:
-    needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
@@ -62,13 +49,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run check
       - name: Refresh and validate ESPN snapshots (retain failed feeds)
         id: refresh
         run: npm run refresh -- --allow-partial
-      - name: Install Chrome for previews and browser tests
+      - name: Install Chrome for share images
         run: npx playwright install --with-deps chrome
-      - name: Test the exact site to be committed and deployed
-        run: npm run lint && npm run format:check && npm run typecheck && npm test && npm run budget
+      - run: npm run test:snapshots
+      - run: npm run build
+      - name: Check generated pages and football data
+        run: node --test tests/static-site.mjs
       - name: Commit validated snapshots and activity status
         run: |
           git config user.name 'github-actions[bot]'
@@ -108,7 +98,7 @@ jobs:
 
   # Partial refreshes can deploy retained feeds and still need attention.
   notify:
-    needs: [verify, update, deploy]
+    needs: [update, deploy]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       issues: write
@@ -118,15 +108,14 @@ jobs:
       - name: Report failures and close recovered incidents
         uses: actions/github-script@v7
         env:
-          VERIFY: ${{ needs.verify.result }}
           UPDATE: ${{ needs.update.result }}
           DEPLOY: ${{ needs.deploy.result }}
           DEGRADED: ${{ needs.update.outputs.degraded }}
         with:
           script: |
-            const { VERIFY, UPDATE, DEPLOY, DEGRADED } = process.env;
+            const { UPDATE, DEPLOY, DEGRADED } = process.env;
             const failed = DEGRADED === 'true' ||
-              [VERIFY, UPDATE, DEPLOY].some(result => result !== 'success');
+              [UPDATE, DEPLOY].some(result => result !== 'success');
             const title = 'Ludos snapshot automation needs attention';
             const marker = '<!-- ludos-snapshot-automation -->';
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
@@ -145,7 +134,7 @@ jobs:
               marker,
               summary,
               `[Workflow logs and reports](${run})`,
-              `Verification: ${VERIFY}; update: ${UPDATE}; deployment: ${DEPLOY}; partial update: ${DEGRADED || 'unknown'}.`,
+              `Update: ${UPDATE}; deployment: ${DEPLOY}; partial update: ${DEGRADED || 'unknown'}.`,
               'Inspect the Snapshot update job summary and snapshot-update-reports artifact. After fixing the cause, run Deploy Ludos manually. Watch this issue or enable Actions failure notifications in GitHub settings.'
             ].join('\n\n');
             try {

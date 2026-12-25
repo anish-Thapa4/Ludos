@@ -1,5 +1,6 @@
 // Visit the build under a project subpath, then check saved state across reloads.
 import assert from "node:assert/strict";
+import { checkMobileNavigation } from "./assertions.mjs";
 import path from "node:path";
 export async function checkPreferences(p, click, shot) {
   await p.setViewportSize({ width: 390, height: 844 });
@@ -19,10 +20,14 @@ export async function checkPreferences(p, click, shot) {
   await p.locator(".select .picker-trigger").first().click();
   await p.getByRole("option").first().click();
   const league = await p.locator(".select .picker-trigger").first().innerText();
+  await checkMobileNavigation(p, 160);
+  await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await p.setViewportSize({ width: 1440, height: 844 });
   await p.evaluate(() => scrollTo(0, 160));
   await p.locator("nav.mini").waitFor();
   assert.match(await p.locator("nav.mini").innerText(), /PL/);
   await p.evaluate(() => scrollTo(0, 0));
+  await p.setViewportSize({ width: 390, height: 844 });
   await click("Fixtures");
   await click("Cups");
   await p.locator(".select .picker-trigger").first().click();

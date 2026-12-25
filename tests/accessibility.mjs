@@ -36,13 +36,19 @@ async function audit(width, design, theme) {
   const page = await browser.newPage({
     viewport: { width, height: 860 },
     reducedMotion: "reduce",
+    serviceWorkers: "block",
     colorScheme: theme === 2 ? "dark" : "light",
   });
-  if (visual) {
-    // Use the real fallback badges so changing network timing and CDN images
-    // cannot dominate comparisons between builds.
-    await page.route(/^https:/, (route) => route.abort());
-  }
+  // Keep the audit on local fixtures. Exercise real image markup without
+  // waiting on the crest CDN, and retain fallback badges for visual comparisons.
+  await page.route(/^https:/, (route) => {
+    if (!visual && route.request().resourceType() === "image")
+      return route.fulfill({
+        path: "public/football.svg",
+        contentType: "image/svg+xml",
+      });
+    return route.abort();
+  });
   page.setDefaultTimeout(12000);
   await page.clock.setFixedTime(new Date(feed.updated));
   await page.addInitScript(

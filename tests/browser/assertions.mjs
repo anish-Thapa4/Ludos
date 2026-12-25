@@ -1,6 +1,32 @@
 // Shared assertions for schedule ordering and animated controls.
 import assert from "node:assert/strict";
 import bundesliga from "../../snapshots/ger.1.json" with { type: "json" };
+export async function checkMobileNavigation(page, offset) {
+  await page.evaluate(
+    (y) => window.scrollTo({ top: y, behavior: "instant" }),
+    offset,
+  );
+  await page.waitForFunction(() => scrollY > 90);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  const nav = page.locator("main nav.forma-nav");
+  assert.equal(await nav.getByRole("button").count(), 5);
+  assert(
+    await nav.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return (
+        getComputedStyle(el).position === "fixed" &&
+        box.bottom <= innerHeight &&
+        box.top > innerHeight - 100
+      );
+    }),
+  );
+}
+
 // Check the production build with both motion preferences and interrupted transitions.
 export async function checkMotion(page, click) {
   const row = page.locator(".row .standing-toggle").first();

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { trackingPath, proposal, importClubs } from "../src/utils/clubLinks.mjs";
+import {
+  trackingPath,
+  proposal,
+  importClubs,
+} from "../src/utils/clubLinks.mjs";
 const root = new URL("https://example.org/Ludos/");
 const read = (path) =>
   proposal(new URL(path, root), root, { 359: true, 132: true });
