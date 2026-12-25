@@ -18,6 +18,21 @@ nav:not(.mini) {
 main:has(nav.mini) .masthead {
   visibility: hidden;
 }
+@media (width < 800px) {
+  :root {
+    --nav-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    --nav-clearance: calc(72px + var(--nav-bottom));
+    scroll-padding-bottom: var(--nav-clearance);
+  }
+  #root {
+    padding-bottom: var(--nav-clearance);
+  }
+  main nav.forma-nav {
+    position: fixed;
+    inset: auto 0 var(--nav-bottom);
+    margin: 0 auto;
+  }
+}
 @media (min-width: 800px) {
   .masthead {
     height: 56px;

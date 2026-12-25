@@ -1,6 +1,6 @@
 // Preserve reset confirmation while moving between settings sections.
 import { tr } from "../utils/i18n.js";
-import "./SettingsPanel.css";
+import "../styles/SettingsPanel.css";
 import { Action as FormaAction, Dropdown, Badge } from "@anish-thapa4/forma";
 import { accents, fonts, designs } from "../utils/appearance.js";
 import { useState } from "react";

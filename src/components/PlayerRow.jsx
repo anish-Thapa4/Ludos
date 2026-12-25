@@ -4,7 +4,7 @@ import { tr } from "../utils/i18n.js";
 import { Action, Badge } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
 import { save } from "../utils/storage.js";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 /**
  * Star toggle button persisting tracked players to storage (capped at 20).

@@ -3,7 +3,7 @@ import { Action } from "@anish-thapa4/forma";
 import { Sheet } from "./Sheet.jsx";
 import { current } from "../data/season.js";
 import { calendar, calendarPath } from "../utils/calendar.mjs";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 /**
  * Dialog for exporting upcoming confirmed fixtures as an `.ics` file or subscribing to a single club's feed.
  * @param props

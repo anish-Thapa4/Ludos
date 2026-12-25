@@ -6,7 +6,7 @@ import { coverage, clubGroups } from "../utils/clubs.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { SearchBox } from "./SearchBox.jsx";
 
-import "./ClubPicker.css";
+import "../styles/ClubPicker.css";
 
 /**
  * Interactive club selection grid used during first-visit onboarding and empty My Clubs states.

@@ -167,11 +167,9 @@ export function App() {
     <ReminderProvider
       hour12={hour12}
       minutes={preferences.minutes}
-      matchdays={preferences.matchdays}
-    >
+      matchdays={preferences.matchdays}>
       <main
-        className={page === Page.learn || page === Page.about ? "narrow" : ""}
-      >
+        className={page === Page.learn || page === Page.about ? "narrow" : ""}>
         <Navigation
           count={saved.length}
           compact={compact && preferences.collapse}
@@ -182,7 +180,7 @@ export function App() {
           setModal={setModal}
           refresh={refresh}
           refreshing={refreshing}
-        />{" "}
+        />
         {page !== Page.home && (
           <div className="status-bar">
             <div className="page-label">

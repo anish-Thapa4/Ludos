@@ -14,7 +14,7 @@ import {
 } from "../data/competitions.mjs";
 import { fetchPlayers } from "../data/feeds.js";
 import { read } from "../utils/storage.js";
-import "./Players.css";
+import "../styles/Players.css";
 import { goldenBoot, playerRecords } from "../utils/players.mjs";
 import { Sheet } from "./Sheet.jsx";
 import { Share } from "./Season.jsx";

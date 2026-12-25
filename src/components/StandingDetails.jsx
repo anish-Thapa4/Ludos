@@ -5,7 +5,7 @@ import { Action, Badge } from "@anish-thapa4/forma";
 import { Check, Star, Trophy } from "lucide-react";
 import { ClubMatches } from "./ClubMatches.jsx";
 import { color } from "../utils/football.js";
-import "./StandingDetails.css";
+import "../styles/StandingDetails.css";
 
 /**
  * Expanded club panel inside a standings row or tracked-club card showing record bar, cup ties, and recent/next games.

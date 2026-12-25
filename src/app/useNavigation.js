@@ -115,6 +115,11 @@ export function useNavigation(preferences, primaryLeague) {
   useEffect(() => {
     let last = 0;
     let keyboard = false;
+    const desktop = matchMedia("(min-width: 800px) and (pointer: fine)");
+    function expandNavigation() {
+      setCompact(false);
+    }
+    desktop.addEventListener("change", expandNavigation);
     function showNavigation(event) {
       if (event.key === "Tab") {
         keyboard = true;
@@ -131,7 +136,7 @@ export function useNavigation(preferences, primaryLeague) {
     function scroll() {
       const y = scrollY;
       if (Math.abs(y - last) > 5 || y < 60) {
-        setCompact(!keyboard && y > 90 && y > last);
+        setCompact(desktop.matches && !keyboard && y > 90 && y > last);
         last = y;
       }
       setShowTop(y > Math.min(240, innerHeight * 0.25));
@@ -139,6 +144,7 @@ export function useNavigation(preferences, primaryLeague) {
     window.addEventListener("scroll", scroll);
     return () => {
       window.removeEventListener("scroll", scroll);
+      desktop.removeEventListener("change", expandNavigation);
       window.removeEventListener("keydown", showNavigation);
       window.removeEventListener("pointerdown", pointer);
       window.removeEventListener("wheel", pointer);

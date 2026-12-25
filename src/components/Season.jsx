@@ -12,7 +12,7 @@ import {
   cups,
   seasonLabel,
 } from "../data/competitions.mjs";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 export function SeasonPicker({ id, year, change }) {
   return (
     <Dropdown

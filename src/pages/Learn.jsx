@@ -11,7 +11,7 @@ import {
   searchLearn,
 } from "../data/learn.mjs";
 import { read, save } from "../utils/storage.js";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 import { scrollBehavior } from "../utils/motion.js";
 
 import { questions } from "../data/content.mjs";

@@ -24,7 +24,7 @@ const icons = [ListOrdered, Trophy, BookOpen, ChartColumn, Star, Info, House];
 
 /**
  * Masthead and primary page switcher, collapsing to a compact pill bar when scrolled down on pointer devices.
- * Brand and utility actions stay outside the sticky switcher.
+ * Brand and utility actions stay outside the page switcher.
  * @param props
  */
 export function Navigation({
@@ -66,13 +66,6 @@ export function Navigation({
           </a>
         </div>
         <div className="tools" role="group" aria-label={tr("Tools")}>
-          <FormaAction
-            className={page === Page.learn ? "on" : ""}
-            aria-label={tr("Learn")}
-            onClick={() => visit(Page.learn)}
-          >
-            <BookOpen size={17} />
-          </FormaAction>
           <FormaAction
             aria-label={tr("Settings")}
             onClick={() => setModal("Settings")}

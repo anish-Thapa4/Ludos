@@ -2,7 +2,7 @@ import { Page } from "../data/routes.mjs";
 import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
-import "./LudosFooter.css";
+import "../styles/LudosFooter.css";
 import snapshotStatus from "virtual:snapshot-status";
 const { lastSuccessfulUpdate, failureCount } = snapshotStatus;
 const links = [
@@ -61,21 +61,6 @@ export function LudosFooter({
     >
       <Footer links={links}>
         Ludos · ESPN
-        {lastSuccessfulUpdate && (
-          <span className="snapshot-update">
-            {" · Snapshot updated "}
-            <time dateTime={lastSuccessfulUpdate}>
-              {new Date(lastSuccessfulUpdate).toLocaleString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-                hour: "numeric",
-                minute: "2-digit",
-                hour12,
-              })}
-            </time>
-          </span>
-        )}
         {failureCount > 0 && (
           <span className="snapshot-update">
             {" "}
@@ -91,7 +76,6 @@ export function LudosFooter({
               day: "numeric",
               year: "numeric",
             })}{" "}
-            · Local kickoffs ({hour12 ? 12 : 24}h)
           </span>
         )}
       </Footer>

@@ -136,7 +136,7 @@ dialog.club-dialog {
   min-width: 0;
 }
 .top {
-  bottom: calc(58px + env(safe-area-inset-bottom));
+  bottom: var(--nav-clearance, calc(58px + env(safe-area-inset-bottom)));
 }
 @media (max-width: 799px) {
   .forma-dialog-title > button[aria-label="Close"] {

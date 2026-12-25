@@ -7,6 +7,7 @@ import { refresh } from "./scripts/espn.mjs";
 import { catalog } from "./scripts/catalog.mjs";
 import { formaStyles } from "./scripts/forma.mjs";
 const { directory, files } = catalog();
+let serving = false;
 function install(server) {
   if (server.transformIndexHtml)
     server.middlewares.use((req, res, next) => {
@@ -26,6 +27,8 @@ function install(server) {
 }
 export default defineConfig({
   base: "./",
+  // Keep startup independent of individual /src/ requests in Chrome.
+  experimental: { bundledDev: true },
   build: {
     manifest: true,
     rolldownOptions: {
@@ -94,16 +97,29 @@ export default defineConfig({
     },
     {
       name: "local-api",
-      transformIndexHtml(html, context) {
+      configResolved(config) {
+        // Bundled dev transforms HTML without a request-specific server.
+        serving = config.command === "serve";
+      },
+      transformIndexHtml(html) {
         html = html.replace(
           "</head>",
           '<link rel="preload" as="fetch" crossorigin href="./' +
             directory +
             '" /></head>',
         );
-        return context.server
-          ? html.replace('<base href="./"', '<base href="/"')
-          : html;
+        if (!serving) return html;
+        return html.replace('<base href="./"', '<base href="/"').replace(
+          "</head>",
+          `<script>
+            window.addEventListener("error", event => {
+              const script = event.target;
+              if (!(script instanceof HTMLScriptElement) || script.type !== "module") return;
+              const root = document.getElementById("root");
+              if (root && !root.firstChild) root.textContent = "Could not load " + script.src;
+            }, true);
+          </script></head>`,
+        );
       },
       configureServer: install,
       configurePreviewServer: install,

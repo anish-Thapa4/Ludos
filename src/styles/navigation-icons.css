@@ -47,7 +47,7 @@ main .forma-nav .btn:has(.nav-my) {
 }
 @media (max-width: 799px) {
   main nav.forma-nav {
-    width: 100%;
+    width: calc(100% - 20px);
     padding: 5px;
     gap: 1px;
   }

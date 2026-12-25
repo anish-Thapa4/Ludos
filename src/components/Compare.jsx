@@ -9,7 +9,7 @@ import { Share } from "./Season.jsx";
 import { competitionNames, date, formatPosition } from "../utils/football.js";
 import { involves, nextGame, scheduleFor } from "../utils/matchday.mjs";
 import { seasonStory } from "../utils/season/story.mjs";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 
 const seen = new Set();
 /**

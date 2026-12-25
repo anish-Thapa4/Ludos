@@ -2,6 +2,8 @@
 
 Start with the [local setup](../README.md#start-developing). Pick the page where the change is visible and open its entry in [src/pages](../src/pages). Follow the imported component or calculation from there. The [architecture guide](ARCHITECTURE.md) explains how data reaches the page.
 
+[Find a component](#find-the-right-component) · [Find CSS](#find-the-css-for-a-ui-element) · [Change a theme or layout](#change-a-theme-or-layout)
+
 ## Find the right component
 
 | Change | Open first | Related logic or styles |
@@ -13,13 +15,62 @@ Start with the [local setup](../README.md#start-developing). Pick the page where
 | Day picker and score line | `components/MatchList.jsx` and `components/MatchRow.jsx` | `utils/matchday.mjs` and `styles/matches.css` |
 | Cup stages and ties | `components/Bracket.jsx` and `components/CupTie.jsx` | `utils/rounds.mjs` and `styles/brackets.css` |
 | Trophy filters and ranking | `pages/stats/RankingFilters.jsx` and `pages/stats/rankings.js` | `data/records.json` and `pages/stats/rankings.css` |
-| Player list and details | `components/Players.jsx` and `components/PlayerRow.jsx` | `utils/players.mjs` and `components/Players.css` |
+| Player list and details | `components/Players.jsx` and `components/PlayerRow.jsx` | `utils/players.mjs` and `styles/Players.css` |
 | Saved clubs and calendar | `pages/MyClubs.jsx` and `components/TrackedClub.jsx` | `app/useTrackedClubs.js` and `utils/calendar.mjs` |
 | Lesson reader and exercises | `pages/learn/LessonReader.jsx` and `LessonBody.jsx` | `pages/learn/lessonContent.js` and `data/learn.mjs` |
 
 All paths in this table start at `src/`. Keep short-lived state such as a filter in the closest component that needs it. Use shared state in `App` when the value must survive between pages. Put calculations that can run without a browser beside the feature or in `utils/` if multiple pages use them.
 
 For example, to change a suspended match label, edit `matchLabel` in [matchday.mjs](../src/utils/matchday.mjs). Check `tests/matchday.mjs` and `tests/live.mjs`. Only change [normalize.mjs](../src/data/normalize.mjs) if the provider status is being interpreted incorrectly. That affects future snapshots as well as live requests.
+
+## Find the CSS for a UI element
+
+**Start with what you see on screen.** Shared and component styles live in [src/styles](../src/styles). Page-specific styles live beside their views in [src/pages](../src/pages). A component can also set spacing, alignment or color directly through Tailwind classes in its JSX.
+
+### Shared UI and components
+
+| What you want to change | Open first | Also check |
+| --- | --- | --- |
+| Football logo, Ludos name and About link | [navigation.css](../src/styles/navigation.css) for image size and header spacing | [dashboard-details.css](../src/styles/dashboard-details.css) for `.brand-home` and hover rotation. [Navigation.jsx](../src/components/Navigation.jsx) loads [football.svg](../public/football.svg). |
+| Navbar position and mobile bottom spacing | [navigation.css](../src/styles/navigation.css) for `--nav-bottom` and `--nav-clearance` | [controls.css](../src/styles/controls.css) for sticky positioning. [useNavigation.js](../src/app/useNavigation.js) controls collapse on scroll. |
+| Nav buttons, badges and icon animations | [navigation-icons.css](../src/styles/navigation-icons.css) | [feedback.css](../src/styles/feedback.css) for the desktop compact bar |
+| Footer and footer links | [LudosFooter.css](../src/styles/LudosFooter.css) | [LudosFooter.jsx](../src/components/LudosFooter.jsx) for link labels and update text |
+| Buttons, cards, pills and tabs | [controls.css](../src/styles/controls.css) | [forma.css](../src/styles/forma.css) for Forma overrides and [responsive.css](../src/styles/responsive.css) for sizing |
+| Settings, dropdowns and picker sheets | [SettingsPanel.css](../src/styles/SettingsPanel.css) and [Dropdown.css](../src/styles/Dropdown.css) | [pickers.css](../src/styles/pickers.css) for sheet positioning |
+| Club selection and onboarding | [ClubPicker.css](../src/styles/ClubPicker.css) | [feedback.css](../src/styles/feedback.css) for search results and confirmations |
+| Page headings, update status and share controls | [dashboard.css](../src/styles/dashboard.css) | [dashboard-details.css](../src/styles/dashboard-details.css) for dates and day strips |
+| Club badges and loading placeholders | [feedback.css](../src/styles/feedback.css) for `.crest-loading` | [dashboard-details.css](../src/styles/dashboard-details.css) for `.crest-fallback` and [ClubCrest.jsx](../src/components/ClubCrest.jsx) for failed images |
+| Table rows, form and expanded standings | [standings.css](../src/styles/standings.css) | [StandingDetails.css](../src/styles/StandingDetails.css) for row columns and details |
+| Scores, fixtures and match cards | [matches.css](../src/styles/matches.css) | [match-panels.css](../src/styles/match-panels.css) for club games and accordions |
+| Cup brackets and club trophies | [brackets.css](../src/styles/brackets.css) | [clubs.css](../src/styles/clubs.css) for club competitions |
+| Player list and totals | [Players.css](../src/styles/Players.css) | [Players.jsx](../src/components/Players.jsx) |
+| Toasts, reminders and Back to top | [feedback.css](../src/styles/feedback.css) for `.club-toast` and overlap rules | [matches.css](../src/styles/matches.css) for `.alert-notice` and [forma.css](../src/styles/forma.css) for `.top` |
+| Typography, colors and theme variants | [base.css](../src/styles/base.css) and [tokens.css](../src/styles/tokens.css) | [terrace.css](../src/styles/terrace.css) and [glass.css](../src/styles/glass.css) |
+| Transitions and reduced motion | [motion.css](../src/styles/motion.css) | [interaction-motion.css](../src/styles/interaction-motion.css) |
+
+### Page-specific styles
+
+| Page | Files |
+| --- | --- |
+| Home | [home/matchday.css](../src/pages/home/matchday.css) and [home/preview.css](../src/pages/home/preview.css) |
+| Leagues | [leagues/layout.css](../src/pages/leagues/layout.css), [leagues/fixtures.css](../src/pages/leagues/fixtures.css) and [leagues/simulator.css](../src/pages/leagues/simulator.css) |
+| My Clubs | [my-clubs/layout.css](../src/pages/my-clubs/layout.css) and [my-clubs/fixtures.css](../src/pages/my-clubs/fixtures.css) |
+| Stats | [stats/profile.css](../src/pages/stats/profile.css), [stats/rankings.css](../src/pages/stats/rankings.css) and [stats/leaderboard.css](../src/pages/stats/leaderboard.css) |
+| Learn | [learn/reader.css](../src/pages/learn/reader.css), [learn/exercises.css](../src/pages/learn/exercises.css) and [learn/responsive.css](../src/pages/learn/responsive.css) |
+| Cups and About | [cups.css](../src/pages/cups.css) and [about.css](../src/pages/about.css) |
+
+### Trace a style in Chrome and VS Code
+
+1. Right-click the element and choose **Inspect**. In **Computed**, expand the property you care about, such as `bottom`, to see which declaration wins. In **Styles**, crossed-out rules have been overridden.
+2. If Chrome shows a bundled stylesheet, press **⌘⇧F** in VS Code and search for the class name without the leading dot. Search for a custom property such as `--nav-clearance` to find both its definition and every place that uses it.
+3. Check the relevant screen width and state. For the navbar, compare **799px** and **800px** before and after scrolling. The mobile bar stays fixed at the bottom. Desktop uses a sticky top bar that can switch to `nav.mini` when collapse is enabled with a fine pointer.
+4. If the element is missing from **Elements**, check the JSX rendering condition. If an image has a box but no artwork, check its URL and response in **Network**. For the header logo, try reloading both `/` and `/leagues/` to catch relative path issues.
+
+### Where to put a new rule
+
+- For a single reusable component, follow the [Dropdown.jsx](../src/components/Dropdown.jsx) pattern. Keep the stylesheet in `src/styles/ComponentName.css` and import it from the component with `import "../styles/ComponentName.css"`. Scope selectors to that component.
+- For a single page, use the page files above and import from its page entry. For shared rules, use the closest existing shared stylesheet. Check [global.css](../src/styles/global.css) and [main.jsx](../src/main.jsx) for import order before adding an override.
+- When moving a stylesheet, update its import and this table. Check relative `url()`, `@import` and `@reference` paths, then run `npm run build` from `Code/`.
 
 ## Change a theme or layout
 

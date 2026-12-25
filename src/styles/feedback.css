@@ -1,6 +1,6 @@
 .club-toast {
   position: fixed;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: var(--nav-clearance, calc(18px + env(safe-area-inset-bottom)));
   left: 50%;
   translate: -50% 0;
   z-index: 21;
@@ -142,11 +142,11 @@
 /* Keep the scroll shortcut and reminder controls clear of confirmations. */
 @media (max-width: 680px) {
   #root:has(> .club-toast) > .top {
-    bottom: calc(122px + env(safe-area-inset-bottom));
+    bottom: calc(var(--nav-clearance, 16px) + 104px);
   }
 }
 #root:has(> .club-toast) > .alert-notice {
-  bottom: calc(120px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-clearance, 16px) + 104px);
 }
 .club-results .choice > div {
   min-width: 0;

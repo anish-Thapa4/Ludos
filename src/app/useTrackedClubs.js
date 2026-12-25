@@ -1,10 +1,10 @@
 // Retain unavailable IDs in storage. Clubs may drop out of the directory
 // between seasons and return later. Only visible clubs participate in routing.
 import { useState, useCallback, useMemo } from "react";
-import { proposal, importClubs } from "../utils/tracking.mjs";
+import { proposal, importClubs } from "../utils/clubLinks.mjs";
 import { read, save } from "../utils/storage.js";
 import { clubIndex } from "../utils/clubs.js";
-import { planFirstStar, trackEvent } from "../utils/analytics.mjs";
+import { recordFirstStar, trackEvent } from "../utils/appEvents.js";
 
 /**
  * Manages persisted tracked clubs, the primary club selection, undoable feedback, and shared-link imports.
@@ -82,13 +82,7 @@ export function useTrackedClubs(data) {
       ? trackedIds.filter((x) => x !== id)
       : [...trackedIds, id];
     storeClubs(next);
-    if (!remove) {
-      const star = planFirstStar(read("analytics"));
-      if (star.events.length) {
-        save("analytics", star.state);
-        trackEvent("club_starred_first");
-      }
-    }
+    if (!remove) recordFirstStar();
     save("onboarded", true);
     if (remove && id === primaryId)
       choosePrimary(next.find((x) => clubs[x]) ?? null);

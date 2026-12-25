@@ -6,7 +6,7 @@ import { Action, Badge } from "@anish-thapa4/forma";
 import { Share } from "./Season.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { simulate } from "../utils/season/simulation.mjs";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 function Team({ team }) {
   return (
     <span className="sim-team">

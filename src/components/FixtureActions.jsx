@@ -6,7 +6,7 @@ import { current } from "../data/season.js";
 import { scheduleFor, gameKey } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { read, save } from "../utils/storage.js";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 import {
   fixtureId,
   predictionLocked,

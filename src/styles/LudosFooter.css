@@ -11,7 +11,6 @@
 .ludos-footer .forma-footer a {
   all: revert-layer;
 }
-
 .ludos-footer footer.forma-footer {
   padding-inline: max(16px, calc((100% - 1280px) / 2));
 }

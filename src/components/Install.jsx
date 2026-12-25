@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { read, save } from "../utils/storage.js";
-import { trackEvent } from "../utils/analytics.mjs";
+import { trackEvent } from "../utils/appEvents.js";
 import { Toast } from "./Toast.jsx";
 
 const standalone =

@@ -5,7 +5,7 @@ import "./my-clubs/layout.css";
 import "./my-clubs/fixtures.css";
 import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
-import { trackingPath } from "../utils/tracking.mjs";
+import { trackingPath } from "../utils/clubLinks.mjs";
 import "../styles/clubs.css";
 import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
