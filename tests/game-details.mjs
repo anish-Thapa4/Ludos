@@ -1,0 +1,153 @@
+// Pure checks for game-detail extraction and two-leg pairing; no
+// Chrome, network or built site needed.
+import assert from "node:assert/strict";
+import {
+  detailsIndex,
+  fixtureKey,
+  matchDetails,
+} from "../src/data/matchDetails.mjs";
+import { twoLegTies } from "../src/utils/rounds.mjs";
+
+const teams = [
+  {
+    team: { id: "1" },
+    statistics: [
+      { name: "possessionPct", displayValue: "0.0" },
+      { name: "totalShots", displayValue: "9" },
+      { name: "ignoredStat", displayValue: "x" },
+    ],
+  },
+  {
+    team: { id: "2" },
+    statistics: [{ name: "possessionPct", displayValue: "0.0" }],
+  },
+];
+const events = [
+  {
+    scoringPlay: true,
+    team: { id: "1" },
+    clock: { displayValue: "10'" },
+    athletesInvolved: [{ displayName: "Scorer One" }],
+    type: { text: "Goal" },
+  },
+  {
+    scoringPlay: true,
+    shootout: true,
+    team: { id: "1" },
+    clock: { displayValue: "120'" },
+    athletesInvolved: [{ displayName: "Shootout Taker" }],
+  },
+  // Second yellow: ESPN sends both cards for one dismissal.
+  {
+    yellowCard: true,
+    team: { id: "2" },
+    clock: { displayValue: "70'" },
+    participants: [{ athlete: { displayName: "Sent Off" } }],
+    type: { type: "yellow-card" },
+  },
+  {
+    redCard: true,
+    team: { id: "2" },
+    clock: { displayValue: "70'" },
+    athlete: { displayName: "Sent Off" },
+    type: { type: "red-card" },
+  },
+  // Exact duplicate card entries collapse to one.
+  {
+    yellowCard: true,
+    team: { id: "1" },
+    clock: { displayValue: "30'" },
+    player: { displayName: "Booked" },
+    type: { type: "yellow-card" },
+  },
+  {
+    yellowCard: true,
+    team: { id: "1" },
+    clock: { displayValue: "30'" },
+    player: { displayName: "Booked" },
+    type: { type: "yellow-card" },
+  },
+];
+const details = matchDetails(events, teams);
+assert.equal(details.goals.length, 1, "shootout goals are excluded");
+assert.equal(details.goals[0].name, "Scorer One");
+assert.deepEqual(
+  details.cards.map((card) => [card.name, card.kind]),
+  [
+    ["Sent Off", "Red card"],
+    ["Booked", "Yellow card"],
+  ],
+  "second-yellow and duplicate cards collapse",
+);
+assert.equal(
+  details.stats["1"].possessionPct,
+  undefined,
+  "0.0/0.0 possession is dropped, not shown as 0%–0%",
+);
+assert.equal(details.stats["1"].totalShots, "9");
+assert.equal(details.stats["1"].ignoredStat, undefined);
+
+// Saved index: scorers that disagree with the score are dropped, but
+// the record (stats/cards/eventId) is still kept.
+const game = {
+  date: "2026-01-10T15:00:00Z",
+  done: true,
+  eventId: "99",
+  teams: [
+    { id: "1", score: 2 },
+    { id: "2", score: 0 },
+  ],
+};
+const index = detailsIndex(
+  [game],
+  [
+    {
+      id: "99",
+      date: game.date,
+      competitions: [
+        {
+          competitors: teams,
+          details: events,
+          venue: { fullName: "Test Arena" },
+        },
+      ],
+    },
+  ],
+);
+const record = index[fixtureKey(game)];
+assert.ok(record, "record kept for a finished, matched game");
+assert.equal(record.goals, undefined, "incomplete scorer list dropped");
+assert.equal(record.venue, "Test Arena");
+assert.equal(record.cards.length, 2);
+
+// Two-leg pairing: reversed home/away still pairs, a lone second leg
+// lands in the second slot, and a third meeting is not dropped.
+const leg = (date, home, away, note) => ({
+  date,
+  note,
+  teams: [{ id: home }, { id: away }],
+});
+assert.deepEqual(
+  twoLegTies([
+    leg("2026-02-18", "2", "1", "2nd leg"),
+    leg("2026-02-11", "1", "2", "1st leg"),
+  ]).map((tie) => tie.map((g) => g?.date)),
+  [["2026-02-11", "2026-02-18"]],
+);
+assert.deepEqual(
+  twoLegTies([leg("2026-02-18", "2", "1", "2nd leg")]).map((tie) =>
+    tie.map((g) => g?.date ?? null),
+  ),
+  [[null, "2026-02-18"]],
+);
+assert.equal(
+  twoLegTies([
+    leg("2026-02-11", "1", "2"),
+    leg("2026-02-18", "2", "1"),
+    leg("2026-02-25", "1", "2"),
+  ]).length,
+  2,
+  "third meeting gets its own card",
+);
+
+console.log("game-details tests passed");
