@@ -40,7 +40,11 @@ export async function runRefresh({
   const results = [];
   function stageDetails(feed, code) {
     const { matchDetails, ...snapshot } = feed;
-    if (matchDetails && Object.keys(matchDetails).length)
+    // Stage even an empty index: writing {} clears stale scorers from
+    // a previous run instead of leaving them on the site forever.
+    // matchDetails is undefined only for competitions that never
+    // produce saved details, which have no file to clear.
+    if (matchDetails)
       staged.set(`public/matches/${feed.year}/${code}.json`, matchDetails);
     return snapshot;
   }
