@@ -89,7 +89,12 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   }
   return (
     <>
-      <Tabs items={["Bracket", "All rounds"]} value={tab} onChange={setTab} />
+      <Tabs
+        className="cup-mode"
+        items={["Bracket", "All rounds"]}
+        value={tab}
+        onChange={setTab}
+      />
       {isEuropean && !grouped && <KnockoutGuide />}
       {finalWinner && (
         <h3 aria-level={2}>
@@ -131,7 +136,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <Tabs
             items={columns}
             value={focus}
-            className="chips"
+            className="chips cup-stages"
             onChange={(i) => {
               setFocus(i);
               const target = document.getElementById("round" + i);

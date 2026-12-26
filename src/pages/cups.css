@@ -47,3 +47,23 @@
     max-height: clamp(280px, 64dvh, 680px);
   }
 }
+@layer components {
+  @media (max-width: 799px) {
+    .cup-mode {
+      @apply mx-auto max-w-64 my-2;
+    }
+    main :is(.cup-mode, .cup-stages) .segments {
+      @apply p-1;
+    }
+    main :is(.cup-mode, .cup-stages) .segments button {
+      @apply min-h-9 h-auto text-xs;
+    }
+    main .cup-stages.chips .segments {
+      @apply rounded-2xl;
+    }
+    main .cup-stages.chips .segments button {
+      @apply px-1;
+      flex-basis: 30%;
+    }
+  }
+}

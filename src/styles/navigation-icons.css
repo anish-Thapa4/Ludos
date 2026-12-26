@@ -142,3 +142,38 @@
     }
   }
 }
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"]) main .forma-nav {
+      .nav-icon {
+        transition:
+          scale 0.42s cubic-bezier(0.2, 1.8, 0.4, 1),
+          translate 0.36s var(--settle);
+      }
+      .btn[aria-current] .nav-icon {
+        scale: 1.12;
+        translate: 0 -1px;
+      }
+      .forma-indicator {
+        box-shadow:
+          inset 0 1px 1px #ffffff80,
+          0 2px 6px #0001;
+        transition: scale 0.45s cubic-bezier(0.2, 1.7, 0.3, 1);
+      }
+      &:has(.btn:active) .forma-indicator {
+        scale: 1.08 0.88;
+      }
+      @media (hover: hover) {
+        .btn:hover .nav-icon {
+          scale: 1.24;
+          translate: 0 -3px;
+        }
+      }
+      .btn:active .nav-icon {
+        scale: 0.8;
+        translate: 0 2px;
+        transition-duration: 80ms;
+      }
+    }
+  }
+}

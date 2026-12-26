@@ -13,6 +13,7 @@ import "../styles/StandingDetails.css";
  */
 export function StandingDetails({
   team,
+  recordOnly = false,
   tracked,
   onToggle,
   showStats,
@@ -100,7 +101,7 @@ export function StandingDetails({
         </div>
       </div>
       {showStats && <ClubCups team={team} compact />}
-      <ClubMatches team={team} hour12={hour12} compact />
+      {!recordOnly && <ClubMatches team={team} hour12={hour12} compact />}
     </div>
   );
 }
