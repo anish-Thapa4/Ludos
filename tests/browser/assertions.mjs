@@ -85,6 +85,7 @@ export async function checkMotion(page, click) {
 
 export async function checkSchedule(container) {
   const next = container.locator(".next-games");
+  await next.locator("time").first().waitFor({ state: "attached" });
   const recent = container.locator(".recent-games");
   for (const section of [next, recent]) {
     const dates = await section

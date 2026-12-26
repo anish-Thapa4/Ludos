@@ -4,7 +4,7 @@ import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
 import { useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
-import { Action } from "@anish-thapa4/forma";
+import { EmptyState, Action } from "@anish-thapa4/forma";
 import { date } from "../../utils/football.js";
 import {
   gameKey,
@@ -129,10 +129,9 @@ export function FootballOverview({
           {...{ hour12, now }}
         />
       ) : (
-        <p>
-          No upcoming matches scheduled. Check the final standings and latest
-          scores.
-        </p>
+        <EmptyState title="No upcoming matches scheduled.">
+          Check the final standings and latest scores.
+        </EmptyState>
       )}
       {results.length > 0 && (
         <>

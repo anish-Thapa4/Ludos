@@ -13,7 +13,7 @@ import {
   ChevronRight,
   BookOpen,
 } from "lucide-react";
-import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { ClubMatches } from "../../components/ClubMatches.jsx";
 import { competitionNames, formatPosition } from "../../utils/football.js";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
@@ -151,7 +151,7 @@ export function ClubHonours({
         <ChevronRight className="ml-auto" size={16} />
       </a>
       {loading ? (
-        <div role="status">{tr("Loading matches…")}</div>
+        <Loading label={tr("Loading matches…")} />
       ) : (
         <>
           <ClubCups team={team} />

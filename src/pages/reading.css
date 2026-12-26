@@ -24,6 +24,13 @@
     padding: 20px;
     overflow-wrap: anywhere;
   }
+  .reading h2 a {
+    text-decoration: none;
+    margin-block: 8px;
+  }
+  .reading h2 a:hover {
+    text-decoration: underline;
+  }
   .reading .card p {
     margin-inline: 0;
   }
@@ -32,6 +39,7 @@
     flex-wrap: wrap;
     column-gap: 20px;
   }
+  .reading > p a,
   .reading section a {
     display: inline-flex;
     align-items: center;

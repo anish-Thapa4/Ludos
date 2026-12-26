@@ -5,7 +5,12 @@ import "../styles/clubs.css";
 import { domesticLeague } from "./stats/domesticLeague.js";
 import { clubPath } from "../data/routes.mjs";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
+import {
+  EmptyState,
+  Loading,
+  Badge,
+  Action as FormaAction,
+} from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
 import { scrollToTop } from "../utils/football.js";
 import { lazy, Suspense, useRef } from "react";
@@ -114,7 +119,7 @@ export function Stats({
         />
       </div>
       {statsSection === "Player" ? (
-        <Suspense fallback={<p>{tr("Loading players…")}</p>}>
+        <Suspense fallback={<Loading label={tr("Loading players…")} />}>
           <Players {...{ trackedIds, clubs, setPlayerOpen }} />
         </Suspense>
       ) : (
@@ -228,11 +233,13 @@ export function Stats({
                 ))}
                 {!results.length && (
                   <div className="p-6 text-center search-miss">
-                    <p>
-                      {savedOnly && !trackedIds.length
-                        ? "You haven’t followed any clubs yet."
-                        : tr("No matching clubs.")}
-                    </p>
+                    <EmptyState
+                      title={
+                        savedOnly && !trackedIds.length
+                          ? "You haven’t followed any clubs yet."
+                          : tr("No matching clubs.")
+                      }
+                    />
                     <FormaAction
                       className="pill mt-3 mx-auto"
                       onClick={resetSearch}

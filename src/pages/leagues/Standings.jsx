@@ -1,7 +1,7 @@
 // Table expansion and the optional next-round simulator share the same heading.
 import { tr } from "../../utils/i18n.js";
 import { nextRound } from "../../utils/season/standings.mjs";
-import { Action } from "@anish-thapa4/forma";
+import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
 import { useRef, lazy, Suspense, useState, useLayoutEffect } from "react";
 import { statLabels, statDefinitions } from "../../utils/football.js";
@@ -149,7 +149,7 @@ function Simulator({
     <>
       {open ? action : heading(action)}
       {open ? (
-        <Suspense fallback={<small>{tr("Loading fixtures…")}</small>}>
+        <Suspense fallback={<Loading label={tr("Loading fixtures…")} />}>
           <RoundPanel
             {...{ competition, fixtures, picks, setPicks, path, counted }}
           />

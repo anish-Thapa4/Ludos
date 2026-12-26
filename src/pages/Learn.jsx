@@ -2,7 +2,13 @@
 import { tr } from "../utils/i18n.js";
 import "virtual:forma-reader.css";
 import { useState } from "react";
-import { Accordion, Action, Button, SearchField } from "@anish-thapa4/forma";
+import {
+  EmptyState,
+  Accordion,
+  Action,
+  Button,
+  SearchField,
+} from "@anish-thapa4/forma";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import {
   LESSONS,
@@ -188,9 +194,9 @@ export function Learn({ data }) {
                   </Action>
                 ))
               ) : (
-                <p className="p-4">
-                  No results for “{query}”. Try “offside” or “GD”.
-                </p>
+                <EmptyState title={"No results for “" + query + "”"}>
+                  Try “offside” or “GD”.
+                </EmptyState>
               )}
             </div>
           )}

@@ -1,7 +1,7 @@
 import { tr } from "../utils/i18n.js";
 import { codes } from "../data/competitions.mjs";
 import { ChevronRight, Trophy } from "lucide-react";
-import { Badge } from "@anish-thapa4/forma";
+import { EmptyState, Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
 import { date } from "../utils/football.js";
@@ -73,6 +73,12 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
     (value) => all.includes(value),
   );
   const [focus, setFocus] = useState(0);
+  const empty = !keys.length && (
+    <EmptyState title="No knockout fixtures yet">
+      Check again after the draw or choose another cup.
+    </EmptyState>
+  );
+  if (!columns.length && !keys.length) return empty;
   if (keys.length === 1 && gamesByRound.Final?.length === 1) {
     const match = gamesByRound.Final[0];
     const winner = match.teams.find((t) => t.win);
@@ -89,6 +95,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   }
   return (
     <>
+      {empty}
       <Tabs
         className="cup-mode"
         items={["Bracket", "All rounds"]}
@@ -125,9 +132,9 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             {gamesByRound[selectedRound] || twoLegged(selectedRound) ? (
               cards(selectedRound)
             ) : (
-              <p className="card">
-                Not drawn yet — this round is still to come.
-              </p>
+              <EmptyState title="Not drawn yet">
+                This round is still to come.
+              </EmptyState>
             )}
           </div>
         </>

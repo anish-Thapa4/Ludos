@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Segments } from "./Tabs.jsx";
 import { Dropdown } from "./Dropdown.jsx";
 import { ClubMatches } from "./ClubMatches.jsx";
-import { Action } from "@anish-thapa4/forma";
+import { EmptyState, Action } from "@anish-thapa4/forma";
 import { ChevronRight, Pin, X } from "lucide-react";
 import { competitionNames, formatPosition } from "../utils/football.js";
 import { rank, points } from "../data/stats.mjs";
@@ -54,7 +54,7 @@ export default function ClubDetails({
       ) : active === "Cups" ? (
         <ClubCups
           team={team}
-          empty={<small>{tr("No cup ties this season")}</small>}
+          empty={<EmptyState title={tr("No cup ties this season")} />}
         />
       ) : (
         <section className="club-competition" key={entry.leagueIndex}>

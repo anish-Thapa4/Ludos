@@ -20,12 +20,23 @@
   .preferences-dialog [role="option"] {
     min-height: 44px;
   }
+  .preferences > .search {
+    margin-bottom: 12px;
+    background: var(--card);
+  }
+  .settings-body > .forma-empty:not(:only-child) {
+    display: none;
+  }
+  .settings-body[data-search="true"] {
+    animation: none;
+    max-height: calc(90dvh - 198px);
+  }
   .settings-body {
     display: grid;
     gap: 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    max-height: max(120px, calc(90dvh - 208px));
+    max-height: max(120px, calc(90dvh - 270px));
     padding: 2px 4px 8px;
   }
   .settings-group {

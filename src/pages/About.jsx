@@ -159,7 +159,8 @@ function Count({ value }) {
     };
   }, [value]);
   return (
-    <dd aria-label={String(value)} className="tabular-nums">
+    <dd className="tabular-nums">
+      <span className="sr-only">{value}</span>
       <span aria-hidden="true" ref={ref}>
         {value}
       </span>

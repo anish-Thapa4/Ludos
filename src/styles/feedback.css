@@ -47,14 +47,7 @@
   .skeleton-layout {
     @apply grid gap-4 w-full my-4;
   }
-  .skeleton-body.card {
-    @apply p-5;
-  }
-  .skeleton-row {
-    @apply flex gap-3.5 items-center py-3.5 px-0 border-t border-line;
-  }
   .sync-line[data-refreshing="true"]::after,
-  .skeleton-line,
   .crest-loading {
     @apply rounded-3xl;
     background: linear-gradient(
@@ -68,24 +61,6 @@
     animation: shimmer 1.45s linear infinite;
     animation-delay: calc(var(--step, 0) * 65ms);
   }
-  .skeleton-line {
-    @apply block h-3;
-    width: 44%;
-  }
-  .skeleton-heading {
-    @apply h-6 mb-6;
-    width: 62%;
-  }
-  .skeleton-row :first-child {
-    @apply size-7;
-  }
-  .skeleton-row :last-child {
-    @apply ml-auto;
-    width: 14%;
-  }
-  .skeleton-row:nth-child(even) :nth-child(2) {
-    width: 33%;
-  }
   .crest-loading {
     @apply rounded-full;
   }
@@ -98,11 +73,6 @@
     }
     to {
       background-position: -55% 0;
-    }
-  }
-  @media (min-width: 800px) {
-    .skeleton-layout.split {
-      grid-template-columns: 1fr 1fr;
     }
   }
   /* Keep the scroll shortcut and reminder controls clear of confirmations. */

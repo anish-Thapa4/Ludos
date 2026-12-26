@@ -24,11 +24,9 @@ async function loadDirectory() {
   } catch (error) {
     const cache = read("directory");
     if (cache?.entries?.length === codes.length) return cache.entries;
-    const warning = document.createElement("p");
-    warning.setAttribute("role", "alert");
-    warning.textContent =
-      "Couldn’t load the football directory. Reload to retry.";
-    document.body.prepend(warning);
+    const warning = document.getElementById("offline");
+    warning.hidden = false;
+    warning.querySelector("button").onclick = () => location.reload();
     throw error;
   }
 }

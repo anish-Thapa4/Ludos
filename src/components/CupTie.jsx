@@ -1,3 +1,4 @@
+import { Loading } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { matchLabel, scored } from "../utils/matchday.mjs";
@@ -28,7 +29,7 @@ function OpenGame({ games, hour12, code }) {
         <ChevronRight size={14} />
       </button>
       {open && (
-        <Suspense fallback={<small>Loading…</small>}>
+        <Suspense fallback={<Loading />}>
           <KnockoutDetails
             games={games}
             code={code}

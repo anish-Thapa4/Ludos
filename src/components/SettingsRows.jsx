@@ -1,8 +1,26 @@
+import { Children, createContext, useContext } from "react";
 import { Toggle } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { tr } from "../utils/i18n.js";
 
-export function Group({ title, children }) {
+export const SettingsQuery = createContext("");
+export function Group({ title, children, keywords = [] }) {
+  const query = useContext(SettingsQuery);
+  const matches = (values) =>
+    values
+      .filter(Boolean)
+      .some((v) => tr(v).toLocaleLowerCase().includes(query));
+  if (query && !matches([title, ...keywords])) {
+    children = Children.toArray(children).filter(({ props }) =>
+      matches([
+        props.label,
+        props.hint,
+        ...(props.options ?? []).map((o) => o.name),
+      ]),
+    );
+    if (!children.length) return null;
+  }
+
   return (
     <section className="settings-group">
       <h3>{tr(title)}</h3>

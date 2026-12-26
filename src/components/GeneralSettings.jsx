@@ -2,7 +2,8 @@
 import { tr } from "../utils/i18n.js";
 import { Page } from "../data/routes.mjs";
 import { Action as FormaAction } from "@anish-thapa4/forma";
-import { Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
+import { useContext } from "react";
+import { SettingsQuery, Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 
 const sizes = [0, 5, 10, 15];
@@ -17,6 +18,7 @@ export function GeneralSettings({
   confirming,
   confirmReset,
 }) {
+  const query = useContext(SettingsQuery);
   return (
     <>
       <Group title="General">
@@ -114,32 +116,34 @@ export function GeneralSettings({
           />
         ))}
       </Group>
-      <div className="reset-options">
-        {confirming ? (
-          <>
-            <small>
-              {tr(
-                "Restore default settings? Saved clubs and reminders will stay.",
-              )}
-            </small>
-            <FormaAction
-              onClick={() => {
-                reset();
-                confirmReset(false);
-              }}
-            >
-              {tr("Restore defaults")}
-            </FormaAction>{" "}
-            <FormaAction onClick={() => confirmReset(false)}>
-              {tr("Cancel")}
+      {tr("Reset settings").toLocaleLowerCase().includes(query) && (
+        <div className="reset-options">
+          {confirming ? (
+            <>
+              <small>
+                {tr(
+                  "Restore default settings? Saved clubs and reminders will stay.",
+                )}
+              </small>
+              <FormaAction
+                onClick={() => {
+                  reset();
+                  confirmReset(false);
+                }}
+              >
+                {tr("Restore defaults")}
+              </FormaAction>{" "}
+              <FormaAction onClick={() => confirmReset(false)}>
+                {tr("Cancel")}
+              </FormaAction>
+            </>
+          ) : (
+            <FormaAction onClick={() => confirmReset(true)}>
+              {tr("Reset settings")}
             </FormaAction>
-          </>
-        ) : (
-          <FormaAction onClick={() => confirmReset(true)}>
-            {tr("Reset settings")}
-          </FormaAction>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

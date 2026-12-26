@@ -1,3 +1,4 @@
+import { EmptyState } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef } from "react";
 import { StandingsRow } from "./StandingsRow.jsx";
@@ -41,7 +42,7 @@ export function StandingsList({
     measure();
     return () => observer.disconnect();
   }, [teams, visibleRows, limited]);
-  if (!teams.length) return <p>{tr("No matching teams.")}</p>;
+  if (!teams.length) return <EmptyState title={tr("No matching teams.")} />;
   return (
     <div
       ref={list}

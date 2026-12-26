@@ -1,7 +1,7 @@
 // Keep one foreground dialog at a time. A shared selection takes precedence
 // over a match link, and the install prompt waits until other work is done.
 import { lazy, Suspense } from "react";
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction } from "@anish-thapa4/forma";
 import { defaults } from "../utils/usePreferences.js";
 import { Page } from "../data/routes.mjs";
 import { tr } from "../utils/i18n.js";
@@ -67,7 +67,7 @@ export function AppDialogs({
         </Suspense>
       )}
       {match && !loading && !shared && !modal && !playerOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading label="Loading match…" />}>
           <MatchPage
             {...{ match, data, hour12 }}
             onClose={() => onGame(null)}
@@ -137,7 +137,7 @@ export function AppDialogs({
               />
             </Suspense>
           ) : (
-            <Suspense fallback={<small>{tr("Loading…")}</small>}>
+            <Suspense fallback={<Loading label={tr("Loading…")} />}>
               <Search
                 {...{
                   clubs,

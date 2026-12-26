@@ -8,7 +8,7 @@ import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/clubLinks.mjs";
 import "../styles/clubs.css";
-import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";
@@ -106,7 +106,7 @@ export function MyClubs({
     </FormaAction>
   );
   const players = (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading label={tr("Loading…")} />}>
       <Players personal {...{ clubs, setPlayerOpen }} />
     </Suspense>
   );
@@ -144,7 +144,7 @@ export function MyClubs({
         )}
       </div>
       {exporting && (
-        <Suspense fallback={<small>{tr("Loading…")}</small>}>
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <CalendarExport
             teams={saved.map((id) => clubs[id][0])}
             schedule={schedule}
@@ -182,7 +182,7 @@ export function MyClubs({
               />
             )}
             {comparing && (
-              <Suspense fallback={<small>{tr("Loading…")}</small>}>
+              <Suspense fallback={<Loading label={tr("Loading…")} />}>
                 <Compare {...{ data, clubs, saved, shared }} />
               </Suspense>
             )}

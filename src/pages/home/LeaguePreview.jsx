@@ -6,7 +6,7 @@ import * as standing from "../../data/stats.mjs";
 import { useState } from "react";
 import { current, useArchive } from "../../data/season.js";
 import { SeasonPicker } from "../../components/Season.jsx";
-import { Badge, Action } from "@anish-thapa4/forma";
+import { EmptyState, Badge, Action } from "@anish-thapa4/forma";
 import { ArrowRight, Star } from "lucide-react";
 import { Dropdown } from "../../components/Dropdown.jsx";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
@@ -30,9 +30,11 @@ const views = ["Standings", "Results", "Fixtures"];
 function PreviewGames({ games, hour12, future }) {
   if (!games.length)
     return (
-      <p className="demo-empty">
-        {future ? tr("No upcoming fixtures scheduled.") : tr("No results yet.")}
-      </p>
+      <EmptyState
+        title={
+          future ? tr("No upcoming fixtures scheduled.") : tr("No results yet.")
+        }
+      />
     );
   const days = Object.groupBy(games, (g) => new Date(g.date).toDateString());
   return Object.entries(days).map(([day, list]) => (

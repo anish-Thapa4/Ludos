@@ -69,9 +69,9 @@ export interface ESPNStatus {
   period?: number;
 }
 export interface Story {
- headline:string;
- url:string;
- published:string;
- category:string;
- teamIds?:string[];
+  headline: string;
+  url: string;
+  published: string;
+  category: string;
+  teamIds?: string[];
 }

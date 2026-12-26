@@ -60,7 +60,7 @@ export function Leagues({
     () => table.filter((team) => matchesSearch(team, query)),
     [table, query],
   );
-  const grouped = !!table[0].group;
+  const grouped = !!table[0]?.group;
   const groups = useMemo(
     () => Object.groupBy(filtered, (t) => t.group || ""),
     [filtered],
