@@ -66,13 +66,13 @@ Run `npm run test:full` separately for keyboard navigation, storage, live states
 
 Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) without Chrome.
 
-Main pushes, scheduled runs and manual runs on main follow this path.
+Pushes and manual deployments on main use committed football data. Only the scheduled run contacts ESPN or commits changes.
 
-1. **update** runs `npm run check` once, refreshes and validates feeds with `--allow-partial`, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. The bot commits only snapshots, archives, players and status. A concurrent push can reject its normal push. Inspect the new main and rerun instead of forcing the update.
+1. **update** runs `npm run check` once, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. On schedule, the bot first refreshes feeds with `--allow-partial` and caches completed lineups. After validation it commits only snapshots, archives, match data, players and status. A concurrent push can reject its normal push. Leave the changes for the next scheduled refresh if the push is rejected.
 2. **deploy** publishes that same `dist/` artifact. A failed deployment leaves the previous site available.
-3. **notify** opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
+3. **notify** runs only on schedule. It opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
 
-For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and run **Deploy Ludos** on main. Confirm the deployed sitemap, one direct season link and a club calendar.
+For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and check the next scheduled refresh. A manual deployment uses the last committed data. Confirm the deployed sitemap, one direct season link and a club calendar.
 
 ## Run the full checks on demand
 
