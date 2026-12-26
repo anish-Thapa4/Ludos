@@ -1,6 +1,8 @@
 import { read, save } from "./storage.js";
 
 let events;
+// The initial route may render before the optional module finishes loading.
+let initialPage;
 
 // A privacy extension can block the entire analytics module.
 export async function startEvents() {
@@ -11,9 +13,16 @@ export async function startEvents() {
     save("analytics", visit.state);
     visit.events.forEach((event) => api.trackEvent(event));
     events = api;
+    trackEvent("visit");
+    if (initialPage) trackEvent(initialPage);
   } catch (error) {
     if (import.meta.env.DEV) console.warn("Analytics unavailable", error);
   }
+}
+
+export function recordPage(event) {
+  if (!events) initialPage = event;
+  else trackEvent(event);
 }
 
 export function trackEvent(event, pageType) {

@@ -55,6 +55,7 @@ export default function MatchPage({ match, data, hour12, onClose }) {
         <div className="flex flex-wrap gap-2">
           {id && (
             <Share
+              pageType="match"
               path={
                 location.pathname.slice(
                   new URL(document.baseURI).pathname.length,

@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 // Keep the club selection and filters mounted when switching to the player board.
 import { tr } from "../utils/i18n.js";
 import "../styles/clubs.css";
@@ -105,7 +106,11 @@ export function Stats({
           label={tr("Stats section")}
           values={["Club", "Player"]}
           value={statsSection}
-          onChange={setStatsSection}
+          onChange={(value) => {
+            if (value === "Player" && value !== statsSection)
+              trackEvent("player_board");
+            setStatsSection(value);
+          }}
         />
       </div>
       {statsSection === "Player" ? (

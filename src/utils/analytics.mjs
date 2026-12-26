@@ -2,6 +2,29 @@
 // so the only payload ever sent is a fixed-vocabulary event name.
 export const ANALYTICS_EVENTS = Object.freeze([
   "first_visit",
+  "visit",
+  "view_home",
+  "view_leagues",
+  "view_cups",
+  "view_my_clubs",
+  "view_stats",
+  "view_learn",
+  "view_about",
+  "club_added",
+  "club_removed",
+  "primary_changed",
+  "club_details",
+  "schedule_filtered",
+  "past_games",
+  "match_open",
+  "lineups_open",
+  "timeline_open",
+  "reminder_set",
+  "reminder_removed",
+  "prediction_started",
+  "archive_selected",
+  "player_board",
+  "calendar_open",
   "club_starred_first",
   "return_7d",
   "calendar_export",
@@ -21,6 +44,10 @@ const SHARE_PAGE_TYPES = Object.freeze([
   "cup",
   "club",
   "stats",
+  "clubs",
+  "compare",
+  "player",
+  "match",
 ]);
 const DAY = 86400000;
 const record = (value) =>
@@ -113,6 +140,7 @@ export function initAnalytics(code) {
   };
   const script = document.createElement("script");
   script.async = true;
+  script.referrerPolicy = "no-referrer";
   script.src = "https://gc.zgo.at/count.js";
   script.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
   script.onload = () => {

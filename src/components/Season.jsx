@@ -19,7 +19,10 @@ export function SeasonPicker({ id, year, change }) {
       label={tr("Season")}
       className="season-picker"
       value={year}
-      onChange={change}
+      onChange={(y) => {
+        if (y !== current && y !== year) trackEvent("archive_selected");
+        change(y);
+      }}
       options={yearsFor(id).map((y) => ({
         id: y,
         name: seasonLabel(y),

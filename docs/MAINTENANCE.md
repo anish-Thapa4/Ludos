@@ -77,3 +77,17 @@ For a transient provider outage, check `snapshot-update-reports`, verify the fee
 ## Run the full checks on demand
 
 Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
+
+## Reading GoatCounter events
+
+Use the Events section of the [Ludos dashboard](https://ludos.goatcounter.com/) and select a date range. Counts measure actions, so one visitor can register multiple events. The app sends no account, club, player, fixture or search values.
+
+| Question | Events to compare |
+| --- | --- |
+| Which sections get used? | `visit` counts app loads. `view_home`, `view_my_clubs`, `view_leagues`, `view_cups`, `view_stats`, `view_learn` and `view_about` count initial section views and section changes. |
+| What do people do in My Clubs? | `club_added`, `club_removed`, `primary_changed`, `club_details`, `schedule_filtered`, `past_games` and `compare_view`. |
+| What gets opened during a match? | `match_open` includes individual knockout legs. `lineups_open` counts selections even if the provider has no roster. `timeline_open` counts expansions. |
+| Do people plan ahead? | `reminder_set`, `reminder_removed`, `calendar_open`, `calendar_export`, `prediction_started` (includes edits) and `prediction_made` (first save). |
+| What else gets used? | `player_board`, `archive_selected` and `share_tap-*` by share type. Share taps do not confirm delivery. |
+
+Do Not Track, Global Privacy Control and blocked analytics scripts can reduce totals. See [analytics.mjs](../src/utils/analytics.mjs) for the complete allowlist.

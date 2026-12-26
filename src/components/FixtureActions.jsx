@@ -35,7 +35,13 @@ function ScoreForm({ game, pick, submit }) {
   const [editing, setEditing] = useState(false);
   if (!editing)
     return (
-      <Action className="pill" onClick={() => setEditing(true)}>
+      <Action
+        className="pill"
+        onClick={() => {
+          trackEvent("prediction_started");
+          setEditing(true);
+        }}
+      >
         {tr(pick ? "Edit prediction" : "Predict")}
       </Action>
     );

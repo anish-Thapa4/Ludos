@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 // Game detail sheet body: score header, goalscorers, stat comparison,
 // event timeline and lineups for one fixture.
 //
@@ -31,6 +32,10 @@ import { Lineups, squadsFor } from "./Lineups.jsx";
 export function GameDetails({ game, code, hour12 }) {
   // undefined = still loading, null = loaded but unavailable.
   const [view, setView] = useState("Stats");
+  // MatchPage and KnockoutDetails key this body by fixture, including each leg.
+  useEffect(() => {
+    trackEvent("match_open");
+  }, []);
   const [summary, setSummary] = useState();
   const [saved, setSaved] = useState();
 
@@ -137,7 +142,10 @@ export function GameDetails({ game, code, hour12 }) {
         label={tr("Match details")}
         values={["Stats", "Lineups"]}
         value={view}
-        onChange={setView}
+        onChange={(next) => {
+          if (next !== view && next === "Lineups") trackEvent("lineups_open");
+          setView(next);
+        }}
       />
       {view === "Lineups" ? (
         <MatchLineups
@@ -212,7 +220,10 @@ function Timeline({ game, details }) {
       <Button
         aria-label={tr("Match timeline")}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) trackEvent("timeline_open");
+          setOpen(!open);
+        }}
       >
         {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         <span>{tr("Match timeline")}</span>

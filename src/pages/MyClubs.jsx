@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 // Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
 import { tr } from "../utils/i18n.js";
@@ -64,7 +65,7 @@ export function MyClubs({
    * @param id
    */
   function showSchedule(id) {
-    setFilter(id);
+    filterSchedule(id);
     setView("Up next");
     setPanel(wide ? "Clubs" : "Schedule");
     requestAnimationFrame(() => {
@@ -75,6 +76,10 @@ export function MyClubs({
       });
     });
   }
+  function filterSchedule(id) {
+    if (id && id !== filter) trackEvent("schedule_filtered");
+    setFilter(id);
+  }
   const add = (
     <FormaAction id="track-club" className="pill on" onClick={openPicker}>
       <Plus size={15} />
@@ -83,13 +88,20 @@ export function MyClubs({
   );
   const share = (
     <Share
+      pageType="clubs"
       className="pill"
       label={tr("Share my clubs")}
       path={trackingPath(saved, saved[0])}
     />
   );
   const download = (
-    <FormaAction className="pill" onClick={() => setExporting(true)}>
+    <FormaAction
+      className="pill"
+      onClick={() => {
+        trackEvent("calendar_open");
+        setExporting(true);
+      }}
+    >
       {tr("Add to calendar")}
     </FormaAction>
   );
@@ -220,7 +232,10 @@ export function MyClubs({
                   key={id}
                   teams={clubs[id]}
                   primary={id === saved[0]}
-                  makePrimary={() => choosePrimary(id)}
+                  makePrimary={() => {
+                    trackEvent("primary_changed");
+                    choosePrimary(id);
+                  }}
                   showSchedule={() => showSchedule(id)}
                   next={nextGame(
                     schedule.filter((game) => involves(game, id)),
@@ -241,14 +256,18 @@ export function MyClubs({
               label={tr("Club schedule")}
               values={["Up next", "Past games"]}
               value={view}
-              onChange={setView}
+              onChange={(next) => {
+                if (next !== view && next === "Past games")
+                  trackEvent("past_games");
+                setView(next);
+              }}
             />
             <MatchList
               onGame={(game) => onGame({ game, index: game.competitionIndex })}
               renderActions={renderActions}
               games={schedule}
               filter={filter}
-              setFilter={setFilter}
+              setFilter={filterSchedule}
               clubs={saved.map((id) => clubs[id][0])}
               future={view === "Up next"}
               hour12={hour12}

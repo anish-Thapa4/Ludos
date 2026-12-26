@@ -82,6 +82,7 @@ export function useTrackedClubs(data) {
       ? trackedIds.filter((x) => x !== id)
       : [...trackedIds, id];
     storeClubs(next);
+    trackEvent(remove ? "club_removed" : "club_added");
     if (!remove) recordFirstStar();
     save("onboarded", true);
     if (remove && id === primaryId)

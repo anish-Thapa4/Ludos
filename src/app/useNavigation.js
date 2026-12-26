@@ -1,6 +1,7 @@
 // Keep page selections across lazy page unmounts. Back and regular links
 // clear transient controls while preserving the last tab per competition.
 import { useState, useEffect } from "react";
+import { recordPage } from "../utils/appEvents.js";
 import { Page } from "../data/routes.mjs";
 import { scrollToTop } from "../utils/football.js";
 import { current, yearsFor } from "../data/season.js";
@@ -42,6 +43,19 @@ export function useNavigation(preferences, primaryLeague) {
     setCompact(false);
   });
   const { page, navigate, year } = route;
+  useEffect(() => {
+    recordPage(
+      {
+        [Page.home]: "view_home",
+        [Page.leagues]: "view_leagues",
+        [Page.cups]: "view_cups",
+        [Page.stats]: "view_stats",
+        [Page.myClubs]: "view_my_clubs",
+        [Page.learn]: "view_learn",
+        [Page.about]: "view_about",
+      }[page],
+    );
+  }, [page]);
   const [statsSection, setStatsSection] = useState(() =>
     location.hash === "#players" ||
     /^\d+$/.test(new URLSearchParams(location.search).get("player"))

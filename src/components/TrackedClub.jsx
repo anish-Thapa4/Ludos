@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 import { lazy, Suspense, useState } from "react";
 import { Action } from "@anish-thapa4/forma";
 import { ChevronDown, ChevronRight, Pin } from "lucide-react";
@@ -55,7 +56,10 @@ export function TrackedClub({
           className="detail-toggle"
           aria-expanded={open}
           aria-label={team.name + " " + tr("Details")}
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            if (!open) trackEvent("club_details");
+            setOpen(!open);
+          }}
         >
           {tr("Details")} <ChevronDown size={15} />
         </Action>
