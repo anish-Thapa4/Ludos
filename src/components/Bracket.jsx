@@ -56,7 +56,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       <CupTie
         key={round + i}
         match={match}
-        showDetails={isEuropean}
+
         code={codes[cup]}
       />
     ));
@@ -88,7 +88,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <h2>{tr("Final")}</h2>
           {winner && <Badge>Winners: {winner.name}</Badge>}
         </div>
-        <CupTie match={match} showDetails={isEuropean} code={codes[cup]} />
+        <CupTie match={match} code={codes[cup]} />
       </section>
     );
   }

@@ -19,10 +19,7 @@ export default function KnockoutDetails({ games, code, close, hour12 }) {
   const [leg, setLeg] = useState(games[0] ? 0 : 1);
   const game = games[leg];
   return (
-    <Sheet
-      title={games.length === 1 ? tr("Final") : tr("Match details")}
-      close={close}
-    >
+    <Sheet title={tr("Match details")} close={close}>
       <div className="leg-switcher">
         {games.length > 1 && (
           <Tabs

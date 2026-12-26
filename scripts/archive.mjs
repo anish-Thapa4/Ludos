@@ -1,4 +1,5 @@
 // Adjacent seasons share a scoreboard year. Cache the requests per competition.
+import { detailsIndex } from "../src/data/matchDetails.mjs";
 import fs from "node:fs";
 import { loadScoreboard, loadStandings } from "./espn.mjs";
 import { seasonStart } from "../src/data/provider.mjs";
@@ -42,6 +43,10 @@ for (const [id, code] of codes.entries()) {
     ]);
     const feed = normalize(code, year, ...inputs, archive);
     validateSnapshot(feed, code, year, undefined, archive);
+    atomicJSON(
+      `public/matches/${year}/${code}.json`,
+      detailsIndex(feed.games, [...inputs[0].events, ...inputs[1].events]),
+    );
     atomicJSON(path, archive ? pack(feed) : feed);
     console.log(path, feed.games.length);
   }

@@ -40,7 +40,7 @@ export async function loadSeason(
     leagues.includes(codes.indexOf(code)) ? table() : null,
   ]);
   const feed = normalize(code, year, first, second, standings, archive);
-  if (includeDetails && standings)
+  if (includeDetails)
     feed.matchDetails = detailsIndex(feed.games, [
       ...first.events,
       ...second.events,

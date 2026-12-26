@@ -143,12 +143,8 @@ export function detailsIndex(games, events) {
       )
     )
       delete data.goals;
-    if (
-      data.goals ||
-      data.cards.length ||
-      Object.values(data.stats).some((values) => Object.keys(values).length)
-    )
-      index[key] = { ...data, eventId: event.id, venue: match.venue?.fullName };
+    // Even a sparse scoreboard can restore the event ID for an older archive.
+    index[key] = { ...data, eventId: event.id, venue: match.venue?.fullName };
   }
   return index;
 }

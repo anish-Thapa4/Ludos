@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { matchLabel, scored } from "../utils/matchday.mjs";
 import { useMatchOptions } from "./Reminder.jsx";
@@ -18,7 +19,9 @@ function OpenGame({ games, hour12, code }) {
         className="open-game"
         aria-haspopup="dialog"
         aria-label={
-          "Match details: " + game.teams.map((t) => t.name).join(" vs ")
+          tr("Match details") +
+          ": " +
+          game.teams.map((t) => t.name).join(" vs ")
         }
         onClick={() => setOpen(true)}
       >
@@ -42,16 +45,14 @@ function OpenGame({ games, hour12, code }) {
  * Renders a single knockout tie card with teams, scores, winner mark, or a TBD placeholder before the draw.
  * @param props
  */
-export function CupTie({ match, legs, showDetails, code }) {
+export function CupTie({ match, legs, code }) {
   const { hour12 } = useMatchOptions();
   if (legs) return <TwoLegTie legs={legs} hour12={hour12} code={code} />;
   return (
     <div ref={revealOnEntry} className="card tie">
       {match ? (
         <>
-          {showDetails && (
-            <OpenGame games={[match]} hour12={hour12} code={code} />
-          )}
+          <OpenGame games={[match]} hour12={hour12} code={code} />
           <small>
             <time dateTime={match.date}>
               {date(match.date, {

@@ -161,14 +161,14 @@
 .tie:has(.open-game) {
   padding-right: 44px;
 }
-/* A 44px strip on the card edge, not a whole-card overlay: the rest
-   of the tie stays selectable and any future inner control clickable. */
+
 .tie .open-game {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 44px;
+  width: 100%;
+  cursor: pointer;
   border-radius: inherit;
   display: flex;
   justify-content: flex-end;
