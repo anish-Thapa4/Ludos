@@ -32,7 +32,7 @@
 .cup-final .tie > div b {
   font-size: 22px;
 }
-.cup-final .tie img {
+.cup-final .tie > div > img {
   width: 34px !important;
   height: 34px !important;
 }
