@@ -4,6 +4,7 @@
     @apply m-0 bg-canvas text-ink font-sans antialiased;
     font-size: 0.9375rem;
     line-height: 1.5;
+    background-image: none;
     font-optical-sizing: auto;
     font-variant-numeric: tabular-nums;
   }

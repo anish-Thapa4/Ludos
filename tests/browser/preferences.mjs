@@ -82,7 +82,8 @@ export async function checkPreferences(p, click, checkLayout) {
   }
   await p.keyboard.press("Escape");
   await click("Settings");
-  await p.getByRole("dialog").getByText("My Clubs", { exact: true }).click();
+  await p.getByRole("button", { name: /^Start page,/ }).click();
+  await p.getByRole("option", { name: "My Clubs", exact: true }).click();
   await p.getByRole("button", { name: /^Standings rows,/ }).click();
   await p.getByRole("option", { name: "10", exact: true }).click();
   await p.getByRole("button", { name: /^Language,/ }).click();
@@ -138,7 +139,7 @@ export async function checkPreferences(p, click, checkLayout) {
       await click(mode);
       const surface = await p
         .locator("dialog.preferences-dialog")
-        .evaluate((el) => getComputedStyle(el).backgroundColor);
+        .evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
       assert.notEqual(surface, "rgba(0, 0, 0, 0)");
       await checkLayout(design + mode);
     }
@@ -166,11 +167,13 @@ export async function checkPreferences(p, click, checkLayout) {
   await checkLayout("personal");
   await click("Clubs");
   await p.locator(".detail-toggle").first().click();
+  const details = p.locator(".club-breakdown");
+  await details.getByRole("button", { name: "Stats", exact: true }).click();
+  await details.getByRole("button", { name: /^Competition,/ }).click();
   await p
-    .locator(".favorite")
-    .first()
-    .getByText("Champions League", { exact: true })
+    .getByRole("option", { name: "Champions League", exact: true })
     .click();
+  await details.locator(".table-link").click();
   await p
     .locator(".select .picker-trigger")
     .getByText("Champions League", { exact: true })
@@ -189,7 +192,9 @@ export async function checkPreferences(p, click, checkLayout) {
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator("nav.forma-nav").waitFor();
   await click("My Clubs");
+  await click("Bayern Munich Details");
   await click("Remove Bayern Munich");
+  await click("Arsenal Details");
   await click("Remove Arsenal");
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Who do you support?").waitFor();

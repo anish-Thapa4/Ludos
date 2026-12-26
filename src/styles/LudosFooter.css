@@ -16,6 +16,10 @@
   }
 
   @media (max-width: 799px) {
+    /* Leave the last link above the floating Top action. */
+    .ludos-footer {
+      padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
     .ludos-footer .footer-update {
       @apply hidden;
     }

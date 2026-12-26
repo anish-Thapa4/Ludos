@@ -1,10 +1,11 @@
 // Preserve reset confirmation while moving between settings sections.
 import { tr } from "../utils/i18n.js";
 import "../styles/SettingsPanel.css";
-import { Action as FormaAction, Dropdown, Badge } from "@anish-thapa4/forma";
+import { Action as FormaAction, Badge } from "@anish-thapa4/forma";
 import { accents, fonts, designs } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { Tabs } from "./Tabs.jsx";
 import { GeneralSettings } from "./GeneralSettings.jsx";
 
@@ -35,63 +36,52 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
         )}
         {section === 1 && (
           <>
-            <div>
-              <b>{tr("Clock format")}</b>
-              <Tabs
-                items={["Automatic", "24-hour", "12-hour"]}
-                value={["auto", false, true].indexOf(preferences.hour12)}
-                onChange={(index) =>
-                  change("hour12", ["auto", false, true][index])
-                }
+            <Group title="Matches">
+              <MenuRow
+                label="Clock format"
+                options={[
+                  { id: "auto", name: "Automatic" },
+                  { id: false, name: "24-hour" },
+                  { id: true, name: "12-hour" },
+                ]}
+                value={preferences.hour12}
+                onChange={(v) => change("hour12", v)}
               />
-            </div>
-
-            <div>
-              <b>{tr("Matchdays per list")}</b>
-              <small>
-                {tr(
-                  "Include earlier results and later fixtures from the selected date.",
-                )}
-              </small>
-              <Tabs
-                items={days.map(String)}
-                value={days.indexOf(preferences.matchdays)}
-                onChange={(i) => change("matchdays", days[i])}
+              <MenuRow
+                label="Kickoff reminders"
+                hint="Applies to all reminders while Ludos is open."
+                options={intervals.map((id) => ({ id, name: id + " min" }))}
+                value={preferences.minutes}
+                onChange={(v) => change("minutes", v)}
               />
-            </div>
-            <div>
-              <b>{tr("Kickoff reminders")}</b>
-              <small>
-                {tr("Applies to all reminders while Ludos is open.")}
-              </small>
-              <Tabs
-                items={intervals.map((n) => n + " min")}
-                value={intervals.indexOf(preferences.minutes)}
-                onChange={(i) => change("minutes", intervals[i])}
+            </Group>
+            <Group title="Fixtures">
+              <MenuRow
+                label="Matchdays per list"
+                hint="Include earlier results and later fixtures from the selected date."
+                options={days.map((id) => ({ id, name: String(id) }))}
+                value={preferences.matchdays}
+                onChange={(v) => change("matchdays", v)}
               />
-            </div>
-            <div>
-              <b>{tr("Desktop match order")}</b>
-              <Tabs
-                items={["Results first", "Fixtures first"]}
-                value={Number(preferences.fixturesFirst)}
-                onChange={(i) => change("fixturesFirst", !!i)}
+              <SwitchRow
+                label="Fixtures first"
+                hint="Desktop match order"
+                value={preferences.fixturesFirst}
+                onChange={(v) => change("fixturesFirst", v)}
               />
-            </div>
+            </Group>
           </>
         )}
         {section === 2 && (
           <>
-            <div>
-              <b>{tr("Appearance")}</b>
+            <Group title="Appearance">
               <Tabs
                 items={["System", "Light", "Dark"]}
                 value={theme}
                 onChange={setTheme}
               />
-            </div>
-            <div>
-              <b>{tr("Accent")}</b>
+            </Group>
+            <Group title="Accent">
               <div
                 className="accent-options"
                 role="group"
@@ -112,9 +102,8 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                   </FormaAction>
                 ))}
               </div>
-            </div>
-            <div>
-              <b>{tr("Theme")}</b>
+            </Group>
+            <Group title="Theme">
               <div className="mt-2 grid gap-2">
                 {designs.map(([label, description]) => (
                   <FormaAction
@@ -140,7 +129,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                   </FormaAction>
                 ))}
               </div>
-            </div>
+            </Group>
           </>
         )}
         {section === 3 && (
@@ -154,16 +143,17 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                 )}
               </p>
             </div>
-            {["headingFont", "bodyFont"].map((key) => (
-              <Dropdown
-                shortTooltip
-                key={key}
-                label={key === "headingFont" ? tr("Headings") : tr("Body")}
-                values={fonts[key]}
-                value={preferences[key]}
-                onChange={(v) => change(key, v)}
-              />
-            ))}
+            <Group title="Fonts">
+              {["headingFont", "bodyFont"].map((key) => (
+                <MenuRow
+                  key={key}
+                  label={key === "headingFont" ? tr("Headings") : tr("Body")}
+                  options={fonts[key].map((name) => ({ id: name, name }))}
+                  value={preferences[key]}
+                  onChange={(v) => change(key, v)}
+                />
+              ))}
+            </Group>
           </>
         )}
       </div>

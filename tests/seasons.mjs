@@ -29,6 +29,8 @@ try {
           "Choose a league",
           "Choose a cup",
           "European competitions",
+          "Kickoff reminders",
+          "Matchdays per list",
         ].includes(name)
           ? new RegExp("^" + name + ",")
           : name,
@@ -37,7 +39,12 @@ try {
       .first();
   const choose = async (label, option) => {
     await button(label).click();
-    await page.getByRole("option", { name: option }).click();
+    await page
+      .getByRole("option", {
+        name: option,
+        exact: ["Kickoff reminders", "Matchdays per list"].includes(label),
+      })
+      .click();
   };
   const show = async (file) => {
     await page.goto(base + file, { waitUntil: "domcontentloaded" });
@@ -182,9 +189,9 @@ try {
   await button("Settings").click();
   await checkLayout("CompactPreferences");
   await button("Matches").click();
-  await button("5 min").click();
-  await button("1").click();
-  await button("Fixtures first").click();
+  await choose("Kickoff reminders", "5 min");
+  await choose("Matchdays per list", "1");
+  await page.getByRole("switch", { name: "Fixtures first" }).click();
   await checkLayout("MatchOptions");
   await button("General").click();
   await page.getByRole("switch", { name: /Recent form/ }).click();

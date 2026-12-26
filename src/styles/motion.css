@@ -1,16 +1,15 @@
 @reference "./global.css";
 
 @layer components {
-  /* Motion follows the same rhythm on both layouts. Only short elements get blurred. */
+  /* Motion follows the same rhythm on both layouts. */
   :root {
     --settle: cubic-bezier(0.18, 0.84, 0.24, 1);
-    --spring: cubic-bezier(0.22, 1.38, 0.42, 1);
+    --spring: var(--settle);
   }
 
   @keyframes focus-in {
     from {
       opacity: 0;
-      filter: blur(5px);
       translate: 0 8px;
     }
   }
@@ -84,31 +83,6 @@
       calc(var(--delay, 0ms) + 65ms + var(--step, 0) * 35ms) backwards;
   }
 
-  /* The highlight travels independently of the button text and hit area. */
-  :is(nav:not(.mini), .tabs:not(.chips)) {
-    isolation: isolate;
-  }
-  .tabs:not(.chips) {
-    @apply relative;
-  }
-  :is(nav:not(.mini), .tabs:not(.chips)) > button {
-    @apply relative;
-    transition:
-      color 170ms,
-      scale 260ms var(--spring);
-  }
-  :is(nav:not(.mini), .tabs:not(.chips)) > button.on {
-    background: transparent !important;
-  }
-  .indicator {
-    @apply absolute inset-0 pointer-events-none bg-active;
-    z-index: -1;
-    border-radius: inherit;
-    transform-origin: left center;
-  }
-  .chips .indicator {
-    @apply hidden;
-  }
   @keyframes compact-in {
     from {
       opacity: 0.2;
@@ -131,17 +105,6 @@
   .top {
     animation: settle-in 240ms var(--spring);
   }
-  button {
-    transition:
-      scale 260ms var(--spring),
-      background-color 180ms,
-      color 180ms,
-      border-color 180ms;
-  }
-  button:active,
-  :is(nav, .tabs) > button:active {
-    transition-duration: 80ms;
-  }
   .row .standing-toggle:active,
   .select:active,
   .choice:active,
@@ -162,15 +125,6 @@
   .columns > svg,
   .toggle::after {
     transition: transform 280ms var(--settle);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-still="true"]) button:active {
-      scale: 0.96;
-    }
-    :root:not([data-still="true"])
-      :is(.row .standing-toggle, .select, .choice, .rank-club):active {
-      scale: 0.99;
-    }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .rank-club svg {

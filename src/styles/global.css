@@ -18,6 +18,7 @@
 @import "./Dropdown.css";
 @import "./LudosFooter.css";
 @import "./glass.css";
+@import "./glide.css";
 @source "../**/*.jsx";
 
 /* Ludos cards set their own spacing, including edge-to-edge match lists. */

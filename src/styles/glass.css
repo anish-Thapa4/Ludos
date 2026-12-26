@@ -44,6 +44,29 @@
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
   }
+  /* Forma portals use viewport coordinates. Filtering the dialog itself
+     would turn it into a containing block for fixed menus and tooltips. */
+  :root dialog.forma-dialog.preferences-dialog {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+    }
+  }
+  :root dialog.club-dialog:has(> .forma-menu, > .forma-tooltip) {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   dialog.forma-picker::backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

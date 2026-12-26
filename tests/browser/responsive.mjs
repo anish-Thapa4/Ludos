@@ -43,7 +43,7 @@ export async function checkResponsive(p, checkLayout) {
   assert(
     await footer.evaluate(
       (el) =>
-        el.getBoundingClientRect().top > innerHeight &&
+        el.getBoundingClientRect().top + scrollY > innerHeight &&
         getComputedStyle(el.parentElement).position === "static",
     ),
   );

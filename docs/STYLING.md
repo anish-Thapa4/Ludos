@@ -25,7 +25,7 @@
 | Player list and totals | [Players.css](../src/styles/Players.css) | [Players.jsx](../src/components/Players.jsx) |
 | Toasts, reminders and Back to top | [feedback.css](../src/styles/feedback.css) for `.club-toast` and overlap rules | [matches.css](../src/styles/matches.css) for `.alert-notice` and [forma.css](../src/styles/forma.css) for `.top` |
 | Typography, colors and theme variants | [base.css](../src/styles/base.css) and [tokens.css](../src/styles/tokens.css) | [terrace.css](../src/styles/terrace.css) and [glass.css](../src/styles/glass.css) |
-| Transitions and reduced motion | [motion.css](../src/styles/motion.css) | [interaction-motion.css](../src/styles/interaction-motion.css) |
+| Transitions and reduced motion | [glide.css](../src/styles/glide.css) and [motion.css](../src/styles/motion.css) | [interaction-motion.css](../src/styles/interaction-motion.css) |
 
 ### Page-specific styles
 

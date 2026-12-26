@@ -103,6 +103,23 @@ async function audit(width, design, theme) {
       await page.screenshot({ path: results + "/" + label + ".png" });
   }
   await visit("?fresh", ".start-clubs");
+  if (!visual) {
+    assert.equal(
+      await page
+        .locator("body")
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+      "none",
+      design,
+    );
+    assert.equal(
+      await page
+        .locator(".card")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backdropFilter),
+      "none",
+      design,
+    );
+  }
   await scan("home");
   await visit("", ".personal-day .feature, .personal-day .club-summary");
   await scan("tracked");

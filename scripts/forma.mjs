@@ -15,7 +15,8 @@ export function formaStyles() {
   });
   root.walkRules((rule) => {
     // Frosted material is owned by Ludos so content never inherits blur.
-    if (/data-design=(Brutalism|Gazette|Frosted)/.test(rule.selector)) rule.remove();
+    if (/data-design=(Brutalism|Gazette|Frosted)/.test(rule.selector))
+      rule.remove();
   });
   const reader =
     /\.forma-(quiz|choice|page[r]|reading-|checklist|time-ends|article-header|definition|term|contents|quote|slider|grip|progress-ring)|\.reader\b/;

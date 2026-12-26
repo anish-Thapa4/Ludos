@@ -102,7 +102,7 @@ try {
   await key("Enter");
   await p.locator("dialog .preferences").waitFor();
   await tabTo(
-    p.getByRole("dialog").getByRole("button", { name: "Home", exact: true }),
+    p.getByRole("dialog").getByRole("button", { name: /^Start page,/ }),
   );
   await capture("settings");
   await escape(button("Settings"));

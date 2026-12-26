@@ -1,12 +1,121 @@
 @reference "./global.css";
 
 @layer components {
-  .preferences .tabs {
-    @apply p-1 bg-canvas rounded-3xl;
-    margin: 8px 0 0;
+  dialog.preferences-dialog {
+    width: min(540px, 100% - 16px);
+    padding: 16px;
+    border-radius: 24px;
   }
-  .preferences .tabs button {
-    @apply text-body;
+  .preferences-dialog .forma-dialog-title > button[aria-label="Close"] {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .preferences .settings-sections {
+    margin: 0 0 16px;
+  }
+  .preferences .segments button,
+  .preferences .switch,
+  .preferences-dialog [role="option"] {
+    min-height: 44px;
+  }
+  .settings-body {
+    display: grid;
+    gap: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: max(120px, calc(90dvh - 208px));
+    padding: 2px 4px 8px;
+  }
+  .settings-group {
+    min-width: 0;
+  }
+  .settings-group h3 {
+    margin: 0 0 8px 16px;
+    color: var(--glass-ink);
+    font:
+      600 0.75rem/1.2 var(--body-face),
+      sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .settings-inset {
+    --sub: var(--muted-row);
+    --muted-row: #52525b;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 0 12px 0 16px;
+  }
+  [data-effective-mode="dark"] .settings-inset {
+    --muted-row: #b9b9c2;
+  }
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    font:
+      500 0.9375rem/1.45 var(--body-face),
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .settings-row + .settings-row {
+    border-top: 1px solid var(--line);
+  }
+  .settings-row > span {
+    padding: 10px 0;
+  }
+  .settings-row .ludos-picker {
+    max-width: 56%;
+    flex-shrink: 0;
+  }
+  .settings-row .picker-trigger.field {
+    justify-content: end;
+    text-align: right;
+    gap: 4px;
+    border: 0;
+    padding: 0 4px;
+    min-height: 44px;
+    min-width: 44px;
+    background: transparent;
+    color: var(--sub);
+    font: inherit;
+  }
+  .settings-row .picker-trigger > span:first-child {
+    white-space: normal;
+  }
+  .settings-row .toggle-track {
+    outline: 1px solid var(--sub);
+  }
+  .settings-inset:has(> :not(.settings-row)) {
+    padding: 8px;
+  }
+  .settings-inset > div:first-child {
+    margin: 0;
+  }
+  .settings-inset .segments {
+    background: var(--soft);
+  }
+  .reset-options button {
+    @apply font-strong underline py-2.5 px-2;
+    min-height: 44px;
+  }
+  @media (prefers-contrast: more) {
+    .settings-inset {
+      outline: 2px solid var(--ink);
+      --sub: var(--ink);
+    }
+  }
+  @media (max-width: 400px) {
+    dialog.preferences-dialog {
+      padding: 12px;
+    }
+    .preferences .settings-sections .segments button {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
   .design-option {
     @apply flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left;
@@ -14,20 +123,6 @@
   .design-option[aria-pressed="true"] {
     @apply border-ink ring-1 ring-ink;
     background: color-mix(in srgb, var(--accent) 20%, var(--card));
-  }
-  .toggle {
-    @apply flex w-11 shrink-0 rounded-full p-1 bg-line;
-  }
-  .toggle::after {
-    content: "";
-    @apply size-4 rounded-full bg-surface shadow-sm;
-  }
-  [aria-checked="true"] .toggle {
-    @apply bg-accent;
-  }
-  [aria-checked="true"] .toggle::after {
-    @apply bg-accent-ink;
-    transform: translateX(20px);
   }
   .preferences .sample {
     @apply grid h-10 w-14 shrink-0 content-center gap-1 rounded-lg border border-zinc-300 bg-zinc-100 px-2;
@@ -39,10 +134,10 @@
     @apply w-3/5 bg-zinc-800;
   }
   .sample.sample-Frosted {
-    background: linear-gradient(135deg, #a6cafe, #eee7ff 70%, #c0a4eb);
+    background: var(--soft);
   }
   .sample.sample-Frosted i {
-    background: #ffffffcc;
+    background: var(--sub);
   }
   .sample.sample-Terrace {
     background: repeating-linear-gradient(
@@ -55,38 +150,6 @@
     background: #fff6db;
   }
 
-  .preferences .settings-sections {
-    @apply mt-0 mx-0 mb-3.5;
-  }
-  .settings-body {
-    @apply grid gap-[15px] overflow-y-auto;
-    max-height: calc(88dvh - 205px);
-    padding: 4px 5px 8px;
-    scrollbar-width: thin;
-  }
-  .settings-body .ludos-segments {
-    margin: 6px 0 0;
-  }
-  .settings-body .segments {
-    @apply bg-canvas;
-  }
-  .settings-body .segments button {
-    @apply min-h-[35px];
-  }
-  .settings-body .design-option {
-    @apply py-[9px] px-3;
-  }
-  .settings-body .forma-dropdown {
-    @apply font-semibold;
-  }
-
-  .reset-options button {
-    @apply font-strong underline py-2.5 px-2;
-    text-underline-offset: 3px;
-  }
-  .settings-body .ludos-picker {
-    @apply mt-[7px];
-  }
   .accent-options {
     @apply grid gap-1.5 mt-2;
     grid-template-columns: repeat(4, 1fr);
@@ -103,12 +166,5 @@
   .accent-choice[aria-pressed="true"] {
     @apply border-ink;
     background: color-mix(in srgb, var(--accent) 15%, var(--card));
-  }
-
-  .settings-choice {
-    @apply flex items-center justify-between gap-2.5;
-  }
-  .settings-choice .ludos-picker {
-    @apply min-w-[105px] m-0;
   }
 }
