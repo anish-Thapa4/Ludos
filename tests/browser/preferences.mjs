@@ -133,18 +133,14 @@ export async function checkPreferences(p, click, checkLayout) {
       .evaluate((el) => el.style.getPropertyValue("--accent-ink")),
     "#ffffff",
   );
-  for (const design of ["Terrace", "Classic"]) {
-    await click(design);
-    for (const mode of ["Dark", "Light"]) {
-      await click(mode);
-      const surface = await p
-        .locator("dialog.preferences-dialog")
-        .evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
-      assert.notEqual(surface, "rgba(0, 0, 0, 0)");
-      await checkLayout(design + mode);
-    }
+  for (const mode of ["Dark", "Light"]) {
+    await click(mode);
+    assert.equal(
+      await p.locator("html").getAttribute("data-design"),
+      "Classic",
+    );
+    await checkLayout(mode);
   }
-  await click("Frosted");
   await checkLayout("settings");
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });

@@ -2,7 +2,7 @@
 import { useLanguage } from "./i18n.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { apply } from "@anish-thapa4/forma";
-import { accents, designs, fonts } from "./appearance.js";
+import { accents, fonts } from "./appearance.js";
 import { read, save } from "./storage.js";
 import { Page } from "../data/routes.mjs";
 import { loadFonts } from "./fonts.js";
@@ -44,9 +44,7 @@ export function usePreferences() {
       accent: Object.hasOwn(accents, saved.accent)
         ? saved.accent
         : defaults.accent,
-      design: designs.some(([name]) => name === saved.design)
-        ? saved.design
-        : defaults.design,
+      design: defaults.design,
       headingFont: fonts.headingFont.includes(saved.headingFont)
         ? saved.headingFont
         : defaults.headingFont,

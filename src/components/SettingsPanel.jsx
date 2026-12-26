@@ -1,8 +1,8 @@
 // Preserve reset confirmation while moving between settings sections.
 import { tr } from "../utils/i18n.js";
 import "../styles/SettingsPanel.css";
-import { Action as FormaAction, Badge } from "@anish-thapa4/forma";
-import { accents, fonts, designs } from "../utils/appearance.js";
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { accents, fonts } from "../utils/appearance.js";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
@@ -103,33 +103,6 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                 ))}
               </div>
             </Group>
-            <Group title="Theme">
-              <div className="mt-2 grid gap-2">
-                {designs.map(([label, description]) => (
-                  <FormaAction
-                    key={label}
-                    aria-label={tr(label)}
-                    aria-pressed={preferences.design === label}
-                    onClick={() => change("design", label)}
-                    className="design-option"
-                  >
-                    <span
-                      className={"sample sample-" + label}
-                      aria-hidden="true"
-                    >
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="grow">
-                      <b>{tr(label)}</b>
-                      <small>{tr(description)}</small>
-                    </span>
-                    {preferences.design === label && <Check size={17} />}
-                  </FormaAction>
-                ))}
-              </div>
-            </Group>
           </>
         )}
         {section === 3 && (
@@ -159,7 +132,6 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
       </div>
       <div className="flex justify-between items-center pt-3">
         <small>{tr("Saved on this device")}</small>
-        <Badge>{tr(preferences.design)}</Badge>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@
 | Cup brackets and club trophies | [brackets.css](../src/styles/brackets.css) | [clubs.css](../src/styles/clubs.css) for club competitions |
 | Player list and totals | [Players.css](../src/styles/Players.css) | [Players.jsx](../src/components/Players.jsx) |
 | Toasts, reminders and Back to top | [feedback.css](../src/styles/feedback.css) for `.club-toast` and overlap rules | [matches.css](../src/styles/matches.css) for `.alert-notice` and [forma.css](../src/styles/forma.css) for `.top` |
-| Typography, colors and theme variants | [base.css](../src/styles/base.css) and [tokens.css](../src/styles/tokens.css) | [terrace.css](../src/styles/terrace.css) and [glass.css](../src/styles/glass.css) |
+| Typography, colors and theme variants | [base.css](../src/styles/base.css) and [tokens.css](../src/styles/tokens.css) | [glass.css](../src/styles/glass.css) |
 | Transitions and reduced motion | [glide.css](../src/styles/glide.css) and [motion.css](../src/styles/motion.css) | [interaction-motion.css](../src/styles/interaction-motion.css) |
 
 ### Page-specific styles
@@ -53,7 +53,7 @@
 
 ## Change a theme or layout
 
-- Begin with [tokens.css](../src/styles/tokens.css) for surfaces, text, borders and shadows. Check light, dark and system mode. Terrace overrides live in [terrace.css](../src/styles/terrace.css). Shared chrome uses [glass.css](../src/styles/glass.css) through global.css. The [Forma adapter](../scripts/forma.mjs) omits the original Frosted backgrounds.
+- Begin with [tokens.css](../src/styles/tokens.css) for surfaces, text, borders and shadows. Check light, dark and system mode. Classic is the sole design. Shared chrome uses [glass.css](../src/styles/glass.css) through global.css. The [Forma adapter](../scripts/forma.mjs) omits the original Frosted backgrounds.
 - [global.css](../src/styles/global.css) sets the order of Tailwind, fonts and shared rules. [main.jsx](../src/main.jsx) imports Forma, motion, dashboard, navigation icon and feedback styles in sequence. Preserve the layer order when moving a selector. The reset runs before Forma and Ludos overrides.
 - Import page styles from the lazy page entry. Keep selectors scoped to the owning view since loaded CSS can remain active after navigation. For Tailwind `@apply` in a separate sheet, follow the `@reference` in [profile.css](../src/pages/stats/profile.css). It provides the theme without emitting global styles twice.
 - Check [responsive.css](../src/styles/responsive.css), the page's own media queries and the `800px` navigation breakpoint. Test both sides of a breakpoint, long team names, dense mode, keyboard focus and reduced motion. Transition rules live in `styles/motion.css` and `styles/interaction-motion.css`.

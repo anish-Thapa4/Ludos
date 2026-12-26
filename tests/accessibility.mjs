@@ -24,10 +24,8 @@ const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const layouts = [
   [360, "Classic", 1],
   [1440, "Classic", 2],
-  [360, "Frosted", 2],
-  [1440, "Frosted", 1],
-  [360, "Terrace", 1],
-  [1440, "Terrace", 2],
+  [360, "Classic", 2],
+  [1440, "Classic", 1],
 ];
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const results = process.env.LUDOS_REPORTS || "test-results";

@@ -15,10 +15,6 @@
       inset 0 1px rgb(255 255 255 / 22%), 0 8px 32px rgb(0 0 0 / 36%);
     --glass-ink: #fafafa;
   }
-  [data-design="Frosted"] .card {
-    border-color: transparent;
-    box-shadow: 0 4px 18px #0000000d;
-  }
   :is(.sheet, dialog.forma-dialog, dialog.forma-picker) {
     --glass-filter: blur(18px) saturate(180%);
   }

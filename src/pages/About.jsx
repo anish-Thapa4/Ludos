@@ -1,6 +1,7 @@
+import { useEffect, useRef } from "react";
 import { tr } from "../utils/i18n.js";
 import * as about from "../data/content.mjs";
-import { Accordion } from "@anish-thapa4/forma";
+import { Accordion, reducedMotion } from "@anish-thapa4/forma";
 import { Info, ArrowRight, Star, BookOpen, ChartColumn } from "lucide-react";
 import "./about.css";
 
@@ -45,7 +46,7 @@ export function About() {
             ].map(([count, label]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{count}</dd>
+                <Count value={count} />
               </div>
             ))}
           </dl>
@@ -117,5 +118,49 @@ export function About() {
         data from ESPN.
       </small>
     </article>
+  );
+}
+
+function Count({ value }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const node = ref.current;
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame, observer;
+    function finish() {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      node.textContent = String(value);
+    }
+    finish();
+    if (reducedMotion() || !value || !window.IntersectionObserver) return;
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min(1, Math.max(0, (now - start) / 800));
+          if (reducedMotion() || t === 1) return finish();
+          node.textContent = String(Math.floor(value * (1 - (1 - t) ** 3)));
+          frame = requestAnimationFrame(tick);
+        }
+        tick(start);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(node);
+    query.addEventListener("change", finish);
+    return () => {
+      finish();
+      query.removeEventListener("change", finish);
+    };
+  }, [value]);
+  return (
+    <dd aria-label={String(value)} className="tabular-nums">
+      <span aria-hidden="true" ref={ref}>
+        {value}
+      </span>
+    </dd>
   );
 }

@@ -121,7 +121,6 @@ export async function checkStandings(p, click, checkLayout) {
   await click("Settings");
   await p.getByRole("switch").first().click();
   await click("Design");
-  await click("Terrace");
   await click("Dark");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.keyboard.press("Escape");

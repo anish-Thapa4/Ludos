@@ -117,39 +117,6 @@
       overflow-wrap: anywhere;
     }
   }
-  .design-option {
-    @apply flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left;
-  }
-  .design-option[aria-pressed="true"] {
-    @apply border-ink ring-1 ring-ink;
-    background: color-mix(in srgb, var(--accent) 20%, var(--card));
-  }
-  .preferences .sample {
-    @apply grid h-10 w-14 shrink-0 content-center gap-1 rounded-lg border border-zinc-300 bg-zinc-100 px-2;
-  }
-  .sample i {
-    @apply block h-1 w-full rounded-sm bg-zinc-300;
-  }
-  .sample i:first-child {
-    @apply w-3/5 bg-zinc-800;
-  }
-  .sample.sample-Frosted {
-    background: var(--soft);
-  }
-  .sample.sample-Frosted i {
-    background: var(--sub);
-  }
-  .sample.sample-Terrace {
-    background: repeating-linear-gradient(
-      90deg,
-      #125c46 0 8px,
-      #17674e 8px 16px
-    );
-  }
-  .sample.sample-Terrace i {
-    background: #fff6db;
-  }
-
   .accent-options {
     @apply grid gap-1.5 mt-2;
     grid-template-columns: repeat(4, 1fr);
