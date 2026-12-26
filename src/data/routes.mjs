@@ -17,6 +17,8 @@ export const Page = Object.freeze({
   myClubs: 4,
   about: 5,
   home: 6,
+  sources: 7,
+  missing: 8,
 });
 export const isCompetition = (page) =>
   page === Page.leagues || page === Page.cups;
@@ -63,6 +65,8 @@ export const pages = [
     "Football Tables, Fixtures & Cup Results",
     "Follow your clubs with football (soccer) tables, results and local kickoff times across Europe’s top five leagues and European competitions.",
   ],
+  ["Sources", "sources/", "Sources", "Football data, assets and attribution."],
+  ["Not found", "404.html", "Page not found", "Unknown address."],
 ];
 export const slug = (name) =>
   name

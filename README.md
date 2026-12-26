@@ -62,3 +62,4 @@ Clubs, reminders, predictions, learning progress and preferences stay in this br
 - **Cmd/Ctrl+K** opens search for clubs, players, competitions and fixtures. Choose a club on **Stats** to share its profile or save it directly.
 
 </details>
+Open **About → Sources** for attribution. A standalone 404 page uses the Pages deployment root for recovery.

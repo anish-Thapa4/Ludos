@@ -11,6 +11,7 @@ for (const page of [
   "MyClubs",
   "Learn",
   "About",
+  "Sources",
 ]) {
   const seen = new Set();
   const files = new Set();

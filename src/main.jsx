@@ -1,4 +1,5 @@
 // Lock the deployment base before routing, then mount React before optional analytics.
+import { Boundary } from "./Recovery.jsx";
 import { App } from "./App.jsx";
 import { createRoot } from "react-dom/client";
 import "./styles/global.css";
@@ -13,6 +14,10 @@ import { startEvents } from "./utils/appEvents.js";
 
 const base = document.querySelector("base");
 base.href = base.href;
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <Boundary>
+    <App />
+  </Boundary>,
+);
 startEvents();
 void import("./app/gestures.js");

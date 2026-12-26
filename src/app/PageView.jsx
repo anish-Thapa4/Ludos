@@ -7,6 +7,7 @@ import { current } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
 import { tr } from "../utils/i18n.js";
 import { Skeleton } from "../components/Skeleton.jsx";
+const Sources = lazy(() => import("../pages/Sources.jsx"));
 const MyClubs = lazy(() =>
   import("../pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
 );
@@ -134,6 +135,14 @@ function SelectedPage({
         }}
       />
     );
+  if (page === Page.missing)
+    return (
+      <section className="card p-5 text-center">
+        <h1>404 · Page not found</h1>
+        <a href="./">Return home</a>
+      </section>
+    );
+  if (page === Page.sources) return <Sources />;
   if (page === Page.about) return <About />;
   if (page === Page.learn) return <Learn data={data} />;
   if (page === Page.stats)

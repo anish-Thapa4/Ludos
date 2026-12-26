@@ -89,7 +89,7 @@ function start(preferences) {
       ? new URLSearchParams(location.search).has("track")
         ? { page: Page.home }
         : view
-      : (match(location) ?? view),
+      : (match(location) ?? { page: Page.missing }),
   );
 }
 function meta(view) {
@@ -176,7 +176,7 @@ export function useRouter(preferences, primaryLeague, onBack) {
       document.querySelector('meta[name="robots"]').content =
         page === Page.myClubs ? "noindex,follow" : "index,follow";
     }
-    save("view.page", page);
+    if (page !== Page.missing) save("view.page", page);
     if (page === Page.leagues && selection.league != null)
       save("view.league", league);
     if (page === Page.cups && selection.cup != null) save("view.cup", cup);

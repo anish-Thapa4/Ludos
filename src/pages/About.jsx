@@ -53,6 +53,7 @@ export function About() {
 
           <div className="about-links">
             {[
+              ["Sources", "sources", Info],
               ["My Clubs", "my-clubs", Star],
               ["Stats", "stats", ChartColumn],
               ["Learn", "learn", BookOpen],
