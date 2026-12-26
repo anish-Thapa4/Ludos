@@ -1,4 +1,5 @@
 // Search across a club’s competitions, then rank each club only once.
+import { domesticLeague } from "./domesticLeague.js";
 import trophyRecords from "../../data/records.json";
 import { competitionNames, matchesSearch } from "../../utils/football.js";
 
@@ -31,7 +32,8 @@ const competitionAliases = {
 function matchesQuery(entries, query) {
   const term = query.trim().toLowerCase();
   const [team] = entries;
-  if (matchesSearch(team, term)) return true;
+  const league = domesticLeague(team).toLowerCase();
+  if (matchesSearch(team, term) || league === term) return true;
   if (
     entries.some(
       ({ leagueIndex }) => competitionNames[leagueIndex].toLowerCase() === term,
@@ -43,6 +45,7 @@ function matchesQuery(entries, query) {
     .every(
       (word) =>
         matchesSearch(team, word) ||
+        (word.length >= 3 && league.includes(word)) ||
         entries.some(
           ({ leagueIndex: i }) =>
             ((word.length >= 3 || term.includes(" ")) &&
