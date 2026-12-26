@@ -73,6 +73,9 @@ export function Home({
   ]);
   return (
     <article className="ludos-home">
+      <a className="pill w-fit ml-auto mb-3" href="./feed/">
+        Club feed <ArrowRight size={16} />
+      </a>
       {preferences.headlines && (
         <Suspense fallback={null}>
           <Headlines data={data} now={now} still={preferences.still} />

@@ -63,3 +63,4 @@ Clubs, reminders, predictions, learning progress and preferences stay in this br
 
 </details>
 Open **About → Sources** for attribution. A standalone 404 page uses the Pages deployment root for recovery.
+Open **Club feed** from Home, About or My Clubs. Stories match the selected club by ESPN team tag or headline mention. The default is your primary club.

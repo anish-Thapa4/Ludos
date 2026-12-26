@@ -115,6 +115,12 @@ export function MyClubs({
       <div className="clubs-header">
         <div>
           <h1>{tr("My Clubs")}</h1>
+          <a
+            href="./feed/"
+            className="inline-flex items-center min-h-11 underline"
+          >
+            Club feed
+          </a>
           <small>
             {saved.length
               ? saved.length +

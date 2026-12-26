@@ -143,3 +143,4 @@ assert(
     .readFileSync("dist/404.html", "utf8")
     .includes('href="' + new URL(site).pathname + '"'),
 );
+assert(!urls.includes(site + "feed/") && fs.existsSync("dist/feed/index.html"));

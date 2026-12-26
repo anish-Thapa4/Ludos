@@ -68,3 +68,10 @@ export interface ESPNStatus {
   clock?: number;
   period?: number;
 }
+export interface Story {
+ headline:string;
+ url:string;
+ published:string;
+ category:string;
+ teamIds?:string[];
+}

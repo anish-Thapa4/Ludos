@@ -16,7 +16,7 @@ for (const index of [...domestic, ...european]) {
     if (!response.ok) throw Error(String(response.status));
     const { articles } = await response.json();
     const rows = [];
-    for (const { type, headline, published, links } of articles) {
+    for (const { type, headline, published, links, categories } of articles) {
       const url = links?.web?.href;
       if (
         !headline ||
@@ -37,7 +37,16 @@ for (const index of [...domestic, ...european]) {
             ? "Team news"
             : "News";
       if (rows.filter((row) => row.category === category).length < 2)
-        rows.push({ category, headline, published, url });
+        rows.push({
+          category,
+          headline,
+          published,
+          url,
+          teamIds: (categories ?? [])
+            .map((c) => c.team?.id)
+            .filter(Boolean)
+            .map(String),
+        });
     }
     if (rows.length) news[code] = rows;
     console.log(code, rows.length);

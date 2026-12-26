@@ -7,6 +7,7 @@ import { current } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
 import { tr } from "../utils/i18n.js";
 import { Skeleton } from "../components/Skeleton.jsx";
+const Feed = lazy(() => import("../pages/Feed.jsx"));
 const Sources = lazy(() => import("../pages/Sources.jsx"));
 const MyClubs = lazy(() =>
   import("../pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
@@ -135,6 +136,8 @@ function SelectedPage({
         }}
       />
     );
+  if (page === Page.feed)
+    return <Feed teams={saved.map((id) => clubs[id]?.[0]).filter(Boolean)} />;
   if (page === Page.missing)
     return (
       <section className="card p-5 text-center">

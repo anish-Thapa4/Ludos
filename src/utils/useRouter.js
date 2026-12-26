@@ -174,7 +174,9 @@ export function useRouter(preferences, primaryLeague, onBack) {
         document.querySelector("meta[" + selector + "]").content = content;
       }
       document.querySelector('meta[name="robots"]').content =
-        page === Page.myClubs ? "noindex,follow" : "index,follow";
+        page === Page.myClubs || page === Page.feed
+          ? "noindex,follow"
+          : "index,follow";
     }
     if (page !== Page.missing) save("view.page", page);
     if (page === Page.leagues && selection.league != null)

@@ -89,6 +89,7 @@ for (const team of clubs.values()) {
 console.timeEnd("Calendar generation");
 
 function pageContent(page) {
+  if (page === Page.feed) return link("my-clubs/", "My Clubs");
   if (page === Page.sources) return link("about/", "About Ludos");
   if (page === Page.learn)
     return content.questions
@@ -131,7 +132,7 @@ for (const [i] of pages.entries()) {
       escape(description) +
       "</p>" +
       list,
-    i === Page.myClubs,
+    i === Page.myClubs || i === Page.feed,
   );
 }
 for (const team of clubs.values()) {
