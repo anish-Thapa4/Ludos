@@ -65,11 +65,8 @@ export function TrackedClub({
         </Action>
       </div>
       <div className="club-outlook">
-        <Action
-          className="next-for-club"
-          onClick={showSchedule}
-          aria-label={"Show schedule for " + team.name}
-        >
+        <Action className="next-for-club" onClick={showSchedule}>
+          <span className="sr-only">Show schedule for {team.name} </span>
           {opponent ? (
             <>
               <ClubCrest team={opponent} size={22} />

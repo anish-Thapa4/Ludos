@@ -35,6 +35,30 @@
       animation: headline-enter 420ms var(--settle);
     }
   }
+  @media (min-width: 800px) {
+    .ludos-home .home-headlines {
+      padding: 24px;
+    }
+    .home-headlines .headline-item {
+      text-align: center;
+      justify-items: center;
+      gap: 8px;
+      font:
+        600 clamp(1.25rem, 2.2vw, 2rem)/1.15 var(--heading-face),
+        sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .headline-item span[lang] {
+      display: block;
+      max-width: 40ch;
+      line-height: inherit;
+      text-wrap: balance;
+    }
+    .headline-result {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  }
   @media (max-width: 640px) {
     .ludos-home .home-headlines {
       @apply px-3 min-h-22;

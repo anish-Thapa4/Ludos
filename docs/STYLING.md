@@ -53,7 +53,7 @@
 
 ## Change a theme or layout
 
-- Begin with [tokens.css](../src/styles/tokens.css) for surfaces, text, borders and shadows. Check light, dark and system mode. Terrace overrides live in [terrace.css](../src/styles/terrace.css). Frosted loads [glass.css](../src/styles/glass.css) on demand.
+- Begin with [tokens.css](../src/styles/tokens.css) for surfaces, text, borders and shadows. Check light, dark and system mode. Terrace overrides live in [terrace.css](../src/styles/terrace.css). Shared chrome uses [glass.css](../src/styles/glass.css) through global.css. The [Forma adapter](../scripts/forma.mjs) omits the original Frosted backgrounds.
 - [global.css](../src/styles/global.css) sets the order of Tailwind, fonts and shared rules. [main.jsx](../src/main.jsx) imports Forma, motion, dashboard, navigation icon and feedback styles in sequence. Preserve the layer order when moving a selector. The reset runs before Forma and Ludos overrides.
 - Import page styles from the lazy page entry. Keep selectors scoped to the owning view since loaded CSS can remain active after navigation. For Tailwind `@apply` in a separate sheet, follow the `@reference` in [profile.css](../src/pages/stats/profile.css). It provides the theme without emitting global styles twice.
 - Check [responsive.css](../src/styles/responsive.css), the page's own media queries and the `800px` navigation breakpoint. Test both sides of a breakpoint, long team names, dense mode, keyboard focus and reduced motion. Transition rules live in `styles/motion.css` and `styles/interaction-motion.css`.

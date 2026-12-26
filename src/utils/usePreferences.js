@@ -79,7 +79,6 @@ export function usePreferences() {
     root.dataset.zones = preferences.showZones;
     root.dataset.fixturesFirst = preferences.fixturesFirst;
     const sync = () => {
-      if (preferences.design === "Frosted") import("../styles/glass.css");
       loadFonts(preferences);
       apply({ ...preferences, mode });
       // Forma appends "Variable" to its bundled faces. These are static fonts.

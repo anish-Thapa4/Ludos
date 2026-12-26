@@ -17,18 +17,11 @@
   }
   .start-clubs.card {
     @apply mb-5.5;
-    background:
-      repeating-radial-gradient(
-        circle at 93% 110%,
-        transparent 0 43px,
-        color-mix(in srgb, var(--accent) 20%, transparent) 44px 45px,
-        transparent 46px 65px
-      ),
-      linear-gradient(108deg, var(--wash), var(--tint));
+    background: var(--card);
   }
   .kicker {
-    @apply uppercase inline-flex items-center gap-[7px] text-fine font-[750] text-control;
-    letter-spacing: 0.13em;
+    @apply uppercase inline-flex items-center gap-[7px] text-caption font-semibold text-muted;
+    letter-spacing: 0.05em;
   }
   .picker-heading,
   .day-heading,
@@ -53,7 +46,7 @@
   .day-heading :is(h1, h2) {
     @apply my-[7px] mx-0 wrap-anywhere;
     font-size: clamp(29px, 3.5vw, 43px);
-    letter-spacing: -0.048em;
+    letter-spacing: -0.035em;
     line-height: 1.08;
   }
   .picker-heading p {

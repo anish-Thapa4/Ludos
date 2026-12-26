@@ -50,11 +50,6 @@
     @apply p-4;
   }
   .favorite[data-primary="true"] {
-    background: linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--accent) 22%, var(--card)),
-      var(--card)
-    );
     border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
   }
   .favorite h2 {

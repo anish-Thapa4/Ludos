@@ -31,13 +31,6 @@
       --soft: #224135;
     }
   }
-  [data-design="Terrace"] body {
-    background-image: repeating-linear-gradient(
-      90deg,
-      transparent 0 7vw,
-      #56897309 7vw 14vw
-    );
-  }
   [data-design="Terrace"] :is(.card, .sheet, .design-option) {
     @apply rounded-2xl;
   }

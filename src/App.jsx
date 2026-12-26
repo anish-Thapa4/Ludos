@@ -250,7 +250,7 @@ export function App() {
         hour12={hour12}
       />
       {showTop && (
-        <FormaAction className="on pill top" onClick={scrollToTop}>
+        <FormaAction className="pill top" onClick={scrollToTop}>
           <ArrowUp size={16} />
           Top
         </FormaAction>

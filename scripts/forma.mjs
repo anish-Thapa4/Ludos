@@ -14,7 +14,8 @@ export function formaStyles() {
     if (["base", "properties", "theme"].includes(rule.params)) rule.remove();
   });
   root.walkRules((rule) => {
-    if (/data-design=(Brutalism|Gazette)/.test(rule.selector)) rule.remove();
+    // Frosted material is owned by Ludos so content never inherits blur.
+    if (/data-design=(Brutalism|Gazette|Frosted)/.test(rule.selector)) rule.remove();
   });
   const reader =
     /\.forma-(quiz|choice|page[r]|reading-|checklist|time-ends|article-header|definition|term|contents|quote|slider|grip|progress-ring)|\.reader\b/;

@@ -28,12 +28,6 @@
   .club-toast .notice-action {
     @apply flex items-center gap-1 py-0 px-3 min-h-9.5 font-strong rounded-pill bg-accent text-accent-ink;
   }
-  [data-design="Frosted"] .club-toast .forma-notice {
-    background:
-      var(--reflection), color-mix(in srgb, var(--card) 85%, transparent);
-    backdrop-filter: blur(26px) saturate(160%);
-    box-shadow: var(--glass-shadow);
-  }
   .club-dialog .club-toast {
     @apply static w-full mt-2 text-label;
     translate: none;

@@ -1,105 +1,86 @@
-@reference "./global.css";
-
+/* Local control material. Forma's effective mode also follows system changes. */
 @layer components {
-  /* Frosted uses the selected palette under layered, translucent surfaces. */
-  :root[data-design="Frosted"] {
-    --glass: color-mix(in srgb, var(--card) 64%, transparent);
-    --glint: color-mix(in srgb, var(--card) 64%, white 36%);
-    --rim: color-mix(in srgb, var(--glint) 67%, transparent);
-    --reflection: linear-gradient(
-      127deg,
-      color-mix(in srgb, var(--glint) 54%, transparent),
-      transparent 29%,
-      transparent 68%,
-      color-mix(in srgb, var(--glint) 23%, transparent)
-    );
+  :root {
+    --glass-fill: rgb(255 255 255 / 74%);
+    --glass-rim: rgb(255 255 255 / 72%);
+    --glass-shadow: 0 0 0 0.5px rgb(0 0 0 / 8%), 0 8px 32px rgb(0 0 0 / 10%);
+    --glass-ink: #18181b;
+    --glass-filter: blur(10px) saturate(160%);
+  }
+  :root[data-effective-mode="dark"] {
+    /* Composite the white highlight over a tint strong enough for white artwork. */
+    --glass-fill: linear-gradient(#ffffff26, #ffffff26), rgb(28 28 32 / 80%);
+    --glass-rim: rgb(255 255 255 / 18%);
     --glass-shadow:
-      inset 1px 1px 1px var(--rim), inset -1px -1px 1px #ffffff25,
-      inset 0 -6px 18px #ffffff08, 0 1px 3px #1315290a, 0 12px 32px #141a4012;
+      inset 0 1px rgb(255 255 255 / 22%), 0 8px 32px rgb(0 0 0 / 36%);
+    --glass-ink: #fafafa;
   }
-  [data-design="Frosted"] body {
-    @apply min-h-dvh;
-    background:
-      radial-gradient(
-        ellipse 68% 78% at 12% 5%,
-        color-mix(in srgb, var(--accent) 63%, transparent),
-        transparent 78%
-      ),
-      radial-gradient(ellipse 57% 66% at 99% 44%, #74d9ee66, transparent 77%),
-      radial-gradient(ellipse 68% 55% at 64% 105%, #ff9fc74d, transparent 81%),
-      radial-gradient(ellipse 67% 42% at -5% 91%, #7aa8ff66, transparent 72%),
-      var(--bg);
-    background-attachment: fixed;
+  [data-design="Frosted"] .card {
+    border-color: transparent;
+    box-shadow: 0 4px 18px #0000000d;
   }
-  [data-design="Frosted"]
-    main
-    :is(.card, nav, .tools, .tabs, .league-tabs, .search, .pill):not(
-      .on,
-      .about-hero,
-      .learn-hero
-    ) {
-    background: var(--reflection), var(--glass);
-    border-color: var(--rim);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    backdrop-filter: blur(24px) saturate(160%);
-    box-shadow: var(--glass-shadow);
+  :is(.sheet, dialog.forma-dialog, dialog.forma-picker) {
+    --glass-filter: blur(18px) saturate(180%);
   }
-  [data-design="Frosted"] main :is(nav.forma-nav, nav.mini, .tools) {
-    --glass: color-mix(in srgb, var(--card) 52%, transparent);
-    box-shadow:
-      inset 0 1px 2px var(--glint),
-      inset 0 -2px 4px #ffffff29,
-      0 7px 22px #1c18411c;
-  }
-  [data-design="Frosted"]
-    :is(.forma-indicator, .pill.on, .filter-trigger[aria-expanded="true"]) {
-    box-shadow:
-      inset 0 2px 3px #ffffff7a,
-      inset 0 -2px 4px #180f4719,
-      0 3px 9px #18193212;
-  }
-  [data-design="Frosted"]
-    main
+  :root
     :is(
-      .club-grid button:not([aria-pressed="true"]),
-      .feature,
-      .next-for-club,
-      .record-metrics,
-      .honours-grid > div,
-      .club-game:not(.match-summary *),
-      .match-tools .picker-trigger,
-      .pill:not(.on)
+      nav.forma-nav,
+      nav.mini,
+      .masthead .tools,
+      .forma-menu,
+      .sheet,
+      dialog.forma-dialog,
+      dialog.forma-picker,
+      .club-toast .forma-notice,
+      .alert-notice,
+      .pill.top
     ) {
-    background:
-      var(--reflection), color-mix(in srgb, var(--card) 52%, transparent);
-    border-color: var(--rim);
-    box-shadow:
-      inset 0 1px 2px var(--rim),
-      0 3px 12px #16143b09;
-  }
-  [data-design="Frosted"] main .favorite[data-primary="true"] {
-    @apply border-accent;
-    box-shadow:
-      var(--glass-shadow),
-      inset 0 0 38px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  [data-design="Frosted"] dialog.forma-dialog {
-    background:
-      var(--reflection), color-mix(in srgb, var(--card) 86%, transparent);
-    backdrop-filter: blur(32px) saturate(160%);
-    border-color: var(--rim);
+    --sub: var(--glass-ink);
+    --muted: var(--glass-ink);
+    background: var(--glass-fill);
+    color: var(--glass-ink);
+    border: 1px solid var(--glass-rim);
     box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
-  @media (prefers-reduced-transparency: reduce) {
-    [data-design="Frosted"]
-      main
-      :is(.card, nav, .tools, .search, .pill:not(.on)):not(
-        .about-hero,
-        .learn-hero
-      ),
-    [data-design="Frosted"] dialog.forma-dialog {
-      @apply bg-surface;
-      backdrop-filter: none;
+  dialog.forma-picker::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root :is(.forma-nav .btn:not([aria-current]), .masthead .tools button) {
+    color: var(--glass-ink);
+    font-weight: 600;
+  }
+  :root dialog :is(.forma-menu, .forma-notice),
+  :root .sheet .forma-menu {
+    --glass-filter: none;
+    --glass-fill: var(--card);
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    :root[data-theme] {
+      --glass-fill: var(--card);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce),
+    (prefers-contrast: more),
+    (forced-colors: active) {
+    :root[data-theme] {
+      --glass-fill: var(--card);
+      --glass-rim: var(--ink);
+      --glass-shadow: none;
+    }
+    :root,
+    :root :is(.sheet, dialog.forma-dialog, dialog.forma-picker) {
+      --glass-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    :root[data-theme][data-design] {
+      --sub: var(--ink);
+      --line: var(--ink);
     }
   }
 }
