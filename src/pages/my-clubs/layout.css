@@ -23,7 +23,7 @@
   .club-actions {
     @apply flex-wrap;
   }
-  .favorites .pill {
+  .favorites .pill:where(:not(.club-feed)) {
     @apply h-10 px-4;
   }
   .club-layout,

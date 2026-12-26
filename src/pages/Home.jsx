@@ -1,3 +1,4 @@
+import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { Loading } from "@anish-thapa4/forma";
 // Home owns onboarding, the matchday clock and the selected preview league.
 import { tr } from "../utils/i18n.js";
@@ -74,9 +75,7 @@ export function Home({
   ]);
   return (
     <article className="ludos-home">
-      <a className="pill w-fit ml-auto mb-3" href="./feed/">
-        Club feed <ArrowRight size={16} />
-      </a>
+      <ClubFeedLink />
       {preferences.headlines && (
         <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <Headlines data={data} now={now} still={preferences.still} />

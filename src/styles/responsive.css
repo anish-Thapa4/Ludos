@@ -214,7 +214,7 @@
     .preferences .tabs button {
       @apply text-caption;
     }
-    .favorites .pill {
+    .favorites .pill:where(:not(.club-feed)) {
       @apply px-2.5 text-label;
     }
   }

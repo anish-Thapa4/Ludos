@@ -127,6 +127,12 @@ export async function checkStandings(p, click, checkLayout) {
   await click("Leagues");
   await click("Table");
   await p.setViewportSize({ width: 320, height: 720 });
+  // The previous layout can still contribute scroll width during the transition.
+  await p.waitForFunction(
+    () => document.documentElement.scrollWidth === innerWidth,
+    undefined,
+    { timeout: 1000 },
+  );
   await checkLayout("dark");
   await checkMobileNavigation(p, 720);
   await click("Top");

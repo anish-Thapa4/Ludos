@@ -129,7 +129,7 @@
     }
   }
 
-  .welcome-links
+  :is(.welcome-links, .about-links)
     a:is(:hover, :active, :focus-visible)
     .lucide-chart-column
     path:not(:first-child) {
