@@ -17,7 +17,7 @@ export const questions = [
   ],
 ];
 
-export const headline = "Game on!";
+export const headline = "About Ludos";
 export const intro =
   "Follow your football (soccer) clubs from the first whistle to the final table.";
 export const purpose =

@@ -113,9 +113,6 @@
   .squad-club {
     @apply flex items-center gap-2 py-[9px] px-0.5 text-body;
   }
-  .squad-club b {
-    @apply flex-1;
-  }
   .lineup-pitch {
     @apply relative grid text-white rounded-2xl overflow-hidden p-1.5;
     --mark: #ffffff50;

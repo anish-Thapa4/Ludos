@@ -54,6 +54,7 @@ export function squadsFor(game, summary) {
       {
         team,
         formation,
+        manager: squad.coach?.displayName ?? squad.manager?.displayName,
         starters,
         subs,
         rows: formationRows(starters, formation),
@@ -66,7 +67,14 @@ function Club({ squad }) {
   return (
     <div className="squad-club">
       <ClubCrest team={squad.team} size={22} />
-      <b>{squad.team.name}</b>
+      <div className="min-w-0 flex-1 text-left">
+        <b>{squad.team.name}</b>
+        {squad.manager && (
+          <small className="block text-muted text-caption">
+            {tr("Manager")} · {squad.manager}
+          </small>
+        )}
+      </div>
       {squad.formation && <Badge>{squad.formation}</Badge>}
     </div>
   );
@@ -107,7 +115,15 @@ function Roster({ players }) {
   );
 }
 
-export function Lineups({ squads }) {
+export function Lineups({ squads: entries, managers, date }) {
+  const squads = entries.map((squad) => ({
+    ...squad,
+    manager:
+      squad.manager ??
+      managers?.[squad.team.id]?.find(
+        ([start, end]) => start <= date && date <= end,
+      )?.[2],
+  }));
   const pitch = squads.length === 2 && squads.every((s) => s.rows);
   return (
     <section className="squad-list" aria-label={tr("Lineups")}>

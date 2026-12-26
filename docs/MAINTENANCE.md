@@ -97,3 +97,11 @@ Do Not Track, Global Privacy Control and blocked analytics scripts can reduce to
 [global.css](../src/styles/global.css) sets the Tailwind layer order. [tokens.css](../src/styles/tokens.css) defines spacing, font weights, colors and type sizes for all pages. Use `text-fine`, `text-caption`, `text-label` and `text-body` for the common 11–14px sizes. Colors such as `bg-surface`, `bg-canvas`, `text-muted` and `border-line` follow the current palette.
 
 Put reusable selectors in `@layer components`. Compose them with `@apply` and keep custom rules for things like pitch markings, keyframes and responsive grids. A stylesheet loaded directly by a React component needs a relative `@reference` to global.css. Styles imported by global.css already have the theme. Utilities on JSX elements override component styles, so set each dimension in one place.
+
+### Lineup managers
+
+The lineup view loads `public/managers/<season start year>.json` on demand. Each ESPN club ID maps to a list of inclusive UTC date ranges in the form `[start, end, name]`. A manager supplied by the match provider takes priority. Gaps leave the manager line blank.
+
+The 2021–25 archives use the [Transfermarkt games dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores). Club IDs were matched using repeated home and away appearances on the same dates with matching scores. Manager ranges span the first and last matching fixtures under each name. The 2026–27 baseline uses the personnel and managerial changes tables from the English Wikipedia season pages for the Premier League, Bundesliga, La Liga, Serie A and Ligue 1, reviewed through 26 December 2026.
+
+On scheduled Pages runs, `node scripts/managers.mjs` checks those season pages after Chrome is installed. The script extends a matching name across gaps of up to seven days. A newly observed name starts on the observation date. Check aliases when clubs are promoted or renamed. For a missed change, edit the affected ranges using the confirmed appointment and departure dates. The records describe club appointments and may miss temporary matchday stand-ins.

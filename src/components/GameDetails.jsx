@@ -167,8 +167,22 @@ export function GameDetails({ game, code, hour12 }) {
 
 function MatchLineups({ squads, game, code, loading }) {
   const [cached, setCached] = useState();
+  const [managers, setManagers] = useState();
   const kickoff = new Date(game.date);
   const year = kickoff.getUTCFullYear() - Number(kickoff.getUTCMonth() < 6);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch("./managers/" + year + ".json", { signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!signal.aborted) setManagers(data);
+      })
+      .catch(() => {
+        if (!signal.aborted) setManagers(null);
+      });
+    return () => controller.abort();
+  }, [year]);
   const canLoad =
     game.done && !!game.eventId && year >= 2026 && squads.length < 2;
   useEffect(() => {
@@ -187,7 +201,14 @@ function MatchLineups({ squads, game, code, loading }) {
   }, [canLoad, year, code, game.eventId]);
   const teams =
     canLoad && cached ? squadsFor(game, { rosters: cached }) : squads;
-  if (teams.length) return <Lineups squads={teams} />;
+  if (teams.length)
+    return (
+      <Lineups
+        squads={teams}
+        managers={managers}
+        date={game.date.slice(0, 10)}
+      />
+    );
   if (loading || (canLoad && cached === undefined))
     return <Loading label={tr("Loading players…")} />;
   return <p role="status">{tr("Lineups unavailable")}</p>;

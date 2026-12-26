@@ -1,121 +1,75 @@
 @reference "../styles/global.css";
-
 @layer components {
   main.narrow:has(.about) > .page-content {
-    @apply max-w-[1000px];
+    @apply max-w-[1120px];
   }
-  .about a {
-    @apply font-strong inline-flex items-center gap-[7px] text-ink underline m-0;
-    text-underline-offset: 4px;
+  .about,
+  .about-layout {
+    @apply grid items-start gap-4;
   }
-  .about a:hover {
-    opacity: 0.8;
+  .about .about-hero.card {
+    @apply flex items-center justify-between gap-4 flex-wrap py-4.5 px-5.5;
   }
-  main.narrow .about .about-hero.card {
-    @apply relative overflow-hidden text-center;
-    isolation: isolate;
-    background: color-mix(in srgb, var(--accent) 36%, #11101f);
-    color: #fff;
-  }
-  .stadium {
-    @apply overflow-visible absolute bottom-0 left-0 w-full;
-    z-index: -1;
-  }
-  .about-copy {
-    padding: clamp(32px, 4vw, 48px) 18px clamp(112px, 12vw, 128px);
-  }
-  .about-copy > span {
-    @apply uppercase text-caption font-bold;
-    letter-spacing: 0.19em;
-    color: #f6f6ff;
+  .about-layout .card {
+    @apply p-5;
   }
   .about h1 {
-    font-size: clamp(54px, 8vw, 100px);
-    line-height: 1.04;
-    letter-spacing: -0.065em;
-    margin: 9px 0 12px;
-  }
-  .about-copy p {
-    @apply text-balance;
-    max-width: 35ch;
-    font-size: clamp(17px, 1.6vw, 21px);
-    line-height: 1.36;
-    margin: 0 auto 23px;
-    color: #f6f4ff;
-  }
-  .about-copy a {
-    @apply py-[13px] px-5 rounded-pill no-underline;
-    background: #f8f7ff;
-    color: #1b1534;
-  }
-  .about-numbers {
-    @apply grid pb-8 border-b border-line;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 32px 0 0;
-  }
-  .about-numbers div {
-    @apply flex flex-col-reverse items-center justify-end gap-[7px] text-center py-0 px-2;
-  }
-  .about-numbers div + div {
-    @apply border-l border-line;
-  }
-  .about-numbers dd {
-    font: 750 36px/1 var(--heading-face, "Bricolage Grotesque Variable");
-    letter-spacing: -0.04em;
-  }
-  .about-numbers dt {
-    @apply font-[550] text-muted text-body text-balance;
-  }
-  .about-columns {
-    @apply grid my-9.5 mx-0;
-    grid-template-columns: 1fr 1fr;
-    gap: 7%;
+    @apply tracking-[-0.04em];
+    font-size: clamp(24px, 3vw, 32px);
   }
   .about h2 {
-    font-size: clamp(25px, 2.3vw, 32px);
-    line-height: 1.16;
-    margin: 12px 0 16px;
+    @apply text-xl mb-3;
   }
-  .about-columns p {
-    @apply text-[16px] mb-3.5;
+  .about p {
+    @apply max-w-[65ch] leading-relaxed;
+  }
+  .about p + p {
+    @apply mt-3;
+  }
+  .about a {
+    @apply inline-flex gap-2 items-center font-semibold no-underline;
+  }
+  .about a:not(.pill):hover,
+  .about p a {
+    @apply underline underline-offset-4;
+  }
+  .about .pill {
+    @apply bg-accent text-accent-ink min-h-11 px-4;
+  }
+  .about dl {
+    @apply mb-3 pb-3 border-b border-line;
+  }
+  .about dl div,
+  .about aside a {
+    @apply flex items-center gap-3 py-2;
+  }
+  .about dt {
+    @apply text-muted;
+  }
+  .about dd,
+  .about aside a svg:last-child {
+    @apply ml-auto font-bold tabular-nums;
+  }
+  .about aside a {
+    @apply min-h-11;
   }
   .about-credit {
-    @apply border-t border-line pt-5;
+    @apply text-center text-muted;
   }
-  @media (max-width: 720px) {
-    .about-columns {
-      @apply gap-7.5 my-6.5 mx-1;
-      grid-template-columns: 1fr;
-    }
-    .about-numbers {
-      @apply mt-[23px] pb-[23px];
-    }
-    .about-numbers dd {
-      @apply text-[28px];
-    }
-    .about-numbers dt {
-      @apply text-caption;
-    }
-    .about-numbers div {
-      @apply py-0 px-1;
-    }
-    .about-copy {
-      padding-bottom: 24%;
-    }
-    .about-copy p {
-      @apply text-[16px];
+  @media (min-width: 1024px) {
+    .about-layout {
+      grid-template-columns: 320px minmax(0, 1fr);
     }
   }
-  @media (max-width: 430px) {
-    .about-numbers {
-      @apply gap-y-5;
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 1023px) {
+    .about-layout aside {
+      @apply order-last;
     }
-    .about-numbers div:nth-child(3) {
-      border-left: 0;
+    .about .about-links {
+      @apply flex gap-4 flex-wrap;
     }
-    .about-numbers dt {
-      @apply text-label;
+    .about aside a svg:last-child {
+      @apply hidden;
     }
   }
 }

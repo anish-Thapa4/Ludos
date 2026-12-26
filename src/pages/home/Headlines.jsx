@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Action, Badge } from "@anish-thapa4/forma";
-import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
+import { Badge } from "@anish-thapa4/forma";
+import { ArrowUpRight } from "lucide-react";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
 import { MatchButton } from "../../components/MatchButton.jsx";
 import { popularClubs } from "../../utils/clubs.js";
@@ -107,22 +107,6 @@ export default function Headlines({ data, now, still }) {
       >
         <div key={url ?? gameKey(game)}>{content}</div>
       </div>
-      {count > 1 && (
-        <div className="headline-actions">
-          <Action
-            aria-label={tr("Previous headline")}
-            onClick={() => setIndex((i) => (i + count - 1) % count)}
-          >
-            <ChevronLeft size={17} />
-          </Action>
-          <Action
-            aria-label={tr("Next headline")}
-            onClick={() => setIndex((i) => (i + 1) % count)}
-          >
-            <ChevronRight size={17} />
-          </Action>
-        </div>
-      )}
     </section>
   );
 }
