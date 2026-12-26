@@ -58,7 +58,7 @@ diff -qr test-results/before test-results/after
 
 Each of 11 views produces a PNG and a JSON file at six combinations of design, color mode and width. The script freezes the clock at the English league update, disables motion and blocks external HTTPS requests so crest fallbacks are repeatable. It captures visible element tags, bounds, typography, colors and corner radii. A differing PNG may have identical geometry. Inspect the corresponding JSON and screenshots before deciding whether the change is significant. The script captures results and leaves comparison to the reviewer.
 
-Run `npm test` separately for keyboard navigation, storage, live states, offline behavior, reflow and axe. The accessibility suite writes `axe.json` and selected screenshots. Horizontal overflow and serious or critical violations fail verification. Review lower-impact findings too. Manually check motion, live crests and any new states outside the captured views.
+Run `npm run test:full` separately for keyboard navigation, storage, live states, offline behavior, reflow and axe. The accessibility suite writes `axe.json` and selected screenshots. Horizontal overflow and serious or critical violations fail verification. Review lower-impact findings too. Manually check motion, live crests and any new states outside the captured views.
 
 ## GitHub Pages
 
@@ -76,4 +76,4 @@ For a transient provider outage, check `snapshot-update-reports`, verify the fee
 
 ## Run the full checks on demand
 
-Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm test` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
+Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
