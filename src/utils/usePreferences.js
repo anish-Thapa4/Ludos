@@ -20,6 +20,7 @@ export const defaults = {
   matchdays: 3,
   fixturesFirst: false,
   autoRefresh: true,
+  headlines: true,
   showForm: true,
   showZones: true,
   collapse: true,

@@ -112,6 +112,7 @@ function SelectedPage({
   if (page === Page.home)
     return (
       <Home
+        preferences={preferences}
         loading={needs.loading}
         preview={preview}
         select={setPreview}

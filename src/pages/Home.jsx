@@ -1,6 +1,6 @@
 // Home owns onboarding, the matchday clock and the selected preview league.
 import { tr } from "../utils/i18n.js";
-import { useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { ArrowRight, Trophy, ChartColumn, BookOpen } from "lucide-react";
 import { scrollToTop } from "../utils/football.js";
 import { ClubPicker } from "../components/ClubPicker.jsx";
@@ -13,6 +13,7 @@ import { freshness, scheduleFor } from "../utils/matchday.mjs";
 import "./home/preview.css";
 import "./home/matchday.css";
 import { LeaguePreview } from "./home/LeaguePreview.jsx";
+const Headlines = lazy(() => import("./home/Headlines.jsx"));
 
 /**
  * Home page combining first-visit club onboarding, personalized or global matchday view, and a live league preview.
@@ -21,6 +22,7 @@ import { LeaguePreview } from "./home/LeaguePreview.jsx";
  */
 export function Home({
   loading,
+  preferences,
   preview,
   select,
   clubSearchOrder,
@@ -71,6 +73,11 @@ export function Home({
   ]);
   return (
     <article className="ludos-home">
+      {preferences.headlines && (
+        <Suspense fallback={null}>
+          <Headlines data={data} now={now} still={preferences.still} />
+        </Suspense>
+      )}
       {onboarding && (
         <ClubPicker
           {...{ clubs, trackedIds, track, finish, openPicker, clubSearchOrder }}

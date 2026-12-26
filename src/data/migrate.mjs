@@ -155,6 +155,7 @@ function migratePreferences(value) {
     "still",
     "dense",
     "autoRefresh",
+    "headlines",
     "showZones",
     "showForm",
     "collapse",
