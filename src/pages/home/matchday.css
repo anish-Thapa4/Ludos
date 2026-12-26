@@ -19,7 +19,7 @@
     @apply h-10 gap-[5px];
   }
   .day-row {
-    @apply border-t border-line py-3 px-0;
+    @apply border-t border-line py-3 px-0 min-w-0 wrap-anywhere;
   }
   .day-row small {
     @apply text-caption mb-1.5;
@@ -32,8 +32,7 @@
     max-width: 42%;
   }
   .day-time .reminder-action {
-    @apply gap-[5px] px-1.5;
-    margin-right: -6px;
+    @apply gap-[5px] px-1.5 justify-center;
   }
   .day-time .reminder-action[aria-pressed="true"] {
     background: var(--wash);
@@ -93,7 +92,7 @@
     letter-spacing: -0.04em;
   }
   .feature .reminder-action {
-    @apply border border-line bg-surface text-ink m-0 py-0 px-4;
+    @apply justify-center border border-line bg-surface text-ink m-0 py-0 px-4;
   }
   .feature .reminder-action:is(:hover, [aria-pressed="true"]) {
     @apply bg-accent text-accent-ink;
@@ -177,7 +176,7 @@
       @apply hidden;
     }
     .day-time .reminder-action {
-      @apply p-2 m-0;
+      @apply p-0 m-0 size-11;
     }
   }
   @media (max-width: 410px) {

@@ -52,7 +52,7 @@ export function GameList({ games, hour12, now, limit = 4 }) {
   return (
     <>
       <div
-        className="scroll-list"
+        className="scroll-list overflow-x-hidden"
         role="region"
         aria-label={tr("Matches")}
         tabIndex={0}
