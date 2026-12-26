@@ -7,7 +7,7 @@
     @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface shadow-panel p-1;
   }
   .tools button {
-    @apply grid size-9 place-items-center rounded-full text-muted hover:bg-canvas;
+    @apply grid size-11 place-items-center rounded-full text-muted hover:bg-canvas;
   }
   .masthead img {
     @apply size-10;

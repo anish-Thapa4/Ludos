@@ -45,7 +45,7 @@ export function Navigation({
       {count}
     </span>
   );
-  const CurrentIcon = icons[page];
+  const CurrentIcon = icons[page] ?? Info;
   function visit(index) {
     navigate(index);
     setCompact(false);

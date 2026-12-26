@@ -1,3 +1,5 @@
+import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
+import { Loading } from "@anish-thapa4/forma";
 // Home owns onboarding, the matchday clock and the selected preview league.
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState, useEffect, useMemo } from "react";
@@ -73,8 +75,9 @@ export function Home({
   ]);
   return (
     <article className="ludos-home">
+      <ClubFeedLink />
       {preferences.headlines && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <Headlines data={data} now={now} still={preferences.still} />
         </Suspense>
       )}

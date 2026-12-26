@@ -3,7 +3,7 @@ import { MatchButton } from "./MatchButton.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
-import { Badge } from "@anish-thapa4/forma";
+import { EmptyState, Badge } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { pending, matchLabel, score, scored } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
@@ -72,11 +72,14 @@ function MatchGroup({ team, games, hour12, upcoming }) {
         </span>
       </div>
       {!games.length && (
-        <small>
-          {upcoming
-            ? tr("No upcoming fixtures scheduled.")
-            : tr("No completed matches yet.")}
-        </small>
+        <EmptyState
+          icon={null}
+          title={
+            upcoming
+              ? tr("No upcoming fixtures scheduled.")
+              : tr("No completed matches yet.")
+          }
+        />
       )}
       <div
         className="match-cards"

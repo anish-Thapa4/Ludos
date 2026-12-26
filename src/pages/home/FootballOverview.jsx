@@ -4,7 +4,7 @@ import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
 import { useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
-import { Action } from "@anish-thapa4/forma";
+import { EmptyState, Action } from "@anish-thapa4/forma";
 import { date } from "../../utils/football.js";
 import {
   gameKey,
@@ -47,14 +47,14 @@ function MatchRow({ game, hour12, now }) {
  * Displays a scrollable list of match rows with an expandable show-all toggle when exceeding `limit`.
  * @param props
  */
-export function GameList({ games, hour12, now, limit = 4 }) {
+export function GameList({ games, hour12, now, limit = 4, label = "Matches" }) {
   const [all, expand] = useState(false);
   return (
     <>
       <div
         className="scroll-list overflow-x-hidden"
         role="region"
-        aria-label={tr("Matches")}
+        aria-label={tr(label)}
         tabIndex={0}
       >
         {games.slice(0, all ? undefined : limit).map((game) => (
@@ -129,15 +129,18 @@ export function FootballOverview({
           {...{ hour12, now }}
         />
       ) : (
-        <p>
-          No upcoming matches scheduled. Check the final standings and latest
-          scores.
-        </p>
+        <EmptyState title="No upcoming matches scheduled.">
+          Check the final standings and latest scores.
+        </EmptyState>
       )}
       {results.length > 0 && (
         <>
           <h3>{tr("Latest results")}</h3>
-          <GameList games={results} {...{ hour12, now }} />
+          <GameList
+            label="Latest results"
+            games={results}
+            {...{ hour12, now }}
+          />
         </>
       )}
     </section>

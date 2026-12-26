@@ -24,10 +24,8 @@ const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const layouts = [
   [360, "Classic", 1],
   [1440, "Classic", 2],
-  [360, "Frosted", 2],
-  [1440, "Frosted", 1],
-  [360, "Terrace", 1],
-  [1440, "Terrace", 2],
+  [360, "Classic", 2],
+  [1440, "Classic", 1],
 ];
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const results = process.env.LUDOS_REPORTS || "test-results";
@@ -99,10 +97,39 @@ async function audit(width, design, theme) {
       violations.map((x) => x.id + "=" + x.nodes.length).join(" "),
     );
     fs.writeFileSync(results + "/axe.json", JSON.stringify(report, null, 2));
-    if (["home", "tracked", "league", "bracket", "stats"].includes(view))
+    if (
+      [
+        "home",
+        "tracked",
+        "league",
+        "bracket",
+        "stats",
+        "settings",
+        "feed",
+        "coverage",
+        "sources",
+      ].includes(view)
+    )
       await page.screenshot({ path: results + "/" + label + ".png" });
   }
   await visit("?fresh", ".start-clubs");
+  if (!visual) {
+    assert.equal(
+      await page
+        .locator("body")
+        .evaluate((el) => getComputedStyle(el).backgroundImage),
+      "none",
+      design,
+    );
+    assert.equal(
+      await page
+        .locator(".card")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backdropFilter),
+      "none",
+      design,
+    );
+  }
   await scan("home");
   await visit("", ".personal-day .feature, .personal-day .club-summary");
   await scan("tracked");
@@ -124,6 +151,23 @@ async function audit(width, design, theme) {
   await button(page, "Settings").press("Enter");
   await page.locator("dialog .preferences").waitFor();
   await scan("settings");
+  const search = page.getByPlaceholder("Search settings");
+  await search.fill("kickoff");
+  await page.getByRole("button", { name: /^Kickoff reminders,/ }).waitFor();
+  await search.fill("zzzzz");
+  await page.getByText("No matching settings").waitFor();
+  await search.fill("");
+  await page.keyboard.press("Escape");
+  await visit("sources/", ".reading h1");
+  await scan("sources");
+  await visit("feed/", ".reading h1");
+  await scan("feed");
+  await visit("about/", ".about dd");
+  assert.equal(
+    await page.locator(".about dd [aria-hidden]").first().innerText(),
+    "5",
+  );
+  await scan("coverage");
   if (visual) {
     await visit("stats/#players", ".leader-columns article");
     await scan("players");

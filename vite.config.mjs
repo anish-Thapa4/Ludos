@@ -46,6 +46,7 @@ export default defineConfig({
   // Keep startup independent of individual /src/ requests in Chrome.
   experimental: { bundledDev: true },
   build: {
+    modulePreload: { polyfill: false },
     manifest: true,
     rolldownOptions: {
       output: {

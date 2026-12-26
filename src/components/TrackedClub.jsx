@@ -1,6 +1,6 @@
 import { trackEvent } from "../utils/appEvents.js";
 import { lazy, Suspense, useState } from "react";
-import { Action } from "@anish-thapa4/forma";
+import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronDown, ChevronRight, Pin } from "lucide-react";
 import { tr } from "../utils/i18n.js";
 import { revealOnEntry } from "../utils/motion.js";
@@ -65,11 +65,8 @@ export function TrackedClub({
         </Action>
       </div>
       <div className="club-outlook">
-        <Action
-          className="next-for-club"
-          onClick={showSchedule}
-          aria-label={"Show schedule for " + team.name}
-        >
+        <Action className="next-for-club" onClick={showSchedule}>
+          <span className="sr-only">Show schedule for {team.name} </span>
           {opponent ? (
             <>
               <ClubCrest team={opponent} size={22} />
@@ -89,7 +86,7 @@ export function TrackedClub({
         </Action>
       </div>
       <Disclosure open={open}>
-        <Suspense fallback={<small>{tr("Loading…")}</small>}>
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <ClubDetails {...{ teams, primary, next, hour12, ...actions }} />
         </Suspense>
       </Disclosure>

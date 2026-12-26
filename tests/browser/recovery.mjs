@@ -33,7 +33,7 @@ export async function checkRecovery({
   await button(deep, /^Season,/).click();
   await deep.getByRole("option").nth(1).click();
   try {
-    await deep.locator(".skeleton-line").first().waitFor();
+    await deep.locator(".forma-skeleton").first().waitFor();
   } finally {
     release();
   }

@@ -3,7 +3,6 @@
   .shade {
     @apply fixed inset-0 flex items-end justify-center z-10;
     background: #0007;
-    backdrop-filter: blur(7px);
   }
   .sheet {
     @apply overflow-auto;

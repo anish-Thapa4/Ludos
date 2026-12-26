@@ -1,3 +1,4 @@
+import "../styles/icon-motion.css";
 import { reducedMotion } from "../utils/motion.js";
 import "../styles/gestures.css";
 

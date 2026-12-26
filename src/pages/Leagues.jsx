@@ -60,12 +60,30 @@ export function Leagues({
     () => table.filter((team) => matchesSearch(team, query)),
     [table, query],
   );
-  const grouped = !!table[0].group;
+  const grouped = !!table[0]?.group;
   const groups = useMemo(
     () => Object.groupBy(filtered, (t) => t.group || ""),
     [filtered],
   );
   const title = competitionNames[league];
+  // Median games played resists postponed fixtures and uneven schedules.
+  const played = table.map((t) => Number(t.stats[1])).sort((a, b) => a - b);
+  const completed = played[Math.floor((played.length - 1) / 2)];
+  const week =
+    completed +
+    Number(
+      games.some(
+        (g) =>
+          !g.done &&
+          (g.state === "live" ||
+            new Date(g.date).toDateString() === new Date().toDateString()) &&
+          g.teams.every(
+            (side) =>
+              Number(table.find((t) => t.id === side.id)?.stats[1]) <=
+              completed,
+          ),
+      ),
+    );
   const noFixtures = archived || !games.some((game) => pending(game));
   const matches = archived || (wide && noFixtures) ? [1] : [1, 2];
   const tableProps = { hour12, showStats, visibleRows, trackedIds, track };
@@ -114,6 +132,12 @@ export function Leagues({
         {picker}
         {wide && <SearchBox query={query} onChange={setQuery} />}
       </div>
+      {!archived && domestic.includes(league) && (
+        <div className="mb-4 flex items-center gap-2 tabular-nums">
+          <Badge>{week ? "Week " + week : "Preseason"}</Badge>
+          <small>Estimated from league fixtures</small>
+        </div>
+      )}
       {!wide && (
         <Tabs
           items={

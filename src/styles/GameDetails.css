@@ -28,7 +28,7 @@
   .scorer-list,
   .stat-comparison,
   .game-panel {
-    @apply p-3 rounded-2xl border border-line text-left min-w-0;
+    @apply p-3 rounded-2xl bg-surface border border-line text-left min-w-0;
   }
   .scorer,
   .game-panel li,

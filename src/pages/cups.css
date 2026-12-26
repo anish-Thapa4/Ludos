@@ -67,3 +67,43 @@
     }
   }
 }
+@layer components {
+  dialog.cup-picker {
+    width: min(480px, 96vw);
+    max-height: 90dvh;
+    border-radius: 24px;
+    padding: 16px;
+  }
+  .cup-picker [role="listbox"] {
+    overflow: auto;
+    max-height: 55dvh;
+    overscroll-behavior: contain;
+  }
+  .cup-picker section {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px 16px 4px;
+    margin-top: 12px;
+  }
+  .cup-picker h3 {
+    font: 600 0.75rem/1.2 var(--body-face);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .cup-picker [role="option"] {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+  }
+  .cup-picker [role="option"]:focus-visible {
+    outline-offset: -3px;
+  }
+  .cup-picker [aria-selected="true"] {
+    font-weight: 700;
+  }
+}

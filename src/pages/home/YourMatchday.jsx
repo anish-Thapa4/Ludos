@@ -1,5 +1,5 @@
 import { MatchButton } from "../../components/MatchButton.jsx";
-import { Accordion } from "@anish-thapa4/forma";
+import { EmptyState, Accordion } from "@anish-thapa4/forma";
 // Feature the primary club first and avoid listing a shared fixture twice.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -171,7 +171,7 @@ export function YourMatchday({
           {line && <small>{line}</small>}
         </>
       ) : (
-        <p>{tr("No upcoming fixtures scheduled.")}</p>
+        <EmptyState title={tr("No upcoming fixtures scheduled.")} />
       )}
       <ClubSummary {...summaries[0]} changes={changes} />
       {other.length > 0 && (

@@ -64,11 +64,11 @@ Run `npm run test:full` separately for keyboard navigation, storage, live states
 
 [Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a fixed Tuesday/Saturday 04:59 UTC schedule. That is Monday/Friday 23:59 at UTC−5. The cron does not adjust for daylight saving time.
 
-Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) without Chrome.
+Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) and npm test without Chrome.
 
 Pushes and manual deployments on main use committed football data. Only the scheduled run contacts ESPN or commits changes.
 
-1. **update** runs `npm run check` once, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. On schedule, the bot first refreshes feeds with `--allow-partial` and caches completed lineups. After validation it commits only snapshots, archives, match data, players and status. A concurrent push can reject its normal push. Leave the changes for the next scheduled refresh if the push is rejected.
+1. **update** runs `npm run check` and the fast suite, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. On schedule, the bot first refreshes feeds with `--allow-partial` and updates headlines, completed lineups and managers. After validation it commits the validated data and status files. A concurrent push can reject its normal push. Leave the changes for the next scheduled refresh if the push is rejected.
 2. **deploy** publishes that same `dist/` artifact. A failed deployment leaves the previous site available.
 3. **notify** runs only on schedule. It opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
 
@@ -76,7 +76,7 @@ For a transient provider outage, check `snapshot-update-reports`, verify the fee
 
 ## Run the full checks on demand
 
-Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
+Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Manual reports expire after seven days. Scheduled reports last 30 days.
 
 ## Reading GoatCounter events
 
@@ -92,13 +92,7 @@ Use the Events section of the [Ludos dashboard](https://ludos.goatcounter.com/) 
 
 Do Not Track, Global Privacy Control and blocked analytics scripts can reduce totals. See [analytics.mjs](../src/utils/analytics.mjs) for the complete allowlist.
 
-## Styling components
-
-[global.css](../src/styles/global.css) sets the Tailwind layer order. [tokens.css](../src/styles/tokens.css) defines spacing, font weights, colors and type sizes for all pages. Use `text-fine`, `text-caption`, `text-label` and `text-body` for the common 11–14px sizes. Colors such as `bg-surface`, `bg-canvas`, `text-muted` and `border-line` follow the current palette.
-
-Put reusable selectors in `@layer components`. Compose them with `@apply` and keep custom rules for things like pitch markings, keyframes and responsive grids. A stylesheet loaded directly by a React component needs a relative `@reference` to global.css. Styles imported by global.css already have the theme. Utilities on JSX elements override component styles, so set each dimension in one place.
-
-### Lineup managers
+## Lineup managers
 
 The lineup view loads `public/managers/<season start year>.json` on demand. Each ESPN club ID maps to a list of inclusive UTC date ranges in the form `[start, end, name]`. A manager supplied by the match provider takes priority. Gaps leave the manager line blank.
 

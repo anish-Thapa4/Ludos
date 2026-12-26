@@ -11,8 +11,3 @@ export const fonts = {
   bodyFont: [...sharedFonts, "Gamja Flower"],
   headingFont: [...sharedFonts, "Gaegu"],
 };
-export const designs = [
-  ["Classic", "Clean, rounded and monochrome"],
-  ["Frosted", "Liquid glass, soft colour and luminous edges"],
-  ["Terrace", "Pitch greens and warm ivory"],
-];

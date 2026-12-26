@@ -1,9 +1,8 @@
-import { tr } from "../utils/i18n.js";
 import "../styles/brackets.css";
 import "./cups.css";
-import { cups, european } from "../data/competitions.mjs";
+import { european } from "../data/competitions.mjs";
 import { competitionNames } from "../utils/football.js";
-import { Dropdown } from "../components/Dropdown.jsx";
+import { CupPicker } from "./CupPicker.jsx";
 
 import { Bracket } from "../components/Bracket.jsx";
 
@@ -18,18 +17,7 @@ export function Cups({ cup, competition, picker, select }) {
         {competitionNames[cup]} {competition.season} knockout bracket
       </h1>
       <div className="cup-controls">
-        <Dropdown
-          className="select card"
-          label={tr("Choose a cup")}
-          value={cup}
-          onChange={select}
-          options={cups.map((id) => ({
-            id,
-            name: european.includes(id)
-              ? competitionNames[id] + " knockout"
-              : competitionNames[id],
-          }))}
-        />
+        <CupPicker {...{ cup, select }} />
         {picker}
       </div>
       <Bracket

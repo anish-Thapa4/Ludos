@@ -89,6 +89,8 @@ for (const team of clubs.values()) {
 console.timeEnd("Calendar generation");
 
 function pageContent(page) {
+  if (page === Page.feed) return link("my-clubs/", "My Clubs");
+  if (page === Page.sources) return link("about/", "About Ludos");
   if (page === Page.learn)
     return content.questions
       .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
@@ -117,7 +119,7 @@ write(
   "<h1>Ludos football tables and results</h1>" + directory,
 );
 for (const [i] of pages.entries()) {
-  if (i === Page.home) continue;
+  if (i === Page.home || i === Page.missing) continue;
   const { path, title, description } = pageMeta(i);
   const list = pageContent(i);
   write(
@@ -130,7 +132,7 @@ for (const [i] of pages.entries()) {
       escape(description) +
       "</p>" +
       list,
-    i === Page.myClubs,
+    i === Page.myClubs || i === Page.feed,
   );
 }
 for (const team of clubs.values()) {
@@ -255,3 +257,9 @@ fs.writeFileSync(
     "\n",
 );
 console.log("Created " + urls.length + " pages and sitemap for " + site.href);
+fs.writeFileSync(
+  "dist/404.html",
+  fs
+    .readFileSync("scripts/not-found.html", "utf8")
+    .replace("ROOT", escape(site.pathname)),
+);

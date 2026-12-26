@@ -56,3 +56,9 @@ Two different browser stores are involved.
 ## Static output
 
 [pages.mjs](../scripts/pages.mjs) enumerates routes and writes HTML, legacy redirects, the sitemap, robots file and club calendars. [static-html.mjs](../scripts/static-html.mjs) renders metadata and fallback content. [cards.mjs](../scripts/cards.mjs) renders share previews with Chrome. My Clubs stays out of the sitemap and uses `noindex`. Finally the worker script versions the shell against the generated files. Hosting and review instructions are in [Maintenance](MAINTENANCE.md).
+
+## Contextual pages and recovery
+
+[Sources](../src/pages/Sources.jsx) and [Feed](../src/pages/Feed.jsx) are lazy routes outside primary navigation. Feed is excluded from the sitemap. [headlines.mjs](../scripts/headlines.mjs) saves a limited set of ESPN stories and available team tags. [clubNews.mjs](../src/data/clubNews.mjs) matches those tags or whole names in headlines, filters unsafe URLs and future stories, and removes duplicates on device. Coverage is partial.
+
+The build emits [a standalone 404](../scripts/not-found.html) with the deployment root as its recovery link. [Recovery.jsx](../src/Recovery.jsx) catches React errors. Before React mounts, [feeds.js](../src/data/feeds.js) exposes a reload action if neither a live nor cached directory is usable.

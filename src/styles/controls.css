@@ -10,8 +10,6 @@
   }
   nav {
     @apply flex sticky top-2.5 gap-1 rounded-full m-auto z-5 p-[7px] max-w-[570px];
-    background: color-mix(in srgb, var(--card) 82%, transparent);
-    backdrop-filter: blur(24px);
   }
   nav button,
   .circle,

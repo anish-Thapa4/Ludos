@@ -44,32 +44,11 @@
     @apply font-strong cursor-pointer py-3 text-body;
   }
   .ludos-home .personal-day.card {
-    background: linear-gradient(165deg, var(--wash), var(--card) 72%);
     animation: settle-in 0.33s var(--settle);
   }
   .feature {
     @apply grid justify-items-center gap-3.5 py-4.5 px-3 rounded-[20px] bg-surface relative border border-line overflow-hidden;
     isolation: isolate;
-  }
-  .feature::before {
-    @apply absolute inset-0;
-    content: "";
-    z-index: -1;
-    background:
-      radial-gradient(
-        circle at center,
-        transparent 62px,
-        var(--wash) 63px 64px,
-        transparent 65px
-      ),
-      linear-gradient(
-        90deg,
-        transparent calc(50% - 1px),
-        var(--wash) 50%,
-        transparent calc(50% + 1px)
-      ),
-      repeating-linear-gradient(90deg, var(--tint) 0 10%, transparent 10% 20%);
-    opacity: 0.53;
   }
   .feature-label {
     @apply text-label font-semibold text-center text-muted;

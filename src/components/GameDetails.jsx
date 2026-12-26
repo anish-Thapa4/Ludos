@@ -10,7 +10,7 @@ import { trackEvent } from "../utils/appEvents.js";
 // Saved goals win (they were validated against the score when
 // generated); live stats win over saved ones so an in-play match ticks.
 import { useEffect, useState } from "react";
-import { Badge, Button, Loading } from "@anish-thapa4/forma";
+import { EmptyState, Badge, Button, Loading } from "@anish-thapa4/forma";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { fixtureKey, matchDetails } from "../data/matchDetails.mjs";
@@ -157,7 +157,7 @@ export function GameDetails({ game, code, hour12 }) {
       ) : !scored(game) ? (
         <p>{tr("Stats will appear once play begins.")}</p>
       ) : details === undefined ? (
-        <p role="status">{tr("Loading match stats…")}</p>
+        <Loading label={tr("Loading match stats…")} />
       ) : (
         <GameStats game={game} details={details} />
       )}
@@ -211,7 +211,7 @@ function MatchLineups({ squads, game, code, loading }) {
     );
   if (loading || (canLoad && cached === undefined))
     return <Loading label={tr("Loading players…")} />;
-  return <p role="status">{tr("Lineups unavailable")}</p>;
+  return <EmptyState title={tr("Lineups unavailable")} />;
 }
 
 /**
@@ -386,7 +386,7 @@ function GameStats({ game, details }) {
           })}
         </section>
       ) : (
-        <small>{tr("Match stats unavailable")}</small>
+        <EmptyState title={tr("Match stats unavailable")} />
       )}
       <Timeline game={game} details={details} />
     </>

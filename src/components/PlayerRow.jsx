@@ -1,7 +1,7 @@
 // Use one row and star action in the leaderboard and the saved roster.
 import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
-import { Action, Badge } from "@anish-thapa4/forma";
+import { Loading, Action, Badge } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
 import { save } from "../utils/storage.js";
 import { trackEvent } from "../utils/appEvents.js";
@@ -38,7 +38,11 @@ function Totals({ list, highlight, ready }) {
   if ((!highlight && !ready) || !list.length)
     return (
       <small className="player-missing">
-        {tr(!ready ? "Loading players…" : "No season data available")}
+        {!ready ? (
+          <Loading label={tr("Loading players…")} />
+        ) : (
+          tr("No season data available")
+        )}
       </small>
     );
   return (

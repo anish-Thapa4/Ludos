@@ -1,7 +1,15 @@
+import { useEffect, useRef } from "react";
 import { tr } from "../utils/i18n.js";
 import * as about from "../data/content.mjs";
-import { Accordion } from "@anish-thapa4/forma";
-import { Info, ArrowRight, Star, BookOpen, ChartColumn } from "lucide-react";
+import { Accordion, reducedMotion } from "@anish-thapa4/forma";
+import {
+  Info,
+  ArrowRight,
+  Star,
+  Newspaper,
+  BookOpen,
+  ChartColumn,
+} from "lucide-react";
 import "./about.css";
 
 import {
@@ -45,14 +53,16 @@ export function About() {
             ].map(([count, label]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{count}</dd>
+                <Count value={count} />
               </div>
             ))}
           </dl>
 
           <div className="about-links">
             {[
+              ["Sources", "sources", Info],
               ["My Clubs", "my-clubs", Star],
+              ["Feed", "feed", Newspaper],
               ["Stats", "stats", ChartColumn],
               ["Learn", "learn", BookOpen],
             ].map(([label, path, Icon]) => (
@@ -117,5 +127,58 @@ export function About() {
         data from ESPN.
       </small>
     </article>
+  );
+}
+
+function Count({ value }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const node = ref.current;
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame, observer;
+    function finish() {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      node.textContent = String(value);
+    }
+    finish();
+    if (reducedMotion() || !value || !window.IntersectionObserver) return;
+    const row = node.closest("div");
+    function play() {
+      if (reducedMotion()) return;
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 800));
+        if (reducedMotion() || t === 1) return finish();
+        node.textContent = String(Math.floor(value * (1 - (1 - t) ** 3)));
+        frame = requestAnimationFrame(tick);
+      }
+      tick(start);
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        play();
+        row.addEventListener("mouseenter", play);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(node);
+    query.addEventListener("change", finish);
+    return () => {
+      finish();
+      row.removeEventListener("mouseenter", play);
+      query.removeEventListener("change", finish);
+    };
+  }, [value]);
+  return (
+    <dd className="tabular-nums">
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true" ref={ref}>
+        {value}
+      </span>
+    </dd>
   );
 }

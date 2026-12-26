@@ -70,20 +70,15 @@ try {
   await layout(p, "start");
   await p.setViewportSize({ width: 1440, height: 900 });
   await layout(p, "wide");
-  const statsLink = p.locator(".welcome-links a").filter({ hasText: "Stats" });
+  const settings = button(p, "Settings");
+  const sweep = () =>
+    settings.evaluate(
+      (el) => getComputedStyle(el, "::before").transitionDuration,
+    );
+  assert.equal(await sweep(), "0s");
   await p.emulateMedia({ reducedMotion: "no-preference" });
-  await statsLink.hover();
-  assert.equal(
-    await statsLink
-      .locator("svg:first-child path")
-      .evaluateAll(
-        (paths) =>
-          paths.filter(
-            (path) => getComputedStyle(path).animationName === "chart-rise",
-          ).length,
-      ),
-    3,
-  );
+  await settings.hover();
+  assert.equal(await sweep(), "0.48s, 0.36s");
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 360, height: 760 });
@@ -129,6 +124,8 @@ try {
   assert.equal((await stored(p)).primaryClub, "359");
   await layout(p, "clubs");
   await button(p, "Arsenal Details").click();
+  const breakdown = p.locator(".club-breakdown");
+  await button(breakdown, "Cups").click();
   const arsenalCup = p
     .locator(".favorite")
     .first()
@@ -139,8 +136,10 @@ try {
     competitionPath(5, feed.year, true),
   );
   assert.match(await arsenalCup.innerText(), /Third Round.*Bradford City/);
+  await button(breakdown, "Stats").click();
   await p.locator(".favorite .record-bar").waitFor();
   await layout(p, "detail");
+  await button(breakdown, "Matches").click();
   await button(p, "Recent results").click();
   await p.locator(".favorite .recent-games").waitFor();
   await button(p, "Arsenal Details").click();
@@ -187,16 +186,10 @@ try {
   await layout(p, "stats");
   await p.emulateMedia({ reducedMotion: "no-preference" });
   const sort = p.locator(".sort-direction");
-  for (const direction of ["3px", "-3px"]) {
-    await sort.hover();
-    assert.deepEqual(
-      await sort
-        .locator("svg")
-        .evaluate((el) => [
-          getComputedStyle(el).animationName,
-          getComputedStyle(el).getPropertyValue("--sort-offset").trim(),
-        ]),
-      ["sort-bounce", direction],
+  for (const direction of ["fewest", "most"]) {
+    assert.equal(
+      await sort.getAttribute("aria-label"),
+      "Sort " + direction + " first",
     );
     await sort.click();
   }
@@ -240,7 +233,8 @@ try {
   await empty.locator(".club-grid").waitFor();
   await layout(empty, "empty-dark");
   await button(empty, "Settings").click();
-  await button(empty, "By league").click();
+  await button(empty, /^Club search,/).click();
+  await empty.getByRole("option", { name: "By league" }).click();
   await empty.keyboard.press("Escape");
   await empty.reload({ waitUntil: "domcontentloaded" });
   await button(empty, /^Browse by league,/).click();
@@ -260,6 +254,7 @@ try {
   await empty.screenshot({ path: "/tmp/ludos-undo.png" });
   await button(empty, "Undo").click();
   await button(empty, "Arsenal Details").click();
+  await button(empty.locator(".club-breakdown"), "Cups").click();
   await empty.locator(".club-cups a").filter({ hasText: "FA Cup" }).click();
   await button(empty, /^Choose a cup, FA Cup/).waitFor();
   await empty.close();

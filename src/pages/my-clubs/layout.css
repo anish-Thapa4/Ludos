@@ -23,7 +23,7 @@
   .club-actions {
     @apply flex-wrap;
   }
-  .favorites .pill {
+  .favorites .pill:where(:not(.club-feed)) {
     @apply h-10 px-4;
   }
   .club-layout,
@@ -50,11 +50,6 @@
     @apply p-4;
   }
   .favorite[data-primary="true"] {
-    background: linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--accent) 22%, var(--card)),
-      var(--card)
-    );
     border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
   }
   .favorite h2 {

@@ -1,0 +1,170 @@
+@layer components {
+  @keyframes home-lift {
+    30% {
+      translate: 0 -4px;
+      scale: 0.91 1.1;
+    }
+    65% {
+      translate: 0 1px;
+      scale: 1.15 0.86;
+    }
+  }
+  @keyframes star-turn {
+    35% {
+      rotate: -18deg;
+      scale: 1.26;
+    }
+    75% {
+      rotate: 12deg;
+      scale: 1.08;
+    }
+  }
+  @keyframes list-slide {
+    from {
+      translate: -5px 0;
+      opacity: 0.1;
+    }
+    65% {
+      translate: 2px 0;
+    }
+  }
+  @keyframes trophy-tilt {
+    25% {
+      rotate: -17deg;
+    }
+    55% {
+      rotate: 15deg;
+      translate: 0 -3px;
+    }
+    80% {
+      rotate: -7deg;
+    }
+  }
+  @keyframes chart-rise {
+    from {
+      scale: 1 0.15;
+    }
+    66% {
+      scale: 1 1.16;
+    }
+  }
+  .forma-nav button:is([aria-current], :focus-visible, :hover) {
+    .nav-home svg {
+      animation: home-lift 0.46s ease-out;
+    }
+    .nav-my svg {
+      animation: star-turn 0.52s ease-out;
+    }
+    .nav-cups svg {
+      animation: trophy-tilt 0.57s ease-out;
+    }
+    .nav-leagues svg path {
+      animation: list-slide 0.38s ease-out backwards;
+    }
+    .nav-stats svg path:not(:first-child) {
+      transform-origin: center bottom;
+      transform-box: fill-box;
+      animation: chart-rise 0.38s ease-out backwards;
+    }
+    .nav-icon svg path:nth-child(3n) {
+      animation-delay: 55ms;
+    }
+    .nav-icon svg path:nth-child(4n) {
+      animation-delay: 110ms;
+    }
+  } /* Button artwork follows the same motion vocabulary as the page switcher. */
+  @keyframes turn-control {
+    45% {
+      rotate: 55deg;
+    }
+    80% {
+      rotate: -9deg;
+    }
+  }
+  @keyframes slide-control {
+    40% {
+      translate: 4px 0;
+    }
+    75% {
+      translate: -1px 0;
+    }
+  }
+  @keyframes flip-page {
+    45% {
+      scale: 0.55 1.08;
+      rotate: -7deg;
+    }
+    75% {
+      scale: 1.12 1;
+    }
+  }
+  :is(button:enabled, a):is(:hover, :active, :focus-visible):not(.forma-nav *) {
+    > :is(.lucide-star, .lucide-pin) {
+      animation: star-turn 480ms ease-out;
+    }
+    > :is(.lucide-settings, .lucide-plus, .lucide-refresh-cw, .lucide-undo-2) {
+      animation: turn-control 500ms ease-out;
+    }
+    > :is(.lucide-calendar-days, .lucide-bell, .lucide-trophy) {
+      animation: trophy-tilt 510ms ease-out;
+    }
+    > :is(.lucide-book-open, .lucide-share-2) {
+      animation: flip-page 460ms ease-out;
+    }
+    > :is(
+        .lucide-chevron-right,
+        .lucide-arrow-right,
+        .lucide-arrow-up-right
+      ):not(.rank-club *) {
+      animation: slide-control 410ms ease-out;
+    }
+    > :is(.lucide-arrow-up, .lucide-chevron-down) {
+      animation: home-lift 400ms ease-out;
+    }
+    > .lucide-sliders-horizontal path {
+      animation: list-slide 380ms ease-out backwards;
+      &:nth-child(even) {
+        animation-delay: 65ms;
+      }
+    }
+  }
+
+  :is(.welcome-links, .about-links)
+    a:is(:hover, :active, :focus-visible)
+    .lucide-chart-column
+    path:not(:first-child) {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: chart-rise 0.4s ease-out backwards;
+    &:nth-child(3) {
+      animation-delay: 65ms;
+    }
+    &:nth-child(4) {
+      animation-delay: 130ms;
+    }
+  }
+  @keyframes sort-bounce {
+    35% {
+      translate: 0 var(--sort-offset);
+    }
+    70% {
+      translate: 0 calc(var(--sort-offset) * -0.4);
+    }
+  }
+  .sort-direction:is(:hover, :focus-visible, :active) svg {
+    --sort-offset: 3px;
+    animation: sort-bounce 460ms ease-out;
+    &.lucide-arrow-up-narrow-wide {
+      --sort-offset: -3px;
+    }
+    path:nth-child(n + 3) {
+      animation: list-slide 360ms ease-out backwards;
+      &:nth-child(4) {
+        animation-delay: 55ms;
+      }
+      &:nth-child(5) {
+        animation-delay: 110ms;
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { SearchBox } from "./SearchBox.jsx";
 import { simplify } from "../utils/football.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
-import { Badge } from "@anish-thapa4/forma";
+import { EmptyState, Loading, Badge } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
 import { useState, useEffect } from "react";
 import {
@@ -242,17 +242,17 @@ export default function Players({
             <small>{tr("Across Europe's top five leagues")}</small>
           )}
           {!rows ? (
-            <p>{tr("Loading players…")}</p>
+            <Loading label={tr("Loading players…")} />
           ) : !rows.length ? (
-            <p>
-              {tr(
+            <EmptyState
+              title={tr(
                 mine && !saved.length
                   ? "Star a player to add them here."
                   : key
                     ? "No matching players."
                     : "No player data for this competition yet.",
               )}
-            </p>
+            />
           ) : (
             <div
               key={scope + mode + index}

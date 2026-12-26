@@ -1,3 +1,4 @@
+import { checkWidth } from "./browser/width.mjs";
 // Verify season selection, deep links and browser history in the built app.
 import { competitionPath } from "../src/data/routes.mjs";
 import assert from "node:assert/strict";
@@ -28,6 +29,8 @@ try {
           "Choose a league",
           "Choose a cup",
           "European competitions",
+          "Kickoff reminders",
+          "Matchdays per list",
         ].includes(name)
           ? new RegExp("^" + name + ",")
           : name,
@@ -36,21 +39,18 @@ try {
       .first();
   const choose = async (label, option) => {
     await button(label).click();
-    await page.getByRole("option", { name: option }).click();
+    await page
+      .getByRole("option", {
+        name: option,
+        exact: ["Kickoff reminders", "Matchdays per list"].includes(label),
+      })
+      .click();
   };
   const show = async (file) => {
     await page.goto(base + file, { waitUntil: "domcontentloaded" });
     await button("Season").waitFor();
   };
-  const shot = async (name) => {
-    await page.evaluate(() => document.fonts.ready);
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth === innerWidth,
-      ),
-    );
-    await page.screenshot({ path: "/tmp/test" + name + ".png" });
-  };
+  const checkLayout = (view) => checkWidth(page, view);
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.addInitScript(() => {
@@ -86,50 +86,50 @@ try {
   await page.getByPlaceholder("Find a team").fill("");
   await button("Season").click();
   assert.equal(await page.getByRole("option").count(), 6);
-  await shot("Season");
+  await checkLayout("Season");
   await page.getByRole("option", { name: /2021/ }).click();
   await page.locator(".row").nth(19).waitFor({ state: "attached" });
   assert(page.url().endsWith("leagues/ligue-1/2021-22/"));
   assert.equal(await button("Fixtures").count(), 0);
-  await shot("Ligue");
+  await checkLayout("Ligue");
   await page.goBack();
   await button("Fixtures").waitFor();
   await page.goForward();
   await page.locator(".row").nth(19).waitFor({ state: "attached" });
   await button("Results").click();
   await page.locator(".match").first().waitFor();
-  await shot("ArchiveResults");
+  await checkLayout("ArchiveResults");
   await button("Table").click();
   await choose("Choose a league", /Champions League/);
   await page.locator(".group-label").nth(7).waitFor();
   assert.equal(await page.locator(".row").count(), 32);
   await page.setViewportSize({ width: 320, height: 760 });
-  await shot("Groups");
+  await checkLayout("Groups");
   await button("Cups").click();
   await page.locator(".bracket").waitFor();
   await choose("Choose a cup", /FA Cup/);
   await page.getByText(/Winners: Liverpool/).waitFor();
-  await shot("ArchiveCup");
+  await checkLayout("ArchiveCup");
   await page.setViewportSize({ width: 1440, height: 900 });
   await show(fileName(15, 2025));
   await page.locator(".row").first().waitFor();
-  await shot("FranceDesktop");
+  await checkLayout("FranceDesktop");
   await choose("Season", new RegExp(String(current)));
   await page.locator(".games .match-tools").nth(1).waitFor();
-  await shot("FranceCurrent");
+  await checkLayout("FranceCurrent");
   await page.setViewportSize({ width: 800, height: 900 });
-  await shot("Medium");
+  await checkLayout("Medium");
   await choose("European competitions", /Europa League/);
   await page.locator(".row").nth(35).waitFor({ state: "attached" });
   assert(page.url().endsWith(competitionPath(16, current)));
-  await shot("Europa");
+  await checkLayout("Europa");
   await choose("European competitions", /Conference League/);
   await page
     .locator(".league-title h1")
     .filter({ hasText: "Conference League" })
     .waitFor();
   await page.setViewportSize({ width: 1440, height: 950 });
-  await shot("Conference");
+  await checkLayout("Conference");
   assert.equal(await page.locator(".bracket").count(), 0);
   await page.locator(".knockout-link").click();
   await page.locator(".bracket").waitFor();
@@ -142,17 +142,17 @@ try {
     .click();
   await page.locator(".row .standing-toggle").first().click();
   await page.locator(".expanded").waitFor();
-  await shot("NewDetails");
+  await checkLayout("NewDetails");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".expanded").scrollIntoViewIfNeeded();
-  await shot("NewMobile");
+  await checkLayout("NewMobile");
   await button("Recent results").click();
-  await shot("NewMobileResults");
+  await checkLayout("NewMobileResults");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await shot("Footer");
+  await checkLayout("Footer");
   await show(competitionPath(18, current, true));
   await page.locator(".tie img").first().waitFor();
-  await shot("CoupeFrance");
+  await checkLayout("CoupeFrance");
   await choose("Season", /2024/);
   await page.getByText(/Winners/).waitFor();
   await choose("Choose a cup", /Trophée des Champions/);
@@ -161,13 +161,13 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator(".tie").first().waitFor();
   await page.locator(".cup-final").waitFor();
-  await shot("FrenchShield");
+  await checkLayout("FrenchShield");
   await page.goto(base + "about/", { waitUntil: "domcontentloaded" });
   await page.locator(".about h1").waitFor();
   assert.equal(await page.title(), "About Ludos");
-  await shot("AboutPhone");
+  await checkLayout("AboutPhone");
   await page.setViewportSize({ width: 1440, height: 960 });
-  await shot("AboutWide");
+  await checkLayout("AboutWide");
   await page.getByRole("link", { name: "Explore leagues" }).click();
   await page.locator(".row").first().waitFor();
   assert(page.url().includes("/leagues/"));
@@ -187,12 +187,12 @@ try {
   );
   await page.setViewportSize({ width: 320, height: 740 });
   await button("Settings").click();
-  await shot("CompactPreferences");
+  await checkLayout("CompactPreferences");
   await button("Matches").click();
-  await button("5 min").click();
-  await button("1").click();
-  await button("Fixtures first").click();
-  await shot("MatchOptions");
+  await choose("Kickoff reminders", "5 min");
+  await choose("Matchdays per list", "1");
+  await page.getByRole("switch", { name: "Fixtures first" }).click();
+  await checkLayout("MatchOptions");
   await button("General").click();
   await page.getByRole("switch", { name: /Recent form/ }).click();
   await page.keyboard.press("Escape");
@@ -223,7 +223,7 @@ try {
             row.getBoundingClientRect().bottom + 1,
       ),
   );
-  await shot("FixturesFirst");
+  await checkLayout("FixturesFirst");
   assert.deepEqual(errors, []);
   console.log(
     "Season controls, deep links, browser history and responsive layouts passed",

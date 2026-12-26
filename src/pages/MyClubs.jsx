@@ -1,3 +1,4 @@
+import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { trackEvent } from "../utils/appEvents.js";
 // Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
@@ -8,7 +9,7 @@ import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/clubLinks.mjs";
 import "../styles/clubs.css";
-import { Action as FormaAction, Accordion } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";
@@ -106,15 +107,17 @@ export function MyClubs({
     </FormaAction>
   );
   const players = (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading label={tr("Loading…")} />}>
       <Players personal {...{ clubs, setPlayerOpen }} />
     </Suspense>
   );
   return (
     <section className="favorites">
+      <ClubFeedLink />
       <div className="clubs-header">
         <div>
           <h1>{tr("My Clubs")}</h1>
+
           <small>
             {saved.length
               ? saved.length +
@@ -138,7 +141,7 @@ export function MyClubs({
         )}
       </div>
       {exporting && (
-        <Suspense fallback={<small>{tr("Loading…")}</small>}>
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <CalendarExport
             teams={saved.map((id) => clubs[id][0])}
             schedule={schedule}
@@ -176,7 +179,7 @@ export function MyClubs({
               />
             )}
             {comparing && (
-              <Suspense fallback={<small>{tr("Loading…")}</small>}>
+              <Suspense fallback={<Loading label={tr("Loading…")} />}>
                 <Compare {...{ data, clubs, saved, shared }} />
               </Suspense>
             )}

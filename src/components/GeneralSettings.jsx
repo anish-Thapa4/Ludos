@@ -1,9 +1,9 @@
 // Startup choices, table preferences and the non-destructive settings reset.
 import { tr } from "../utils/i18n.js";
 import { Page } from "../data/routes.mjs";
-import { Action as FormaAction, Toggle } from "@anish-thapa4/forma";
-import { Tabs } from "./Tabs.jsx";
-import { Dropdown as Picker } from "./Dropdown.jsx";
+import { Action as FormaAction } from "@anish-thapa4/forma";
+import { useContext } from "react";
+import { SettingsQuery, Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 
 const sizes = [0, 5, 10, 15];
@@ -18,136 +18,132 @@ export function GeneralSettings({
   confirming,
   confirmReset,
 }) {
+  const query = useContext(SettingsQuery);
   return (
     <>
-      <div className="settings-choice">
-        <b>{tr("Language")}</b>
-        <Picker
-          label={tr("Language")}
+      <Group title="General">
+        <MenuRow
+          label="Language"
           value={preferences.language}
-          onChange={(code) => change("language", code)}
+          onChange={(v) => change("language", v)}
           options={[
-            { id: "en", name: "English" },
-            { id: "es", name: "Español" },
-            { id: "fr", name: "Français" },
-            { id: "de", name: "Deutsch" },
-            { id: "pt", name: "Português" },
+            "English",
+            "Español",
+            "Français",
+            "Deutsch",
+            "Português",
+          ].map((name, i) => ({ name, id: ["en", "es", "fr", "de", "pt"][i] }))}
+        />
+        <MenuRow
+          label="Start page"
+          value={preferences.startPage}
+          onChange={(v) => change("startPage", v)}
+          options={[
+            { id: Page.home, name: "Home" },
+            { id: "recent", name: "Last" },
+            { id: Page.leagues, name: "Leagues" },
+            { id: Page.myClubs, name: "My Clubs" },
           ]}
         />
-      </div>
-      <div>
-        <b>{tr("Start page")}</b>
-        <Tabs
-          items={["Home", "Last", "Leagues", "My Clubs"]}
-          value={[Page.home, "recent", Page.leagues, Page.myClubs].indexOf(
-            preferences.startPage,
-          )}
-          onChange={(index) =>
-            change(
-              "startPage",
-              [Page.home, "recent", Page.leagues, Page.myClubs][index],
-            )
-          }
-        />
-      </div>
-      <div>
-        <b>{tr("Starting league")}</b>
-        <Picker
-          label={tr("Starting league")}
+        <MenuRow
+          label="Starting league"
           value={preferences.startLeague}
-          options={[{ id: "last", name: "Last league" }, ...leagueOptions]}
           onChange={(v) => change("startLeague", v)}
+          options={[{ id: "last", name: "Last league" }, ...leagueOptions]}
         />
-      </div>
-      <div>
-        <b>{tr("Club search")}</b>
-        <Tabs
-          label={tr("Club search")}
-          items={["Popular first", "By league"]}
-          value={Number(preferences.clubSearchOrder === "league")}
-          onChange={(i) => change("clubSearchOrder", i ? "league" : "popular")}
+        <MenuRow
+          label="Club search"
+          value={preferences.clubSearchOrder}
+          onChange={(v) => change("clubSearchOrder", v)}
+          options={[
+            { id: "popular", name: "Popular first" },
+            { id: "league", name: "By league" },
+          ]}
         />
-      </div>
-      <div className="settings-choice">
-        <b>{tr("Standings rows")}</b>
-        <Picker
-          label={tr("Standings rows")}
+      </Group>
+      <Group title="Standings">
+        <MenuRow
+          label="Standings rows"
           value={preferences.visibleRows}
-          options={sizes.map((id) => ({
-            id,
-            name: id ? String(id) : "All",
-          }))}
-          onChange={(value) => change("visibleRows", value)}
+          onChange={(v) => change("visibleRows", v)}
+          options={sizes.map((id) => ({ id, name: id ? String(id) : "All" }))}
         />
-      </div>
-      {[
-        [
-          "headlines",
-          "Home headlines",
-          "Show popular club results and football news.",
-        ],
-        ["dense", "Compact rows", "Reduce spacing in standings and stats."],
-        [
-          "showForm",
-          "Recent form",
-          "Show the last five results beside each club.",
-        ],
-        [
-          "showZones",
-          "Qualification colours",
-          "Mark promotion, European places and relegation.",
-        ],
-        [
-          "autoRefresh",
-          "Automatic updates",
-          "Refresh day-old data when you open Ludos.",
-        ],
-        [
-          "collapse",
-          "Collapse navigation",
-          "Use a smaller menu when scrolling down.",
-        ],
-        ["still", "Reduce motion", "Turn off entrance and scroll effects."],
-      ].map(([key, label, description]) => (
-        <div key={key} className="flex justify-between items-center gap-2">
-          <span>
-            <b>{tr(label)}</b>
-            <small>{tr(description)}</small>
-          </span>
-          <Toggle
-            shortTooltip
-            label={tr(label)}
+        {[
+          ["dense", "Compact rows", "Reduce spacing in standings and stats."],
+          [
+            "showForm",
+            "Recent form",
+            "Show the last five results beside each club.",
+          ],
+          [
+            "showZones",
+            "Qualification colours",
+            "Mark promotion, European places and relegation.",
+          ],
+        ].map(([key, label, hint]) => (
+          <SwitchRow
+            key={key}
+            {...{ label, hint }}
             value={preferences[key]}
             onChange={(v) => change(key, v)}
           />
-        </div>
-      ))}
-      <div className="reset-options">
-        {confirming ? (
-          <>
-            <small>
-              {tr(
-                "Restore default settings? Saved clubs and reminders will stay.",
-              )}
-            </small>
-            <FormaAction
-              onClick={() => {
-                reset();
-                confirmReset(false);
-              }}
-            >
-              {tr("Restore defaults")}
-            </FormaAction>{" "}
-            <FormaAction onClick={() => confirmReset(false)}>
-              {tr("Cancel")}
+        ))}
+      </Group>
+      <Group title="Ludos">
+        {[
+          [
+            "headlines",
+            "Home headlines",
+            "Show popular club results and football news.",
+          ],
+          [
+            "autoRefresh",
+            "Automatic updates",
+            "Refresh day-old data when you open Ludos.",
+          ],
+          [
+            "collapse",
+            "Collapse navigation",
+            "Use a smaller menu when scrolling down.",
+          ],
+          ["still", "Reduce motion", "Turn off entrance and scroll effects."],
+        ].map(([key, label, hint]) => (
+          <SwitchRow
+            key={key}
+            {...{ label, hint }}
+            value={preferences[key]}
+            onChange={(v) => change(key, v)}
+          />
+        ))}
+      </Group>
+      {tr("Reset settings").toLocaleLowerCase().includes(query) && (
+        <div className="reset-options">
+          {confirming ? (
+            <>
+              <small>
+                {tr(
+                  "Restore default settings? Saved clubs and reminders will stay.",
+                )}
+              </small>
+              <FormaAction
+                onClick={() => {
+                  reset();
+                  confirmReset(false);
+                }}
+              >
+                {tr("Restore defaults")}
+              </FormaAction>{" "}
+              <FormaAction onClick={() => confirmReset(false)}>
+                {tr("Cancel")}
+              </FormaAction>
+            </>
+          ) : (
+            <FormaAction onClick={() => confirmReset(true)}>
+              {tr("Reset settings")}
             </FormaAction>
-          </>
-        ) : (
-          <FormaAction onClick={() => confirmReset(true)}>
-            {tr("Reset settings")}
-          </FormaAction>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

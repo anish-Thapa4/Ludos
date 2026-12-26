@@ -137,3 +137,10 @@ for (const [id, code] of codes.entries()) {
   }
 }
 console.log("Verified records and static HTML for", count, "competition pages");
+assert(urls.includes(site + "sources/"));
+assert(
+  fs
+    .readFileSync("dist/404.html", "utf8")
+    .includes('href="' + new URL(site).pathname + '"'),
+);
+assert(!urls.includes(site + "feed/") && fs.existsSync("dist/feed/index.html"));

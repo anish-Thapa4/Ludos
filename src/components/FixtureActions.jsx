@@ -1,5 +1,5 @@
 // Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
-import { Action } from "@anish-thapa4/forma";
+import { Loading, Action } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
@@ -172,7 +172,7 @@ export function useFixtures(data, saved) {
                     {item.home} vs {item.away} · {date(game?.date ?? item.date)}
                   </span>
                   {game && (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<Loading label={tr("Loading…")} />}>
                       <FixtureCalendar game={game} />
                     </Suspense>
                   )}

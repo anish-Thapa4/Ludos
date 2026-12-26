@@ -1,3 +1,4 @@
+import { EmptyState } from "@anish-thapa4/forma";
 // Search the local club directory immediately and request schedules only after typing pauses.
 import { tr } from "../utils/i18n.js";
 import { Fragment, useEffect, useState } from "react";
@@ -128,7 +129,7 @@ export default function Search({
               ))}
           </>
         )}
-        <p className="p-5">{tr("No matching clubs.")}</p>
+        <EmptyState title={tr("No matching clubs.")} />
       </div>
       {modal === "Track a club" && toast}
     </>

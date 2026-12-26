@@ -189,7 +189,10 @@ export function App() {
             <div className="page-label">
               <Badge>{tr(pages[page][0])}</Badge>
             </div>
-            {page === Page.about || page === Page.learn ? (
+            {page === Page.about ||
+            page === Page.learn ||
+            page === Page.feed ||
+            page === Page.sources ? (
               <span className="grow border-b border-line" />
             ) : (
               <UpdateStatus
@@ -250,7 +253,7 @@ export function App() {
         hour12={hour12}
       />
       {showTop && (
-        <FormaAction className="on pill top" onClick={scrollToTop}>
+        <FormaAction className="pill top" onClick={scrollToTop}>
           <ArrowUp size={16} />
           Top
         </FormaAction>
