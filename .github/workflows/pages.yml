@@ -53,6 +53,8 @@ jobs:
       - name: Refresh and validate ESPN snapshots (retain failed feeds)
         id: refresh
         run: npm run refresh -- --allow-partial
+      - name: Cache completed match lineups
+        run: node scripts/lineups.mjs
       - name: Install Chrome for share images
         run: npx playwright install --with-deps chrome
       - run: npm run test:snapshots

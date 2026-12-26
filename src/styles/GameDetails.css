@@ -64,7 +64,7 @@
    crest-fallback initials pill and the timeline badge wrapper. */
 .scorer > span:not(.crest-fallback),
 .game-panel li > span:not(.crest-fallback, [data-event]),
-.squad-player > span:not(.crest-fallback) {
+.squad-player > span:not(.forma-badge) {
   flex: 1;
   min-width: 0;
 }
@@ -146,4 +146,126 @@
 .game-details .forma-badge,
 .squad-list .forma-badge {
   text-align: center;
+}
+.squad-list {
+  text-align: left;
+}
+.squad-club {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px;
+  font-size: 14px;
+}
+.squad-club b {
+  flex: 1;
+}
+.lineup-pitch {
+  --mark: #ffffff50;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  color: white;
+  background: repeating-linear-gradient(
+    #146047 0 8.333%,
+    #17684c 8.333% 16.666%
+  );
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 6px;
+}
+.lineup-pitch::before,
+.lineup-pitch::after,
+.pitch-half::before,
+.pitch-half::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 1px solid var(--mark);
+}
+.lineup-pitch::before {
+  inset: 6px;
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    var(--mark) 0 calc(50% + 0.5px),
+    transparent 0
+  );
+}
+.lineup-pitch::after {
+  width: 21%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.pitch-half {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 10px 1px 17px;
+}
+.pitch-half::before,
+.pitch-half::after {
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  width: 48%;
+  height: 21%;
+}
+.pitch-half::after {
+  width: 23%;
+  height: 9%;
+}
+.pitch-half[data-away="true"] {
+  flex-direction: column-reverse;
+  padding-block: 17px 10px;
+}
+.pitch-half[data-away="true"]::before,
+.pitch-half[data-away="true"]::after {
+  top: auto;
+  bottom: 0;
+}
+.pitch-row {
+  display: flex;
+  justify-content: space-evenly;
+  text-align: center;
+}
+.pitch-half[data-away="false"] .pitch-row {
+  flex-direction: row-reverse;
+}
+.pitch-row > div {
+  width: 30%;
+  min-width: 0;
+  padding-inline: 1px;
+}
+.pitch-row b {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 3px;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #fafafa;
+  color: #16231e;
+  font-size: 13px;
+  box-shadow: 0 2px 5px #0003;
+}
+.pitch-half[data-away="true"] b {
+  color: white;
+  background: #182438;
+  border: 1px solid #ffffffa6;
+}
+.pitch-row span[aria-hidden] {
+  display: block;
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #0008;
+  text-wrap: balance;
+  font-size: clamp(10px, 3vw, 12px);
+  letter-spacing: -0.02em;
 }

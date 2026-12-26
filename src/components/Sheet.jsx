@@ -12,6 +12,9 @@ export function Sheet({ title, children, close }) {
   useLayoutEffect(() => {
     const dialog = content.current.closest("dialog");
 
+    // Keep the first control's automatic tooltip off the score sheet.
+    if (dialog.querySelector(".game-details"))
+      content.current.focus({ preventScroll: true });
     function trap(event) {
       if (event.key !== "Tab" || event.defaultPrevented || !dialog.open) return;
       const items = [
@@ -57,6 +60,8 @@ export function Sheet({ title, children, close }) {
     >
       <div
         ref={content}
+        tabIndex={-1}
+        className="outline-none"
         onKeyDown={(event) => {
           if (settings) return;
           const buttons = [...event.currentTarget.querySelectorAll(".choice")];

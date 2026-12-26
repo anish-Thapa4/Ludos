@@ -53,12 +53,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       ));
     }
     return (games || Array.from({ length: count })).map((match, i) => (
-      <CupTie
-        key={round + i}
-        match={match}
-
-        code={codes[cup]}
-      />
+      <CupTie key={round + i} match={match} code={codes[cup]} />
     ));
   }
   const finalWinner = gamesByRound.Final?.find((game) => game.done)?.teams.find(
