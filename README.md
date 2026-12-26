@@ -30,9 +30,9 @@ To inspect production links, subscriptions and offline behavior, run `npm run pr
 | If you need to… | Start here |
 | --- | --- |
 | Trace a score from ESPN to a match row | [Architecture](docs/ARCHITECTURE.md) |
-| Edit a page, theme, competition or saved setting | [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Change layout, type, motion or a theme | [Visual guide](docs/STYLING.md) |
+| Edit a page, competition or saved setting | [Functional guide](docs/DEVELOPER_GUIDE.md) |
 | Diagnose stale data, compare screenshots or deploy | [Maintenance](docs/MAINTENANCE.md) |
-| Review refactor scope, measurements and limitations | [Refactor report](docs/REFACTOR_REPORT.md) |
 
 ## Saved data and privacy
 

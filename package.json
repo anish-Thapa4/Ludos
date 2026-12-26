@@ -1,6 +1,6 @@
 {
   "name": "ludos",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "scripts": {
     "check": "npm run lint && npm run typecheck",
     "test": "node --test tests/game-details.mjs tests/match-states.mjs tests/storage.mjs tests/tracking.mjs tests/analytics.mjs tests/learn.mjs tests/season.mjs",
