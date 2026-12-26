@@ -1,3 +1,4 @@
+import { MatchButton } from "./MatchButton.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
@@ -88,7 +89,8 @@ function MatchGroup({ team, games, hour12, upcoming }) {
           const [club, other] = home ? teams : [teams[1], teams[0]];
           const result = club.win ? "W" : other.win ? "L" : "D";
           return (
-            <div
+            <MatchButton
+              game={game}
               ref={revealOnEntry}
               key={at + other.id + competition}
               className="club-game"
@@ -139,7 +141,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
                   </>
                 )}
               </div>
-            </div>
+            </MatchButton>
           );
         })}
       </div>

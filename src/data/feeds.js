@@ -70,6 +70,7 @@ export function prepareCompetition(feed, code) {
     .filter((g) => g.state !== "cancelled")
     .map((game) => ({
       ...withState(game),
+      competitionIndex: codes.indexOf(code),
       teams: game.teams.map(club),
     }));
   const table = feed.table?.map((team) => ({

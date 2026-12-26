@@ -37,6 +37,7 @@ async function notify(message, tag) {
  * @param props
  */
 export function ReminderProvider({
+  onGame,
   children,
   hour12,
   minutes = 15,
@@ -104,7 +105,7 @@ export function ReminderProvider({
   }
   return (
     <Alerts.Provider
-      value={{ alerts, toggle, lead, minutes, matchdays, hour12 }}
+      value={{ onGame, alerts, toggle, lead, minutes, matchdays, hour12 }}
     >
       {children}
       {message && (

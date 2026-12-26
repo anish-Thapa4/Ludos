@@ -144,6 +144,8 @@ main .ludos-home .league-demo.card {
   z-index: 1;
 }
 .demo-game {
+  width: 100%;
+  text-align: left;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

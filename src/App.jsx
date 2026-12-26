@@ -165,6 +165,7 @@ export function App() {
 
   return (
     <ReminderProvider
+      onGame={onGame}
       hour12={hour12}
       minutes={preferences.minutes}
       matchdays={preferences.matchdays}

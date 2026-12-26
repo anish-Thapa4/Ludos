@@ -261,11 +261,12 @@
 }
 .pitch-row span[aria-hidden] {
   display: block;
-  font-size: 12px;
   line-height: 1.15;
   font-weight: 600;
   text-shadow: 0 1px 3px #0008;
-  text-wrap: balance;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: clamp(10px, 3vw, 12px);
   letter-spacing: -0.02em;
 }

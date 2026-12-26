@@ -1,3 +1,4 @@
+import { MatchButton } from "../../components/MatchButton.jsx";
 import { Accordion } from "@anish-thapa4/forma";
 // Feature the primary club first and avoid listing a shared fixture twice.
 import { revealOnEntry } from "../../utils/motion.js";
@@ -38,7 +39,7 @@ function Feature({ game, now, hour12 }) {
       <div className="feature-label">
         {game.competition} · {date(game.date)}
       </div>
-      <div className="feature-teams">
+      <MatchButton game={game} className="feature-teams">
         {game.teams.map((team) => (
           <div key={team.id}>
             <ClubCrest team={team} size={56} />
@@ -55,7 +56,7 @@ function Feature({ game, now, hour12 }) {
               : countdown(game, now)}
           </span>
         </div>
-      </div>
+      </MatchButton>
       <Reminder game={game} competition={game.competition} />
     </div>
   );
@@ -105,11 +106,14 @@ function ClubSummary({ team, changes, result }) {
               result.competition}
         </small>
         {result ? (
-          <div>
+          <MatchButton
+            game={result}
+            className="flex items-center gap-2 text-left"
+          >
             <b className={outcome}>{outcome}</b>
             {own.score} – {other.score} vs {other.name} · {matchLabel(result)}
             {own.pens != null && " (" + own.pens + "–" + other.pens + " pens)"}
-          </div>
+          </MatchButton>
         ) : (
           tr("No completed matches yet.")
         )}
