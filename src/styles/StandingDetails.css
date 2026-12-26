@@ -1,238 +1,171 @@
-.row .columns {
-  cursor: pointer;
-}
-.row .standing-toggle {
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-  position: static;
-  overflow-wrap: anywhere;
-}
-.row:has(.standing-toggle[aria-expanded="true"]) {
-  background: color-mix(in srgb, var(--accent) 9%, var(--card));
-}
-.row .expanded {
-  background: color-mix(in srgb, var(--accent) 4%, var(--bg));
-  padding: 14px 18px 16px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 500;
-}
-.record-summary,
-.record-context,
-.record-actions,
-.record-actions button,
-.record-metrics dl {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.record-summary {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.record-context {
-  color: var(--sub);
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-}
-.record-context .forma-badge {
-  font-size: 12px;
-  color: var(--ink);
-  padding: 5px 10px;
-}
-.zone-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  margin-right: 5px;
-  vertical-align: 1px;
-}
-.record-actions button {
-  border: 1px solid var(--line);
-  border-radius: var(--pill);
-  background: var(--card);
-  padding: 8px 13px;
-  font-weight: 600;
-  gap: 6px;
-  justify-content: center;
-}
-.record-actions button:hover {
-  border-color: var(--accent);
-}
-.record-actions button svg {
-  color: inherit;
-}
-.record-actions button:last-child {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
-}
-.record-metrics {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  overflow: hidden;
-  margin: 12px 0;
-}
-.record-metrics dl {
-  padding: 9px 0;
-  gap: 0;
-  text-align: center;
-}
-.record-metrics dl > div {
-  flex: 1;
-  display: flex;
-  flex-direction: column-reverse;
-}
-.record-metrics dl > div + div {
-  border-left: 1px solid var(--line);
-}
-.record-metrics dt {
-  font-size: 12px;
-  color: var(--sub);
-}
-.record-metrics dd {
-  font-size: 20px;
-  font-weight: 700;
-  font-family: var(--heading-face);
-  line-height: 1.25;
-}
-.record-bar {
-  display: flex;
-  height: 5px;
-  margin-inline: 6px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.game-value .forma-badge {
-  font: inherit;
-  background: none;
-  padding: 0;
-}
-.expanded .match-summary {
-  display: flex;
-  gap: 20px;
-  min-width: 0;
-}
-.match-summary section {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-.match-summary section > div:first-child {
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-.match-summary section > div:first-child span {
-  font-size: 11px;
-  font-weight: 500;
-}
-.match-summary .match-cards {
-  display: block;
-  overflow: visible;
-  padding: 0;
-}
-.match-summary .club-game {
-  display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  min-height: 35px;
-  padding: 5px 2px;
-  border: 0;
-  background: none;
-  border-radius: 0;
-}
-.match-summary .club-game + .club-game {
-  border-top: 1px solid var(--line);
-}
-.match-summary .opponent {
-  min-width: 0;
-}
-.match-summary .opponent > span {
-  min-width: 0;
-  display: flex;
-  gap: 4px;
-}
-.match-summary .venue {
-  flex: none;
-  font-weight: 500;
-}
-.match-summary .game-value {
-  font-size: 13px;
-  gap: 7px;
-  margin: 0;
-}
-.match-summary .game-value > span {
-  font-size: 10px;
-  width: 17px;
-  height: 17px;
-  line-height: 17px;
-}
-@media (max-width: 799px) {
-  .row .expanded {
-    padding: 10px 12px 12px;
+@reference "./global.css";
+
+@layer components {
+  .row .columns {
+    @apply cursor-pointer;
   }
+  .row .standing-toggle {
+    @apply text-left text-inherit static wrap-anywhere;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .row:has(.standing-toggle[aria-expanded="true"]) {
+    background: color-mix(in srgb, var(--accent) 9%, var(--card));
+  }
+  .row .expanded {
+    @apply border-t border-line text-label font-medium;
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+    padding: 14px 18px 16px;
+  }
+  .record-summary,
   .record-context,
-  .record-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 6px;
+  .record-actions,
+  .record-actions button,
+  .record-metrics dl {
+    @apply flex items-center gap-2.5;
+  }
+  .record-summary {
+    @apply justify-between flex-wrap;
   }
   .record-context {
-    font-size: 11px;
+    @apply text-muted gap-2 flex-wrap text-caption;
   }
   .record-context .forma-badge {
-    font-size: 11px;
-    padding: 4px 7px;
+    @apply text-caption text-ink py-[5px] px-2.5;
+  }
+  .zone-dot {
+    @apply inline-block w-[7px] h-[7px] rounded-full mr-[5px];
+    vertical-align: 1px;
   }
   .record-actions button {
-    flex: auto;
-    padding: 8px 5px;
-    min-height: 38px;
-    font-size: 12px;
+    @apply border border-line rounded-pill bg-surface py-2 px-[13px] font-semibold gap-1.5 justify-center;
+  }
+  .record-actions button:hover {
+    @apply border-accent;
+  }
+  .record-actions button svg {
+    @apply text-inherit;
+  }
+  .record-actions button:last-child {
+    @apply bg-accent text-accent-ink border-transparent;
   }
   .record-metrics {
-    margin-block: 10px;
+    @apply bg-surface border border-line rounded-2xl overflow-hidden my-3 mx-0;
   }
   .record-metrics dl {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: 6px;
+    @apply py-[9px] px-0 gap-0 text-center;
   }
-  .record-metrics dl > div:nth-child(4) {
-    border-left: none;
+  .record-metrics dl > div {
+    @apply flex-1 flex flex-col-reverse;
+  }
+  .record-metrics dl > div + div {
+    @apply border-l border-line;
   }
   .record-metrics dt {
-    font-size: 11px;
+    @apply text-caption text-muted;
   }
   .record-metrics dd {
-    font-size: 18px;
+    @apply text-[20px] font-bold font-display leading-tight;
+  }
+  .record-bar {
+    @apply flex h-[5px] mx-1.5 rounded-sm overflow-hidden;
+  }
+  .game-value .forma-badge {
+    @apply p-0;
+    font: inherit;
+    background: none;
   }
   .expanded .match-summary {
-    display: block;
+    @apply flex gap-5 min-w-0;
   }
-  .match-summary .segments button {
-    min-height: 34px;
-    font-size: 13px;
+  .match-summary section {
+    @apply flex-1 min-w-0 m-0;
   }
-  .match-summary .mobile + section > div:first-child,
-  .match-summary .mobile ~ section > div:first-child {
-    font-size: 0;
-    justify-content: flex-end;
-    margin: 5px 0 0;
+  .match-summary section > div:first-child {
+    @apply text-label mb-1.5;
   }
-  .match-summary[data-view="Recent results"] .next-games,
-  .match-summary[data-view="Next fixtures"] .recent-games {
-    display: none;
+  .match-summary section > div:first-child span {
+    @apply text-fine font-medium;
+  }
+  .match-summary .match-cards {
+    @apply block overflow-visible p-0;
   }
   .match-summary .club-game {
-    min-height: 37px;
-    gap: 6px;
-    grid-template-columns: 45px minmax(0, 1fr) auto;
+    @apply grid items-center gap-[9px] min-h-[35px] py-[5px] px-0.5 border-0 rounded-none;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    background: none;
+  }
+  .match-summary .club-game + .club-game {
+    @apply border-t border-line;
+  }
+  .match-summary .opponent {
+    @apply min-w-0;
+  }
+  .match-summary .opponent > span {
+    @apply min-w-0 flex gap-1;
+  }
+  .match-summary .venue {
+    @apply flex-none font-medium;
+  }
+  .match-summary .game-value {
+    @apply text-label gap-[7px] m-0;
+  }
+  .match-summary .game-value > span {
+    @apply text-[10px] w-[17px] h-[17px];
+    line-height: 17px;
+  }
+  @media (max-width: 799px) {
+    .row .expanded {
+      padding: 10px 12px 12px;
+    }
+    .record-context,
+    .record-actions {
+      @apply w-full justify-between gap-1.5;
+    }
+    .record-context {
+      @apply text-fine;
+    }
+    .record-context .forma-badge {
+      @apply text-fine py-1 px-[7px];
+    }
+    .record-actions button {
+      @apply flex-auto py-2 px-[5px] min-h-9.5 text-caption;
+    }
+    .record-metrics {
+      @apply my-2.5;
+    }
+    .record-metrics dl {
+      @apply grid gap-y-1.5;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .record-metrics dl > div:nth-child(4) {
+      border-left: none;
+    }
+    .record-metrics dt {
+      @apply text-fine;
+    }
+    .record-metrics dd {
+      @apply text-[18px];
+    }
+    .expanded .match-summary {
+      @apply block;
+    }
+    .match-summary .segments button {
+      @apply min-h-8.5 text-label;
+    }
+    .match-summary .mobile + section > div:first-child,
+    .match-summary .mobile ~ section > div:first-child {
+      @apply justify-end;
+      font-size: 0;
+      margin: 5px 0 0;
+    }
+    .match-summary[data-view="Recent results"] .next-games,
+    .match-summary[data-view="Next fixtures"] .recent-games {
+      @apply hidden;
+    }
+    .match-summary .club-game {
+      @apply min-h-[37px] gap-1.5;
+      grid-template-columns: 45px minmax(0, 1fr) auto;
+    }
   }
 }

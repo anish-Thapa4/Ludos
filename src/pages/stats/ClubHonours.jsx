@@ -142,7 +142,7 @@ export function ClubHonours({
         ))}
       </div>
       <a
-        className="mt-3 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold"
+        className="mt-3.5 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold no-underline hover:underline"
         href={wiki}
         target="_blank"
         rel="noopener noreferrer"

@@ -1,149 +1,121 @@
-main.narrow:has(.about) > .page-content {
-  max-width: 1000px;
-}
-.about a {
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  margin: 0;
-}
-.about a:hover {
-  opacity: 0.8;
-}
-main.narrow .about .about-hero.card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 36%, #11101f);
-  color: #fff;
-  text-align: center;
-}
-.stadium {
-  overflow: visible;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: -1;
-}
-.about-copy {
-  padding: clamp(32px, 4vw, 48px) 18px clamp(112px, 12vw, 128px);
-}
-.about-copy > span {
-  text-transform: uppercase;
-  letter-spacing: 0.19em;
-  font-size: 12px;
-  font-weight: 700;
-  color: #f6f6ff;
-}
-.about h1 {
-  font-size: clamp(54px, 8vw, 100px);
-  line-height: 1.04;
-  letter-spacing: -0.065em;
-  margin: 9px 0 12px;
-}
-.about-copy p {
-  max-width: 35ch;
-  font-size: clamp(17px, 1.6vw, 21px);
-  line-height: 1.36;
-  margin: 0 auto 23px;
-  color: #f6f4ff;
-  text-wrap: balance;
-}
-.about-copy a {
-  background: #f8f7ff;
-  color: #1b1534;
-  padding: 13px 20px;
-  border-radius: var(--pill);
-  text-decoration: none;
-}
-.about-numbers {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 32px 0 0;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--line);
-}
-.about-numbers div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  text-align: center;
-  padding: 0 8px;
-}
-.about-numbers div + div {
-  border-left: 1px solid var(--line);
-}
-.about-numbers dd {
-  font: 750 36px/1 var(--heading-face, "Bricolage Grotesque Variable");
-  letter-spacing: -0.04em;
-}
-.about-numbers dt {
-  font-weight: 550;
-  color: var(--sub);
-  font-size: 14px;
-  text-wrap: balance;
-}
-.about-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7%;
-  margin: 38px 0;
-}
-.about h2 {
-  font-size: clamp(25px, 2.3vw, 32px);
-  line-height: 1.16;
-  margin: 12px 0 16px;
-}
-.about-columns p {
-  font-size: 16px;
-  margin-bottom: 14px;
-}
-.about-credit {
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-@media (max-width: 720px) {
-  .about-columns {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    margin: 26px 4px;
+@reference "../styles/global.css";
+
+@layer components {
+  main.narrow:has(.about) > .page-content {
+    @apply max-w-[1000px];
   }
-  .about-numbers {
-    margin-top: 23px;
-    padding-bottom: 23px;
+  .about a {
+    @apply font-strong inline-flex items-center gap-[7px] text-ink underline m-0;
+    text-underline-offset: 4px;
   }
-  .about-numbers dd {
-    font-size: 28px;
+  .about a:hover {
+    opacity: 0.8;
   }
-  .about-numbers dt {
-    font-size: 12px;
+  main.narrow .about .about-hero.card {
+    @apply relative overflow-hidden text-center;
+    isolation: isolate;
+    background: color-mix(in srgb, var(--accent) 36%, #11101f);
+    color: #fff;
   }
-  .about-numbers div {
-    padding: 0 4px;
+  .stadium {
+    @apply overflow-visible absolute bottom-0 left-0 w-full;
+    z-index: -1;
   }
   .about-copy {
-    padding-bottom: 24%;
+    padding: clamp(32px, 4vw, 48px) 18px clamp(112px, 12vw, 128px);
+  }
+  .about-copy > span {
+    @apply uppercase text-caption font-bold;
+    letter-spacing: 0.19em;
+    color: #f6f6ff;
+  }
+  .about h1 {
+    font-size: clamp(54px, 8vw, 100px);
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+    margin: 9px 0 12px;
   }
   .about-copy p {
-    font-size: 16px;
+    @apply text-balance;
+    max-width: 35ch;
+    font-size: clamp(17px, 1.6vw, 21px);
+    line-height: 1.36;
+    margin: 0 auto 23px;
+    color: #f6f4ff;
   }
-}
-@media (max-width: 430px) {
+  .about-copy a {
+    @apply py-[13px] px-5 rounded-pill no-underline;
+    background: #f8f7ff;
+    color: #1b1534;
+  }
   .about-numbers {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 20px;
+    @apply grid pb-8 border-b border-line;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 32px 0 0;
   }
-  .about-numbers div:nth-child(3) {
-    border-left: 0;
+  .about-numbers div {
+    @apply flex flex-col-reverse items-center justify-end gap-[7px] text-center py-0 px-2;
+  }
+  .about-numbers div + div {
+    @apply border-l border-line;
+  }
+  .about-numbers dd {
+    font: 750 36px/1 var(--heading-face, "Bricolage Grotesque Variable");
+    letter-spacing: -0.04em;
   }
   .about-numbers dt {
-    font-size: 13px;
+    @apply font-[550] text-muted text-body text-balance;
+  }
+  .about-columns {
+    @apply grid my-9.5 mx-0;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+  }
+  .about h2 {
+    font-size: clamp(25px, 2.3vw, 32px);
+    line-height: 1.16;
+    margin: 12px 0 16px;
+  }
+  .about-columns p {
+    @apply text-[16px] mb-3.5;
+  }
+  .about-credit {
+    @apply border-t border-line pt-5;
+  }
+  @media (max-width: 720px) {
+    .about-columns {
+      @apply gap-7.5 my-6.5 mx-1;
+      grid-template-columns: 1fr;
+    }
+    .about-numbers {
+      @apply mt-[23px] pb-[23px];
+    }
+    .about-numbers dd {
+      @apply text-[28px];
+    }
+    .about-numbers dt {
+      @apply text-caption;
+    }
+    .about-numbers div {
+      @apply py-0 px-1;
+    }
+    .about-copy {
+      padding-bottom: 24%;
+    }
+    .about-copy p {
+      @apply text-[16px];
+    }
+  }
+  @media (max-width: 430px) {
+    .about-numbers {
+      @apply gap-y-5;
+      grid-template-columns: 1fr 1fr;
+    }
+    .about-numbers div:nth-child(3) {
+      border-left: 0;
+    }
+    .about-numbers dt {
+      @apply text-label;
+    }
   }
 }

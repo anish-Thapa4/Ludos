@@ -1,89 +1,67 @@
-.fixture-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-block: 6px;
-}
-.prediction-form input::placeholder {
-  font-size: 12px;
-  color: var(--sub);
-}
-.fixture-tools input {
-  width: 4.5rem;
-  font-size: 16px;
-  padding: 6px;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-}
+@reference "../../styles/global.css";
 
-.compare-row {
-  text-align: center;
-  padding: 14px 0;
-}
-.compare-row + .compare-row,
-.club-compare > section {
-  border-top: 1px solid var(--line);
-}
-.compare-row .kicker {
-  margin: 0 0 8px;
-  font-size: 11px;
-  color: var(--sub);
-}
-.compare-row .form {
-  justify-content: center;
-}
-.compare-row small {
-  margin-top: 3px;
-}
-.compare-picker {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  grid-template-columns: minmax(0, 1fr);
-}
-.compare-picker .ludos-picker {
-  max-width: 100%;
-}
-.compare-picker .picker-trigger.field {
-  padding: 7px 10px;
-  white-space: normal;
-  text-align: left;
-  overflow-wrap: anywhere;
-  height: auto;
-  min-height: 42px;
-}
-.club-compare > section {
-  padding-top: 16px;
-  text-align: center;
-}
-.compare-picker .picker-trigger.field > span:first-child {
-  white-space: normal;
-  line-height: 1.2;
-  font-size: 14px;
-}
-.compare-row strong {
-  font-size: 14px;
-  line-height: 1.25;
-}
-.club-compare > section h3 {
-  font-size: 17px;
-  margin-bottom: 6px;
-}
-@media (max-width: 380px) {
+@layer components {
+  .fixture-tools {
+    @apply flex flex-wrap items-center justify-center gap-1.5 my-1.5;
+  }
+  .prediction-form input::placeholder {
+    @apply text-caption text-muted;
+  }
+  .fixture-tools input {
+    @apply text-[16px] p-1.5 rounded-lg bg-transparent text-inherit;
+    width: 4.5rem;
+    border: 1px solid currentColor;
+  }
+
+  .compare-row {
+    @apply text-center py-3.5 px-0;
+  }
+  .compare-row + .compare-row,
+  .club-compare > section {
+    @apply border-t border-line;
+  }
+  .compare-row .kicker {
+    @apply text-fine text-muted;
+    margin: 0 0 8px;
+  }
+  .compare-row .form {
+    @apply justify-center;
+  }
+  .compare-row small {
+    @apply mt-[3px];
+  }
+  .compare-picker {
+    @apply grid justify-items-center gap-2.5 grid-cols-1;
+  }
+  .compare-picker .ludos-picker {
+    @apply max-w-full;
+  }
   .compare-picker .picker-trigger.field {
-    padding-inline: 7px;
-    gap: 3px;
+    @apply py-[7px] px-2.5 whitespace-normal text-left wrap-anywhere h-auto min-h-10.5;
+  }
+  .club-compare > section {
+    @apply pt-4 text-center;
   }
   .compare-picker .picker-trigger.field > span:first-child {
-    font-size: 13px;
+    @apply whitespace-normal text-body;
+    line-height: 1.2;
   }
-}
+  .compare-row strong {
+    @apply text-body leading-tight;
+  }
+  .club-compare > section h3 {
+    @apply text-[17px] mb-1.5;
+  }
+  @media (max-width: 380px) {
+    .compare-picker .picker-trigger.field {
+      @apply px-[7px] gap-[3px];
+    }
+    .compare-picker .picker-trigger.field > span:first-child {
+      @apply text-label;
+    }
+  }
 
-.starred-games > :is(article, div) + :is(article, div) {
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
+  .starred-games > :is(article, div) + :is(article, div) {
+    @apply border-t border-line pt-2.5;
+  }
 }

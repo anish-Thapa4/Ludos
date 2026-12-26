@@ -1,215 +1,212 @@
 @reference "../../styles/global.css";
 
-.clubs-header,
-.club-heading,
-.club-actions,
-.club-outlook,
-.club-line,
-.table-link,
-.favorite h2,
-.next-for-club,
-.favorite .detail-toggle {
-  @apply flex items-center gap-2;
-}
-.clubs-header,
-.club-outlook,
-.club-line {
-  @apply justify-between;
-}
-.clubs-header {
-  @apply mb-5 flex-wrap;
-}
-.club-actions {
-  @apply flex-wrap;
-}
-.favorites .pill {
-  @apply h-10 px-4;
-}
-.club-layout,
-.club-browse,
-.club-calendar,
-.tracked-list {
-  @apply grid min-w-0 items-start gap-3;
-  grid-template-columns: minmax(0, 1fr);
-}
-.club-browse > .segments,
-.club-calendar > .segments {
-  @apply border border-line bg-surface p-1;
-}
-.club-browse > .segments button,
-.club-calendar > .segments button {
-  @apply min-h-10 flex-1;
-}
-.club-layout:not([data-panel="Clubs"]) .tracked-list {
-  @apply hidden;
-}
-.favorites :is(.day-games, .roster .scroll-list) {
-  @apply max-h-none overflow-visible;
-}
-.favorite {
-  @apply p-4;
-}
-.favorite[data-primary="true"] {
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--accent) 22%, var(--card)),
-    var(--card)
-  );
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
-}
-.favorite h2 {
-  @apply text-lg leading-tight;
-}
-.favorite h2 a {
-  @apply m-0 no-underline hover:underline;
-  overflow-wrap: anywhere;
-}
-.favorite .detail-toggle {
-  @apply shrink-0 rounded-full bg-canvas px-3 min-h-10 text-[13px] font-semibold;
-}
-.favorite .detail-toggle:is(:hover, [aria-expanded="true"]) {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.detail-toggle[aria-expanded="true"] svg {
-  @apply rotate-180;
-}
-.club-position {
-  @apply flex items-center gap-x-3 gap-y-1 flex-wrap;
-}
-.club-position .form {
-  @apply m-0;
-}
-[data-form="false"] .favorite .form {
-  @apply hidden;
-}
-.club-outlook {
-  @apply mt-3 border-t border-line pt-2;
-}
-.next-for-club {
-  @apply min-w-0 w-full min-h-11 text-left font-semibold text-[13px] rounded-xl;
-  overflow-wrap: anywhere;
-}
-.next-for-club > span {
-  @apply flex flex-wrap items-center justify-between grow gap-x-3;
-}
-.next-for-club:hover {
-  @apply underline;
-}
-.next-for-club small {
-  @apply text-[12px];
-}
-.club-breakdown {
-  @apply mt-3 grid min-w-0 gap-3 border-t border-line pt-3;
-}
-.club-story {
-  @apply grid gap-1 text-[13px];
-}
-.club-story h3 {
-  @apply text-base;
-}
-.club-story svg {
-  color: color-mix(in srgb, var(--accent) 55%, var(--ink));
-}
-.favorite .club-cups {
-  @apply mt-0;
-}
-.club-competition {
-  @apply border-t border-line;
-}
-.club-line .table-link {
-  @apply min-h-12 text-left;
-}
-.club-line .table-link:hover b {
-  @apply underline;
-}
-.favorite .expanded {
-  @apply py-2 text-[13px];
-}
-.favorite .record-metrics dt {
-  @apply text-[11px];
-}
-.favorite .expanded .match-summary {
-  @apply grid grid-cols-1 gap-2;
-}
-.favorite .match-summary .opponent span {
-  @apply whitespace-normal;
-  overflow-wrap: anywhere;
-}
-.club-calendar {
-  @apply scroll-mt-24;
-}
-.club-calendar .club-dates {
-  @apply flex-1;
-}
-.club-dates .picker-trigger.field {
-  @apply justify-center gap-2 border-0 px-1;
-}
-.club-calendar .match-tools h3 {
-  @apply text-base;
-}
-.club-calendar .match-tools .ludos-picker {
-  @apply min-w-0;
-  max-width: 58%;
-}
-.club-calendar .match {
-  @apply py-3;
-}
-.club-calendar .match .side {
-  @apply text-[14px] font-semibold;
-}
-.club-calendar .match .fixture-tools,
-.club-calendar .match .reminder-action {
-  @apply inline-flex align-middle my-1;
-}
-.club-calendar .match .fixture-tools:empty {
-  @apply hidden;
-}
-.club-calendar .match .fixture-tools .pill {
-  @apply text-[12px] px-3 h-9;
-}
-@media (min-width: 800px) {
-  .club-layout {
-    @apply gap-5;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+@layer components {
+  .clubs-header,
+  .club-heading,
+  .club-actions,
+  .club-outlook,
+  .club-line,
+  .table-link,
+  .favorite h2,
+  .next-for-club,
+  .favorite .detail-toggle {
+    @apply flex items-center gap-2;
   }
-  .club-browse > h2 {
-    @apply flex items-center min-h-[50px];
+  .clubs-header,
+  .club-outlook,
+  .club-line {
+    @apply justify-between;
   }
-  .clubs-header h1 {
-    @apply text-[30px] leading-tight;
+  .clubs-header {
+    @apply mb-5 flex-wrap;
   }
-}
-@media (max-width: 799px) {
-  .club-layout:not([data-panel="Schedule"]) .club-calendar {
+  .club-actions {
+    @apply flex-wrap;
+  }
+  .favorites .pill {
+    @apply h-10 px-4;
+  }
+  .club-layout,
+  .club-browse,
+  .club-calendar,
+  .tracked-list {
+    @apply grid min-w-0 items-start gap-3 grid-cols-1;
+  }
+  .club-browse > .segments,
+  .club-calendar > .segments {
+    @apply border border-line bg-surface p-1;
+  }
+  .club-browse > .segments button,
+  .club-calendar > .segments button {
+    @apply min-h-10 flex-1;
+  }
+  .club-layout:not([data-panel="Clubs"]) .tracked-list {
     @apply hidden;
   }
-  .club-layout .favorite {
-    @apply p-3;
+  .favorites :is(.day-games, .roster .scroll-list) {
+    @apply max-h-none overflow-visible;
+  }
+  .favorite {
+    @apply p-4;
+  }
+  .favorite[data-primary="true"] {
+    background: linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--accent) 22%, var(--card)),
+      var(--card)
+    );
+    border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  }
+  .favorite h2 {
+    @apply text-lg leading-tight;
+  }
+  .favorite h2 a {
+    @apply m-0 no-underline hover:underline wrap-anywhere;
   }
   .favorite .detail-toggle {
-    @apply min-h-11;
+    @apply shrink-0 rounded-full bg-canvas px-3 min-h-10 text-label font-semibold;
   }
-  .club-calendar {
-    @apply scroll-mt-20;
+  .favorite .detail-toggle:is(:hover, [aria-expanded="true"]) {
+    @apply bg-accent text-accent-ink;
+  }
+  .detail-toggle[aria-expanded="true"] svg {
+    @apply rotate-180;
+  }
+  .club-position {
+    @apply flex items-center gap-x-3 gap-y-1 flex-wrap;
+  }
+  .club-position .form {
+    @apply m-0;
+  }
+  [data-form="false"] .favorite .form {
+    @apply hidden;
+  }
+  .club-outlook {
+    @apply mt-3 border-t border-line pt-2;
+  }
+  .next-for-club {
+    @apply min-w-0 w-full min-h-11 text-left font-semibold text-label rounded-xl wrap-anywhere;
   }
   .next-for-club > span {
-    @apply block;
+    @apply flex flex-wrap items-center justify-between grow gap-x-3;
   }
-  .club-layout .favorite .form {
-    @apply gap-px;
+  .next-for-club:hover {
+    @apply underline;
   }
-  .club-calendar .match .side {
-    @apply flex-row text-left text-[13px];
+  .next-for-club small {
+    @apply text-caption;
   }
-  .club-calendar .scoreline {
-    @apply gap-y-2;
-    grid-template-columns: minmax(0, 1fr) auto;
+  .club-breakdown {
+    @apply mt-3 grid min-w-0 gap-3 border-t border-line pt-3;
   }
-  .club-calendar .scoreline .score {
-    grid-row: 1/3;
+  .club-story {
+    @apply grid gap-1 text-label;
+  }
+  .club-story h3 {
+    @apply text-base;
+  }
+  .club-story svg {
+    color: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  }
+  .favorite .club-cups {
+    @apply mt-0;
+  }
+  .club-competition {
+    @apply border-t border-line;
+  }
+  .club-line .table-link {
+    @apply min-h-12 text-left;
+  }
+  .club-line .table-link:hover b {
+    @apply underline;
+  }
+  .favorite .expanded {
+    @apply py-2 text-label;
+  }
+  .favorite .record-metrics dt {
+    @apply text-fine;
+  }
+  .favorite .expanded .match-summary {
+    @apply grid grid-cols-1 gap-2;
+  }
+  .favorite .match-summary .opponent span {
+    @apply whitespace-normal wrap-anywhere;
+  }
+  .club-calendar {
+    @apply scroll-mt-24;
+  }
+  .club-calendar .club-dates {
+    @apply flex-1;
+  }
+  .club-dates .picker-trigger.field {
+    @apply justify-center gap-2 border-0 px-1;
   }
   .club-calendar .match-tools h3 {
-    @apply text-[14px];
+    @apply text-base;
+  }
+  .club-calendar .match-tools .ludos-picker {
+    @apply min-w-0;
+    max-width: 58%;
+  }
+  .club-calendar .match {
+    @apply py-3;
+  }
+  .club-calendar .match .side {
+    @apply text-body font-semibold;
+  }
+  .club-calendar .match .fixture-tools,
+  .club-calendar .match .reminder-action {
+    @apply inline-flex align-middle my-1;
+  }
+  .club-calendar .match .fixture-tools:empty {
+    @apply hidden;
+  }
+  .club-calendar .match .fixture-tools .pill {
+    @apply text-caption px-3 h-9;
+  }
+  @media (min-width: 800px) {
+    .club-layout {
+      @apply gap-5;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    }
+    .club-browse > h2 {
+      @apply flex items-center min-h-[50px];
+    }
+    .clubs-header h1 {
+      @apply text-[30px] leading-tight;
+    }
+  }
+  @media (max-width: 799px) {
+    .club-layout:not([data-panel="Schedule"]) .club-calendar {
+      @apply hidden;
+    }
+    .club-layout .favorite {
+      @apply p-3;
+    }
+    .favorite .detail-toggle {
+      @apply min-h-11;
+    }
+    .club-calendar {
+      @apply scroll-mt-20;
+    }
+    .next-for-club > span {
+      @apply block;
+    }
+    .club-layout .favorite .form {
+      @apply gap-px;
+    }
+    .club-calendar .match .side {
+      @apply flex-row text-left text-label;
+    }
+    .club-calendar .scoreline {
+      @apply gap-y-2;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .club-calendar .scoreline .score {
+      grid-row: 1/3;
+    }
+    .club-calendar .match-tools h3 {
+      @apply text-body;
+    }
   }
 }

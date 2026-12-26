@@ -1,5 +1,11 @@
 /* Theme tokens */
 @theme inline {
+  /* Inline the shared scale in every lazy stylesheet. */
+  --spacing: 0.25rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --font-sans: var(--body-face, "Instrument Sans Variable");
   --font-display: var(--heading-face, "Bricolage Grotesque Variable");
   --color-surface: var(--card);
@@ -7,34 +13,37 @@
   --color-ink: var(--ink);
   --color-muted: var(--sub);
   --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-active: var(--active);
+  --color-inverse: var(--inverse);
+  --color-tint: var(--tint);
+  --color-control: var(--control);
+  --text-fine: 11px;
+  --text-caption: 12px;
+  --text-label: 13px;
+  --text-body: 14px;
+  --font-weight-strong: 650;
+  --radius-pill: var(--pill);
+  --radius-panel: var(--panel);
   --shadow-panel: var(--shadow);
 }
-:root {
-  --bg: #f4f4f5;
-  --card: #fff;
-  --surface: var(--card);
-  --muted: var(--sub);
-  --ink: #18181b;
-  --sub: #52525b;
-  --line: #e4e4e7;
-  --active: #27272a;
-  --inverse: white;
-  --soft: #ededee;
-  --shadow: 0 1px 2px #00000006, 0 9px 22px #0000000c;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #09090b;
-  --card: #18181b;
-  --ink: #fafafa;
-  --sub: #a1a1aa;
-  --line: #303034;
-  --active: #e4e4e7;
-  --inverse: #18181b;
-  --soft: #27272a;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
+@layer theme {
+  :root {
+    --bg: #f4f4f5;
+    --card: #fff;
+    --surface: var(--card);
+    --muted: var(--sub);
+    --ink: #18181b;
+    --sub: #52525b;
+    --line: #e4e4e7;
+    --active: #27272a;
+    --inverse: white;
+    --soft: #ededee;
+    --shadow: 0 1px 2px #00000006, 0 9px 22px #0000000c;
+  }
+  :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #09090b;
     --card: #18181b;
@@ -44,5 +53,18 @@
     --active: #e4e4e7;
     --inverse: #18181b;
     --soft: #27272a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {
+      color-scheme: dark;
+      --bg: #09090b;
+      --card: #18181b;
+      --ink: #fafafa;
+      --sub: #a1a1aa;
+      --line: #303034;
+      --active: #e4e4e7;
+      --inverse: #18181b;
+      --soft: #27272a;
+    }
   }
 }

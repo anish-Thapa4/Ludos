@@ -1,52 +1,114 @@
-.reset-options button {
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding: 10px 8px;
-}
-.settings-body .ludos-picker {
-  margin-top: 7px;
-}
-.accent-options {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 8px;
-}
-.accent-choice {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: capitalize;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 8px 0;
-}
-.accent-choice span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: var(--accent-ink);
-}
-.accent-choice:hover {
-  background: var(--soft);
-}
-.accent-choice[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 15%, var(--card));
-  border-color: var(--ink);
-}
+@reference "./global.css";
 
-.settings-choice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.settings-choice .ludos-picker {
-  min-width: 105px;
-  margin: 0;
+@layer components {
+  .preferences .tabs {
+    @apply p-1 bg-canvas rounded-3xl;
+    margin: 8px 0 0;
+  }
+  .preferences .tabs button {
+    @apply text-body;
+  }
+  .design-option {
+    @apply flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left;
+  }
+  .design-option[aria-pressed="true"] {
+    @apply border-ink ring-1 ring-ink;
+    background: color-mix(in srgb, var(--accent) 20%, var(--card));
+  }
+  .toggle {
+    @apply flex w-11 shrink-0 rounded-full p-1 bg-line;
+  }
+  .toggle::after {
+    content: "";
+    @apply size-4 rounded-full bg-surface shadow-sm;
+  }
+  [aria-checked="true"] .toggle {
+    @apply bg-accent;
+  }
+  [aria-checked="true"] .toggle::after {
+    @apply bg-accent-ink;
+    transform: translateX(20px);
+  }
+  .preferences .sample {
+    @apply grid h-10 w-14 shrink-0 content-center gap-1 rounded-lg border border-zinc-300 bg-zinc-100 px-2;
+  }
+  .sample i {
+    @apply block h-1 w-full rounded-sm bg-zinc-300;
+  }
+  .sample i:first-child {
+    @apply w-3/5 bg-zinc-800;
+  }
+  .sample.sample-Frosted {
+    background: linear-gradient(135deg, #a6cafe, #eee7ff 70%, #c0a4eb);
+  }
+  .sample.sample-Frosted i {
+    background: #ffffffcc;
+  }
+  .sample.sample-Terrace {
+    background: repeating-linear-gradient(
+      90deg,
+      #125c46 0 8px,
+      #17674e 8px 16px
+    );
+  }
+  .sample.sample-Terrace i {
+    background: #fff6db;
+  }
+
+  .preferences .settings-sections {
+    @apply mt-0 mx-0 mb-3.5;
+  }
+  .settings-body {
+    @apply grid gap-[15px] overflow-y-auto;
+    max-height: calc(88dvh - 205px);
+    padding: 4px 5px 8px;
+    scrollbar-width: thin;
+  }
+  .settings-body .ludos-segments {
+    margin: 6px 0 0;
+  }
+  .settings-body .segments {
+    @apply bg-canvas;
+  }
+  .settings-body .segments button {
+    @apply min-h-[35px];
+  }
+  .settings-body .design-option {
+    @apply py-[9px] px-3;
+  }
+  .settings-body .forma-dropdown {
+    @apply font-semibold;
+  }
+
+  .reset-options button {
+    @apply font-strong underline py-2.5 px-2;
+    text-underline-offset: 3px;
+  }
+  .settings-body .ludos-picker {
+    @apply mt-[7px];
+  }
+  .accent-options {
+    @apply grid gap-1.5 mt-2;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .accent-choice {
+    @apply grid justify-items-center gap-[5px] text-caption font-semibold capitalize border border-line rounded-[15px] py-2 px-0;
+  }
+  .accent-choice span {
+    @apply grid place-items-center size-6.5 rounded-full text-accent-ink;
+  }
+  .accent-choice:hover {
+    @apply bg-soft;
+  }
+  .accent-choice[aria-pressed="true"] {
+    @apply border-ink;
+    background: color-mix(in srgb, var(--accent) 15%, var(--card));
+  }
+
+  .settings-choice {
+    @apply flex items-center justify-between gap-2.5;
+  }
+  .settings-choice .ludos-picker {
+    @apply min-w-[105px] m-0;
+  }
 }

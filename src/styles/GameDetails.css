@@ -1,272 +1,207 @@
-.game-details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-.game-date b {
-  background: var(--soft);
-  color: var(--ink);
-  border-radius: 10px;
-  font-size: 11px;
-  padding: 3px 7px;
-  margin-left: 4px;
-}
-.game-teams {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: 6px;
-}
-.game-teams strong {
-  font-size: 28px;
-  white-space: nowrap;
-}
-.game-teams b {
-  align-self: start;
-  line-height: 1.2;
-}
-.game-teams b:last-child {
-  grid-column: 3;
-}
-.game-details h3 {
-  font-size: 16px;
-  text-align: left;
-  margin: 0 0 6px;
-}
-.scorer-list,
-.stat-comparison,
-.game-panel {
-  padding: 12px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  text-align: left;
-  min-width: 0;
-}
-.scorer,
-.game-panel li,
-.squad-player {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding-block: 6px;
-  font-size: 13px;
-}
-.scorer + .scorer,
-.game-panel li + li,
-.squad-player + .squad-player {
-  border-top: 1px solid var(--line);
-}
-/* Only the name grows. A bare span selector also stretched the
-   crest-fallback initials pill and the timeline badge wrapper. */
-.scorer > span:not(.crest-fallback),
-.game-panel li > span:not(.crest-fallback, [data-event]),
-.squad-player > span:not(.forma-badge) {
-  flex: 1;
-  min-width: 0;
-}
-.scorer .crest-fallback,
-.game-panel li .crest-fallback {
-  flex: none;
-}
-.scorer b {
-  text-align: right;
-  max-width: 42%;
-  font-size: 12px;
-}
-.stat-clubs {
-  display: flex;
-  justify-content: space-between;
-  margin-top: -26px;
-}
-.stat-comparison h3 {
-  text-align: center;
-}
-.stat-row {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  row-gap: 5px;
-  margin-top: 12px;
-  font-size: 13px;
-}
-.stat-row span {
-  color: var(--sub);
-}
-.stat-row b:last-of-type {
-  text-align: right;
-}
-.stat-track {
-  grid-column: 1/-1;
-  display: flex;
-  gap: 3px;
-  height: 5px;
-  background: var(--soft);
-  border-radius: 5px;
-}
-.stat-track i {
-  background: var(--active);
-  border-radius: 5px;
-}
-.stat-track i + i {
-  background: var(--accent);
-}
+@reference "./global.css";
 
-.game-panel li b {
-  min-width: 28px;
-  font-size: 12px;
-}
-.game-panel li .forma-badge {
-  font-size: 11px;
-  font-weight: 600;
-}
-.game-panel li [data-event$="card"] .forma-badge::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 10px;
-  background: #e9b42b;
-  border-radius: 1px;
-  margin-right: 4px;
-}
-.game-panel li [data-event="Red card"] .forma-badge::before {
-  background: #dc4545;
-}
-.squad-player b {
-  background: var(--soft);
-  border-radius: 6px;
-  width: 26px;
-  line-height: 24px;
-  text-align: center;
-}
-/* Scoped to the detail sheet: a bare .forma-badge rule here would
+@layer components {
+  .game-details {
+    @apply grid grid-cols-1 gap-3 text-center wrap-anywhere tabular-nums;
+  }
+  .game-date b {
+    @apply bg-soft text-ink rounded-[10px] text-fine py-[3px] px-[7px] ml-1;
+  }
+  .game-teams {
+    @apply grid items-center justify-items-center gap-1.5;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .game-teams strong {
+    @apply text-[28px] whitespace-nowrap;
+  }
+  .game-teams b {
+    @apply self-start;
+    line-height: 1.2;
+  }
+  .game-teams b:last-child {
+    grid-column: 3;
+  }
+  .game-details h3 {
+    @apply text-[16px] text-left;
+    margin: 0 0 6px;
+  }
+  .scorer-list,
+  .stat-comparison,
+  .game-panel {
+    @apply p-3 rounded-2xl border border-line text-left min-w-0;
+  }
+  .scorer,
+  .game-panel li,
+  .squad-player {
+    @apply flex gap-2 items-center py-1.5 text-label;
+  }
+  .scorer + .scorer,
+  .game-panel li + li,
+  .squad-player + .squad-player {
+    @apply border-t border-line;
+  }
+  /* Only the name grows. A bare span selector also stretched the
+   crest-fallback initials pill and the timeline badge wrapper. */
+  .scorer > span:not(.crest-fallback),
+  .game-panel li > span:not(.crest-fallback, [data-event]),
+  .squad-player > span:not(.forma-badge) {
+    @apply flex-1 min-w-0;
+  }
+  .scorer .crest-fallback,
+  .game-panel li .crest-fallback {
+    @apply flex-none;
+  }
+  .scorer b {
+    @apply text-right text-caption;
+    max-width: 42%;
+  }
+  .stat-clubs {
+    @apply flex justify-between;
+    margin-top: -26px;
+  }
+  .stat-comparison h3 {
+    @apply text-center;
+  }
+  .stat-row {
+    @apply grid gap-y-[5px] mt-3 text-label;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .stat-row span {
+    @apply text-muted;
+  }
+  .stat-row b:last-of-type {
+    @apply text-right;
+  }
+  .stat-track {
+    @apply flex gap-[3px] h-[5px] bg-soft rounded-[5px];
+    grid-column: 1/-1;
+  }
+  .stat-track i {
+    @apply bg-active rounded-[5px];
+  }
+  .stat-track i + i {
+    @apply bg-accent;
+  }
+
+  .game-panel li b {
+    @apply min-w-7 text-caption;
+  }
+  .game-panel li .forma-badge {
+    @apply text-fine font-semibold;
+  }
+  .game-panel li [data-event$="card"] .forma-badge::before {
+    @apply inline-block w-[7px] h-2.5 rounded-[1px] mr-1;
+    content: "";
+    background: #e9b42b;
+  }
+  .game-panel li [data-event="Red card"] .forma-badge::before {
+    background: #dc4545;
+  }
+  .squad-player b {
+    @apply bg-soft rounded-md w-6.5 text-center;
+    line-height: 24px;
+  }
+  /* Scoped to the detail sheet: a bare .forma-badge rule here would
    restyle every badge in the app once this file loads. */
-.game-details .forma-badge,
-.squad-list .forma-badge {
-  text-align: center;
-}
-.squad-list {
-  text-align: left;
-}
-.squad-club {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 2px;
-  font-size: 14px;
-}
-.squad-club b {
-  flex: 1;
-}
-.lineup-pitch {
-  --mark: #ffffff50;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  color: white;
-  background: repeating-linear-gradient(
-    #146047 0 8.333%,
-    #17684c 8.333% 16.666%
-  );
-  border-radius: 16px;
-  overflow: hidden;
-  padding: 6px;
-}
-.lineup-pitch::before,
-.lineup-pitch::after,
-.pitch-half::before,
-.pitch-half::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  border: 1px solid var(--mark);
-}
-.lineup-pitch::before {
-  inset: 6px;
-  background: linear-gradient(
-    transparent calc(50% - 0.5px),
-    var(--mark) 0 calc(50% + 0.5px),
-    transparent 0
-  );
-}
-.lineup-pitch::after {
-  width: 21%;
-  aspect-ratio: 1;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  border-radius: 50%;
-}
-.pitch-half {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 7px;
-  padding: 10px 1px 17px;
-}
-.pitch-half::before,
-.pitch-half::after {
-  top: 0;
-  left: 50%;
-  translate: -50%;
-  width: 48%;
-  height: 21%;
-}
-.pitch-half::after {
-  width: 23%;
-  height: 9%;
-}
-.pitch-half[data-away="true"] {
-  flex-direction: column-reverse;
-  padding-block: 17px 10px;
-}
-.pitch-half[data-away="true"]::before,
-.pitch-half[data-away="true"]::after {
-  top: auto;
-  bottom: 0;
-}
-.pitch-row {
-  display: flex;
-  justify-content: space-evenly;
-  text-align: center;
-}
-.pitch-half[data-away="false"] .pitch-row {
-  flex-direction: row-reverse;
-}
-.pitch-row > div {
-  width: 30%;
-  min-width: 0;
-  padding-inline: 1px;
-}
-.pitch-row b {
-  display: grid;
-  place-items: center;
-  margin: 0 auto 3px;
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  background: #fafafa;
-  color: #16231e;
-  font-size: 13px;
-  box-shadow: 0 2px 5px #0003;
-}
-.pitch-half[data-away="true"] b {
-  color: white;
-  background: #182438;
-  border: 1px solid #ffffffa6;
-}
-.pitch-row span[aria-hidden] {
-  display: block;
-  line-height: 1.15;
-  font-weight: 600;
-  text-shadow: 0 1px 3px #0008;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: clamp(10px, 3vw, 12px);
-  letter-spacing: -0.02em;
+  .game-details .forma-badge,
+  .squad-list .forma-badge {
+    @apply text-center;
+  }
+  .squad-list {
+    @apply text-left;
+  }
+  .squad-club {
+    @apply flex items-center gap-2 py-[9px] px-0.5 text-body;
+  }
+  .squad-club b {
+    @apply flex-1;
+  }
+  .lineup-pitch {
+    @apply relative grid text-white rounded-2xl overflow-hidden p-1.5;
+    --mark: #ffffff50;
+    isolation: isolate;
+    grid-template-rows: 1fr 1fr;
+    background: repeating-linear-gradient(
+      #146047 0 8.333%,
+      #17684c 8.333% 16.666%
+    );
+  }
+  .lineup-pitch::before,
+  .lineup-pitch::after,
+  .pitch-half::before,
+  .pitch-half::after {
+    @apply absolute;
+    content: "";
+    z-index: -1;
+    border: 1px solid var(--mark);
+  }
+  .lineup-pitch::before {
+    @apply inset-1.5;
+    background: linear-gradient(
+      transparent calc(50% - 0.5px),
+      var(--mark) 0 calc(50% + 0.5px),
+      transparent 0
+    );
+  }
+  .lineup-pitch::after {
+    @apply rounded-full;
+    width: 21%;
+    aspect-ratio: 1;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .pitch-half {
+    @apply relative flex flex-col justify-between gap-[7px];
+    padding: 10px 1px 17px;
+  }
+  .pitch-half::before,
+  .pitch-half::after {
+    @apply top-0;
+    left: 50%;
+    translate: -50%;
+    width: 48%;
+    height: 21%;
+  }
+  .pitch-half::after {
+    width: 23%;
+    height: 9%;
+  }
+  .pitch-half[data-away="true"] {
+    @apply flex-col-reverse;
+    padding-block: 17px 10px;
+  }
+  .pitch-half[data-away="true"]::before,
+  .pitch-half[data-away="true"]::after {
+    @apply top-auto bottom-0;
+  }
+  .pitch-row {
+    @apply flex justify-evenly text-center;
+  }
+  .pitch-half[data-away="false"] .pitch-row {
+    @apply flex-row-reverse;
+  }
+  .pitch-row > div {
+    @apply min-w-0 px-px;
+    width: 30%;
+  }
+  .pitch-row b {
+    @apply grid place-items-center w-[29px] h-[29px] rounded-full text-label;
+    margin: 0 auto 3px;
+    background: #fafafa;
+    color: #16231e;
+    box-shadow: 0 2px 5px #0003;
+  }
+  .pitch-half[data-away="true"] b {
+    @apply text-white;
+    background: #182438;
+    border: 1px solid #ffffffa6;
+  }
+  .pitch-row span[aria-hidden] {
+    @apply block font-semibold overflow-hidden whitespace-nowrap text-ellipsis;
+    line-height: 1.15;
+    text-shadow: 0 1px 3px #0008;
+    font-size: clamp(10px, 3vw, 12px);
+    letter-spacing: -0.02em;
+  }
 }

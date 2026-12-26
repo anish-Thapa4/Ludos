@@ -1,3 +1,4 @@
+import "../styles/ClubMatchList.css";
 import { MatchButton } from "./MatchButton.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";

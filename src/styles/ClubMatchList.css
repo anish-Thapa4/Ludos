@@ -1,0 +1,40 @@
+@reference "./global.css";
+
+@layer components {
+  .club-matches {
+    @apply min-w-0;
+  }
+  .match-cards {
+    @apply grid gap-2 overflow-x-auto py-[7px];
+    grid-auto-flow: column;
+    grid-auto-columns: max(136px, calc((100% - 32px) / 5));
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .club-game {
+    @apply text-left w-full flex flex-col gap-1.5 p-2.5 rounded-[14px] bg-surface border border-line;
+    scroll-snap-align: start;
+  }
+  .honours .club-game {
+    @apply bg-canvas;
+  }
+  .club-game time {
+    @apply font-semibold;
+  }
+  .club-game small {
+    @apply text-fine leading-tight;
+  }
+  .opponent,
+  .game-value {
+    @apply flex items-center gap-1.5 font-semibold wrap-anywhere;
+  }
+  .game-value {
+    @apply mt-auto text-body justify-between tabular-nums;
+  }
+  .game-value > span {
+    @apply text-fine;
+  }
+  .recent-games {
+    @apply mt-[7px];
+  }
+}

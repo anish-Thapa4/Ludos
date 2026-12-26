@@ -91,3 +91,9 @@ Use the Events section of the [Ludos dashboard](https://ludos.goatcounter.com/) 
 | What else gets used? | `player_board`, `archive_selected` and `share_tap-*` by share type. Share taps do not confirm delivery. |
 
 Do Not Track, Global Privacy Control and blocked analytics scripts can reduce totals. See [analytics.mjs](../src/utils/analytics.mjs) for the complete allowlist.
+
+## Styling components
+
+[global.css](../src/styles/global.css) sets the Tailwind layer order. [tokens.css](../src/styles/tokens.css) defines spacing, font weights, colors and type sizes for all pages. Use `text-fine`, `text-caption`, `text-label` and `text-body` for the common 11–14px sizes. Colors such as `bg-surface`, `bg-canvas`, `text-muted` and `border-line` follow the current palette.
+
+Put reusable selectors in `@layer components`. Compose them with `@apply` and keep custom rules for things like pitch markings, keyframes and responsive grids. A stylesheet loaded directly by a React component needs a relative `@reference` to global.css. Styles imported by global.css already have the theme. Utilities on JSX elements override component styles, so set each dimension in one place.

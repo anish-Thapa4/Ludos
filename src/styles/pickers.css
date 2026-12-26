@@ -1,142 +1,68 @@
-/* Picker sheets */
-.shade {
-  @apply fixed inset-0 flex items-end justify-center;
-  background: #0007;
-  backdrop-filter: blur(7px);
-  z-index: 10;
-}
-.sheet {
-  @apply overflow-auto;
-  width: min(100%, 530px);
-  max-height: 86dvh;
-  border-radius: 26px 26px 0 0;
-  padding-bottom: env(safe-area-inset-bottom, 8px);
-  background: color-mix(in srgb, var(--card) 96%, transparent);
-}
-.sheet header {
-  @apply sticky bg-surface border-b border-line;
-  top: 0;
-  padding: 12px 17px;
-  z-index: 1;
-}
-.choice {
-  @apply flex text-left w-full gap-2.5 items-center;
-  padding: 13px 17px;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  min-height: 68px;
-}
-.choice .circle {
-  @apply ml-auto w-7 h-7;
-}
-.choice small {
-  @apply mt-0.5;
-  letter-spacing: 0;
-}
-h4 {
-  @apply text-muted;
-  padding: 16px 17px 6px;
-  font-size: 12px;
-  font-weight: 650;
-}
-.sheet .search {
-  margin: 12px;
-}
-.chips {
-  @apply flex-wrap;
-  padding: 0;
-  gap: 7px;
-  margin: 20px 0 12px;
-}
-.chips button {
-  @apply shadow-none flex-none font-medium;
-  height: 33px;
-  font-size: 12px;
-  padding: 0 11px;
-}
+@layer components {
+  /* Picker sheets */
+  .shade {
+    @apply fixed inset-0 flex items-end justify-center z-10;
+    background: #0007;
+    backdrop-filter: blur(7px);
+  }
+  .sheet {
+    @apply overflow-auto;
+    width: min(100%, 530px);
+    max-height: 86dvh;
+    border-radius: 26px 26px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 8px);
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+  }
+  .sheet header {
+    @apply sticky bg-surface border-b border-line top-0 py-3 px-[17px] z-1;
+  }
+  .choice {
+    @apply flex text-left w-full gap-2.5 items-center py-[13px] px-[17px] text-[16px] font-strong min-h-17;
+    letter-spacing: -0.025em;
+  }
+  .choice .circle {
+    @apply ml-auto size-7;
+  }
+  .choice small {
+    @apply mt-0.5;
+    letter-spacing: 0;
+  }
+  h4 {
+    @apply text-muted text-caption font-strong;
+    padding: 16px 17px 6px;
+  }
+  .sheet .search {
+    @apply m-3;
+  }
+  .chips {
+    @apply flex-wrap p-0 gap-[7px];
+    margin: 20px 0 12px;
+  }
+  .chips button {
+    @apply shadow-none flex-none font-medium h-[33px] text-caption py-0 px-[11px];
+  }
 
-.preferences .tabs {
-  margin: 8px 0 0;
-  padding: 4px;
-  background: var(--bg);
-  border-radius: 24px;
-}
-.preferences .tabs button {
-  font-size: 14px;
-}
-.design-option {
-  @apply flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left;
-}
-.design-option[aria-pressed="true"] {
-  @apply border-ink ring-1 ring-ink;
-  background: color-mix(in srgb, var(--accent) 20%, var(--card));
-}
-.toggle {
-  @apply flex w-11 shrink-0 rounded-full p-1;
-  background: var(--line);
-}
-.toggle::after {
-  content: "";
-  @apply size-4 rounded-full bg-surface shadow-sm;
-}
-[aria-checked="true"] .toggle {
-  background: var(--accent);
-}
-[aria-checked="true"] .toggle::after {
-  background: var(--accent-ink);
-  transform: translateX(20px);
-}
-.preferences .settings-sections {
-  @apply mt-0 mb-5;
-}
-.preferences .sample {
-  @apply grid h-10 w-14 shrink-0 content-center gap-1 rounded-lg border border-zinc-300 bg-zinc-100 px-2;
-}
-.sample i {
-  @apply block h-1 w-full rounded-sm bg-zinc-300;
-}
-.sample i:first-child {
-  @apply w-3/5 bg-zinc-800;
-}
-.sample.sample-Frosted {
-  background: linear-gradient(135deg, #a6cafe, #eee7ff 70%, #c0a4eb);
-}
-.sample.sample-Frosted i {
-  background: #ffffffcc;
-}
-.sample.sample-Terrace {
-  background: repeating-linear-gradient(90deg, #125c46 0 8px, #17674e 8px 16px);
-}
-.sample.sample-Terrace i {
-  background: #fff6db;
-}
-
-.search input,
-.side {
-  min-width: 0;
-}
-.search button {
-  @apply grid size-8 shrink-0 place-items-center;
-}
-.search button svg {
-  @apply size-4;
-}
-.club-picker {
-  display: flex;
-  flex-direction: column;
-  height: min(720px, 86dvh);
-  max-height: 100%;
-  overflow: hidden;
-}
-.club-picker > :is(header, .search) {
-  flex-shrink: 0;
-}
-.club-results {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.club-results .choice + p {
-  display: none;
+  .search input,
+  .side {
+    @apply min-w-0;
+  }
+  .search button {
+    @apply grid size-8 shrink-0 place-items-center;
+  }
+  .search button svg {
+    @apply size-4;
+  }
+  .club-picker {
+    @apply flex flex-col max-h-full overflow-hidden;
+    height: min(720px, 86dvh);
+  }
+  .club-picker > :is(header, .search) {
+    @apply shrink-0;
+  }
+  .club-results {
+    @apply min-h-0 overflow-y-auto overscroll-contain;
+  }
+  .club-results .choice + p {
+    @apply hidden;
+  }
 }

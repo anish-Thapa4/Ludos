@@ -15,11 +15,13 @@
 @import "./terrace.css";
 @import "./match-panels.css";
 @import "./forma.css";
+@import "./Dropdown.css";
+@import "./LudosFooter.css";
 @source "../**/*.jsx";
 
 /* Ludos cards set their own spacing, including edge-to-edge match lists. */
 @layer components {
   .card {
-    padding: 0;
+    @apply p-0;
   }
 }

@@ -1,56 +1,49 @@
-.cup-final {
-  display: grid;
-  max-width: 560px;
-  margin: clamp(18px, 4vw, 50px) auto;
-  gap: 14px;
-}
-.final-heading {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.final-heading h2 {
-  margin: 0;
-}
-.cup-final .tie {
-  padding: 22px;
-}
-.cup-final .tie > div {
-  font-size: 18px;
-  min-height: 48px;
-}
-.cup-final .tie > div + div {
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-}
-.cup-final .tie small,
-.round-games .tie small {
-  color: var(--sub);
-  font-size: 13px;
-}
-.cup-final .tie > div b {
-  font-size: 22px;
-}
-.cup-final .tie > div > img {
-  width: 34px !important;
-  height: 34px !important;
-}
-.cup-final .tie .muted {
-  opacity: 1;
-  color: var(--sub);
-}
-.round-games {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 12px;
-  margin: 14px 0;
-}
-.round-games .tie {
-  margin: 0;
-}
+@reference "../styles/global.css";
 
-.round-games.scroll-list {
-  max-height: clamp(280px, 64dvh, 680px);
-  padding-block: 4px;
+@layer components {
+  .cup-final {
+    @apply grid max-w-[560px] gap-3.5;
+    margin: clamp(18px, 4vw, 50px) auto;
+  }
+  .final-heading {
+    @apply flex gap-[9px] items-center flex-wrap;
+  }
+  .final-heading h2 {
+    @apply m-0;
+  }
+  .cup-final .tie {
+    @apply p-5.5;
+  }
+  .cup-final .tie > div {
+    @apply text-[18px] min-h-12;
+  }
+  .cup-final .tie > div + div {
+    @apply border-t border-line pt-2.5;
+  }
+  .cup-final .tie small,
+  .round-games .tie small {
+    @apply text-muted text-label;
+  }
+  .cup-final .tie > div b {
+    @apply text-[22px];
+  }
+  .cup-final .tie > div > img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .cup-final .tie .muted {
+    @apply opacity-100 text-muted;
+  }
+  .round-games {
+    @apply grid gap-3 my-3.5 mx-0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  }
+  .round-games .tie {
+    @apply m-0;
+  }
+
+  .round-games.scroll-list {
+    @apply py-1;
+    max-height: clamp(280px, 64dvh, 680px);
+  }
 }

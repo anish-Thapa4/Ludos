@@ -1,253 +1,190 @@
-.ludos-home {
-  margin-top: 32px;
-}
-.ludos-home a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  text-decoration: none;
-  color: inherit;
-  font-weight: 650;
-}
-.ludos-home a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-main .ludos-home .league-demo.card {
-  background: var(--card);
-  padding: 20px 22px 12px;
-  min-width: 0;
-}
-.demo-row,
-.demo-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.demo-label {
-  color: var(--sub);
-  font-size: 13px;
-  margin: 15px 0 9px;
-}
-.demo-label > span:last-child {
-  margin-left: auto;
-  margin-right: 53px;
-}
-.demo-row a.demo-club::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.demo-row > [role="cell"]:has(button) {
-  position: relative;
-  z-index: 1;
-}
-.demo-row {
-  position: relative;
-  border-top: 1px solid var(--line);
-  min-height: 52px;
-  font-size: 15px;
-}
-.demo-row .demo-club {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 650;
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.demo-row > small {
-  width: 15px;
-}
-.demo-row .demo-club img {
-  flex-shrink: 0;
-}
-.demo-row button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--sub);
-}
-.demo-row button[aria-pressed="true"],
-.demo-row button:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.demo-more {
-  justify-content: center;
-  border-top: 1px solid var(--line);
-  padding: 14px 0 3px;
-  font-size: 14px;
-}
-.welcome-links {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-top: 20px;
-}
-.welcome-links a {
-  padding: 21px;
-  gap: 15px;
-}
-.welcome-links a svg:last-child {
-  margin-left: auto;
-}
-@media (max-width: 850px) {
+@reference "../../styles/global.css";
+
+@layer components {
   .ludos-home {
-    margin: 16px auto 0;
-    max-width: 620px;
+    @apply mt-8;
   }
-  .welcome-links {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .ludos-home a {
+    @apply flex items-center gap-[9px] m-0 no-underline text-inherit font-strong;
+  }
+  .ludos-home a:hover {
+    @apply underline;
+    text-underline-offset: 4px;
   }
   main .ludos-home .league-demo.card {
-    padding: 14px 12px 10px;
+    @apply bg-surface min-w-0;
+    padding: 20px 22px 12px;
   }
-  .demo-row {
-    font-size: 14px;
-    min-height: 48px;
-  }
-}
-
-.league-demo {
-  container-type: inline-size;
-}
-.league-demo .demo-tabs {
-  margin: 12px 0 0;
-}
-.demo-tabs .segments {
-  background: var(--soft);
-  gap: 2px;
-  padding: 4px;
-}
-.demo-tabs .segments button {
-  min-height: 38px;
-  flex: 1 1 auto;
-  padding: 0 6px;
-  font-size: 14px;
-}
-.demo-label span.demo-time {
-  margin-right: 0;
-}
-.demo-day h3 {
-  background: var(--soft);
-  color: var(--sub);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 28px;
-  padding-inline: 10px;
-  z-index: 1;
-}
-.demo-game {
-  width: 100%;
-  text-align: left;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  padding: 9px 6px;
-  gap: 6px 14px;
-  font-variant-numeric: tabular-nums;
-}
-.demo-game + .demo-game {
-  border-top: 1px solid var(--line);
-}
-.demo-team {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 1.25;
-}
-.demo-team + .demo-team {
-  margin-top: 5px;
-}
-.demo-team img {
-  flex-shrink: 0;
-}
-.demo-team[data-win="true"] {
-  font-weight: 700;
-}
-.demo-team b {
-  margin-left: auto;
-}
-.demo-game small {
-  grid-column: 1/-1;
-  font-size: 12px;
-}
-.demo-game > .forma-badge {
-  min-width: 40px;
-  justify-content: center;
-  white-space: nowrap;
-}
-.demo-empty {
-  padding: 32px 0;
-  text-align: center;
-}
-@container (max-width:310px) {
-  .demo-tabs .segments button {
-    font-size: 12px;
-    padding-inline: 3px;
-  }
-  .demo-team {
-    font-size: 13px;
-  }
-  .demo-game {
-    column-gap: 8px;
+  .demo-row,
+  .demo-label {
+    @apply flex items-center gap-2;
   }
   .demo-label {
-    font-size: 12px;
+    @apply text-muted text-label;
+    margin: 15px 0 9px;
   }
-}
+  .demo-label > span:last-child {
+    @apply ml-auto mr-[53px];
+  }
+  .demo-row a.demo-club::after {
+    @apply absolute inset-0;
+    content: "";
+  }
+  .demo-row > [role="cell"]:has(button) {
+    @apply relative z-1;
+  }
+  .demo-row {
+    @apply relative border-t border-line min-h-13 text-[15px];
+  }
+  .demo-row .demo-club {
+    @apply flex items-center gap-2 font-strong flex-1 wrap-anywhere;
+  }
+  .demo-row > small {
+    @apply w-[15px];
+  }
+  .demo-row .demo-club img {
+    @apply shrink-0;
+  }
+  .demo-row button {
+    @apply grid place-items-center size-11 rounded-full text-muted;
+  }
+  .demo-row button[aria-pressed="true"],
+  .demo-row button:hover {
+    @apply bg-accent text-accent-ink;
+  }
+  .demo-more {
+    @apply justify-center border-t border-line text-body;
+    padding: 14px 0 3px;
+  }
+  .welcome-links {
+    @apply grid gap-[15px] mt-5;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .welcome-links a {
+    @apply p-[21px] gap-[15px];
+  }
+  .welcome-links a svg:last-child {
+    @apply ml-auto;
+  }
+  @media (max-width: 850px) {
+    .ludos-home {
+      @apply max-w-[620px];
+      margin: 16px auto 0;
+    }
+    .welcome-links {
+      @apply gap-2.5;
+      grid-template-columns: 1fr;
+    }
+    main .ludos-home .league-demo.card {
+      padding: 14px 12px 10px;
+    }
+    .demo-row {
+      @apply text-body min-h-12;
+    }
+  }
 
-.preview-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 122px;
-  align-items: center;
-  gap: 8px;
-}
-.preview-controls .season-picker {
-  width: 100%;
-}
-.preview-controls .picker-trigger.field {
-  min-height: 44px;
-  height: auto;
-  font-size: 14px;
-  padding: 8px 10px;
-  gap: 4px;
-}
-.preview-controls .picker-trigger.field span {
-  white-space: normal;
-  text-align: left;
-  line-height: 1.2;
-}
-.demo-group {
-  background: var(--soft);
-  padding: 5px 8px;
-  font-weight: 650;
-}
-.preview-loading {
-  min-height: 290px;
-  display: grid;
-  place-items: center;
-}
-.league-demo[data-past="true"] .demo-label > span:last-child:not(.demo-time) {
-  margin-right: 6px;
-}
-.league-demo[data-past="true"] .demo-row {
-  padding-right: 6px;
-}
-@container (max-width:340px) {
+  .league-demo {
+    container-type: inline-size;
+  }
+  .league-demo .demo-tabs {
+    margin: 12px 0 0;
+  }
+  .demo-tabs .segments {
+    @apply bg-soft gap-0.5 p-1;
+  }
+  .demo-tabs .segments button {
+    @apply min-h-9.5 py-0 px-1.5 text-body;
+    flex: 1 1 auto;
+  }
+  .demo-label span.demo-time {
+    @apply mr-0;
+  }
+  .demo-day h3 {
+    @apply bg-soft text-muted text-caption font-strong px-2.5 z-1;
+    letter-spacing: 0;
+    line-height: 28px;
+  }
+  .demo-game {
+    @apply w-full text-left grid items-center py-[9px] px-1.5 tabular-nums;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+  }
+  .demo-game + .demo-game {
+    @apply border-t border-line;
+  }
+  .demo-team {
+    @apply flex items-center gap-2 text-body leading-tight;
+  }
+  .demo-team + .demo-team {
+    @apply mt-[5px];
+  }
+  .demo-team img {
+    @apply shrink-0;
+  }
+  .demo-team[data-win="true"] {
+    @apply font-bold;
+  }
+  .demo-team b {
+    @apply ml-auto;
+  }
+  .demo-game small {
+    @apply text-caption;
+    grid-column: 1/-1;
+  }
+  .demo-game > .forma-badge {
+    @apply min-w-10 justify-center whitespace-nowrap;
+  }
+  .demo-empty {
+    @apply py-8 px-0 text-center;
+  }
+  @container (max-width:310px) {
+    .demo-tabs .segments button {
+      @apply text-caption px-[3px];
+    }
+    .demo-team {
+      @apply text-label;
+    }
+    .demo-game {
+      @apply gap-x-2;
+    }
+    .demo-label {
+      @apply text-caption;
+    }
+  }
+
   .preview-controls {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    gap: 5px;
+    @apply grid items-center gap-2;
+    grid-template-columns: minmax(0, 1fr) 122px;
+  }
+  .preview-controls .season-picker {
+    @apply w-full;
   }
   .preview-controls .picker-trigger.field {
-    font-size: 13px;
-    padding-inline: 8px;
+    @apply min-h-11 h-auto text-body py-2 px-2.5 gap-1;
+  }
+  .preview-controls .picker-trigger.field span {
+    @apply whitespace-normal text-left;
+    line-height: 1.2;
+  }
+  .demo-group {
+    @apply bg-soft py-[5px] px-2 font-strong;
+  }
+  .preview-loading {
+    @apply min-h-[290px] grid place-items-center;
+  }
+  .league-demo[data-past="true"] .demo-label > span:last-child:not(.demo-time) {
+    @apply mr-1.5;
+  }
+  .league-demo[data-past="true"] .demo-row {
+    @apply pr-1.5;
+  }
+  @container (max-width:340px) {
+    .preview-controls {
+      @apply gap-[5px];
+      grid-template-columns: minmax(0, 1fr) 104px;
+    }
+    .preview-controls .picker-trigger.field {
+      @apply text-label px-2;
+    }
   }
 }
