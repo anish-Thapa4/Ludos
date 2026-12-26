@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 import fs from "node:fs";
 import { codes } from "./src/data/competitions.mjs";
+import { summaryUrl } from "./src/data/provider.mjs";
 import { refresh } from "./scripts/espn.mjs";
 import { catalog } from "./scripts/catalog.mjs";
 import { formaStyles } from "./scripts/forma.mjs";
@@ -15,6 +16,21 @@ function install(server) {
         req.url = "/index.html";
       next();
     });
+  server.middlewares.use("/api/summary", async (req, res) => {
+    const match = /^\/([a-z._0-9]+)\/(\d+)$/.exec(req.url);
+    if (!match || !codes.includes(match[1])) return res.writeHead(404).end();
+    try {
+      const response = await fetch(summaryUrl(match[1], match[2]), {
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!response.ok) return res.writeHead(response.status).end();
+      const { rosters, boxscore, keyEvents, gameInfo } = await response.json();
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ rosters, boxscore, keyEvents, gameInfo }));
+    } catch {
+      res.writeHead(503).end();
+    }
+  });
   server.middlewares.use("/api/update", async (req, res) => {
     const c = req.url.slice(1);
     if (!codes.includes(c)) return res.writeHead(404).end();
