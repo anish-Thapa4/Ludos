@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import bundesliga from "../../snapshots/ger.1.json" with { type: "json" };
 import { checkAccordion, checkSchedule } from "./assertions.mjs";
-export async function checkResponsive(p, shot) {
+export async function checkResponsive(p, checkLayout) {
   // League row and tooltip checks below use the Bundesliga snapshot.
   await p
     .getByRole("button", { name: /^Preview league, Premier League/ })
@@ -23,7 +23,7 @@ export async function checkResponsive(p, shot) {
       .evaluate((el) => getComputedStyle(el).fontFamily),
     /Bricolage Grotesque/,
   );
-  await shot("home");
+  await checkLayout("home");
   async function checkTip(button, label) {
     await button.hover();
     await p.getByRole("tooltip", { name: label, exact: true }).waitFor();
@@ -83,7 +83,7 @@ export async function checkResponsive(p, shot) {
   await p.setViewportSize({ width: 390, height: 844 });
   await checkGuide();
   await p.locator(".select .picker-trigger").first().click();
-  await shot("sheet");
+  await checkLayout("sheet");
   assert(
     await p
       .getByRole("option")
@@ -117,12 +117,12 @@ export async function checkResponsive(p, shot) {
       await p.getByRole("option", { name: "Bundesliga" }).click();
       await p.evaluate(() => scrollTo(0, 0));
     }
-    await shot(name);
+    await checkLayout(name);
   }
   await p.setViewportSize({ width: 1440, height: 900 });
-  await shot("desktop");
+  await checkLayout("desktop");
   await p.locator(".row .standing-toggle").first().click();
-  await shot("desktopExpanded");
+  await checkLayout("desktopExpanded");
   await checkSchedule(p.locator(".expanded"));
   assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 410));
   await p.evaluate(() => scrollTo(0, 0));
@@ -151,7 +151,7 @@ export async function checkResponsive(p, shot) {
   await p.emulateMedia({ colorScheme: "dark" });
   for (const width of [1680, 1024, 800, 320]) {
     await p.setViewportSize({ width, height: width === 1680 ? 980 : 800 });
-    await shot("stats" + width);
+    await checkLayout("stats" + width);
     assert(
       await p
         .locator(".club-browser")

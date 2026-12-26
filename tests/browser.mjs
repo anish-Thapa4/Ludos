@@ -1,3 +1,4 @@
+import { checkWidth } from "./browser/width.mjs";
 // One browser session exercises Vite and the built site in sequence.
 import { checkResponsive } from "./browser/responsive.mjs";
 import { checkPreferences } from "./browser/preferences.mjs";
@@ -19,24 +20,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(4000);
   await p.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
-  async function shot(name) {
-    await p.waitForTimeout(450);
-    console.log(
-      name,
-      await p.evaluate(() => [
-        innerWidth,
-        document.documentElement.scrollWidth,
-        document.querySelectorAll("img").length,
-        [...document.images].filter((x) => !x.naturalWidth).length,
-      ]),
-    );
-    assert(
-      await p.evaluate(
-        () => document.documentElement.scrollWidth === innerWidth,
-      ),
-    );
-    await p.screenshot({ path: "/tmp/test" + name + ".png" });
-  }
+  const checkLayout = (view) => checkWidth(p, view);
   async function click(label) {
     if (
       [
@@ -54,9 +38,9 @@ try {
     await p.getByRole("button", { name: label, exact: true }).first().click();
   }
 
-  await checkResponsive(p, shot);
-  await checkPreferences(p, click, shot);
-  await checkStandings(p, click, shot);
+  await checkResponsive(p, checkLayout);
+  await checkPreferences(p, click, checkLayout);
+  await checkStandings(p, click, checkLayout);
   assert.deepEqual(errors, []);
   console.log(
     "Static subpath, navigation, persistence, themes and motion checks passed",

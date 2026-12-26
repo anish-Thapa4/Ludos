@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { checkMobileNavigation } from "./assertions.mjs";
 import path from "node:path";
-export async function checkPreferences(p, click, shot) {
+export async function checkPreferences(p, click, checkLayout) {
   await p.setViewportSize({ width: 390, height: 844 });
   const base = "https://example.test/ludos/";
   await p.route(base + "**", (route) => {
@@ -69,10 +69,10 @@ export async function checkPreferences(p, click, shot) {
     .waitFor();
   await p.getByRole("link", { name: /Ludos\s*About/ }).click();
   await p.locator(".about h1").waitFor();
-  await shot("about");
+  await checkLayout("about");
   await click("My Clubs");
   await p.getByText("Who do you support?").waitFor();
-  await shot("empty");
+  await checkLayout("empty");
   await click("Track a club");
   for (const name of ["Bayern Munich", "Arsenal"]) {
     await p
@@ -97,7 +97,7 @@ export async function checkPreferences(p, click, shot) {
   await p.getByRole("option", { name: "Source Serif 4" }).click();
   await p.getByRole("button", { name: /^Body,/ }).click();
   await p.getByRole("option", { name: "Bricolage Grotesque" }).click();
-  await shot("fonts");
+  await checkLayout("fonts");
   await click("Design");
   assert.equal(
     await p
@@ -140,11 +140,11 @@ export async function checkPreferences(p, click, shot) {
         .locator("dialog.preferences-dialog")
         .evaluate((el) => getComputedStyle(el).backgroundColor);
       assert.notEqual(surface, "rgba(0, 0, 0, 0)");
-      await shot(design + mode);
+      await checkLayout(design + mode);
     }
   }
   await click("Frosted");
-  await shot("settings");
+  await checkLayout("settings");
   await p.keyboard.press("Escape");
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByRole("heading", { name: "My Clubs", exact: true }).waitFor();
@@ -163,7 +163,7 @@ export async function checkPreferences(p, click, shot) {
   await click("Past games");
   await p.locator(".match .score").first().waitFor();
   await click("Up next");
-  await shot("personal");
+  await checkLayout("personal");
   await click("Clubs");
   await p.locator(".detail-toggle").first().click();
   await p

@@ -1,10 +1,10 @@
 {
   "name": "ludos",
-  "version": "1.4.4",
+  "version": "1.7.1",
   "scripts": {
     "check": "npm run lint && npm run typecheck",
-    "test": "node --test tests/game-details.mjs tests/match-states.mjs",
-    "test:full": "npm run test:snapshots && npm run build && node --test --test-concurrency=2 tests/static-site.mjs tests/seasons.mjs tests/match-states.mjs tests/matchday.mjs tests/game-details.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
+    "test": "node --test tests/game-details.mjs tests/match-states.mjs tests/storage.mjs tests/tracking.mjs tests/analytics.mjs tests/learn.mjs tests/season.mjs",
+    "test:full": "npm run build && node --test --test-concurrency=2 tests/*.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs && node scripts/worker.mjs",
     "archive": "node scripts/archive.mjs",
@@ -32,12 +32,9 @@
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/gaegu": "^5.3.1",
     "@fontsource/gamja-flower": "^5.3.1",
-    "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.4.4"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
@@ -45,6 +42,9 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "playwright": "^1.66.0",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4"
   }
 }

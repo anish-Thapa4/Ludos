@@ -5,7 +5,7 @@ import {
   checkMotion,
   checkSchedule,
 } from "./assertions.mjs";
-export async function checkStandings(p, click, shot) {
+export async function checkStandings(p, click, checkLayout) {
   await click("Leagues");
   await p.locator(".select .picker-trigger").click();
   await p.getByRole("option").filter({ hasText: "Bundesliga" }).click();
@@ -28,7 +28,7 @@ export async function checkStandings(p, click, shot) {
   await checkRows(10);
   assert.equal(await table.locator(".row").count(), 18);
   await table.evaluate((list) => (list.scrollTop = list.scrollHeight));
-  await shot("scrolled-list");
+  await checkLayout("scrolled-list");
   assert(
     await table.evaluate(
       (list) =>
@@ -56,7 +56,7 @@ export async function checkStandings(p, click, shot) {
   await p.locator("#standing-132.tracked").waitFor();
   await click("Remove from My Clubs");
   await p.locator("#standing-132:not(.tracked)").waitFor();
-  await shot("bayern");
+  await checkLayout("bayern");
   await p.locator("#standing-132 .standing-toggle").click();
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator(".row").first().click();
@@ -70,7 +70,7 @@ export async function checkStandings(p, click, shot) {
   );
   assert.equal(await p.locator(".expanded dt").count(), 6);
   await checkSchedule(p.locator(".expanded"));
-  await shot("expanded");
+  await checkLayout("expanded");
   const teamName = await p
     .locator(".row .team > div")
     .first()
@@ -101,7 +101,7 @@ export async function checkStandings(p, click, shot) {
     .locator(".match-panel")
     .evaluate((el) => el.offsetHeight);
   await p.locator(".match").getByText("Bayern Munich").first().waitFor();
-  await shot("results");
+  await checkLayout("results");
   await click("Fixtures");
   await p.locator(".match").first().waitFor();
   assert.equal(
@@ -117,7 +117,7 @@ export async function checkStandings(p, click, shot) {
   await p.locator(".select .picker-trigger").click();
   await p.getByRole("option").first().click();
   await click("All rounds");
-  await shot("all");
+  await checkLayout("all");
   await click("Settings");
   await p.getByRole("switch").first().click();
   await click("Design");
@@ -128,7 +128,7 @@ export async function checkStandings(p, click, shot) {
   await click("Leagues");
   await click("Table");
   await p.setViewportSize({ width: 320, height: 720 });
-  await shot("dark");
+  await checkLayout("dark");
   await checkMobileNavigation(p, 720);
   await click("Top");
   await p.waitForFunction(() => scrollY === 0);

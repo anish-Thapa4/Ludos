@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: full-tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,4 +30,4 @@ jobs:
           name: verification-reports
           path: test-results/
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7

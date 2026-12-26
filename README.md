@@ -19,7 +19,7 @@ Open the local URL Vite prints. Start with [App.jsx](src/App.jsx) for shared sta
 
 For everyday changes, run `npm run check`. It runs ESLint and TypeScript without building the site or opening Chrome. npm may fetch the pinned compiler on first use. Open the folder containing `package.json` in VS Code with the Prettier extension installed to format JS, JSX, TypeScript and CSS on save.
 
-Run `npm test` for the two quick game detail and match state checks. Run `npm run test:full` when you want the full snapshot, build, Node and browser suite. Google Chrome is required even for `npm run build` because it generates share images. Run `npm run budget` after a build to check bundle sizes.
+Run `npm test` for quick game, storage, sharing, privacy, learning and season checks. Run `npm run test:full` when you want the full snapshot, build, Node and browser suite. Google Chrome is required even for `npm run build` because it generates share images. Run `npm run budget` after a build to check bundle sizes.
 
 For a one-off check on GitHub, choose **Actions → Full tests → Run workflow**. This also checks formatting and bundle sizes. It uses committed data and never deploys. See [GitHub Pages](docs/MAINTENANCE.md#github-pages) for automatic checks.
 
