@@ -1,4 +1,5 @@
 import { tr } from "../utils/i18n.js";
+import "../styles/brackets.css";
 import "./cups.css";
 import { cups, european } from "../data/competitions.mjs";
 import { competitionNames } from "../utils/football.js";

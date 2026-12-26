@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 // Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
 import { tr } from "../utils/i18n.js";
@@ -29,6 +30,7 @@ const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
  * @param props
  */
 export function MyClubs({
+  wide,
   onGame,
   setPlayerOpen,
   shared,
@@ -43,6 +45,15 @@ export function MyClubs({
   openPicker,
   onLeagueSelect,
 }) {
+  const [panel, setPanel] = useState(
+    shared?.length === 2 ? "Compare" : "Clubs",
+  );
+  const comparing = panel === "Compare" && saved.length >= 2;
+  const activePanel = comparing
+    ? "Compare"
+    : panel === "Schedule" && !wide
+      ? "Schedule"
+      : "Clubs";
   const [view, setView] = useState("Up next");
   const [filter, setFilter] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -54,13 +65,20 @@ export function MyClubs({
    * @param id
    */
   function showSchedule(id) {
-    setFilter(id);
+    filterSchedule(id);
     setView("Up next");
-    calendar.current.focus({ preventScroll: true });
-    calendar.current.scrollIntoView({
-      block: "start",
-      behavior: scrollBehavior(),
+    setPanel(wide ? "Clubs" : "Schedule");
+    requestAnimationFrame(() => {
+      calendar.current?.focus({ preventScroll: true });
+      calendar.current?.scrollIntoView({
+        block: wide ? "nearest" : "start",
+        behavior: scrollBehavior(),
+      });
     });
+  }
+  function filterSchedule(id) {
+    if (id && id !== filter) trackEvent("schedule_filtered");
+    setFilter(id);
   }
   const add = (
     <FormaAction id="track-club" className="pill on" onClick={openPicker}>
@@ -68,11 +86,35 @@ export function MyClubs({
       {tr("Track a club")}
     </FormaAction>
   );
+  const share = (
+    <Share
+      pageType="clubs"
+      className="pill"
+      label={tr("Share my clubs")}
+      path={trackingPath(saved, saved[0])}
+    />
+  );
+  const download = (
+    <FormaAction
+      className="pill"
+      onClick={() => {
+        trackEvent("calendar_open");
+        setExporting(true);
+      }}
+    >
+      {tr("Add to calendar")}
+    </FormaAction>
+  );
+  const players = (
+    <Suspense fallback={null}>
+      <Players personal {...{ clubs, setPlayerOpen }} />
+    </Suspense>
+  );
   return (
     <section className="favorites">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="break-words">{tr("My Clubs")}</h1>
+      <div className="clubs-header">
+        <div>
+          <h1>{tr("My Clubs")}</h1>
           <small>
             {saved.length
               ? saved.length +
@@ -83,145 +125,157 @@ export function MyClubs({
               : tr("Your personal football calendar")}
           </small>
         </div>
-        {saved.length > 0 && add}
+        {saved.length > 0 && (
+          <div className="club-actions">
+            {wide && (
+              <>
+                {share}
+                {download}
+              </>
+            )}
+            {add}
+          </div>
+        )}
       </div>
-      {summary}
-      <Suspense fallback={null}>
-        <Players personal {...{ clubs, setPlayerOpen }} />
-      </Suspense>
-      {saved.length > 0 && (
-        <div className="mb-5 flex flex-wrap gap-2">
-          <Share
-            className="pill"
-            label={tr("Share my clubs")}
-            path={trackingPath(saved, saved[0])}
+      {exporting && (
+        <Suspense fallback={<small>{tr("Loading…")}</small>}>
+          <CalendarExport
+            teams={saved.map((id) => clubs[id][0])}
+            schedule={schedule}
+            close={() => setExporting(false)}
           />
-          <FormaAction className="pill" onClick={() => setExporting(true)}>
-            {tr("Add to calendar")}
-          </FormaAction>
-          {exporting && (
-            <Suspense fallback={<small>{tr("Loading…")}</small>}>
-              <CalendarExport
-                teams={saved.map((id) => clubs[id][0])}
-                schedule={schedule}
-                close={() => setExporting(false)}
-              />
-            </Suspense>
-          )}
-        </div>
-      )}
-      {saved.length > 1 && (
-        <FormaAction className="jump-calendar" onClick={() => showSchedule("")}>
-          {tr("Jump to match calendar ↓")}
-        </FormaAction>
-      )}
-      {changes.length > 0 && (
-        <section className="card mb-5 px-4">
-          <Accordion
-            items={[
-              {
-                title: tr("Since your last visit") + " · " + changes.length,
-                content: (
-                  <div
-                    className="scroll-list"
-                    role="region"
-                    aria-label="Recent club changes"
-                    tabIndex={0}
-                  >
-                    {changes.map((change) => (
-                      <div
-                        key={change.id}
-                        className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"
-                      >
-                        <div>
-                          <b>{change.name}</b>
-                          <small>
-                            {change.league} ·{" "}
-                            {date(change.from, {
-                              month: "short",
-                              day: "numeric",
-                            })}{" "}
-                            –{" "}
-                            {date(change.to, {
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </small>
-                        </div>
-                        <b className="tabular-nums">
-                          {change.rank} · {change.points}
-                        </b>
-                      </div>
-                    ))}
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </section>
+        </Suspense>
       )}
       {!saved.length ? (
-        <ClubPicker
-          personal
-          clubs={clubs}
-          trackedIds={saved}
-          {...{ track, openPicker, clubSearchOrder }}
-        />
+        <>
+          <ClubPicker
+            personal
+            clubs={clubs}
+            trackedIds={saved}
+            {...{ track, openPicker, clubSearchOrder }}
+          />
+          {players}
+          {summary}
+        </>
       ) : (
-        <div className="club-layout">
-          <div
-            className="tracked-list"
-            tabIndex={0}
-            role="region"
-            aria-label={tr("Tracked clubs")}
-          >
-            {saved.map((id) => (
-              <TrackedClub
-                data={data}
-                key={id}
-                teams={clubs[id]}
-                primary={id === saved[0]}
-                makePrimary={() => choosePrimary(id)}
-                showSchedule={() => showSchedule(id)}
-                next={nextGame(
-                  schedule.filter((game) => involves(game, id)),
-                  Date.now(),
-                )}
-                hour12={hour12}
-                remove={() => track(id)}
-                onLeagueSelect={onLeagueSelect}
+        <div className="club-layout" data-panel={activePanel}>
+          <div className="club-browse">
+            {wide && saved.length === 1 ? (
+              <h2>{tr("Tracked clubs")}</h2>
+            ) : (
+              <Segments
+                shortTooltip
+                label={tr("My Clubs")}
+                values={[
+                  "Clubs",
+                  ...(!wide ? ["Schedule"] : []),
+                  ...(saved.length >= 2 ? ["Compare"] : []),
+                ]}
+                value={activePanel}
+                onChange={setPanel}
               />
-            ))}
+            )}
+            {comparing && (
+              <Suspense fallback={<small>{tr("Loading…")}</small>}>
+                <Compare {...{ data, clubs, saved, shared }} />
+              </Suspense>
+            )}
+            <div
+              className="tracked-list"
+              role="region"
+              aria-label={tr("Tracked clubs")}
+            >
+              {changes.length > 0 && (
+                <section className="card px-4">
+                  <Accordion
+                    items={[
+                      {
+                        title:
+                          tr("Since your last visit") + " · " + changes.length,
+                        content: (
+                          <div role="region" aria-label="Recent club changes">
+                            {changes.map((change) => (
+                              <div
+                                key={change.id}
+                                className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"
+                              >
+                                <div>
+                                  <b>{change.name}</b>
+                                  <small>
+                                    {change.league} ·{" "}
+                                    {date(change.from, {
+                                      month: "short",
+                                      day: "numeric",
+                                    })}{" "}
+                                    –{" "}
+                                    {date(change.to, {
+                                      month: "short",
+                                      day: "numeric",
+                                    })}
+                                  </small>
+                                </div>
+                                <b className="tabular-nums">
+                                  {change.rank} · {change.points}
+                                </b>
+                              </div>
+                            ))}
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                </section>
+              )}
+              {saved.map((id) => (
+                <TrackedClub
+                  data={data}
+                  key={id}
+                  teams={clubs[id]}
+                  primary={id === saved[0]}
+                  makePrimary={() => {
+                    trackEvent("primary_changed");
+                    choosePrimary(id);
+                  }}
+                  showSchedule={() => showSchedule(id)}
+                  next={nextGame(
+                    schedule.filter((game) => involves(game, id)),
+                    Date.now(),
+                  )}
+                  hour12={hour12}
+                  remove={() => track(id)}
+                  onLeagueSelect={onLeagueSelect}
+                />
+              ))}
+              {players}
+              {!wide && share}
+            </div>
           </div>
-          <div
-            ref={calendar}
-            tabIndex={-1}
-            className="club-calendar min-w-0 grid gap-3"
-          >
+          <div ref={calendar} tabIndex={-1} className="club-calendar">
             <Segments
               shortTooltip
               label={tr("Club schedule")}
               values={["Up next", "Past games"]}
               value={view}
-              onChange={setView}
+              onChange={(next) => {
+                if (next !== view && next === "Past games")
+                  trackEvent("past_games");
+                setView(next);
+              }}
             />
             <MatchList
               onGame={(game) => onGame({ game, index: game.competitionIndex })}
               renderActions={renderActions}
               games={schedule}
               filter={filter}
-              setFilter={setFilter}
+              setFilter={filterSchedule}
               clubs={saved.map((id) => clubs[id][0])}
               future={view === "Up next"}
               hour12={hour12}
             />
+            {!wide && download}
+            {summary}
           </div>
         </div>
-      )}
-      {saved.length >= 2 && (
-        <Suspense fallback={null}>
-          <Compare {...{ data, clubs, saved, shared }} />
-        </Suspense>
       )}
     </section>
   );

@@ -17,7 +17,7 @@ export const questions = [
   ],
 ];
 
-export const headline = "Game on!";
+export const headline = "About Ludos";
 export const intro =
   "Follow your football (soccer) clubs from the first whistle to the final table.";
 export const purpose =
@@ -27,4 +27,4 @@ export const clubs =
 export const sources =
   "ESPN supplies match schedules, results, tables and team crests. Ludos saves snapshots every Monday and Friday and keeps the last available data if a refresh fails. Scores can lag behind play. You can refresh from the toolbar at any time.";
 export const privacy =
-  "This browser saves your clubs, preferences and reminders. Clearing site data removes them. Anyone with a shared club list or calendar link can see the clubs it includes. Ludos counts visits, first stars, returns, shares, imports, calendar exports, installs and completed Learn guides through GoatCounter. Analytics uses no cookies and receives no club details or personal identifiers. Do Not Track and Global Privacy Control turn analytics off. Keep Ludos open for match alerts. Desktop notifications require browser permission.";
+  "This browser saves your clubs, preferences and reminders. Clearing site data removes them. Anyone with a shared club list or calendar link can see the clubs it includes. GoatCounter counts visits, sections opened and actions such as following clubs, viewing lineups, setting reminders, making predictions and sharing. Ludos sends fixed event labels without names, searches, scores, page URLs or user IDs. Analytics uses no cookies. Do Not Track and Global Privacy Control turn analytics off. Keep Ludos open for match alerts. Desktop notifications require browser permission.";

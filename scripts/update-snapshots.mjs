@@ -13,8 +13,9 @@ export async function runRefresh({
   environment = process.env,
   targets = codes,
   now = new Date(),
-  load = (code, year) => loadSeason(code, year),
-  loadArchive = (code, year) => loadSeason(code, year, { archive: true }),
+  load = (code, year) => loadSeason(code, year, { includeDetails: true }),
+  loadArchive = (code, year) =>
+    loadSeason(code, year, { archive: true, includeDetails: true }),
   players = () =>
     refreshPlayers(
       leagues.map((i) => codes[i]),
@@ -37,6 +38,16 @@ export async function runRefresh({
   for (const [code, feed] of old) validateSnapshot(feed, code, previousYear);
   const staged = new Map();
   const results = [];
+  function stageDetails(feed, code) {
+    const { matchDetails, ...snapshot } = feed;
+    // Stage even an empty index: writing {} clears stale scorers from
+    // a previous run instead of leaving them on the site forever.
+    // matchDetails is undefined only for competitions that never
+    // produce saved details, which have no file to clear.
+    if (matchDetails)
+      staged.set(`public/matches/${feed.year}/${code}.json`, matchDetails);
+    return snapshot;
+  }
   for (const code of targets) {
     try {
       for (
@@ -60,7 +71,7 @@ export async function runRefresh({
           archivedYear === previousYear ? old.get(code) : undefined;
         const archive = await loadArchive(code, archivedYear);
         validateSnapshot(archive, code, archivedYear, baseline, true);
-        staged.set(file, pack(archive));
+        staged.set(file, pack(stageDetails(archive, code)));
       }
       const feed = validateSnapshot(
         await load(code, year),
@@ -68,7 +79,7 @@ export async function runRefresh({
         year,
         old.get(code),
       );
-      staged.set(`snapshots/${code}.json`, feed);
+      staged.set(`snapshots/${code}.json`, stageDetails(feed, code));
       results.push({
         code,
         kind: "competition",

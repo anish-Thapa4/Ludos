@@ -1,249 +1,228 @@
-/* Responsive layouts */
-@media (max-width: 365px) {
-  nav {
-    gap: 1px;
-    padding: 5px;
+@layer components {
+  /* Responsive layouts */
+  @media (max-width: 365px) {
+    nav {
+      @apply gap-px p-[5px];
+    }
+    nav button {
+      @apply text-caption;
+    }
+    .chips button {
+      @apply py-0 px-2;
+    }
+    .team {
+      @apply text-body;
+    }
   }
-  nav button {
-    font-size: 12px;
+  @media (min-width: 800px) {
+    .mobile {
+      display: none !important;
+    }
+    .desktop {
+      display: revert !important;
+    }
+    svg.desktop {
+      display: inline !important;
+    }
+    main {
+      padding: 12px 16px 0;
+    }
+    nav {
+      @apply h-14;
+    }
+    nav button {
+      @apply h-10 text-body;
+    }
+    .tabs.desktop {
+      display: flex !important;
+    }
+    .league-tabs {
+      @apply mx-auto mt-5 rounded-full border border-line bg-surface shadow-panel max-w-[900px];
+    }
+    .league-tabs .segments {
+      @apply bg-transparent;
+      --active: var(--accent);
+      --on-active: var(--accent-ink);
+    }
+    .league-tabs button {
+      font-size: clamp(13px, 1.6vw, 15px);
+    }
+    .chips button {
+      @apply font-semibold h-[39px] py-0 px-4.5 text-body;
+    }
+    .heading {
+      @apply flex items-center gap-3;
+      margin: 22px 0 18px;
+    }
+    .heading h1 {
+      @apply text-[30px];
+    }
+    .heading .search {
+      @apply h-11.5 w-[210px];
+    }
+    .columns {
+      @apply min-h-14 py-0 px-[15px];
+      grid-template-columns: 56px minmax(0, 1fr) repeat(7, 4.3%) 6% 116px 22px;
+    }
+    .columns.labels {
+      @apply min-h-10;
+    }
+    .labels span:nth-child(2) {
+      @apply p-0;
+    }
+    .columns .desktop {
+      display: block !important;
+    }
+    .team {
+      @apply gap-3 font-strong text-[17px];
+    }
+    .team img {
+      width: 28px !important;
+      height: 28px !important;
+    }
+    .form {
+      @apply m-0 gap-[3px];
+    }
+    .form i {
+      @apply w-[17px] h-[17px];
+      line-height: 17px;
+    }
+    em {
+      @apply h-9 w-[5px];
+    }
+    .games {
+      @apply grid gap-4.5 mt-6;
+      grid-template-columns: 1fr 1fr;
+    }
+    .games > div {
+      @apply min-w-0;
+    }
+    .shade {
+      @apply items-center;
+    }
+    .sheet {
+      @apply rounded-[26px];
+    }
+    .choice:hover,
+    .row:hover,
+    .pill:hover {
+      @apply bg-soft;
+    }
   }
-  .chips button {
-    padding: 0 8px;
+  @media (max-width: 799px) {
+    main {
+      @apply pt-2.5;
+    }
+    nav {
+      @apply p-[7px];
+    }
+    nav button,
+    nav .circle {
+      @apply h-10;
+    }
+    nav .circle {
+      @apply w-10;
+    }
+    .labels {
+      @apply min-h-[37px];
+    }
+    .columns {
+      @apply py-0 px-2.5;
+      grid-template-columns: 50px minmax(0, 1fr) 50px 16px;
+    }
+    .labels span:nth-child(2) {
+      @apply pl-8.5;
+    }
+    .team {
+      @apply gap-2.5;
+      letter-spacing: -0.012em;
+    }
+    .form {
+      @apply gap-[3px];
+    }
+    .form i {
+      @apply text-[10px];
+    }
+    h3,
+    strong,
+    h2,
+    h1 {
+      letter-spacing: -0.025em;
+    }
+    .team img,
+    .stat img {
+      transform: scale(1.08);
+    }
+    .choices {
+      @apply pb-1.5;
+    }
+    .sheet {
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+    .narrow .page-content > p {
+      @apply text-[15px];
+    }
+    .narrow .pad p {
+      @apply text-body;
+    }
   }
-  .team {
-    font-size: 14px;
+  @media (max-width: 365px) {
+    .columns {
+      grid-template-columns: 34px minmax(0, 1fr) 38px 16px;
+    }
+    .team {
+      @apply gap-1.5;
+    }
   }
-}
-@media (min-width: 800px) {
-  .mobile {
-    display: none !important;
+  @media (min-width: 800px) {
+    .columns > span.desktop {
+      @apply font-normal;
+    }
+    .labels > span.desktop {
+      @apply font-semibold;
+    }
   }
-  .desktop {
-    display: revert !important;
+  p.card {
+    @apply p-6;
+    border-style: dashed;
   }
-  svg.desktop {
-    display: inline !important;
+  @media (max-width: 365px) {
+    nav button {
+      @apply min-w-0 flex-auto py-0 px-1;
+    }
+    nav .circle {
+      @apply size-8 self-center;
+    }
+    nav .circle svg {
+      @apply w-[15px];
+    }
+    .chips {
+      @apply gap-[5px];
+    }
   }
-  main {
-    padding: 12px 16px 0;
-  }
-  nav {
-    @apply h-14;
-  }
-  nav button {
-    @apply h-10;
-    font-size: 14px;
-  }
-  .tabs.desktop {
-    display: flex !important;
-  }
-  .league-tabs {
-    @apply mx-auto mt-5 rounded-full border border-line bg-surface shadow-panel;
-    max-width: 900px;
-  }
-  .league-tabs .segments {
-    --active: var(--accent);
-    --on-active: var(--accent-ink);
-    background: transparent;
-  }
-  .league-tabs button {
-    font-size: clamp(13px, 1.6vw, 15px);
-  }
-  .chips button {
-    @apply font-semibold;
-    height: 39px;
-    padding: 0 18px;
-    font-size: 14px;
-  }
-  .heading {
-    @apply flex items-center gap-3;
-    margin: 22px 0 18px;
-  }
-  .heading h1 {
-    font-size: 30px;
-  }
-  .heading .search {
-    @apply h-11.5;
-    width: 210px;
-  }
-  .columns {
-    grid-template-columns: 56px minmax(0, 1fr) repeat(7, 4.3%) 6% 116px 22px;
-    min-height: 56px;
-    padding: 0 15px;
-  }
-  .columns.labels {
-    min-height: 40px;
-  }
-  .labels span:nth-child(2) {
-    padding: 0;
-  }
-  .columns .desktop {
-    display: block !important;
-  }
-  .team {
-    @apply gap-3;
-    font-weight: 650;
-    font-size: 17px;
-  }
-  .team img {
-    width: 28px !important;
-    height: 28px !important;
-  }
-  .form {
-    @apply m-0;
-    gap: 3px;
-  }
-  .form i {
-    width: 17px;
-    height: 17px;
-    line-height: 17px;
-  }
-  em {
-    @apply h-9;
-    width: 5px;
-  }
-  .games {
-    @apply grid gap-4.5;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 24px;
-  }
-  .games > div {
-    min-width: 0;
-  }
-  .shade {
-    @apply items-center;
-  }
-  .sheet {
-    border-radius: 26px;
-  }
-  .bracket section {
-    flex-basis: calc((100% - 90px) / 4);
-  }
-  .choice:hover,
-  .row:hover,
-  .pill:hover {
-    background: var(--soft);
-  }
-}
-@media (max-width: 799px) {
-  main {
-    padding-top: 10px;
-  }
-  nav {
-    padding: 7px;
-  }
-  nav button,
-  nav .circle {
-    @apply h-10;
-  }
-  nav .circle {
-    @apply w-10;
-  }
-  .labels {
-    min-height: 37px;
-  }
-  .columns {
-    grid-template-columns: 50px minmax(0, 1fr) 50px 16px;
-    padding: 0 10px;
-  }
-  .labels span:nth-child(2) {
-    @apply pl-8.5;
-  }
-  .team {
-    @apply gap-2.5;
-    letter-spacing: -0.012em;
-  }
-  .form {
-    gap: 3px;
-  }
-  .form i {
-    font-size: 10px;
-  }
-  h3,
-  strong,
-  h2,
-  h1 {
-    letter-spacing: -0.025em;
-  }
-  .team img,
-  .stat img {
-    transform: scale(1.08);
-  }
-  .choices {
-    padding-bottom: 6px;
-  }
-  .sheet {
-    padding-bottom: max(6px, env(safe-area-inset-bottom));
-  }
-  .narrow .page-content > p {
-    font-size: 15px;
-  }
-  .narrow .pad p {
-    font-size: 14px;
-  }
-}
-@media (max-width: 365px) {
-  .columns {
-    grid-template-columns: 34px minmax(0, 1fr) 38px 16px;
-  }
-  .team {
-    @apply gap-1.5;
-  }
-}
-@media (min-width: 800px) {
-  .columns > span.desktop {
-    @apply font-normal;
-  }
-  .labels > span.desktop {
-    @apply font-semibold;
-  }
-}
-p.card {
-  @apply p-6;
-  border-style: dashed;
-}
-@media (max-width: 365px) {
-  nav button {
-    @apply min-w-0;
-    flex: auto;
-    padding: 0 4px;
-  }
-  nav .circle {
-    @apply w-8 h-8;
-    align-self: center;
-  }
-  nav .circle svg {
-    width: 15px;
-  }
-  .chips {
-    gap: 5px;
-  }
-}
 
-@media (max-width: 399px) {
-  .match {
-    padding-inline: 10px;
+  @media (max-width: 399px) {
+    .match {
+      @apply px-2.5;
+    }
+    .side {
+      @apply gap-[5px];
+    }
+    .score {
+      @apply px-2.5 text-body;
+    }
+    .preferences .tabs button {
+      @apply text-caption;
+    }
+    .favorites .pill {
+      @apply px-2.5 text-label;
+    }
   }
-  .side {
-    gap: 5px;
-  }
-  .score {
-    padding-inline: 10px;
-    font-size: 14px;
-  }
-  .preferences .tabs button {
-    font-size: 12px;
-  }
-  .favorites .pill {
-    padding-inline: 10px;
-    font-size: 13px;
-  }
-}
 
-.scroll-list,
-.tracked-list,
-.day-games {
-  max-height: clamp(240px, 52dvh, 520px);
-  overflow-y: auto;
-  scrollbar-width: thin;
+  .scroll-list,
+  .day-games {
+    @apply overflow-y-auto;
+    max-height: clamp(240px, 52dvh, 520px);
+    scrollbar-width: thin;
+  }
 }

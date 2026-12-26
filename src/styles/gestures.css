@@ -1,0 +1,57 @@
+@reference "./global.css";
+@layer components {
+  .forma-track:is(.forma-nav, .segments) {
+    @apply touch-pan-y select-none;
+    -webkit-touch-callout: none;
+  }
+  .chips .segments {
+    @apply touch-none;
+  }
+  .forma-track:is(.forma-nav, .segments):has([data-preview]) {
+    @apply cursor-grabbing;
+    &::before {
+      content: "";
+      @apply absolute left-0 top-0 rounded-full bg-accent pointer-events-none;
+      width: var(--pill-width);
+      height: var(--pill-height);
+      transform: translate3d(var(--pill-x), var(--pill-y), 0);
+      box-shadow:
+        inset 0 2px 3px #fff6,
+        0 3px 10px #0002;
+    }
+    .forma-indicator {
+      @apply invisible;
+    }
+    > button {
+      @apply text-muted bg-transparent;
+      scale: 1;
+    }
+    > button[data-preview] {
+      @apply text-accent-ink;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"])
+      main
+      .forma-nav
+      .btn[data-preview]
+      .nav-icon {
+      scale: 1.24;
+      translate: 0 -3px;
+    }
+    @keyframes glide-exit {
+      from {
+        translate: var(--release);
+      }
+      to {
+        translate: 0 100dvh;
+      }
+    }
+    @media (width<800px) {
+      :root:not([data-still="true"])
+        .forma-dialog[open][data-closing="true"][style*="--release"] {
+        animation: glide-exit 240ms cubic-bezier(0.32, 0, 0.67, 0.5) both;
+      }
+    }
+  }
+}

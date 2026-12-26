@@ -1,119 +1,45 @@
-.honours > a {
-  display: flex;
-  text-decoration: none;
-  margin-top: 14px;
-}
-.honours > a:hover {
-  text-decoration: underline;
-}
-
-.forma-accordion > div > button {
-  min-height: 52px;
-  gap: 14px;
-  font-size: 15px;
-}
-.forma-accordion > div > button[aria-expanded="true"] {
-  color: var(--ink);
-}
-.forma-accordion .forma-chevron {
-  padding: 5px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--soft);
-}
-.forma-accordion button[aria-expanded="true"] .forma-chevron {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.forma-accordion-content {
-  line-height: 1.65;
-}
-.club-matches {
-  min-width: 0;
-}
-.match-cards {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: max(136px, calc((100% - 32px) / 5));
-  gap: 8px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  padding-block: 7px;
-}
-.club-game {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  scroll-snap-align: start;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-.honours .club-game {
-  background: var(--bg);
-}
-.club-game time {
-  font-weight: 600;
-}
-.club-game small {
-  font-size: 11px;
-  line-height: 1.25;
-}
-.opponent,
-.game-value {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.game-value {
-  margin-top: auto;
-  font-size: 14px;
-  justify-content: space-between;
-  font-variant-numeric: tabular-nums;
-}
-.game-value > span {
-  font-size: 11px;
-}
-.recent-games {
-  margin-top: 7px;
-}
-.games .match-panel {
-  display: flex;
-  flex-direction: column;
-  height: clamp(280px, 42dvh, 380px);
-}
-.match-panel > :first-child {
-  flex-shrink: 0;
-}
-.match-panel .day-games {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-}
-.match-panel .match {
-  flex: 1 0 auto;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-}
-.match-panel .scoreline {
-  width: 100%;
-}
-.match-panel .match:only-child .side {
-  font-size: 14px;
-  gap: 10px;
-}
-.match-panel .match:only-child img {
-  scale: 1.35;
-  margin: 6px;
-}
-.match-panel .match:only-child .score {
-  font-size: 16px;
+@layer components {
+  .forma-accordion > div > button {
+    @apply min-h-13 gap-3.5 text-[15px];
+  }
+  .forma-accordion > div > button[aria-expanded="true"] {
+    @apply text-ink;
+  }
+  .forma-accordion .forma-chevron {
+    @apply p-[5px] size-6.5 rounded-full bg-soft;
+  }
+  .forma-accordion button[aria-expanded="true"] .forma-chevron {
+    @apply bg-accent text-accent-ink;
+  }
+  .forma-accordion-content {
+    line-height: 1.65;
+  }
+  .games .match-panel {
+    @apply flex flex-col;
+    height: clamp(280px, 42dvh, 380px);
+  }
+  .match-panel > :first-child {
+    @apply shrink-0;
+  }
+  .match-panel .day-games {
+    @apply flex flex-col flex-1 min-h-0 max-h-none;
+  }
+  .match-panel .match {
+    @apply grid justify-items-center;
+    flex: 1 0 auto;
+    align-content: center;
+  }
+  .match-panel .scoreline {
+    @apply w-full;
+  }
+  .match-panel .match:only-child .side {
+    @apply text-body gap-2.5;
+  }
+  .match-panel .match:only-child img {
+    @apply m-1.5;
+    scale: 1.35;
+  }
+  .match-panel .match:only-child .score {
+    @apply text-[16px];
+  }
 }

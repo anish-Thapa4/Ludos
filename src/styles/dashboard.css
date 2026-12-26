@@ -1,187 +1,147 @@
-#root {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-main {
-  margin-block: 0;
-  width: 100%;
-  flex: 1;
-}
-main:not(.static-page) {
-  max-width: 1400px;
-}
-main:not(.narrow) > .page-content:not(:has(.league-layout, .league-tabs)) {
-  max-width: 1108px;
-  margin-inline: auto;
-}
-main:has(.cup-controls) .archive-links {
-  max-width: 1108px;
-  margin-inline: auto;
-}
-.status-bar,
-.competition-head,
-.cup-controls,
-.table-heading,
-.share-link,
-.expand-table,
-.archive-links summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.status-bar {
-  margin: 10px 0 14px;
-  min-height: 34px;
-}
-.status-bar .sync-line {
-  flex: 1;
-  margin: 0;
-}
-.share-link,
-.expand-table,
-.archive-links summary {
-  font-weight: 600;
-  color: var(--sub);
-  font-size: 13px;
-  gap: 6px;
-}
-.share-link {
-  padding: 8px 6px;
-}
-.share-link:hover,
-.archive-links summary:hover,
-.expand-table:hover {
-  color: var(--ink);
-}
-.competition-head,
-.cup-controls {
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.season-picker {
-  width: 135px;
-  flex-shrink: 0;
-}
-.season-picker .picker-trigger.field {
-  height: 44px;
-  font-variant-numeric: tabular-nums;
-}
-.cup-controls .select,
-.competition-head .select {
-  margin: 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border-radius: var(--pill);
-}
-.cup-controls .select .picker-trigger,
-.competition-head .select .picker-trigger {
-  min-height: 44px;
-  padding-inline: 15px;
-}
-.form .forma-badge {
-  display: block;
-  background: transparent;
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
-  font-weight: 700;
-}
-.scoreline .score {
-  padding: 0;
-}
-.score .forma-badge {
-  font-weight: 700;
-  font-size: 15px;
-  padding: 7px 11px;
-  color: var(--ink);
-}
-.expand-table {
-  justify-content: center;
-  width: 100%;
-  height: 42px;
-  border-top: 1px solid var(--line);
-}
-.archive-links {
-  border-top: 1px solid var(--line);
-  margin-top: 24px;
-}
-.archive-links summary {
-  padding: 15px 2px;
-  cursor: pointer;
-  gap: 9px;
-}
-.archive-links summary::-webkit-details-marker {
-  display: none;
-}
-.archive-links summary svg:last-child {
-  margin-left: auto;
-}
-.archive-links[open] summary svg:last-child {
-  transform: rotate(180deg);
-}
-.archive-links section > div {
-  display: flex;
-  align-items: center;
-  gap: 4px 16px;
-  flex-wrap: wrap;
-  margin-block: 12px;
-}
-.archive-links a {
-  margin: 0;
-  padding: 6px 0;
-  text-underline-offset: 3px;
-  color: var(--sub);
-}
-.archive-links a[aria-current] {
-  font-weight: 700;
-  color: var(--ink);
-}
-@media (max-width: 799px) {
+@reference "./global.css";
+
+@layer components {
+  #root {
+    @apply flex flex-col min-h-dvh;
+  }
+  main {
+    @apply my-0 w-full flex-1;
+  }
+  main:not(.static-page) {
+    @apply max-w-[1400px];
+  }
+  main:not(.narrow)
+    > .page-content:not(:has(.league-layout, .league-tabs, .favorites)) {
+    @apply max-w-[1108px] mx-auto;
+  }
+  main:has(.cup-controls) .archive-links {
+    @apply max-w-[1108px] mx-auto;
+  }
+  .status-bar,
+  .competition-head,
+  .cup-controls,
+  .table-heading,
+  .share-link,
+  .expand-table,
+  .archive-links > button {
+    @apply flex items-center gap-2.5;
+  }
   .status-bar {
-    margin: 5px 0 9px;
+    @apply min-h-8.5;
+    margin: 10px 0 14px;
+  }
+  .status-bar .sync-line {
+    @apply flex-1 m-0;
+  }
+  .share-link,
+  .expand-table,
+  .archive-links > button {
+    @apply font-semibold text-muted text-label gap-1.5;
+  }
+  .share-link {
+    @apply py-2 px-1.5;
+  }
+  .share-link:hover,
+  .archive-links > button:hover,
+  .expand-table:hover {
+    @apply text-ink;
   }
   .competition-head,
   .cup-controls {
-    gap: 8px;
-    margin: 0 0 10px;
+    @apply gap-3 mb-5;
   }
-  .competition-head .season-picker,
-  .cup-controls .season-picker {
-    width: 121px;
+  .season-picker {
+    @apply w-[135px] shrink-0;
   }
   .season-picker .picker-trigger.field {
-    font-size: 14px;
-    padding-inline: 12px;
+    @apply h-11 tabular-nums;
   }
-  .competition-head .select .picker-trigger,
-  .cup-controls .select .picker-trigger {
-    font-size: 16px;
-    padding-inline: 13px;
+  .cup-controls .select,
+  .competition-head .select {
+    @apply m-0 min-w-0 min-h-0 p-0 rounded-pill;
+  }
+  .cup-controls .select .picker-trigger,
+  .competition-head .select .picker-trigger {
+    @apply min-h-11 px-[15px];
+  }
+  .form .forma-badge {
+    @apply block bg-transparent p-0 font-bold;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .scoreline .score {
+    @apply p-0;
+  }
+  .score .forma-badge {
+    @apply font-bold text-[15px] py-[7px] px-[11px] text-ink;
+  }
+  .expand-table {
+    @apply justify-center w-full h-10.5 border-t border-line;
   }
   .archive-links {
-    margin-top: 16px;
+    @apply border-t border-line mt-6;
   }
-  .ludos-footer {
-    margin-top: 20px;
+  .archive-links > button {
+    @apply w-full py-[15px] px-0.5 cursor-pointer gap-[9px];
   }
-  .ludos-footer footer.forma-footer {
-    flex-wrap: wrap;
-    gap: 8px;
+  .archive-links > button svg:last-child {
+    @apply ml-auto;
   }
-}
-@media (max-width: 369px) {
-  .competition-head .season-picker,
-  .cup-controls .season-picker {
-    width: 109px;
+  .archive-links > button[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
   }
-  .season-picker .picker-trigger.field {
-    padding-inline: 9px;
+  .archive-links section > div {
+    @apply flex items-center flex-wrap my-3;
+    gap: 4px 16px;
   }
-  .competition-head .select .picker-trigger,
-  .cup-controls .select .picker-trigger {
-    font-size: 14px;
-    padding-inline: 10px;
+  .archive-links a {
+    @apply m-0 py-1.5 px-0 text-muted;
+    text-underline-offset: 3px;
+  }
+  .archive-links a[aria-current] {
+    @apply font-bold text-ink;
+  }
+  @media (max-width: 799px) {
+    .status-bar {
+      margin: 5px 0 9px;
+    }
+    .competition-head,
+    .cup-controls {
+      @apply gap-2;
+      margin: 0 0 10px;
+    }
+    .competition-head .season-picker,
+    .cup-controls .season-picker {
+      @apply w-[121px];
+    }
+    .season-picker .picker-trigger.field {
+      @apply text-body px-3;
+    }
+    .competition-head .select .picker-trigger,
+    .cup-controls .select .picker-trigger {
+      @apply text-[16px] px-[13px];
+    }
+    .archive-links {
+      @apply mt-4;
+    }
+    .ludos-footer {
+      @apply mt-5;
+    }
+    .ludos-footer footer.forma-footer {
+      @apply flex-wrap gap-2;
+    }
+  }
+  @media (max-width: 369px) {
+    .competition-head .season-picker,
+    .cup-controls .season-picker {
+      @apply w-[109px];
+    }
+    .season-picker .picker-trigger.field {
+      @apply px-[9px];
+    }
+    .competition-head .select .picker-trigger,
+    .cup-controls .select .picker-trigger {
+      @apply text-body px-2.5;
+    }
   }
 }

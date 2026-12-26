@@ -1,149 +1,75 @@
-main.narrow:has(.about) > .page-content {
-  max-width: 1000px;
-}
-.about a {
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  margin: 0;
-}
-.about a:hover {
-  opacity: 0.8;
-}
-main.narrow .about .about-hero.card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 36%, #11101f);
-  color: #fff;
-  text-align: center;
-}
-.stadium {
-  overflow: visible;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  z-index: -1;
-}
-.about-copy {
-  padding: clamp(32px, 4vw, 48px) 18px clamp(112px, 12vw, 128px);
-}
-.about-copy > span {
-  text-transform: uppercase;
-  letter-spacing: 0.19em;
-  font-size: 12px;
-  font-weight: 700;
-  color: #f6f6ff;
-}
-.about h1 {
-  font-size: clamp(54px, 8vw, 100px);
-  line-height: 1.04;
-  letter-spacing: -0.065em;
-  margin: 9px 0 12px;
-}
-.about-copy p {
-  max-width: 35ch;
-  font-size: clamp(17px, 1.6vw, 21px);
-  line-height: 1.36;
-  margin: 0 auto 23px;
-  color: #f6f4ff;
-  text-wrap: balance;
-}
-.about-copy a {
-  background: #f8f7ff;
-  color: #1b1534;
-  padding: 13px 20px;
-  border-radius: var(--pill);
-  text-decoration: none;
-}
-.about-numbers {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 32px 0 0;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--line);
-}
-.about-numbers div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  text-align: center;
-  padding: 0 8px;
-}
-.about-numbers div + div {
-  border-left: 1px solid var(--line);
-}
-.about-numbers dd {
-  font: 750 36px/1 var(--heading-face, "Bricolage Grotesque Variable");
-  letter-spacing: -0.04em;
-}
-.about-numbers dt {
-  font-weight: 550;
-  color: var(--sub);
-  font-size: 14px;
-  text-wrap: balance;
-}
-.about-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7%;
-  margin: 38px 0;
-}
-.about h2 {
-  font-size: clamp(25px, 2.3vw, 32px);
-  line-height: 1.16;
-  margin: 12px 0 16px;
-}
-.about-columns p {
-  font-size: 16px;
-  margin-bottom: 14px;
-}
-.about-credit {
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-@media (max-width: 720px) {
-  .about-columns {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    margin: 26px 4px;
+@reference "../styles/global.css";
+@layer components {
+  main.narrow:has(.about) > .page-content {
+    @apply max-w-[1120px];
   }
-  .about-numbers {
-    margin-top: 23px;
-    padding-bottom: 23px;
+  .about,
+  .about-layout {
+    @apply grid items-start gap-4;
   }
-  .about-numbers dd {
-    font-size: 28px;
+  .about .about-hero.card {
+    @apply flex items-center justify-between gap-4 flex-wrap py-4.5 px-5.5;
   }
-  .about-numbers dt {
-    font-size: 12px;
+  .about-layout .card {
+    @apply p-5;
   }
-  .about-numbers div {
-    padding: 0 4px;
+  .about h1 {
+    @apply tracking-[-0.04em];
+    font-size: clamp(24px, 3vw, 32px);
   }
-  .about-copy {
-    padding-bottom: 24%;
+  .about h2 {
+    @apply text-xl mb-3;
   }
-  .about-copy p {
-    font-size: 16px;
+  .about p {
+    @apply max-w-[65ch] leading-relaxed;
   }
-}
-@media (max-width: 430px) {
-  .about-numbers {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 20px;
+  .about p + p {
+    @apply mt-3;
   }
-  .about-numbers div:nth-child(3) {
-    border-left: 0;
+  .about a {
+    @apply inline-flex gap-2 items-center font-semibold no-underline;
   }
-  .about-numbers dt {
-    font-size: 13px;
+  .about a:not(.pill):hover,
+  .about p a {
+    @apply underline underline-offset-4;
+  }
+  .about .pill {
+    @apply bg-accent text-accent-ink min-h-11 px-4;
+  }
+  .about dl {
+    @apply mb-3 pb-3 border-b border-line;
+  }
+  .about dl div,
+  .about aside a {
+    @apply flex items-center gap-3 py-2;
+  }
+  .about dt {
+    @apply text-muted;
+  }
+  .about dd,
+  .about aside a svg:last-child {
+    @apply ml-auto font-bold tabular-nums;
+  }
+  .about aside a {
+    @apply min-h-11;
+  }
+  .about-credit {
+    @apply text-center text-muted;
+  }
+  @media (min-width: 1024px) {
+    .about-layout {
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 1023px) {
+    .about-layout aside {
+      @apply order-last;
+    }
+    .about .about-links {
+      @apply flex gap-4 flex-wrap;
+    }
+    .about aside a svg:last-child {
+      @apply hidden;
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { MatchButton } from "../../components/MatchButton.jsx";
 // Preview a league independently of the selected full Leagues route.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -45,7 +46,8 @@ function PreviewGames({ games, hour12, future }) {
         })}
       </h3>
       {list.map((game) => (
-        <div
+        <MatchButton
+          game={game}
           ref={revealOnEntry}
           className="demo-game"
           key={game.date + game.teams[0].id}
@@ -63,7 +65,7 @@ function PreviewGames({ games, hour12, future }) {
             <span data-state={game.state}>{matchLabel(game, hour12)}</span>
           </Badge>
           {game.note && <small>{game.note}</small>}
-        </div>
+        </MatchButton>
       ))}
     </section>
   ));

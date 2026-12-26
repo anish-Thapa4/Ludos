@@ -1,5 +1,4 @@
 import { tr } from "../utils/i18n.js";
-import "../styles/Dropdown.css";
 import { Dropdown as FormaDropdown } from "@anish-thapa4/forma";
 
 /**

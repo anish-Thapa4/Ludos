@@ -54,7 +54,7 @@ export function CupProvider({ data, children }) {
  * Displays a club's active or latest current-season cup ties linked directly to each knockout bracket.
  * @param props
  */
-export function ClubCups({ team, compact = false }) {
+export function ClubCups({ team, empty = null, compact = false }) {
   const index = useContext(CupContext);
   const { hour12 } = useMatchOptions();
   const ties = Object.values(index[team.id] ?? {}).sort(
@@ -62,7 +62,7 @@ export function ClubCups({ team, compact = false }) {
       Number(a.game.done) - Number(b.game.done) ||
       (a.game.done ? -1 : 1) * a.game.date.localeCompare(b.game.date),
   );
-  if (team.archived || !ties.length) return null;
+  if (team.archived || !ties.length) return empty;
   return (
     <section
       className={compact ? "cup-links" : "club-cups"}

@@ -1,10 +1,9 @@
 import { tr } from "../utils/i18n.js";
 import * as about from "../data/content.mjs";
-import { Accordion, Badge } from "@anish-thapa4/forma";
-import { ArrowUpRight, ArrowRight, Star } from "lucide-react";
+import { Accordion } from "@anish-thapa4/forma";
+import { Info, ArrowRight, Star, BookOpen, ChartColumn } from "lucide-react";
 import "./about.css";
 
-import { Stadium } from "./Stadium.jsx";
 import {
   domestic,
   european,
@@ -20,66 +19,98 @@ export function About() {
   return (
     <article className="about">
       <header className="about-hero card">
-        <Stadium />
-        <div className="about-copy">
-          <span>{tr("About Ludos")}</span>
-          <h1>{about.headline}</h1>
-          <p>{about.intro}</p>
-          <a href="./leagues/">
-            {tr("Explore leagues")} <ArrowRight size={17} />
-          </a>
-        </div>
-      </header>
-      <dl className="about-numbers" aria-label="Coverage">
-        {[
-          [domestic.length, "Leagues"],
-          [european.length, "European competitions"],
-          [cups.length - european.length, "Other cups"],
-          [seasonYears(current).length, "Seasons"],
-        ].map(([count, label]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{count}</dd>
+        <div className="flex items-center gap-3">
+          <span className="circle on">
+            <Info size={20} />
+          </span>
+          <div>
+            <h1>{tr("About Ludos")}</h1>
+            <small>{about.intro}</small>
           </div>
-        ))}
-      </dl>
-      <div className="about-columns">
-        <section>
-          <Badge>Our story</Badge>
-          <h2>Why Ludos?</h2>
-          <p>{about.purpose}</p>
-          <p>{about.clubs}</p>
-          <a href="./my-clubs/">
-            <Star size={16} /> {tr("My Clubs")} <ArrowUpRight size={16} />
-          </a>
-        </section>
-        <section>
-          <Badge>FAQ</Badge>
-          <h2>Behind the scores</h2>
-          <Accordion
-            items={[
-              {
-                title: "Where do the numbers come from?",
-                content: <p>{about.sources}</p>,
-              },
-              {
-                title: "How are trophies and standings counted?",
-                content: (
-                  <p>
-                    Club honours are checked separately.{" "}
-                    <a href="./stats/">{tr("Stats")}</a> lists the sources and
-                    competitions included. For points, tie-breakers and European
-                    qualification, visit <a href="./learn/">{tr("Learn")}</a>.
-                  </p>
-                ),
-              },
-              {
-                title: "What happens to my saved clubs?",
-                content: <p>{about.privacy}</p>,
-              },
-            ]}
-          />
-        </section>
+        </div>
+        <a className="pill" href="./leagues/">
+          {tr("Explore leagues")} <ArrowRight size={16} />
+        </a>
+      </header>
+      <div className="about-layout">
+        <aside className="card">
+          <h2>Coverage</h2>
+          <dl>
+            {" "}
+            {[
+              [domestic.length, "Leagues"],
+              [european.length, "European competitions"],
+              [cups.length - european.length, "Other cups"],
+              [seasonYears(current).length, "Seasons"],
+            ].map(([count, label]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{count}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="about-links">
+            {[
+              ["My Clubs", "my-clubs", Star],
+              ["Stats", "stats", ChartColumn],
+              ["Learn", "learn", BookOpen],
+            ].map(([label, path, Icon]) => (
+              <a key={path} href={"./" + path + "/"}>
+                <Icon size={17} />
+                {tr(label)}
+                <ArrowRight size={15} />
+              </a>
+            ))}
+          </div>
+        </aside>
+        <div className="grid gap-4">
+          <section className="card">
+            <h2>Why Ludos?</h2>
+            <p>{about.purpose}</p>
+            <p>{about.clubs}</p>
+          </section>
+          <section className="card">
+            <h2>Behind the scores</h2>
+            <Accordion
+              items={[
+                {
+                  title: "Where do the numbers come from?",
+                  content: (
+                    <>
+                      <p>{about.sources}</p>
+                      <p>
+                        Home headlines link to ESPN. Manager names come from
+                        dated club records in the{" "}
+                        <a href="https://www.kaggle.com/datasets/davidcariboo/player-scores">
+                          Transfermarkt archive
+                        </a>{" "}
+                        and Wikipedia’s league season pages. We leave names out
+                        when coverage is missing.
+                      </p>
+                    </>
+                  ),
+                },
+                {
+                  title: "How are trophies and standings counted?",
+                  content: (
+                    <p>
+                      Club honours are checked separately.{" "}
+                      <a href="./stats/">{tr("Stats")}</a> lists the sources and
+                      competitions included. For points, tie-breakers and
+                      European qualification, visit{" "}
+                      <a href="./learn/">{tr("Learn")}</a>.
+                    </p>
+                  ),
+                },
+                {
+                  title: "What happens to my saved clubs?",
+                  content: <p>{about.privacy}</p>,
+                },
+              ]}
+            />
+          </section>
+        </div>
       </div>
       <small className="about-credit">
         <a href="./">{tr("Home")}</a> · Built with React and Forma. Football

@@ -15,3 +15,4 @@ const base = document.querySelector("base");
 base.href = base.href;
 createRoot(document.getElementById("root")).render(<App />);
 startEvents();
+void import("./app/gestures.js");

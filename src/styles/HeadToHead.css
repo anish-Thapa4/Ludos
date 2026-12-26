@@ -1,0 +1,39 @@
+@reference "./global.css";
+
+@layer components {
+  .meeting-history {
+    @apply text-center py-3.5 px-3 border border-line rounded-2xl wrap-anywhere;
+  }
+  .meeting-history h3 {
+    @apply text-[16px];
+  }
+  .meeting-history small {
+    @apply text-muted text-caption;
+  }
+  .meeting-totals,
+  .last-meeting {
+    @apply grid gap-2 items-center text-caption;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .meeting-totals {
+    @apply my-3 mx-0 pb-3 border-b border-line items-start;
+  }
+  .meeting-totals > div {
+    @apply grid justify-items-center;
+    grid-template-rows: 22px auto auto;
+  }
+  .meeting-totals b {
+    @apply text-[22px];
+    grid-row: 2;
+  }
+  .meeting-totals span {
+    @apply text-muted;
+    grid-row: 3;
+  }
+  .last-meeting {
+    @apply mt-1.5;
+  }
+  .last-meeting b {
+    @apply text-body rounded-lg py-1 px-[9px] bg-soft;
+  }
+}

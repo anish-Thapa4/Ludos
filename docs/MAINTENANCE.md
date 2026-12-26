@@ -58,7 +58,7 @@ diff -qr test-results/before test-results/after
 
 Each of 11 views produces a PNG and a JSON file at six combinations of design, color mode and width. The script freezes the clock at the English league update, disables motion and blocks external HTTPS requests so crest fallbacks are repeatable. It captures visible element tags, bounds, typography, colors and corner radii. A differing PNG may have identical geometry. Inspect the corresponding JSON and screenshots before deciding whether the change is significant. The script captures results and leaves comparison to the reviewer.
 
-Run `npm test` separately for keyboard navigation, storage, live states, offline behavior, reflow and axe. The accessibility suite writes `axe.json` and selected screenshots. Horizontal overflow and serious or critical violations fail verification. Review lower-impact findings too. Manually check motion, live crests and any new states outside the captured views.
+Run `npm run test:full` separately for keyboard navigation, storage, live states, offline behavior, reflow and axe. The accessibility suite writes `axe.json` and selected screenshots. Horizontal overflow and serious or critical violations fail verification. Review lower-impact findings too. Manually check motion, live crests and any new states outside the captured views.
 
 ## GitHub Pages
 
@@ -66,14 +66,42 @@ Run `npm test` separately for keyboard navigation, storage, live states, offline
 
 Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) without Chrome.
 
-Main pushes, scheduled runs and manual runs on main follow this path.
+Pushes and manual deployments on main use committed football data. Only the scheduled run contacts ESPN or commits changes.
 
-1. **update** runs `npm run check` once, refreshes and validates feeds with `--allow-partial`, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. The bot commits only snapshots, archives, players and status. A concurrent push can reject its normal push. Inspect the new main and rerun instead of forcing the update.
+1. **update** runs `npm run check` once, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. On schedule, the bot first refreshes feeds with `--allow-partial` and caches completed lineups. After validation it commits only snapshots, archives, match data, players and status. A concurrent push can reject its normal push. Leave the changes for the next scheduled refresh if the push is rejected.
 2. **deploy** publishes that same `dist/` artifact. A failed deployment leaves the previous site available.
-3. **notify** opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
+3. **notify** runs only on schedule. It opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
 
-For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and run **Deploy Ludos** on main. Confirm the deployed sitemap, one direct season link and a club calendar.
+For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and check the next scheduled refresh. A manual deployment uses the last committed data. Confirm the deployed sitemap, one direct season link and a club calendar.
 
 ## Run the full checks on demand
 
-Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm test` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
+Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Both workflows retain their reports for 30 days.
+
+## Reading GoatCounter events
+
+Use the Events section of the [Ludos dashboard](https://ludos.goatcounter.com/) and select a date range. Counts measure actions, so one visitor can register multiple events. The app sends no account, club, player, fixture or search values.
+
+| Question | Events to compare |
+| --- | --- |
+| Which sections get used? | `visit` counts app loads. `view_home`, `view_my_clubs`, `view_leagues`, `view_cups`, `view_stats`, `view_learn` and `view_about` count initial section views and section changes. |
+| What do people do in My Clubs? | `club_added`, `club_removed`, `primary_changed`, `club_details`, `schedule_filtered`, `past_games` and `compare_view`. |
+| What gets opened during a match? | `match_open` includes individual knockout legs. `lineups_open` counts selections even if the provider has no roster. `timeline_open` counts expansions. |
+| Do people plan ahead? | `reminder_set`, `reminder_removed`, `calendar_open`, `calendar_export`, `prediction_started` (includes edits) and `prediction_made` (first save). |
+| What else gets used? | `player_board`, `archive_selected` and `share_tap-*` by share type. Share taps do not confirm delivery. |
+
+Do Not Track, Global Privacy Control and blocked analytics scripts can reduce totals. See [analytics.mjs](../src/utils/analytics.mjs) for the complete allowlist.
+
+## Styling components
+
+[global.css](../src/styles/global.css) sets the Tailwind layer order. [tokens.css](../src/styles/tokens.css) defines spacing, font weights, colors and type sizes for all pages. Use `text-fine`, `text-caption`, `text-label` and `text-body` for the common 11–14px sizes. Colors such as `bg-surface`, `bg-canvas`, `text-muted` and `border-line` follow the current palette.
+
+Put reusable selectors in `@layer components`. Compose them with `@apply` and keep custom rules for things like pitch markings, keyframes and responsive grids. A stylesheet loaded directly by a React component needs a relative `@reference` to global.css. Styles imported by global.css already have the theme. Utilities on JSX elements override component styles, so set each dimension in one place.
+
+### Lineup managers
+
+The lineup view loads `public/managers/<season start year>.json` on demand. Each ESPN club ID maps to a list of inclusive UTC date ranges in the form `[start, end, name]`. A manager supplied by the match provider takes priority. Gaps leave the manager line blank.
+
+The 2021–25 archives use the [Transfermarkt games dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores). Club IDs were matched using repeated home and away appearances on the same dates with matching scores. Manager ranges span the first and last matching fixtures under each name. The 2026–27 baseline uses the personnel and managerial changes tables from the English Wikipedia season pages for the Premier League, Bundesliga, La Liga, Serie A and Ligue 1, reviewed through 26 December 2026.
+
+On scheduled Pages runs, `node scripts/managers.mjs` checks those season pages after Chrome is installed. The script extends a matching name across gaps of up to seven days. A newly observed name starts on the observation date. Check aliases when clubs are promoted or renamed. For a missed change, edit the affected ranges using the confirmed appointment and departure dates. The records describe club appointments and may miss temporary matchday stand-ins.

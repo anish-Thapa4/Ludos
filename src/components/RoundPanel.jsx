@@ -49,7 +49,7 @@ export default function RoundPanel({
         <Action className="pill" disabled={!count} onClick={() => setPicks({})}>
           {tr("Reset")}
         </Action>
-        <Share path={path} className="pill" />
+        <Share pageType="league" path={path} className="pill" />
       </div>
       <Segments
         shortTooltip

@@ -51,7 +51,7 @@ if (build) {
     if (request.method !== "GET" || !request.url.startsWith(scope)) return;
     const url = new URL(request.url);
     const path = url.pathname.slice(new URL(scope).pathname.length);
-    const data = /^(current|archive|players)\/.+\.json$/.test(path);
+    const data = /^(current|archive|players|managers|matches)\/.+\.json$/.test(path);
     const page =
       request.mode === "navigate" &&
       (path === "" || path.endsWith("/") || path.endsWith("index.html"));

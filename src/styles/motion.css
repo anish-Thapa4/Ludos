@@ -1,188 +1,191 @@
-/* Motion follows the same rhythm on both layouts. Only short elements get blurred. */
-:root {
-  --settle: cubic-bezier(0.18, 0.84, 0.24, 1);
-  --spring: cubic-bezier(0.22, 1.38, 0.42, 1);
-}
+@reference "./global.css";
 
-@keyframes focus-in {
-  from {
-    opacity: 0;
-    filter: blur(5px);
-    translate: 0 8px;
+@layer components {
+  /* Motion follows the same rhythm on both layouts. Only short elements get blurred. */
+  :root {
+    --settle: cubic-bezier(0.18, 0.84, 0.24, 1);
+    --spring: cubic-bezier(0.22, 1.38, 0.42, 1);
   }
-}
-@keyframes page-in {
-  from {
-    opacity: 0.22;
-    translate: 0 6px;
-  }
-}
-@keyframes desktop-page-in {
-  from {
-    opacity: 0.22;
-    translate: 0 10px;
-  }
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    scale: 0.3;
-  }
-  65% {
-    opacity: 1;
-    scale: 1.14;
-  }
-}
-@keyframes settle-in {
-  from {
-    opacity: 0;
-    scale: 0.94;
-    translate: 0 5px;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
 
-.page-content {
-  animation: page-in 260ms var(--settle);
-}
-@media (min-width: 800px) {
+  @keyframes focus-in {
+    from {
+      opacity: 0;
+      filter: blur(5px);
+      translate: 0 8px;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0.22;
+      translate: 0 6px;
+    }
+  }
+  @keyframes desktop-page-in {
+    from {
+      opacity: 0.22;
+      translate: 0 10px;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+    65% {
+      opacity: 1;
+      scale: 1.14;
+    }
+  }
+  @keyframes settle-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      translate: 0 5px;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   .page-content {
-    animation: desktop-page-in 320ms var(--settle);
+    animation: page-in 260ms var(--settle);
   }
-}
+  @media (min-width: 800px) {
+    .page-content {
+      animation: desktop-page-in 320ms var(--settle);
+    }
+  }
 
-.select > div,
-.heading > .grow,
-.sync-line span,
-.stats-title,
-.profile-heading,
-.favorites > div:first-child,
-.page-content > h1,
-.preferences > .grid,
-.league-guide,
-.favorites .start-clubs,
-.about > .card,
-.stats-sources[open] > :is(p, div) {
-  animation: focus-in 280ms var(--settle);
-}
-[data-entry="pending"]:not(:focus-within) {
-  opacity: 0;
-}
-[data-entry="visible"] {
-  animation: focus-in 330ms var(--settle) var(--delay) backwards;
-}
-[data-entry="visible"] .form i,
-.expanded .form i {
-  animation: pop-in 260ms var(--settle)
-    calc(var(--delay, 0ms) + 65ms + var(--step, 0) * 35ms) backwards;
-}
+  .select > div,
+  .heading > .grow,
+  .sync-line span,
+  .stats-title,
+  .profile-heading,
+  .favorites > div:first-child,
+  .page-content > h1,
+  .preferences > .grid,
+  .league-guide,
+  .favorites .start-clubs,
+  .about > .card,
+  .stats-sources[open] > :is(p, div) {
+    animation: focus-in 280ms var(--settle);
+  }
+  [data-entry="pending"]:not(:focus-within) {
+    @apply opacity-0;
+  }
+  [data-entry="visible"] {
+    animation: focus-in 330ms var(--settle) var(--delay) backwards;
+  }
+  [data-entry="visible"] .form i,
+  .expanded .form i {
+    animation: pop-in 260ms var(--settle)
+      calc(var(--delay, 0ms) + 65ms + var(--step, 0) * 35ms) backwards;
+  }
 
-/* The highlight travels independently of the button text and hit area. */
-:is(nav:not(.mini), .tabs:not(.chips)) {
-  isolation: isolate;
-}
-.tabs:not(.chips) {
-  position: relative;
-}
-:is(nav:not(.mini), .tabs:not(.chips)) > button {
-  position: relative;
-  transition:
-    color 170ms,
-    scale 260ms var(--spring);
-}
-:is(nav:not(.mini), .tabs:not(.chips)) > button.on {
-  background: transparent !important;
-}
-.indicator {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: var(--active);
-  transform-origin: left center;
-}
-.chips .indicator {
-  display: none;
-}
-@keyframes compact-in {
-  from {
-    opacity: 0.2;
-    scale: 1.12 0.94;
+  /* The highlight travels independently of the button text and hit area. */
+  :is(nav:not(.mini), .tabs:not(.chips)) {
+    isolation: isolate;
   }
-}
-nav.mini {
-  animation: compact-in 220ms var(--settle);
-}
-nav:not(.mini) {
-  animation: settle-in 260ms var(--settle);
-}
-nav.mini .circle,
-.choice .circle,
-.preferences .lucide-check,
-.team .lucide-star,
-.record-actions button[aria-pressed] svg {
-  animation: pop-in 310ms var(--settle);
-}
-.top {
-  animation: settle-in 240ms var(--spring);
-}
-button {
-  transition:
-    scale 260ms var(--spring),
-    background-color 180ms,
-    color 180ms,
-    border-color 180ms;
-}
-button:active,
-:is(nav, .tabs) > button:active {
-  transition-duration: 80ms;
-}
-.row .standing-toggle:active,
-.select:active,
-.choice:active,
-.rank-club:active {
-  background-color: var(--soft);
-}
-.row,
-.toggle,
-.search,
-body,
-.card:not(button),
-.sheet,
-.sheet header {
-  transition:
-    background-color 200ms,
-    border-color 200ms;
-}
-.columns > svg,
-.toggle::after {
-  transition: transform 280ms var(--settle);
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-still="true"]) button:active {
-    scale: 0.96;
+  .tabs:not(.chips) {
+    @apply relative;
   }
-  :root:not([data-still="true"])
-    :is(.row .standing-toggle, .select, .choice, .rank-club):active {
-    scale: 0.99;
+  :is(nav:not(.mini), .tabs:not(.chips)) > button {
+    @apply relative;
+    transition:
+      color 170ms,
+      scale 260ms var(--spring);
   }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .rank-club svg {
-    transition: transform 250ms var(--settle);
+  :is(nav:not(.mini), .tabs:not(.chips)) > button.on {
+    background: transparent !important;
   }
-  .about-action svg {
-    transition: transform 250ms var(--spring);
+  .indicator {
+    @apply absolute inset-0 pointer-events-none bg-active;
+    z-index: -1;
+    border-radius: inherit;
+    transform-origin: left center;
   }
-  :root:not([data-still="true"]) .rank-club:hover svg {
-    transform: translateX(2px);
+  .chips .indicator {
+    @apply hidden;
   }
-  :root:not([data-still="true"]) .about-action:is(:hover, :focus-visible) svg {
-    transform: translateY(-2px) scale(1.08) translateZ(-2px);
+  @keyframes compact-in {
+    from {
+      opacity: 0.2;
+      scale: 1.12 0.94;
+    }
+  }
+  nav.mini {
+    animation: compact-in 220ms var(--settle);
+  }
+  nav:not(.mini) {
+    animation: settle-in 260ms var(--settle);
+  }
+  nav.mini .circle,
+  .choice .circle,
+  .preferences .lucide-check,
+  .team .lucide-star,
+  .record-actions button[aria-pressed] svg {
+    animation: pop-in 310ms var(--settle);
+  }
+  .top {
+    animation: settle-in 240ms var(--spring);
+  }
+  button {
+    transition:
+      scale 260ms var(--spring),
+      background-color 180ms,
+      color 180ms,
+      border-color 180ms;
+  }
+  button:active,
+  :is(nav, .tabs) > button:active {
+    transition-duration: 80ms;
+  }
+  .row .standing-toggle:active,
+  .select:active,
+  .choice:active,
+  .rank-club:active {
+    @apply bg-soft;
+  }
+  .row,
+  .toggle,
+  .search,
+  body,
+  .card:not(button),
+  .sheet,
+  .sheet header {
+    transition:
+      background-color 200ms,
+      border-color 200ms;
+  }
+  .columns > svg,
+  .toggle::after {
+    transition: transform 280ms var(--settle);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"]) button:active {
+      scale: 0.96;
+    }
+    :root:not([data-still="true"])
+      :is(.row .standing-toggle, .select, .choice, .rank-club):active {
+      scale: 0.99;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .rank-club svg {
+      transition: transform 250ms var(--settle);
+    }
+    .about-action svg {
+      transition: transform 250ms var(--spring);
+    }
+    :root:not([data-still="true"]) .rank-club:hover svg {
+      transform: translateX(2px);
+    }
+    :root:not([data-still="true"])
+      .about-action:is(:hover, :focus-visible)
+      svg {
+      transform: translateY(-2px) scale(1.08) translateZ(-2px);
+    }
   }
 }

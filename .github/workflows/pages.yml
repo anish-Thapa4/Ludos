@@ -28,7 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  # Only main may update feeds. The same checkout produces the commit and artifact.
+  # Pushes and manual deployments build the committed data. Only cron can refresh it.
   update:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
@@ -51,19 +51,30 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Refresh and validate ESPN snapshots (retain failed feeds)
+        if: github.event_name == 'schedule'
         id: refresh
         run: npm run refresh -- --allow-partial
+      - name: Refresh football headlines
+        if: github.event_name == 'schedule'
+        run: node scripts/headlines.mjs
+      - name: Cache completed match lineups
+        if: github.event_name == 'schedule'
+        run: node scripts/lineups.mjs
       - name: Install Chrome for share images
         run: npx playwright install --with-deps chrome
+      - name: Update dated manager records
+        if: github.event_name == 'schedule'
+        run: node scripts/managers.mjs
       - run: npm run test:snapshots
       - run: npm run build
       - name: Check generated pages and football data
         run: node --test tests/static-site.mjs
       - name: Commit validated snapshots and activity status
+        if: github.event_name == 'schedule'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add snapshots public/archive public/players public/snapshot-status.json
+          git add public/managers src/pages/home/news.json snapshots public/archive public/matches public/players public/snapshot-status.json
           if ! git diff --cached --quiet; then
             git commit -m 'chore: refresh football snapshots and updater status'
             # A concurrent human push must fail this job; never force or rebase untested data.
@@ -99,7 +110,7 @@ jobs:
   # Partial refreshes can deploy retained feeds and still need attention.
   notify:
     needs: [update, deploy]
-    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: always() && github.ref == 'refs/heads/main' && github.event_name == 'schedule'
     permissions:
       issues: write
     runs-on: ubuntu-latest
@@ -135,7 +146,7 @@ jobs:
               summary,
               `[Workflow logs and reports](${run})`,
               `Update: ${UPDATE}; deployment: ${DEPLOY}; partial update: ${DEGRADED || 'unknown'}.`,
-              'Inspect the Snapshot update job summary and snapshot-update-reports artifact. After fixing the cause, run Deploy Ludos manually. Watch this issue or enable Actions failure notifications in GitHub settings.'
+              'Inspect the Snapshot update job summary and snapshot-update-reports artifact. After fixing the cause, check the next scheduled run. Watch this issue or enable Actions failure notifications in GitHub settings.'
             ].join('\n\n');
             try {
               if (failed) {

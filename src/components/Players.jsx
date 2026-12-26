@@ -167,6 +167,7 @@ export default function Players({
             <strong>{player.team}</strong>
             <PlayerStar {...{ player, saved, setSaved }} />
             <Share
+              pageType="player"
               path={
                 location.pathname.slice(
                   new URL(document.baseURI).pathname.length,

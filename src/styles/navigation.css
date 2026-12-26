@@ -1,67 +1,66 @@
-/* Brand and quick tools share the first line on phones. */
-.masthead {
-  @apply flex items-center justify-between mb-3;
-}
-.tools {
-  @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface shadow-panel p-1;
-}
-.tools button {
-  @apply grid size-9 place-items-center rounded-full text-muted hover:bg-canvas;
-}
-.masthead img {
-  width: 40px;
-  height: 40px;
-}
-nav:not(.mini) {
-  max-width: 490px;
-}
-main:has(nav.mini) .masthead {
-  visibility: hidden;
-}
-@media (width < 800px) {
-  :root {
-    --nav-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    --nav-clearance: calc(72px + var(--nav-bottom));
-    scroll-padding-bottom: var(--nav-clearance);
-  }
-  #root {
-    padding-bottom: var(--nav-clearance);
-  }
-  main nav.forma-nav {
-    position: fixed;
-    inset: auto 0 var(--nav-bottom);
-    margin: 0 auto;
-  }
-}
-@media (min-width: 800px) {
+@layer components {
+  /* Brand and quick tools share the first line on phones. */
   .masthead {
-    height: 56px;
-    margin-bottom: -56px;
+    @apply flex items-center justify-between mb-3;
+  }
+  .tools {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-surface shadow-panel p-1;
+  }
+  .tools button {
+    @apply grid size-9 place-items-center rounded-full text-muted hover:bg-canvas;
+  }
+  .masthead img {
+    @apply size-10;
   }
   nav:not(.mini) {
-    width: min(60%, 490px);
+    @apply max-w-[490px];
   }
-}
-@media (max-width: 799px) {
-  nav:not(.mini) button:first-child {
-    flex-grow: 1.2;
+  main:has(nav.mini) .masthead {
+    visibility: hidden;
   }
-}
-@media (min-width: 800px) and (max-width: 950px) {
-  nav button svg.desktop {
-    display: none !important;
+  @media (width < 800px) {
+    :root {
+      --nav-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      --nav-clearance: calc(72px + var(--nav-bottom));
+      scroll-padding-bottom: var(--nav-clearance);
+    }
+    #root {
+      padding-bottom: var(--nav-clearance);
+    }
+    main nav.forma-nav {
+      @apply fixed my-0 mx-auto;
+      inset: auto 0 var(--nav-bottom);
+    }
   }
-}
-@media (min-width: 800px), (max-width: 799px) {
+  @media (min-width: 800px) {
+    .masthead {
+      @apply h-14;
+      margin-bottom: -56px;
+    }
+    nav:not(.mini) {
+      width: min(60%, 490px);
+    }
+  }
+  @media (max-width: 799px) {
+    nav:not(.mini) button:first-child {
+      flex-grow: 1.2;
+    }
+  }
+  @media (min-width: 800px) and (max-width: 950px) {
+    nav button svg.desktop {
+      display: none !important;
+    }
+  }
+  @media (min-width: 800px), (max-width: 799px) {
+    nav.mini {
+      @apply h-14;
+    }
+  }
+  /* Compact competition names stay on one line at every font setting. */
   nav.mini {
-    height: 56px;
+    @apply w-fit max-w-full;
   }
-}
-/* Compact competition names stay on one line at every font setting. */
-nav.mini {
-  width: fit-content;
-  max-width: 100%;
-}
-nav.mini button {
-  white-space: nowrap;
+  nav.mini button {
+    @apply whitespace-nowrap;
+  }
 }

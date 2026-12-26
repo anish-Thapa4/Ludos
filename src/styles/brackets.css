@@ -1,70 +1,142 @@
-/* Cup brackets */
-.bracket {
-  @apply flex gap-7.5 overflow-auto;
-  scroll-snap-type: x mandatory;
-  margin-right: -13px;
-  padding-right: 13px;
-  scrollbar-width: thin;
-}
-.bracket section {
-  @apply flex flex-col;
-  flex: 0 0 min(79%, 290px);
-  scroll-snap-align: start;
-}
-.bracket section > b,
-.bracket section > small {
-  @apply pl-1;
-}
-.ties {
-  @apply flex-1 flex flex-col justify-around gap-3;
-  padding: 12px 0;
-}
-.tie {
-  @apply p-3 font-semibold overflow-visible relative mb-2.5;
-  min-height: 110px;
-  box-shadow: 0 2px 5px #00000006;
-}
-.ties .tie {
-  @apply m-0;
-}
-.tie small {
-  font-size: 11px;
-  color: var(--sub);
-}
-.tie > div {
-  @apply mt-2.5;
-  font-size: 15px;
-}
-.bracket section:not(:last-child) .tie:after,
-.bracket section + section .tie:before {
-  @apply absolute;
-  content: "";
-  top: 50%;
-  left: 100%;
-  width: 15px;
-  border-top: 2px solid var(--line);
-}
-.bracket section + section .tie:before {
-  left: -15px;
-}
-.explainer {
-  margin: 16px 0 12px;
-}
-.explainer > div {
-  @apply relative;
-  padding: 18px 16px 18px 30px;
-}
-.explainer h3 {
-  display: inline;
-  margin-right: 7px;
-}
-.explainer b {
-  @apply text-muted font-medium;
-}
-.explainer p {
-  @apply mt-1.5;
-}
-.explainer em {
-  @apply top-7.5 w-1.5 h-7;
-  left: 13px;
+@reference "./global.css";
+
+@layer components {
+  /* Cup brackets */
+  .bracket {
+    @apply relative flex items-start gap-3.5 overflow-auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .bracket section {
+    @apply min-w-0;
+    scroll-snap-align: start;
+  }
+  .bracket section > header {
+    padding: 6px 3px 10px;
+  }
+  .bracket section > header b {
+    @apply flex justify-between items-center text-body;
+  }
+  .bracket section > header small {
+    @apply text-caption;
+  }
+  .ties {
+    @apply grid gap-2;
+  }
+  .tie {
+    @apply p-3 font-semibold overflow-visible relative mb-2.5 min-h-[110px];
+    box-shadow: 0 2px 5px #00000006;
+  }
+  .ties .tie {
+    @apply m-0;
+  }
+  .tie small {
+    @apply text-fine text-muted;
+  }
+  .tie > div {
+    @apply mt-2.5 text-[15px];
+  }
+  .bracket .tie {
+    @apply min-h-0 py-2 px-2.5 rounded-[14px];
+  }
+  .bracket .tie > div {
+    @apply text-label mt-1 gap-1.5;
+  }
+  .bracket .two-leg table {
+    @apply m-0 text-label;
+  }
+  .bracket .two-leg tbody th {
+    @apply py-1;
+  }
+  .bracket .two-leg tbody tr:last-child {
+    @apply border-0;
+  }
+  .bracket .leg-detail:not([data-state="live"], [data-state="scheduled"]),
+  .bracket .leg-note {
+    @apply hidden;
+  }
+  .explainer {
+    margin: 16px 0 12px;
+  }
+  .explainer > div {
+    @apply relative;
+    padding: 18px 16px 18px 30px;
+  }
+  .explainer h3 {
+    @apply inline mr-[7px];
+  }
+  .explainer b {
+    @apply text-muted font-medium;
+  }
+  .explainer p {
+    @apply mt-1.5;
+  }
+  .explainer em {
+    @apply top-7.5 w-1.5 h-7 left-[13px];
+  }
+  .two-leg .advanced td:last-child b {
+    @apply inline-block min-w-5.5 rounded-md text-surface bg-active;
+  }
+  .two-leg table {
+    @apply w-full mb-2 tabular-nums;
+  }
+  .two-leg th {
+    @apply text-left wrap-anywhere;
+  }
+  .two-leg thead {
+    @apply text-fine text-muted;
+  }
+  .two-leg tr > :not(:first-child) {
+    @apply text-center whitespace-nowrap;
+    width: 15%;
+  }
+  .two-leg tbody tr {
+    @apply border-b border-line;
+  }
+  .two-leg tbody th {
+    @apply py-1.5;
+  }
+
+  .bracket {
+    @apply pb-2;
+    container-type: inline-size;
+  }
+  .bracket section {
+    flex: 0 0 100%;
+  }
+  @container (min-width: 520px) {
+    .bracket section {
+      flex-basis: calc((100% - 14px) / 2);
+    }
+  }
+  @container (min-width: 780px) {
+    .bracket section {
+      flex-basis: calc((100% - 28px) / 3);
+    }
+  }
+  @container (min-width: 1020px) {
+    .bracket section {
+      flex-basis: calc((100% - 42px) / 4);
+    }
+  }
+  @container (min-width: 1260px) {
+    .bracket section {
+      flex-basis: calc((100% - 56px) / 5);
+    }
+  }
+  .bracket .current-stage b {
+    @apply text-ink;
+  }
+  .tie:has(.open-game) {
+    @apply pr-11;
+  }
+
+  .tie .open-game {
+    @apply absolute top-0 right-0 bottom-0 w-full cursor-pointer flex justify-end items-center pr-[5px] text-muted z-1;
+    border-radius: inherit;
+  }
+  .tie .open-game:is(:hover, :focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
 }

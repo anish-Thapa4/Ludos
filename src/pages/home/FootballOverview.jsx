@@ -1,3 +1,4 @@
+import { MatchButton } from "../../components/MatchButton.jsx";
 // Upcoming matchday and recent results for visitors without saved clubs.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -22,7 +23,7 @@ import { Reminder } from "../../components/Reminder.jsx";
 function MatchRow({ game, hour12, now }) {
   return (
     <div ref={revealOnEntry} className="day-row">
-      <div>
+      <MatchButton game={game} className="text-left grow min-w-0">
         <small>
           {game.competition} · {date(game.date)}
         </small>
@@ -33,7 +34,7 @@ function MatchRow({ game, hour12, now }) {
             {scored(game) && <b>{team.score}</b>}
           </div>
         ))}
-      </div>
+      </MatchButton>
       <div className="day-time" data-state={game.state}>
         {matchLabel(game, hour12, now)}
         {!game.done && <Reminder game={game} competition={game.competition} />}
@@ -51,7 +52,7 @@ export function GameList({ games, hour12, now, limit = 4 }) {
   return (
     <>
       <div
-        className="scroll-list"
+        className="scroll-list overflow-x-hidden"
         role="region"
         aria-label={tr("Matches")}
         tabIndex={0}

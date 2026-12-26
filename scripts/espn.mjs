@@ -7,6 +7,7 @@ import {
   standingsUrl,
   seasonStart,
 } from "../src/data/provider.mjs";
+import { detailsIndex } from "../src/data/matchDetails.mjs";
 import { normalize } from "../src/data/normalize.mjs";
 import { atomicJSON, requestJSON, validateSnapshot } from "./snapshot-io.mjs";
 
@@ -28,7 +29,7 @@ export function loadStandings(code, year) {
 export async function loadSeason(
   code,
   year,
-  { archive = false, seed = false } = {},
+  { archive = false, seed = false, includeDetails = false } = {},
 ) {
   const raw = (key) => JSON.parse(fs.readFileSync("raw/" + code + key));
   const scores = (date) => (seed ? raw(date) : loadScoreboard(code, date));
@@ -38,7 +39,13 @@ export async function loadSeason(
     scores(year + 1),
     leagues.includes(codes.indexOf(code)) ? table() : null,
   ]);
-  return normalize(code, year, first, second, standings, archive);
+  const feed = normalize(code, year, first, second, standings, archive);
+  if (includeDetails)
+    feed.matchDetails = detailsIndex(feed.games, [
+      ...first.events,
+      ...second.events,
+    ]);
+  return feed;
 }
 
 export async function refresh(code, { seed = false } = {}) {

@@ -112,6 +112,7 @@ function SelectedPage({
   if (page === Page.home)
     return (
       <Home
+        preferences={preferences}
         loading={needs.loading}
         preview={preview}
         select={setPreview}
@@ -156,6 +157,7 @@ function SelectedPage({
   if (page === Page.myClubs)
     return (
       <MyClubs
+        wide={wide}
         onGame={onGame}
         setPlayerOpen={setPlayerOpen}
         shared={sharedPair}

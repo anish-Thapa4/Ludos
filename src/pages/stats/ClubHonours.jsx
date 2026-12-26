@@ -3,7 +3,7 @@ import { tr } from "../../utils/i18n.js";
 import * as standing from "../../data/stats.mjs";
 import { ClubCups } from "../../components/ClubCups.jsx";
 import { scheduleFor } from "../../utils/matchday.mjs";
-import { coverage } from "../../utils/clubs.js";
+import { domesticLeague } from "./domesticLeague.js";
 import {
   Star,
   Trophy,
@@ -93,7 +93,7 @@ export function ClubHonours({
         <ClubCrest team={team} size={46} />
         <div className="grow min-w-0">
           <h1>{team.name}</h1>
-          <small>{coverage(team)}</small>
+          <small>{domesticLeague(team)}</small>
         </div>
         <div className="text-right">
           <strong>{record ? total : "—"}</strong>
@@ -142,7 +142,7 @@ export function ClubHonours({
         ))}
       </div>
       <a
-        className="mt-3 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold"
+        className="mt-3.5 flex items-center gap-2 rounded-2xl bg-canvas p-3 text-sm font-semibold no-underline hover:underline"
         href={wiki}
         target="_blank"
         rel="noopener noreferrer"

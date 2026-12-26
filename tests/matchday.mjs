@@ -122,11 +122,13 @@ try {
   await p.screenshot({ path: "/tmp/ludos-notice.png" });
   await dialog.getByText("Arsenal added to My Clubs").waitFor();
   await button(dialog, "View").click();
+  await button(p, "Arsenal Details").click();
   await button(p, "Make Arsenal primary").click();
   await button(p, "Remove Arsenal").click();
   await button(p, "Undo").click();
   assert.equal((await stored(p)).primaryClub, "359");
   await layout(p, "clubs");
+  await button(p, "Arsenal Details").click();
   const arsenalCup = p
     .locator(".favorite")
     .first()
@@ -137,12 +139,11 @@ try {
     competitionPath(5, feed.year, true),
   );
   assert.match(await arsenalCup.innerText(), /Third Round.*Bradford City/);
-  await button(p, /^Arsenal Premier League details/).click();
   await p.locator(".favorite .record-bar").waitFor();
   await layout(p, "detail");
   await button(p, "Recent results").click();
   await p.locator(".favorite .recent-games").waitFor();
-  await button(p, /^Arsenal Premier League details/).click();
+  await button(p, "Arsenal Details").click();
   await button(p, /^Show schedule for Arsenal/).click();
   await button(p, /Filter Up next by club, Arsenal/).waitFor();
   await p.evaluate(() => scrollTo(0, 0));
@@ -254,9 +255,11 @@ try {
   );
   await button(picker, /^Arsenal Premier League/).click();
   await button(picker, "View").click();
+  await button(empty, "Arsenal Details").click();
   await button(empty, "Remove Arsenal").click();
   await empty.screenshot({ path: "/tmp/ludos-undo.png" });
   await button(empty, "Undo").click();
+  await button(empty, "Arsenal Details").click();
   await empty.locator(".club-cups a").filter({ hasText: "FA Cup" }).click();
   await button(empty, /^Choose a cup, FA Cup/).waitFor();
   await empty.close();

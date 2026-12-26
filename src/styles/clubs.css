@@ -1,90 +1,60 @@
-.club-cups {
-  margin-top: 14px;
-}
-.club-cups h4,
-.cup-links,
-.cup-links a,
-.club-cups a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.club-cups h4 {
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.club-cups a,
-.cup-links a {
-  text-decoration: none;
-  margin: 0;
-  color: var(--ink);
-}
-.club-cups a {
-  font-size: 13px;
-  border-top: 1px solid var(--line);
-  padding: 9px 0;
-}
-.club-cups a > span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.club-cups small {
-  font-size: 12px;
-  margin-top: 2px;
-}
-.club-cups strong {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  max-width: 44%;
-  font-size: 12px;
-}
-.cup-links {
-  overflow-x: auto;
-  padding-block: 3px;
-}
-.cup-links a {
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  border-radius: var(--pill);
-  padding: 6px 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-.cup-links a:hover {
-  border-color: var(--accent);
-}
-.club-cups a:hover b {
-  text-decoration: underline;
-}
-.knockout-link,
-.watch-club {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--soft);
-  color: var(--ink);
-  border-radius: var(--pill);
-  width: fit-content;
-  padding: 10px 16px;
-  margin: 14px 0;
-  font-weight: 650;
-  font-size: 14px;
-  text-decoration: none;
-}
-.knockout-link:hover,
-.watch-club:hover,
-.watch-club[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
+@reference "./global.css";
 
-.recent-games .size-5 .forma-badge {
-  color: inherit;
-  background: none;
-  padding: 0;
-  line-height: inherit;
-  display: block;
+@layer components {
+  .club-cups {
+    @apply mt-3.5;
+  }
+  .club-cups h4,
+  .cup-links,
+  .cup-links a,
+  .club-cups a {
+    @apply flex items-center gap-2;
+  }
+  .club-cups h4 {
+    @apply text-label font-bold mb-1.5;
+  }
+  .club-cups a,
+  .cup-links a {
+    @apply no-underline m-0 text-ink;
+  }
+  .club-cups a {
+    @apply text-label border-t border-line py-[9px] px-0;
+  }
+  .club-cups a > span {
+    @apply flex-1 wrap-anywhere;
+  }
+  .club-cups small {
+    @apply text-caption mt-0.5;
+  }
+  .club-cups strong {
+    @apply tabular-nums text-right text-caption;
+    max-width: 44%;
+  }
+  .cup-links {
+    @apply overflow-x-auto py-[3px];
+  }
+  .cup-links a {
+    @apply text-caption font-strong whitespace-nowrap rounded-pill py-1.5 px-2.5 bg-surface border border-line;
+  }
+  .cup-links a:hover {
+    @apply border-accent;
+  }
+  .club-cups a:hover b {
+    @apply underline;
+  }
+  .knockout-link,
+  .watch-club {
+    @apply flex items-center justify-center gap-2 bg-soft text-ink rounded-pill w-fit py-2.5 px-4 my-3.5 mx-0 font-strong text-body no-underline;
+  }
+  .knockout-link:hover,
+  .watch-club:hover,
+  .watch-club[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
+  }
+
+  .recent-games .size-5 .forma-badge {
+    @apply text-inherit p-0 block;
+    background: none;
+    line-height: inherit;
+  }
 }

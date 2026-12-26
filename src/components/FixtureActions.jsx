@@ -1,4 +1,5 @@
 // Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
+import { Action } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
@@ -31,20 +32,35 @@ function useSaved(key) {
  * @param props
  */
 function ScoreForm({ game, pick, submit }) {
+  const [editing, setEditing] = useState(false);
+  if (!editing)
+    return (
+      <Action
+        className="pill"
+        onClick={() => {
+          trackEvent("prediction_started");
+          setEditing(true);
+        }}
+      >
+        {tr(pick ? "Edit prediction" : "Predict")}
+      </Action>
+    );
   return (
     <form
-      className="fixture-tools"
+      className="fixture-tools prediction-form"
       onSubmit={(e) => {
         e.preventDefault();
         if (predictionLocked(game)) return;
         const form = new FormData(e.currentTarget);
         submit(Number(form.get("home")), Number(form.get("away")));
+        setEditing(false);
       }}
     >
       {["home", "away"].map((side, i) => (
         <input
           key={side}
           name={side}
+          placeholder={tr(i ? "Away" : "Home")}
           aria-label={game.teams[i].name + " predicted goals"}
           type="number"
           inputMode="numeric"
@@ -55,6 +71,9 @@ function ScoreForm({ game, pick, submit }) {
         />
       ))}
       <button className="pill">{tr("Save")}</button>
+      <Action className="pill" onClick={() => setEditing(false)}>
+        {tr("Cancel")}
+      </Action>
     </form>
   );
 }
@@ -142,10 +161,9 @@ export function useFixtures(data, saved) {
         <section className="card p-4 mb-5">
           <h2>Starred</h2>
           <div
-            className="scroll-list"
+            className="starred-games"
             role="region"
             aria-label="Starred fixtures"
-            tabIndex={0}
           >
             {sorted.map(({ item, game }) => {
               return (

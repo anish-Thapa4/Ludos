@@ -1,136 +1,111 @@
-.day-strip {
-  container-type: inline-size;
-}
-.day-strip button {
-  flex-basis: calc((100% - 8px) / 3);
-  padding-inline: 3px !important;
-  white-space: nowrap;
-}
-@container (min-width:250px) {
-  .day-strip button {
-    flex-basis: calc((100% - 12px) / 4);
-  }
-}
-@container (min-width:310px) {
-  .day-strip button {
-    flex-basis: calc((100% - 16px) / 5);
-  }
-}
-@container (min-width:440px) {
-  .day-strip button {
-    flex-basis: calc((100% - 24px) / 7);
-  }
-}
-.side.muted {
-  opacity: 1;
-  color: var(--sub);
-}
-.static-page {
-  padding-block: 24px;
-  max-width: 800px;
-}
-.static-page h2 {
-  margin-top: 20px;
-}
-.static-page table {
-  width: 100%;
-  background: var(--card);
-  text-align: left;
-}
-.static-page :is(th, td) {
-  padding: 6px;
-  border-bottom: 1px solid var(--line);
-}
-.static-page a {
-  display: inline-block;
-}
+@reference "./global.css";
 
-.crest-fallback {
-  display: inline-grid;
-  place-items: center;
-  background: var(--tint);
-  color: var(--ink);
-  font-weight: 700;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.match-summary .opponent .crest-fallback {
-  display: inline-grid;
-}
-@media (max-width: 799px) {
-  .cup-controls .select .picker-trigger span,
-  .competition-head .select .picker-trigger span {
-    white-space: normal;
-    text-wrap: balance;
-    text-align: left;
-    line-height: 1.2;
+@layer components {
+  .day-strip {
+    container-type: inline-size;
   }
-  .cup-controls .select .picker-trigger,
-  .competition-head .select .picker-trigger {
-    padding-block: 5px;
+  .day-strip button {
+    @apply whitespace-nowrap;
+    flex-basis: calc((100% - 8px) / 3);
+    padding-inline: 3px !important;
   }
-}
-.match-date {
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--sub);
-  text-align: center;
-  padding: 6px 10px;
-  border-block: 1px solid var(--line);
-  background: color-mix(in srgb, var(--soft) 65%, var(--card));
-}
-[data-zones="false"] .columns .position em,
-[data-form="false"] .columns .team .mobile,
-[data-form="false"] .league-layout .columns > .form-column {
-  display: none !important;
-}
-@media (min-width: 800px) {
-  [data-form="false"] .league-layout .columns {
-    grid-template-columns: 45px minmax(0, 1fr) repeat(7, 5%) 7% 18px;
+  @container (min-width:250px) {
+    .day-strip button {
+      flex-basis: calc((100% - 12px) / 4);
+    }
   }
-  [data-fixtures-first="true"] .league-layout .games > div:last-child {
-    order: -1;
+  @container (min-width:310px) {
+    .day-strip button {
+      flex-basis: calc((100% - 16px) / 5);
+    }
   }
-}
-@media (max-width: 480px) {
-  .status-bar:has(.sync-line) .page-label {
-    display: none;
+  @container (min-width:440px) {
+    .day-strip button {
+      flex-basis: calc((100% - 24px) / 7);
+    }
   }
-  .preferences .settings-sections .segments button {
-    min-width: 0;
-    flex: 1 1 auto;
-    font-size: 13px;
-    padding-inline: 6px;
+  .side.muted {
+    @apply opacity-100 text-muted;
   }
-}
-@media (max-width: 365px) {
-  .preferences .settings-sections .segments button,
-  .settings-body .segments button {
-    font-size: 12px;
-    padding-inline: 3px;
+  .static-page {
+    @apply py-6 max-w-[800px];
   }
-}
-.masthead .brand-copy {
-  position: relative;
-  height: 46px;
-}
-.brand-copy a {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  text-decoration: none;
-}
-.brand-copy .brand-home {
-  color: var(--ink);
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  gap: 8px;
-  height: 46px;
-}
-.brand-home:hover img {
-  rotate: -18deg;
-}
-.brand-home img {
-  transition: rotate 0.35s var(--settle);
+  .static-page h2 {
+    @apply mt-5;
+  }
+  .static-page table {
+    @apply w-full bg-surface text-left;
+  }
+  .static-page :is(th, td) {
+    @apply p-1.5 border-b border-line;
+  }
+  .static-page a {
+    @apply inline-block;
+  }
+
+  .crest-fallback {
+    @apply inline-grid place-items-center bg-tint text-ink font-bold rounded-full shrink-0;
+  }
+  .match-summary .opponent .crest-fallback {
+    @apply inline-grid;
+  }
+  @media (max-width: 799px) {
+    .cup-controls .select .picker-trigger span,
+    .competition-head .select .picker-trigger span {
+      @apply whitespace-normal text-balance text-left;
+      line-height: 1.2;
+    }
+    .cup-controls .select .picker-trigger,
+    .competition-head .select .picker-trigger {
+      @apply py-[5px];
+    }
+  }
+  .match-date {
+    @apply text-caption font-strong text-muted text-center py-1.5 px-2.5 border-y border-line;
+    background: color-mix(in srgb, var(--soft) 65%, var(--card));
+  }
+  [data-zones="false"] .columns .position em,
+  [data-form="false"] .columns .team .mobile,
+  [data-form="false"] .league-layout .columns > .form-column {
+    display: none !important;
+  }
+  @media (min-width: 800px) {
+    [data-form="false"] .league-layout .columns {
+      grid-template-columns: 45px minmax(0, 1fr) repeat(7, 5%) 7% 18px;
+    }
+    [data-fixtures-first="true"] .league-layout .games > div:last-child {
+      order: -1;
+    }
+  }
+  @media (max-width: 480px) {
+    .status-bar:has(.sync-line) .page-label {
+      @apply hidden;
+    }
+    .preferences .settings-sections .segments button {
+      @apply min-w-0 text-label px-1.5;
+      flex: 1 1 auto;
+    }
+  }
+  @media (max-width: 365px) {
+    .preferences .settings-sections .segments button,
+    .settings-body .segments button {
+      @apply text-caption px-[3px];
+    }
+  }
+  .masthead .brand-copy {
+    @apply relative h-11.5;
+  }
+  .brand-copy a {
+    @apply flex items-center m-0 no-underline;
+  }
+  .brand-copy .brand-home {
+    @apply text-ink text-[25px] font-bold gap-2 h-11.5;
+    letter-spacing: -0.03em;
+  }
+  .brand-home:hover img {
+    rotate: -18deg;
+  }
+  .brand-home img {
+    transition: rotate 0.35s var(--settle);
+  }
 }

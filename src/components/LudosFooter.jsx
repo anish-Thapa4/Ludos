@@ -2,7 +2,6 @@ import { Page } from "../data/routes.mjs";
 import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
 import { scrollToTop } from "../utils/football.js";
-import "../styles/LudosFooter.css";
 import snapshotStatus from "virtual:snapshot-status";
 const { failureCount } = snapshotStatus;
 const links = [

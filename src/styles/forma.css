@@ -1,177 +1,124 @@
-/* Shared Forma controls */
-.forma-nav,
-.segments {
-  --active: var(--accent);
-  --on-active: var(--accent-ink);
-}
-.forma-nav .btn {
-  padding-inline: 4px;
-  min-width: 0;
-  white-space: nowrap;
-}
-.forma-nav .btn[aria-current],
-.segments button[aria-pressed="true"] {
-  color: var(--accent-ink);
-}
-.segments button {
-  font-weight: 600;
-  min-width: 0;
-  padding-inline: 4px;
-}
-.ludos-segments {
-  margin-block: 12px;
-}
-.ludos-segments.chips .segments {
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.ludos-segments.chips button {
-  flex: 1 0 auto;
-  border: none;
-  background: transparent;
-  padding-inline: 9px;
-}
-.league-tabs {
-  padding: 6px;
-  margin-bottom: 24px;
-}
-.league-tabs .segments {
-  gap: 5px;
-}
-.league-tabs .segments button {
-  min-height: 40px;
-}
-.league-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.mobile.league-title {
-  margin-bottom: 14px;
-}
-.league-title .select {
-  flex: 1;
-  margin: 0;
-}
-.places-help {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--soft);
-  color: var(--sub);
-  border: 1px solid var(--line);
-  font-weight: 700;
-  flex: none;
-}
-.places-help:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-dialog.forma-dialog {
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--panel);
-  padding: 20px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-dialog.preferences-dialog,
-dialog.club-dialog {
-  width: min(480px, 100% - 20px);
-  max-height: 90dvh;
-  margin: auto;
-}
-.preferences-dialog > div:first-child,
-.club-dialog > div:first-child {
-  margin-bottom: 12px;
-}
-.preferences .settings-sections {
-  margin: 0 0 14px;
-}
-.settings-body {
-  display: grid;
-  gap: 15px;
-  overflow-y: auto;
-  max-height: calc(88dvh - 205px);
-  padding: 4px 5px 8px;
-  scrollbar-width: thin;
-}
-.settings-body .ludos-segments {
-  margin: 6px 0 0;
-}
-.settings-body .segments {
-  background: var(--bg);
-}
-.settings-body .segments button {
-  min-height: 35px;
-}
-.settings-body .design-option {
-  padding: 9px 12px;
-}
-.settings-body .forma-dropdown {
-  font-weight: 600;
-}
-.club-dialog .club-results {
-  max-height: calc(80dvh - 146px);
-}
-.club-dialog .choice {
-  min-height: 48px;
-  padding: 9px;
-}
-.club-dialog .search {
-  margin-bottom: 10px;
-  width: 100%;
-}
-.forma-search.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.forma-search.search input {
-  min-width: 0;
-}
-.top {
-  bottom: var(--nav-clearance, calc(58px + env(safe-area-inset-bottom)));
-}
-@media (max-width: 799px) {
-  .forma-dialog-title > button[aria-label="Close"] {
-    display: none;
+@layer components {
+  /* Shared Forma controls */
+  .forma-nav,
+  .segments {
+    --active: var(--accent);
+    --on-active: var(--accent-ink);
   }
   .forma-nav .btn {
-    font-size: 12px;
+    @apply px-1 min-w-0 whitespace-nowrap;
   }
-  .forma-nav .btn svg.desktop {
-    display: none !important;
+  .forma-nav .btn[aria-current],
+  .segments button[aria-pressed="true"] {
+    @apply text-accent-ink;
   }
-}
+  .segments button {
+    @apply font-semibold min-w-0 px-1;
+  }
+  .ludos-segments {
+    @apply my-3;
+  }
+  .ludos-segments.chips .segments {
+    @apply flex-wrap gap-[3px];
+  }
+  .ludos-segments.chips button {
+    @apply bg-transparent px-[9px];
+    flex: 1 0 auto;
+    border: none;
+  }
+  .league-tabs {
+    @apply p-1.5 mb-6;
+  }
+  .league-tabs .segments {
+    @apply gap-[5px];
+  }
+  .league-tabs .segments button {
+    @apply min-h-10;
+  }
+  .league-title {
+    @apply flex items-center gap-2.5;
+  }
+  .mobile.league-title {
+    @apply mb-3.5;
+  }
+  .league-title .select {
+    @apply flex-1 m-0;
+  }
+  .places-help {
+    @apply size-6.5 rounded-full bg-soft text-muted border border-line font-bold flex-none;
+  }
+  .places-help:hover {
+    @apply bg-accent text-accent-ink;
+  }
+  dialog.forma-dialog {
+    @apply bg-surface text-ink border border-line rounded-panel p-5 overflow-auto overscroll-contain;
+  }
+  body:has(dialog[open]) {
+    @apply overflow-hidden;
+  }
+  dialog.preferences-dialog,
+  dialog.club-dialog {
+    @apply m-auto;
+    width: min(480px, 100% - 20px);
+    max-height: 90dvh;
+  }
+  .preferences-dialog > div:first-child,
+  .club-dialog > div:first-child {
+    @apply mb-3;
+  }
+  .club-dialog .club-results {
+    max-height: calc(80dvh - 146px);
+  }
+  .club-dialog .choice {
+    @apply min-h-12 p-[9px];
+  }
+  .club-dialog .search {
+    @apply mb-2.5 w-full;
+  }
+  .forma-search.search {
+    @apply flex items-center gap-2 min-w-0;
+  }
+  .forma-search.search input {
+    @apply min-w-0;
+  }
+  .top {
+    bottom: var(--nav-clearance, calc(58px + env(safe-area-inset-bottom)));
+  }
+  @media (max-width: 799px) {
+    .forma-dialog-title > button[aria-label="Close"] {
+      @apply hidden;
+    }
+    .forma-nav .btn {
+      @apply text-caption;
+    }
+    .forma-nav .btn svg.desktop {
+      display: none !important;
+    }
+  }
 
-:root :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-:root :is(.standing-toggle, .rank-club):focus-visible {
-  outline-offset: -2px;
-}
-@media (max-width: 799px) {
-  main
-    :is(
-      .tools .btn,
-      .pill,
-      .picker-trigger.field,
-      .segments button,
-      .reminder-action,
-      .record-actions button,
-      .share-link,
-      .circle
-    ) {
-    min-height: 44px;
+  :root :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
   }
-  main :is(.tools .btn, .circle, .reminder-action) {
-    min-width: 44px;
+  :root :is(.standing-toggle, .rank-club):focus-visible {
+    outline-offset: -2px;
+  }
+  @media (max-width: 799px) {
+    main
+      :is(
+        .tools .btn,
+        .pill,
+        .picker-trigger.field,
+        .segments button,
+        .reminder-action,
+        .record-actions button,
+        .share-link,
+        .circle
+      ) {
+      @apply min-h-11;
+    }
+    main :is(.tools .btn, .circle, .reminder-action) {
+      @apply min-w-11;
+    }
   }
 }

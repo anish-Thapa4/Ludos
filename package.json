@@ -3,7 +3,8 @@
   "version": "1.4.4",
   "scripts": {
     "check": "npm run lint && npm run typecheck",
-    "test": "npm run test:snapshots && npm run build && node --test --test-concurrency=2 tests/static-site.mjs tests/seasons.mjs tests/match-states.mjs tests/matchday.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
+    "test": "node --test tests/game-details.mjs tests/match-states.mjs",
+    "test:full": "npm run test:snapshots && npm run build && node --test --test-concurrency=2 tests/static-site.mjs tests/seasons.mjs tests/match-states.mjs tests/matchday.mjs tests/game-details.mjs tests/browser.mjs tests/live.mjs tests/accessibility.mjs tests/keyboard.mjs tests/storage.mjs tests/analytics.mjs tests/tracking.mjs tests/calendar.mjs tests/pwa.mjs tests/season.mjs tests/learn.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/pages.mjs && node scripts/worker.mjs",
     "archive": "node scripts/archive.mjs",

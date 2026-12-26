@@ -47,6 +47,7 @@ export interface Preferences {
   matchdays: number;
   fixturesFirst: boolean;
   autoRefresh: boolean;
+  headlines: boolean;
   showForm: boolean;
   showZones: boolean;
   collapse: boolean;

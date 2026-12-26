@@ -1,122 +1,110 @@
-/* Shared surfaces and navigation */
-nav,
-.card,
-.sheet,
-.search,
-.pill,
-.chips button {
-  @apply bg-surface border border-line shadow-panel rounded-3xl;
-}
-nav {
-  @apply flex sticky top-2.5 gap-1 rounded-full m-auto;
-  z-index: 5;
-  padding: 7px;
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  backdrop-filter: blur(24px);
-  max-width: 570px;
-}
-nav button,
-.circle,
-.pill,
-.tabs button {
-  @apply flex justify-center items-center font-semibold rounded-full text-muted whitespace-nowrap;
-  gap: 7px;
-}
-nav button {
-  @apply flex-1 h-9.5;
-  font-size: 13px;
-}
-.circle {
-  @apply bg-canvas w-9 h-9 flex-none;
-}
-nav .circle {
-  @apply w-9.5 h-9.5 border border-line bg-surface;
-}
-/* The moving indicator inherits the selected control's accent. */
-.on,
-.record-actions button[aria-pressed="true"] {
-  --active: var(--accent);
-  --inverse: var(--accent-ink);
-}
-.on {
-  background: var(--active) !important;
-  color: var(--inverse) !important;
-  border-color: transparent !important;
-}
-nav.mini {
-  max-width: 230px;
-  padding: 5px 13px;
-}
-nav.mini button {
-  @apply min-w-0 text-ink;
-  font-size: 14px;
-}
-.mini .circle {
-  @apply w-7 h-7;
-}
-.pill {
-  @apply h-8.5 text-ink shadow-none;
-  padding: 0 13px;
-}
+@layer components {
+  /* Shared surfaces and navigation */
+  nav,
+  .card,
+  .sheet,
+  .search,
+  .pill,
+  .chips button {
+    @apply bg-surface border border-line shadow-panel rounded-3xl;
+  }
+  nav {
+    @apply flex sticky top-2.5 gap-1 rounded-full m-auto z-5 p-[7px] max-w-[570px];
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter: blur(24px);
+  }
+  nav button,
+  .circle,
+  .pill,
+  .tabs button {
+    @apply flex justify-center items-center font-semibold rounded-full text-muted whitespace-nowrap gap-[7px];
+  }
+  nav button {
+    @apply flex-1 h-9.5 text-label;
+  }
+  .circle {
+    @apply bg-canvas size-9 flex-none;
+  }
+  nav .circle {
+    @apply size-9.5 border border-line bg-surface;
+  }
+  /* The moving indicator inherits the selected control's accent. */
+  .on,
+  .record-actions button[aria-pressed="true"] {
+    --active: var(--accent);
+    --inverse: var(--accent-ink);
+  }
+  .on {
+    background: var(--active) !important;
+    color: var(--inverse) !important;
+    border-color: transparent !important;
+  }
+  nav.mini {
+    @apply max-w-[230px] py-[5px] px-[13px];
+  }
+  nav.mini button {
+    @apply min-w-0 text-ink text-body;
+  }
+  .mini .circle {
+    @apply size-7;
+  }
+  .pill {
+    @apply h-8.5 text-ink shadow-none py-0 px-[13px];
+  }
 
-/* Competition controls */
-.card {
-  @apply overflow-hidden;
-}
-.row,
-.match + .match,
-.explainer > div + div {
-  @apply border-t border-line;
-}
-.row svg,
-.stat svg,
-.tie svg {
-  color: #a1a1aa;
-}
-.select,
-.sheet header {
-  @apply flex items-center justify-between w-full text-left;
-  padding: 14px 16px;
-}
-.select {
-  @apply mb-4;
-  min-height: 76px;
-}
-.tabs {
-  @apply flex gap-1 p-1 mb-3;
-}
-.tabs button {
-  @apply h-10 flex-1;
-  font-size: 15px;
-}
-.search {
-  @apply h-12.5 rounded-full shadow-none;
-  padding: 0 14px;
-  color: var(--sub);
-  font-size: 16px;
-}
-.search input {
-  @apply min-w-0 flex-1 text-ink;
-  outline: none;
-}
-.search input::placeholder {
-  color: var(--sub);
-}
-.heading {
-  @apply mb-4;
-}
+  /* Competition controls */
+  .card {
+    @apply overflow-hidden;
+  }
+  .row,
+  .match + .match,
+  .explainer > div + div {
+    @apply border-t border-line;
+  }
+  .row svg,
+  .stat svg,
+  .tie svg {
+    color: #a1a1aa;
+  }
+  .select,
+  .sheet header {
+    @apply flex items-center justify-between w-full text-left py-3.5 px-4;
+  }
+  .select {
+    @apply mb-4 min-h-19;
+  }
+  .tabs {
+    @apply flex gap-1 p-1 mb-3;
+  }
+  .tabs button {
+    @apply h-10 flex-1 text-[15px];
+  }
+  .search {
+    @apply h-12.5 rounded-full shadow-none py-0 px-3.5 text-muted text-[16px];
+  }
+  .search input {
+    @apply min-w-0 flex-1 text-ink;
+    outline: none;
+  }
+  .search input::placeholder {
+    @apply text-muted;
+  }
+  .heading {
+    @apply mb-4;
+  }
 
-/* Navigation and snapshot status */
-nav button {
-  @apply font-display font-bold;
-}
-.sync-line {
-  @apply my-4 flex items-center gap-3 text-xs text-muted;
-}
-.sync-line span {
-  @apply flex items-center gap-1.5 font-medium;
-}
-.sync-line::after {
-  content: "";
-  @apply h-px grow bg-line;
+  /* Navigation and snapshot status */
+  nav button {
+    @apply font-display font-bold;
+  }
+  .sync-line {
+    @apply my-4 flex items-center gap-3 text-xs text-muted;
+  }
+  .sync-line span {
+    @apply flex items-center gap-1.5 font-medium;
+  }
+  .sync-line::after {
+    content: "";
+    @apply h-px grow bg-line;
+  }
 }

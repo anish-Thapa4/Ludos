@@ -81,6 +81,11 @@ export function GeneralSettings({
         />
       </div>
       {[
+        [
+          "headlines",
+          "Home headlines",
+          "Show popular club results and football news.",
+        ],
         ["dense", "Compact rows", "Reduce spacing in standings and stats."],
         [
           "showForm",

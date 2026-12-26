@@ -1,3 +1,4 @@
+import { trackEvent } from "../utils/appEvents.js";
 // Schedule in-tab alerts and expose the same match settings to every match list.
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
@@ -37,6 +38,7 @@ async function notify(message, tag) {
  * @param props
  */
 export function ReminderProvider({
+  onGame,
   children,
   hour12,
   minutes = 15,
@@ -86,6 +88,7 @@ export function ReminderProvider({
       const next = { ...alerts };
       delete next[id];
       setAlerts(next);
+      trackEvent("reminder_removed");
       announce("Reminder removed");
       return;
     }
@@ -95,6 +98,7 @@ export function ReminderProvider({
     } catch {
       /* Permission unavailable. Use in-app reminders. */
     }
+    trackEvent("reminder_set");
     setAlerts((current) => ({ ...current, [id]: { title, at } }));
     announce(
       window.Notification?.permission === "granted"
@@ -104,7 +108,7 @@ export function ReminderProvider({
   }
   return (
     <Alerts.Provider
-      value={{ alerts, toggle, lead, minutes, matchdays, hour12 }}
+      value={{ onGame, alerts, toggle, lead, minutes, matchdays, hour12 }}
     >
       {children}
       {message && (

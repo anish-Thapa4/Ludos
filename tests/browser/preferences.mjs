@@ -159,10 +159,13 @@ export async function checkPreferences(p, click, shot) {
       .evaluate((el) => getComputedStyle(el).fontFamily),
     /Source Serif/,
   );
+  await click("Schedule");
   await click("Past games");
   await p.locator(".match .score").first().waitFor();
   await click("Up next");
   await shot("personal");
+  await click("Clubs");
+  await p.locator(".detail-toggle").first().click();
   await p
     .locator(".favorite")
     .first()

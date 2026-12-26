@@ -1,29 +1,29 @@
-.ludos-footer {
-  margin-top: 36px;
-  background: var(--card);
-  padding-bottom: env(safe-area-inset-bottom);
-}
+@layer components {
+  .ludos-footer {
+    @apply mt-9 bg-surface;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 
-/* Keep Forma's footer layout and links out of Ludos's sticky nav and
-   article-link rules, which are in the unlayered app stylesheet. */
-.ludos-footer .forma-footer,
-.ludos-footer footer.forma-footer nav,
-.ludos-footer .forma-footer a {
-  all: revert-layer;
-}
-.ludos-footer footer.forma-footer {
-  padding-inline: max(16px, calc((100% - 1280px) / 2));
-}
-
-@media (max-width: 799px) {
-  .ludos-footer .footer-update {
-    display: none;
+  /* Keep Forma's footer layout and links out of Ludos's sticky nav and
+   article-link rules, which are in the app component layer. */
+  .ludos-footer .forma-footer,
+  .ludos-footer footer.forma-footer nav,
+  .ludos-footer .forma-footer a {
+    all: revert-layer;
   }
   .ludos-footer footer.forma-footer {
-    padding-block: 14px;
-    font-size: 13px;
+    padding-inline: max(16px, calc((100% - 1280px) / 2));
   }
-  .ludos-footer footer.forma-footer nav {
-    gap: 12px;
+
+  @media (max-width: 799px) {
+    .ludos-footer .footer-update {
+      @apply hidden;
+    }
+    .ludos-footer footer.forma-footer {
+      @apply py-3.5 text-label;
+    }
+    .ludos-footer footer.forma-footer nav {
+      @apply gap-3;
+    }
   }
 }
