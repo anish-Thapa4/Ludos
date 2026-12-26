@@ -1,3 +1,4 @@
+import { Accordion } from "@anish-thapa4/forma";
 // Feature the primary club first and avoid listing a shared fixture twice.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -176,21 +177,32 @@ export function YourMatchday({
         </>
       )}
       {summaries.length > 1 && (
-        <details className="more-summaries">
-          <summary>
-            More club results and positions ({summaries.length - 1})
-          </summary>
-          <div
-            className="scroll-list"
-            role="region"
-            aria-label="Other club results"
-            tabIndex={0}
-          >
-            {summaries.slice(1).map((item) => (
-              <ClubSummary key={item.team.id} {...item} changes={changes} />
-            ))}
-          </div>
-        </details>
+        <Accordion
+          items={[
+            {
+              title:
+                "More club results and positions (" +
+                (summaries.length - 1) +
+                ")",
+              content: (
+                <div
+                  className="scroll-list"
+                  role="region"
+                  aria-label="Other club results"
+                  tabIndex={0}
+                >
+                  {summaries.slice(1).map((item) => (
+                    <ClubSummary
+                      key={item.team.id}
+                      {...item}
+                      changes={changes}
+                    />
+                  ))}
+                </div>
+              ),
+            },
+          ]}
+        />
       )}
     </section>
   );

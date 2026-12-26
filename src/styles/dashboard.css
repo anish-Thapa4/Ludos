@@ -25,7 +25,7 @@ main:has(.cup-controls) .archive-links {
 .table-heading,
 .share-link,
 .expand-table,
-.archive-links summary {
+.archive-links > button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -40,7 +40,7 @@ main:has(.cup-controls) .archive-links {
 }
 .share-link,
 .expand-table,
-.archive-links summary {
+.archive-links > button {
   font-weight: 600;
   color: var(--sub);
   font-size: 13px;
@@ -50,7 +50,7 @@ main:has(.cup-controls) .archive-links {
   padding: 8px 6px;
 }
 .share-link:hover,
-.archive-links summary:hover,
+.archive-links > button:hover,
 .expand-table:hover {
   color: var(--ink);
 }
@@ -107,18 +107,16 @@ main:has(.cup-controls) .archive-links {
   border-top: 1px solid var(--line);
   margin-top: 24px;
 }
-.archive-links summary {
+.archive-links > button {
+  width: 100%;
   padding: 15px 2px;
   cursor: pointer;
   gap: 9px;
 }
-.archive-links summary::-webkit-details-marker {
-  display: none;
-}
-.archive-links summary svg:last-child {
+.archive-links > button svg:last-child {
   margin-left: auto;
 }
-.archive-links[open] summary svg:last-child {
+.archive-links > button[aria-expanded="true"] svg:last-child {
   transform: rotate(180deg);
 }
 .archive-links section > div {

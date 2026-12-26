@@ -53,8 +53,7 @@
 .matchday-layout h3 {
   margin: 16px 0 6px;
 }
-.list-toggle,
-.more-summaries summary {
+.list-toggle {
   font-weight: 650;
   cursor: pointer;
   padding-block: 12px;

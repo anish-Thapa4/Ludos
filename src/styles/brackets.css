@@ -1,11 +1,5 @@
 @reference "./global.css";
 /* Cup brackets */
-.knockout-guide summary {
-  cursor: pointer;
-  color: var(--sub);
-  font-size: 13px;
-  margin-block: 10px;
-}
 .bracket {
   position: relative;
   display: flex;

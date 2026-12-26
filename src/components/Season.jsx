@@ -66,14 +66,15 @@ export function Share({
  * @param props
  */
 export function SeasonLinks({ id, year, knockout }) {
+  const [open, setOpen] = useState(false);
   return (
-    <details className="archive-links">
-      <summary>
+    <div className="archive-links">
+      <Action aria-expanded={open} onClick={() => setOpen(!open)}>
         <Archive size={16} />
         {tr("Season archive")}
         <ChevronDown size={16} />
-      </summary>
-      <section>
+      </Action>
+      <section hidden={!open}>
         <h3>{competitionNames[id]}</h3>
         <div>
           {yearsFor(id).map((y) => (
@@ -110,6 +111,6 @@ export function SeasonLinks({ id, year, knockout }) {
           </div>
         ))}
       </section>
-    </details>
+    </div>
   );
 }
