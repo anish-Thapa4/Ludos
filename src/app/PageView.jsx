@@ -156,6 +156,7 @@ function SelectedPage({
   if (page === Page.myClubs)
     return (
       <MyClubs
+        wide={wide}
         onGame={onGame}
         setPlayerOpen={setPlayerOpen}
         shared={sharedPair}

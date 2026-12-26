@@ -84,7 +84,7 @@ export default function Compare({ clubs, data, saved, shared }) {
     ];
   });
   return (
-    <section className="card p-4 mt-4 club-compare">
+    <section className="card p-4 club-compare">
       <div className="flex items-center justify-between">
         <h2>{tr("Compare")}</h2>
         <Share className="pill" path={"my-clubs/?compare=" + pair.join("-")} />

@@ -15,6 +15,7 @@ import { MatchRow } from "./MatchRow.jsx";
  * @param props
  */
 function MatchDay({
+  personal,
   days,
   groups,
   hour12,
@@ -74,22 +75,40 @@ function MatchDay({
         >
           <ChevronLeft size={17} />
         </FormaAction>
-        <div className="day-strip" ref={rail}>
-          {days.map((key, i) => (
-            <FormaAction
-              key={key}
-              tooltip={date(key)}
-              className={i === index ? "on" : ""}
-              aria-pressed={i === index}
-              onClick={() => choose(key)}
-            >
-              <span className="block text-xs font-medium">
-                {date(key, { weekday: "short" })}
-              </span>
-              {date(key, { month: "short", day: "numeric" })}
-            </FormaAction>
-          ))}
-        </div>
+        {personal ? (
+          <Dropdown
+            className="club-dates"
+            label={tr("Matchday")}
+            value={day}
+            onChange={choose}
+            options={days.map((id) => ({
+              id,
+              name: date(id, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              }),
+            }))}
+          />
+        ) : (
+          <div className="day-strip" ref={rail}>
+            {days.map((key, i) => (
+              <FormaAction
+                key={key}
+                tooltip={date(key)}
+                className={i === index ? "on" : ""}
+                aria-pressed={i === index}
+                onClick={() => choose(key)}
+              >
+                <span className="block text-xs font-medium">
+                  {date(key, { weekday: "short" })}
+                </span>
+                {date(key, { month: "short", day: "numeric" })}
+              </FormaAction>
+            ))}
+          </div>
+        )}
         <FormaAction
           className="circle disabled:opacity-30"
           aria-label="Matches to the right"
@@ -104,7 +123,7 @@ function MatchDay({
         className="day-games"
         role="region"
         aria-label={title + " · " + date(day)}
-        tabIndex={0}
+        tabIndex={personal ? undefined : 0}
       >
         {visible.map((key, i) => (
           <Fragment key={key}>
@@ -185,7 +204,7 @@ export function MatchList({
   return (
     <section className="min-w-0">
       <div className="match-tools">
-        <h3>{title}</h3>
+        <h3>{clubs ? tr("Club schedule") : title}</h3>
         {options.length > 0 && (
           <Dropdown
             label={"Filter " + title + " by club"}
@@ -200,6 +219,7 @@ export function MatchList({
       </div>
       <div className={clubs ? "card" : "card match-panel"}>
         <MatchDay
+          personal={!!clubs}
           key={title + active}
           {...{
             days,

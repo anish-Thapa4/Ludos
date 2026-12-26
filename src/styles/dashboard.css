@@ -11,7 +11,8 @@ main {
 main:not(.static-page) {
   max-width: 1400px;
 }
-main:not(.narrow) > .page-content:not(:has(.league-layout, .league-tabs)) {
+main:not(.narrow)
+  > .page-content:not(:has(.league-layout, .league-tabs, .favorites)) {
   max-width: 1108px;
   margin-inline: auto;
 }

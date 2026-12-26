@@ -238,7 +238,6 @@ p.card {
 }
 
 .scroll-list,
-.tracked-list,
 .day-games {
   max-height: clamp(240px, 52dvh, 520px);
   overflow-y: auto;

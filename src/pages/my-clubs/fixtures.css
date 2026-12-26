@@ -6,8 +6,12 @@
   gap: 6px;
   margin-block: 6px;
 }
+.prediction-form input::placeholder {
+  font-size: 12px;
+  color: var(--sub);
+}
 .fixture-tools input {
-  width: 3.4rem;
+  width: 4.5rem;
   font-size: 16px;
   padding: 6px;
   border: 1px solid currentColor;
@@ -79,11 +83,7 @@
   }
 }
 
-.favorites .scroll-list {
-  max-height: clamp(190px, 38dvh, 380px);
-  padding: 3px;
-}
-.favorites .scroll-list > :is(article, div) + :is(article, div) {
+.starred-games > :is(article, div) + :is(article, div) {
   border-top: 1px solid var(--line);
   padding-top: 10px;
 }

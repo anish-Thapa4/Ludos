@@ -54,7 +54,7 @@ export default defineConfig({
             {
               name: "shared",
               // Feature-only helpers stay with the pages that use them.
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider|matchDetails)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
               minShareCount: 2,
             },
           ],
