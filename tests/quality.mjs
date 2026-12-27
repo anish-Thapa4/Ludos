@@ -66,14 +66,16 @@ try {
         );
         const box = card.getBoundingClientRect();
         return (
-          card.firstElementChild.matches(".sync-line") &&
+          document
+            .querySelector(".status-bar .sync-line")
+            .getBoundingClientRect().bottom <= box.top &&
           Math.abs(a.left + b.right - box.left - box.right) < 2
         );
       }),
     );
     await p.locator(".day-following .more-summaries").waitFor();
     if (width === 1440) {
-      const coming = await p.locator(".coming-up").boundingBox();
+      const coming = await p.locator(".other-clubs").boundingBox();
       const league = await p.locator(".league-demo").boundingBox();
       assert(
         coming.x + coming.width < league.x && Math.abs(coming.y - league.y) < 2,
@@ -175,7 +177,7 @@ try {
     }),
   );
   await p.screenshot({ path: "/tmp/quality-settings.png" });
-  await button("Reset settings").tap();
+  await button("Restore Defaults").tap();
   await button("Restore defaults").waitFor();
   await button("Cancel").tap();
   assert.equal(
@@ -243,6 +245,17 @@ try {
   await p.locator(".star-opener").first().waitFor();
   await p.locator(".day-actions .club-feed").first().click();
   await p.getByRole("button", { name: /Club, All My Clubs/ }).waitFor();
+  for (const [label, href] of [
+    ["My Clubs", "./my-clubs/"],
+    ["Sources", "./sources/"],
+  ]) {
+    const link = p.locator("article a.club-feed").filter({ hasText: label });
+    assert.equal(await link.getAttribute("href"), href);
+    assert.equal(
+      await link.evaluate((el) => getComputedStyle(el).textDecorationLine),
+      "none",
+    );
+  }
   await p.goto(server.resolvedUrls.local[0] + competitionPath(0, feed.year), {
     waitUntil: "domcontentloaded",
   });

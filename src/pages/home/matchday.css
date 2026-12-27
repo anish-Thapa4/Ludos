@@ -199,13 +199,7 @@
     min-height: 44px;
     padding-inline: 12px;
   }
-  .day-stack .sync-line {
-    margin: 0 0 12px;
-    justify-content: start;
-  }
   .personal-day .feature {
-    background: linear-gradient(150deg, var(--tint), var(--card));
-    border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
     padding-block: 22px;
   }
   .personal-day .feature[data-live="true"] {
@@ -242,6 +236,13 @@
     .personal-day .day-heading {
       gap: 4px;
     }
+    .personal-day .day-heading > div:first-child {
+      width: 100%;
+      text-align: center;
+    }
+    .personal-day .kicker {
+      justify-content: center;
+    }
     .personal-day .day-heading h1 {
       margin-bottom: 6px;
     }
@@ -264,7 +265,7 @@
 
 @layer components {
   @media (width > 850px) {
-    .day-stack:has(.coming-up) {
+    .day-stack:has(.other-clubs) {
       display: contents;
       .personal-day {
         grid-column: 1/-1;
@@ -273,7 +274,6 @@
         column-gap: 32px;
         align-items: center;
       }
-      .sync-line,
       .day-heading {
         grid-column: 1/-1;
       }
@@ -289,7 +289,7 @@
       }
       .personal-day > .club-summary {
         grid-column: 2;
-        grid-row: 3 / span 2;
+        grid-row: 2 / span 2;
       }
       .stakes {
         grid-column: 1;
@@ -300,7 +300,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 16px;
       }
-      .coming-up {
+      .other-clubs {
         order: -1;
       }
     }

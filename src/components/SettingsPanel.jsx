@@ -51,7 +51,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
           ) : (
             <FormaAction className="pill on" onClick={() => confirmReset(true)}>
               <RotateCcw size={16} />
-              {tr("Reset settings")}
+              {tr("Restore Defaults")}
             </FormaAction>
           )}
         </div>
@@ -177,7 +177,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
               </>
             )}
             {query &&
-              !tr("Reset settings").toLocaleLowerCase().includes(query) && (
+              !tr("Restore Defaults").toLocaleLowerCase().includes(query) && (
                 <EmptyState
                   icon={<EmptyIcon size={24} />}
                   title="No matching settings"

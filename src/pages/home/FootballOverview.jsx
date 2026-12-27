@@ -83,7 +83,6 @@ export function GameList({ games, hour12, now, limit = 4, label = "Matches" }) {
  * @param props
  */
 export function FootballOverview({
-  status,
   games,
   hour12,
   now,
@@ -125,7 +124,6 @@ export function FootballOverview({
           </Action>
         )}
       </div>
-      {status}
       {fixtures.length ? (
         <GameList
           key={fixtures[0].date}

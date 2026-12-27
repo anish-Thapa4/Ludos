@@ -1,19 +1,19 @@
 import { ArrowRight } from "lucide-react";
-export function ClubFeedLink({ onClick, inline = false }) {
+import { tr } from "../utils/i18n.js";
+export function ClubFeedLink({
+  inline = false,
+  href = "./feed/",
+  label = "Club Feed",
+}) {
   return (
     <a
-      onClick={
-        onClick
-          ? (e) => {
-              e.preventDefault();
-              onClick();
-            }
-          : undefined
+      className={
+        "pill club-feed w-fit no-underline hover:underline" +
+        (inline ? "" : " ml-auto mb-3")
       }
-      className={"pill club-feed w-fit" + (inline ? "" : " ml-auto mb-3")}
-      href="./feed/"
+      href={href}
     >
-      Club Feed <ArrowRight size={16} />
+      {tr(label)} <ArrowRight size={16} />
     </a>
   );
 }

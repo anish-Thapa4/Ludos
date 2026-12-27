@@ -81,70 +81,77 @@ export function Home({
       <Headlines data={data} now={now} still={preferences.still} />
     </Suspense>
   );
-  const status = (
-    <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
-  );
   return (
-    <article className="ludos-home">
-      {wide && !personal && <ClubFeedLink />}
-      {headlines}
-      {!wide && !personal && <ClubFeedLink />}
-      {onboarding && (
-        <ClubPicker
-          {...{ clubs, trackedIds, track, finish, openPicker, clubSearchOrder }}
-        />
-      )}
-      <div className="matchday-layout">
-        <div className="day-stack">
-          {personal && loading ? (
-            <Skeleton label={tr("Loading matches…")} compact />
-          ) : personal ? (
-            <YourMatchday
-              starred={summary}
-              status={status}
-              games={schedule}
-              {...{ data, clubs, trackedIds, changes, now, hour12 }}
-            />
-          ) : (
-            <FootballOverview
-              status={status}
-              games={schedule}
-              {...{ now, hour12, openPicker, onboarding }}
-            />
-          )}
-          {!personal && summary}
+    <>
+      <div className="status-bar">
+        <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
+      </div>
+      <article className="ludos-home">
+        {wide && !personal && <ClubFeedLink />}
+        {headlines}
+        {!wide && !personal && <ClubFeedLink />}
+        {onboarding && (
+          <ClubPicker
+            {...{
+              clubs,
+              trackedIds,
+              track,
+              finish,
+              openPicker,
+              clubSearchOrder,
+            }}
+          />
+        )}
+        <div className="matchday-layout">
+          <div className="day-stack">
+            {personal && loading ? (
+              <Skeleton label={tr("Loading matches…")} compact />
+            ) : personal ? (
+              <YourMatchday
+                starred={summary}
+                games={schedule}
+                {...{ data, clubs, trackedIds, changes, now, hour12 }}
+              />
+            ) : (
+              <FootballOverview
+                games={schedule}
+                {...{ now, hour12, openPicker, onboarding }}
+              />
+            )}
+            {!personal && summary}
+          </div>
+          <LeaguePreview
+            {...{
+              id,
+              select,
+              data,
+              now,
+              personal,
+              trackedIds,
+              hour12,
+              track,
+              openTab,
+            }}
+          />{" "}
         </div>
-        <LeaguePreview
-          {...{
-            id,
-            select,
-            data,
-            now,
-            personal,
-            trackedIds,
-            hour12,
-            track,
-            openTab,
-          }}
-        />{" "}
-      </div>
 
-      <div className="welcome-links">
-        {[
-          [Trophy, "Cups", "Follow the road to the final.", "cups"],
-          [ChartColumn, "Stats", "Compare club trophy records.", "stats"],
-          [BookOpen, "Learn", "Get to grips with the rules.", "learn"],
-        ].map(([Icon, name, copy, url]) => (
-          <a href={"./" + url + "/"} className="card" key={url}>
-            <Icon size={21} />
-            <span>
-              <strong>{name}</strong>
-              <small>{copy}</small>
-            </span>
-            <ArrowRight size={16} />
-          </a>
-        ))}
-      </div>
-    </article>
+        <div className="welcome-links">
+          {[
+            [Trophy, "Cups", "Follow the road to the final.", "cups"],
+            [ChartColumn, "Stats", "Compare club trophy records.", "stats"],
+            [BookOpen, "Learn", "Get to grips with the rules.", "learn"],
+          ].map(([Icon, name, copy, url]) => (
+            <a href={"./" + url + "/"} className="card" key={url}>
+              <Icon size={21} />
+              <span>
+                <strong>{name}</strong>
+                <small>{copy}</small>
+              </span>
+              <ArrowRight size={16} />
+            </a>
+          ))}
+        </div>
+      </article>
+    </>
   );
 }

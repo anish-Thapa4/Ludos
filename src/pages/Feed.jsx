@@ -80,15 +80,10 @@ export default function Feed({ teams }) {
           ))}
         </>
       )}
-      <p>
-        <ClubFeedLink
-          onClick={() => {
-            choose("all");
-            window.scrollTo(0, 0);
-          }}
-        />
-        <a href="./sources/">Sources</a>
-      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <ClubFeedLink inline href="./my-clubs/" label="My Clubs" />
+        <ClubFeedLink inline href="./sources/" label="Sources" />
+      </div>
     </article>
   );
 }

@@ -55,7 +55,7 @@ export function usePreferences() {
   });
   useLanguage(preferences.language);
   /**
-   * Updates one preference key; pairs Gamja Flower body text with Gaegu headings automatically.
+   * Updates one preference key.
    * @param {string} key
    * @param {unknown} value
    */
@@ -63,9 +63,6 @@ export function usePreferences() {
     setPreferences((previous) => ({
       ...previous,
       [key]: value,
-      ...(key === "bodyFont" && value === "Gamja Flower"
-        ? { headingFont: "Gaegu" }
-        : {}),
     }));
   }
   useLayoutEffect(() => {

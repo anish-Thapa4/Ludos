@@ -59,7 +59,7 @@ export function LudosFooter({
       }}
     >
       <Footer links={links}>
-        Ludos · 1.7.8.2
+        Ludos
         {failureCount > 0 && (
           <span className="snapshot-update">
             {" "}

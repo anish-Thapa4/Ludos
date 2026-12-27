@@ -141,7 +141,6 @@ export function YourMatchday({
   clubs,
   trackedIds,
   changes,
-  status,
   games,
   now,
   hour12,
@@ -165,7 +164,6 @@ export function YourMatchday({
   return (
     <>
       <section className="personal-day card" key={primary}>
-        {status}
         <div className="day-heading">
           <div>
             <span className="kicker">
@@ -196,11 +194,13 @@ export function YourMatchday({
       </section>
       <div className="day-following">
         <VisitChanges changes={changes} />
-        {other.length > 0 && (
-          <ComingUp games={other} hour12={hour12} now={now} />
-        )}
-        {summaries.length > 1 && (
-          <MoreClubResults summaries={summaries.slice(1)} />
+        {(other.length > 0 || summaries.length > 1) && (
+          <OtherClubs
+            summaries={summaries.slice(1)}
+            games={other}
+            hour12={hour12}
+            now={now}
+          />
         )}
         {starred}
       </div>
@@ -208,29 +208,28 @@ export function YourMatchday({
   );
 }
 
-function ComingUp(props) {
+function OtherClubs({ summaries, games, hour12, now }) {
   return (
-    <section className="card p-4 coming-up">
-      <h2>Coming up</h2>
-      <GameList {...props} />
-    </section>
-  );
-}
-
-function MoreClubResults({ summaries }) {
-  return (
-    <section className="card p-4">
-      <h2>More club results</h2>
-      <div
-        className="more-summaries scroll-list"
-        role="region"
-        aria-label="Other club results"
-        tabIndex={0}
-      >
-        {summaries.map((item) => (
-          <ClubSummary key={item.team.id} {...item} />
-        ))}
-      </div>
+    <section className="card p-4 other-clubs">
+      <h2>{tr("Other Clubs")}</h2>
+      {games.length > 0 && (
+        <>
+          <h3 className="mt-3 text-label text-muted">{tr("Coming Up")}</h3>
+          <GameList {...{ games, hour12, now }} />
+        </>
+      )}
+      {summaries.length > 0 && (
+        <div
+          className="more-summaries scroll-list"
+          role="region"
+          aria-label={tr("Other club results")}
+          tabIndex={0}
+        >
+          {summaries.map((item) => (
+            <ClubSummary key={item.team.id} {...item} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

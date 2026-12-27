@@ -97,6 +97,9 @@ export async function checkPreferences(p, click, checkLayout) {
   await p.getByRole("button", { name: /^Headings,/ }).click();
   await p.getByRole("option", { name: "Source Serif 4" }).click();
   await p.getByRole("button", { name: /^Body,/ }).click();
+  await p.getByRole("option", { name: "Gamja Flower" }).click();
+  await p.getByRole("button", { name: /^Headings, Source Serif 4/ }).waitFor();
+  await p.getByRole("button", { name: /^Body,/ }).click();
   await p.getByRole("option", { name: "Bricolage Grotesque" }).click();
   await checkLayout("fonts");
   await click("Design");
