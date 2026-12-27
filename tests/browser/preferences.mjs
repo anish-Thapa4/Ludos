@@ -99,6 +99,22 @@ export async function checkPreferences(p, click, checkLayout) {
   await p.getByRole("button", { name: /^Body,/ }).click();
   await p.getByRole("option", { name: "Gamja Flower" }).click();
   await p.getByRole("button", { name: /^Headings, Source Serif 4/ }).waitFor();
+  const family = (selector) =>
+    p.locator(selector).evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.match(await family("body"), /Gamja Flower/);
+  const headings = ".favorites h1, dialog h2, dialog .settings-group h3";
+  for (const heading of await p.locator(headings).all()) {
+    assert.match(
+      await heading.evaluate((el) => getComputedStyle(el).fontFamily),
+      /Source Serif 4/,
+    );
+  }
+  await p.getByRole("button", { name: /^Headings,/ }).click();
+  await p.getByRole("option", { name: "Gaegu" }).click();
+  assert.match(await family(".favorites h1"), /^"?(Gaegu)"?,/);
+  assert.match(await family("body"), /Gamja Flower/);
+  await p.getByRole("button", { name: /^Headings,/ }).click();
+  await p.getByRole("option", { name: "Source Serif 4" }).click();
   await p.getByRole("button", { name: /^Body,/ }).click();
   await p.getByRole("option", { name: "Bricolage Grotesque" }).click();
   await checkLayout("fonts");

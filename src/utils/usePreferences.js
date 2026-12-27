@@ -79,6 +79,8 @@ export function usePreferences() {
       document.querySelector('meta[name="theme-color"]').content =
         getComputedStyle(root).getPropertyValue("--bg").trim();
       // Forma appends "Variable" to its bundled faces. These are static fonts.
+      if (preferences.headingFont === "Gaegu")
+        root.style.setProperty("--heading-face", '"Gaegu", sans-serif');
       if (preferences.bodyFont === "Gamja Flower")
         root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');
     };

@@ -27,7 +27,7 @@
     letter-spacing: 0;
   }
   h4 {
-    @apply text-muted text-caption font-strong;
+    @apply font-display text-muted text-caption font-strong;
     padding: 16px 17px 6px;
   }
   .sheet .search {
