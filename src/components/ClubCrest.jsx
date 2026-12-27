@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Renders a club's crest image with fade-in loading and an initials fallback to keep rows aligned when missing or failed.
@@ -7,6 +7,12 @@ import { useState } from "react";
 export function ClubCrest({ team, size = 24 }) {
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(null);
+  useEffect(() => {
+    if (!failed) return;
+    const retry = () => setFailed(null);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [failed]);
   const style = { width: size, height: size };
   if (!team.logo || failed === team.logo) {
     const initials = team.name

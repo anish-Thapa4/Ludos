@@ -15,14 +15,13 @@ const SettingsPanel = lazy(() =>
   })),
 );
 const MatchPage = lazy(() => import("../components/MatchPage.jsx"));
-const Install = lazy(() => import("../components/Install.jsx"));
 
 /**
  * Renders foreground overlays and ensures only one takes focus at a time.
  * Shared club imports take precedence over match links, and the install prompt waits while busy.
  * @param {object} props
  */
-export function AppDialogs({
+export default function AppDialogs({
   navigation,
   settings,
   tracking,
@@ -47,7 +46,6 @@ export function AppDialogs({
     feedback,
     dismiss,
     shared,
-    saved,
     trackedIds,
     clubs,
     acceptImport,
@@ -58,14 +56,6 @@ export function AppDialogs({
   );
   return (
     <>
-      {import.meta.env.PROD && (
-        <Suspense fallback={null}>
-          <Install
-            tracked={saved.length > 0}
-            busy={!!(feedback || modal || shared || playerOpen || match)}
-          />
-        </Suspense>
-      )}
       {match && !loading && !shared && !modal && !playerOpen && (
         <Suspense fallback={<Loading label="Loading match…" />}>
           <MatchPage

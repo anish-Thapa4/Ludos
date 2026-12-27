@@ -1,6 +1,7 @@
 import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
-import { matchLabel, score, scored } from "../utils/matchday.mjs";
+import { updating, matchLabel, score, scored } from "../utils/matchday.mjs";
+import { MatchContext } from "./MatchStatus.jsx";
 import { useMatchOptions } from "./Reminder.jsx";
 import { createContext, useContext, useMemo } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
@@ -56,6 +57,7 @@ export function CupProvider({ data, children }) {
  */
 export function ClubCups({ team, empty = null, compact = false }) {
   const index = useContext(CupContext);
+  const { live } = useContext(MatchContext);
   const { hour12 } = useMatchOptions();
   const ties = Object.values(index[team.id] ?? {}).sort(
     (a, b) =>
@@ -77,17 +79,21 @@ export function ClubCups({ team, empty = null, compact = false }) {
         const [home, away] = game.teams;
         const [club, opponent] =
           team.id === home.id ? [home, away] : [away, home];
-        const result = game.done
-          ? (round === "Final" && club.win ? "Won" : matchLabel(game)) +
-            " " +
-            club.score +
-            "–" +
-            opponent.score
-          : (scored(game)
-              ? score(game, [club, opponent])
-              : date(game.date, { month: "short", day: "numeric" })) +
-            " · " +
-            matchLabel(game, hour12);
+        const unavailable =
+          live.failedFeeds.has(id) && (updating(game) || game.state === "live");
+        const result = unavailable
+          ? "Score unavailable"
+          : game.done
+            ? (round === "Final" && club.win ? "Won" : matchLabel(game)) +
+              " " +
+              club.score +
+              "–" +
+              opponent.score
+            : (scored(game)
+                ? score(game, [club, opponent])
+                : date(game.date, { month: "short", day: "numeric" })) +
+              " · " +
+              matchLabel(game, hour12);
         const detail = round + " · " + result + " vs " + opponent.name;
         return (
           <a
@@ -111,7 +117,9 @@ export function ClubCups({ team, empty = null, compact = false }) {
                   </small>
                   {game.done && game.note && <small>{game.note}</small>}
                 </span>
-                <strong data-state={game.state}>{result}</strong>
+                <strong data-state={unavailable ? "offline" : game.state}>
+                  {result}
+                </strong>
                 <ChevronRight size={15} />
               </>
             )}

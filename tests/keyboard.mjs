@@ -109,7 +109,10 @@ try {
   // A 720 CSS pixel layout at 200% has a 360 CSS pixel viewport.
   await p.setViewportSize({ width: 360, height: 450 });
   for (const label of ["Home", "Leagues", "Stats", "Cups", "My Clubs"]) {
-    await button(label).press("Enter");
+    if (label === "Stats") {
+      await button("Home").press("Enter");
+      await p.locator('.welcome-links a[href="./stats/"]').press("Enter");
+    } else await button(label).press("Enter");
     await p.locator(".page-content > :not(.skeleton-layout)").first().waitFor();
     assert(
       await p.evaluate(

@@ -1,6 +1,6 @@
 // Table expansion and the optional next-round simulator share the same heading.
 import { tr } from "../../utils/i18n.js";
-import { nextRound } from "../../utils/season/standings.mjs";
+import { nextRound, scheduled } from "../../utils/season/standings.mjs";
 import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
 import { useRef, lazy, Suspense, useState, useLayoutEffect } from "react";
@@ -68,6 +68,7 @@ const RoundPanel = lazy(() => import("../../components/RoundPanel.jsx"));
  * @param props
  */
 export function Standings({
+  focusClub,
   competition,
   league,
   heading,
@@ -88,7 +89,7 @@ export function Standings({
   return (
     <Simulator
       key={fixtures.map((g) => g.teams.map((t) => t.id).join("-")).join(",")}
-      {...{ fixtures, competition, league, heading, tab, setTab }}
+      {...{ fixtures, competition, league, heading, tab, setTab, focusClub }}
     >
       {children}
     </Simulator>
@@ -100,19 +101,33 @@ export function Standings({
  * @param props
  */
 function Simulator({
+  focusClub,
   competition,
   league,
-  fixtures,
+  fixtures: next,
   heading,
   children,
   tab,
   setTab,
 }) {
   const code = codes[league];
+  const weeks = Object.groupBy(competition.games.filter(scheduled), (game) => {
+    const monday = new Date(game.date);
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    return monday.toISOString().slice(0, 10);
+  });
+  const [week, changeWeek] = useState(() => {
+    const requested = new URLSearchParams(location.search).get("week");
+    return Object.hasOwn(weeks, requested) ? requested : "next";
+  });
+  const fixtures = weeks[week] ?? next;
   const [open, toggle] = useState(false);
   const [picks, setPicks] = useState({});
   const counted = useRef(false);
 
+  useLayoutEffect(() => {
+    if (focusClub) toggle(false);
+  }, [focusClub]);
   useLayoutEffect(() => {
     const url = new URL(location.href);
     const sim = url.searchParams.get("sim");
@@ -125,6 +140,7 @@ function Simulator({
     toggle(true);
     if (tab) setTab(0);
     url.searchParams.delete("sim");
+    url.searchParams.delete("week");
     history.replaceState(history.state, "", url);
   }, [code, fixtures.length, tab, setTab]);
   const path =
@@ -132,7 +148,8 @@ function Simulator({
     "?sim=" +
     code +
     ":" +
-    fixtures.map((_, i) => picks[i] || "-").join("");
+    fixtures.map((_, i) => picks[i] || "-").join("") +
+    (week === "next" ? "" : "&week=" + week);
   const action = (
     <Action
       className={"pill simulate" + (open ? " on" : "")}
@@ -151,6 +168,12 @@ function Simulator({
       {open ? (
         <Suspense fallback={<Loading label={tr("Loading fixtures…")} />}>
           <RoundPanel
+            week={week}
+            weeks={Object.keys(weeks).sort()}
+            selectWeek={(value) => {
+              changeWeek(value);
+              setPicks({});
+            }}
             {...{ competition, fixtures, picks, setPicks, path, counted }}
           />
         </Suspense>

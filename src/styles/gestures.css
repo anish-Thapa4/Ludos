@@ -1,5 +1,9 @@
 @reference "./global.css";
 @layer components {
+  .forma-dialog[data-dragging] {
+    user-select: none;
+    will-change: translate;
+  }
   .forma-track:is(.forma-nav, .segments) {
     @apply touch-pan-y select-none;
     -webkit-touch-callout: none;

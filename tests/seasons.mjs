@@ -171,7 +171,8 @@ try {
   await page.getByRole("link", { name: "Explore leagues" }).click();
   await page.locator(".row").first().waitFor();
   assert(page.url().includes("/leagues/"));
-  await button("Stats").click();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await page.locator('.welcome-links a[href="./stats/"]').click();
   const teamLink = page.locator(".rank-club").nth(2);
   const teamPath = await teamLink.getAttribute("href");
   await teamLink.click();

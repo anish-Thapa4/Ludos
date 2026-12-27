@@ -25,6 +25,7 @@ export function useRefresh(data, setData, enabled, trackedIds) {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");
   const [now, tick] = useState(Date.now);
+  const [failedFeeds, setFailedFeeds] = useState(new Set());
   const attempts = useRef(new Map());
   const busy = useRef(false);
   const banner = useRef();
@@ -34,6 +35,8 @@ export function useRefresh(data, setData, enabled, trackedIds) {
       busy.current = true;
       clearTimeout(banner.current);
       setRefreshing(true);
+      const failures = new Set(),
+        attempted = [...jobs];
       let failed = false;
       await Promise.all(
         Array.from({ length: refreshConcurrency }, async () => {
@@ -56,6 +59,7 @@ export function useRefresh(data, setData, enabled, trackedIds) {
               });
             } catch {
               failed = true;
+              failures.add(i);
               const delay = Math.min(
                 (last?.delay ?? pollInterval) * 2,
                 maxRetryDelay,
@@ -65,6 +69,15 @@ export function useRefresh(data, setData, enabled, trackedIds) {
           }
         }),
       );
+      setFailedFeeds((old) => {
+        const next = new Set(old);
+        for (const id of attempted)
+          if (!jobs.includes(id)) {
+            if (failures.has(id)) next.add(id);
+            else next.delete(id);
+          }
+        return next;
+      });
       busy.current = false;
       setRefreshing(false);
       setNotice(
@@ -111,6 +124,8 @@ export function useRefresh(data, setData, enabled, trackedIds) {
   }, [run, enabled, data, trackedIds]);
   const active = activeFeeds(data, trackedIds, now);
   return {
+    failedFeeds,
+    retry: (index) => run([index]),
     refresh: () => run(codes.map((_, i) => i)),
     refreshing,
     notice,

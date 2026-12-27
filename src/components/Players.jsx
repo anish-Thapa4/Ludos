@@ -1,3 +1,4 @@
+import { Users as EmptyIcon } from "lucide-react";
 // Choose player feeds and preserve the selected player across filters.
 import { SearchBox } from "./SearchBox.jsx";
 import { simplify } from "../utils/football.js";
@@ -245,6 +246,7 @@ export default function Players({
             <Loading label={tr("Loading players…")} />
           ) : !rows.length ? (
             <EmptyState
+              icon={<EmptyIcon size={24} />}
               title={tr(
                 mine && !saved.length
                   ? "Star a player to add them here."

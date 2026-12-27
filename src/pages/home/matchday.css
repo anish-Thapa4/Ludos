@@ -114,6 +114,10 @@
   .more-summaries {
     @apply mt-3 border-t border-line;
   }
+  .more-summaries .club-summary + .club-summary {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
   .more-summaries .club-summary {
     @apply mt-2 pb-3.5;
   }
@@ -158,26 +162,147 @@
       @apply p-0 m-0 size-11;
     }
   }
-  @media (max-width: 410px) {
+  @media (max-width: 480px) {
     .feature-teams {
-      @apply relative gap-2;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(78px, 36%) minmax(0, 1fr);
     }
-    .feature-teams > div:not(.feature-time) {
-      @apply pt-px gap-[13px];
+    .feature-teams .crest-fallback {
+      width: 44px !important;
+      height: 44px !important;
     }
-    .feature-teams > div:first-child img {
-      @apply mr-6;
+    .feature-time span {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
-    .feature-teams > div:nth-child(2) img {
-      @apply ml-6;
+  }
+}
+
+@layer components {
+  .day-following {
+    display: contents;
+  }
+  .day-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+  }
+  .day-actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .day-heading .day-actions a.pill {
+    margin: 0;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .day-stack .sync-line {
+    margin: 0 0 12px;
+    justify-content: start;
+  }
+  .personal-day .feature {
+    background: linear-gradient(150deg, var(--tint), var(--card));
+    border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+    padding-block: 22px;
+  }
+  .personal-day .feature[data-live="true"] {
+    border-color: #de4252;
+  }
+  .feature[data-live="true"] time {
+    font-size: clamp(24px, 3vw, 38px);
+  }
+  .stakes {
+    border-inline-start: 3px solid var(--accent);
+    margin: 14px 0;
+    padding: 6px 12px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .feature-time [data-state="live"] {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    border-radius: 16px;
+    background: #b51a35;
+    color: white;
+    padding: 5px 9px;
+  }
+}
+
+@layer components {
+  @media (width<800px) {
+    .personal-day .feature {
+      padding-block: 14px;
+    }
+    .personal-day .day-heading {
+      gap: 4px;
+    }
+    .personal-day .day-heading h1 {
+      margin-bottom: 6px;
+    }
+    .personal-day .stakes {
+      margin-block: 10px;
+      color: var(--ink);
+    }
+    .personal-day .club-summary {
+      margin-top: 12px;
     }
     .feature-teams .feature-time {
-      @apply absolute top-[3px] gap-0.5;
-      left: 50%;
-      translate: -50% 0;
-      width: 42%;
-      grid-area: auto;
+      min-width: 0;
+    }
+    .feature-time [data-state="live"] {
+      max-width: 100%;
+      padding-inline: 5px;
+    }
+  }
+}
+
+@layer components {
+  @media (width > 850px) {
+    .day-stack:has(.coming-up) {
+      display: contents;
+      .personal-day {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+        column-gap: 32px;
+        align-items: center;
+      }
+      .sync-line,
+      .day-heading {
+        grid-column: 1/-1;
+      }
+      .day-heading {
+        justify-content: center;
+        text-align: center;
+      }
+      .kicker {
+        justify-content: center;
+      }
+      .club-summary {
+        margin-top: 0;
+      }
+      .personal-day > .club-summary {
+        grid-column: 2;
+        grid-row: 3 / span 2;
+      }
+      .stakes {
+        grid-column: 1;
+        margin-bottom: 0;
+      }
+      .day-following {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .coming-up {
+        order: -1;
+      }
     }
   }
 }

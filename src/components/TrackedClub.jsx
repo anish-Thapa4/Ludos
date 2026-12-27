@@ -1,11 +1,12 @@
+import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
 import { trackEvent } from "../utils/appEvents.js";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useRef } from "react";
 import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronDown, ChevronRight, Pin } from "lucide-react";
 import { tr } from "../utils/i18n.js";
-import { revealOnEntry } from "../utils/motion.js";
+import { revealOnEntry, scrollBehavior } from "../utils/motion.js";
 import { clubPath } from "../data/routes.mjs";
-import { matchLabel, score, scored } from "../utils/matchday.mjs";
+import { score, scored } from "../utils/matchday.mjs";
 import { competitionNames, formatPosition, date } from "../utils/football.js";
 import { rank, points } from "../data/stats.mjs";
 import { ClubCrest } from "./ClubCrest.jsx";
@@ -24,6 +25,7 @@ export function TrackedClub({
 }) {
   const team = teams[0];
   const [open, setOpen] = useState(false);
+  const panel = useRef(null);
   const opponent = next?.teams.find((t) => t.id !== team.id);
   return (
     <article
@@ -52,17 +54,6 @@ export function TrackedClub({
             <FormGuide team={team} />
           </div>
         </div>
-        <Action
-          className="detail-toggle"
-          aria-expanded={open}
-          aria-label={team.name + " " + tr("Details")}
-          onClick={() => {
-            if (!open) trackEvent("club_details");
-            setOpen(!open);
-          }}
-        >
-          {tr("Details")} <ChevronDown size={15} />
-        </Action>
       </div>
       <div className="club-outlook">
         <Action className="next-for-club" onClick={showSchedule}>
@@ -70,12 +61,12 @@ export function TrackedClub({
           {opponent ? (
             <>
               <ClubCrest team={opponent} size={22} />
-              <span>
+              <span className="opponent-copy">
                 {next.teams[0].id === team.id ? tr("Home vs") : tr("Away at")}{" "}
                 {opponent.name}
                 <small>
                   {date(next.date)} · {scored(next) && score(next) + " · "}
-                  {matchLabel(next, hour12)}
+                  <MatchStatus game={next} hour12={hour12} />
                 </small>
               </span>
             </>
@@ -85,11 +76,33 @@ export function TrackedClub({
           <ChevronRight size={14} />
         </Action>
       </div>
-      <Disclosure open={open}>
+      <RetryScore game={next} />
+      <div ref={panel} className="club-panel">
         <Suspense fallback={<Loading label={tr("Loading…")} />}>
-          <ClubDetails {...{ teams, primary, next, hour12, ...actions }} />
+          <Disclosure
+            open={open}
+            onOpened={() =>
+              panel.current?.scrollIntoView({
+                block: "nearest",
+                behavior: scrollBehavior(),
+              })
+            }
+          >
+            <ClubDetails {...{ teams, primary, next, hour12, ...actions }} />
+          </Disclosure>
         </Suspense>
-      </Disclosure>
+        <Action
+          className="detail-toggle"
+          aria-expanded={open}
+          aria-label={(open ? "Show less" : "View more") + " · " + team.name}
+          onClick={() => {
+            if (!open) trackEvent("club_details");
+            setOpen(!open);
+          }}
+        >
+          {open ? "Show less" : "View more"} <ChevronDown size={15} />
+        </Action>
+      </div>
     </article>
   );
 }

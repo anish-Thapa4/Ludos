@@ -1,3 +1,4 @@
+import { Search as EmptyIcon } from "lucide-react";
 // Arrange the competition picker, filtered tables and match panels by viewport.
 import { tr } from "../utils/i18n.js";
 import "./leagues/layout.css";
@@ -50,10 +51,21 @@ export function Leagues({
 }) {
   useLayoutEffect(() => {
     if (!focusClub) return;
-    document
-      .getElementById("standing-" + focusClub)
-      ?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
-    setFocusClub(null);
+    const row = document.getElementById("standing-" + focusClub);
+    if (!row) {
+      const frame = requestAnimationFrame(() => {
+        const target = document.getElementById("standing-" + focusClub);
+        if (target) reveal(target);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    reveal(row);
+    function reveal(row) {
+      row.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+      row.dataset.highlighted = "true";
+      window.setTimeout(() => delete row.dataset.highlighted, 3000);
+      setFocusClub(null);
+    }
   }, [focusClub, setFocusClub]);
   const { table, archived, games, year } = competition;
   const filtered = useMemo(
@@ -113,6 +125,7 @@ export function Leagues({
           </div>
         </div>
       )}
+      {!wide && <h1>{tr("Leagues")}</h1>}
       <div className="competition-head">
         <div className="league-title">
           <h1 className={wide ? "" : "sr-only"}>
@@ -125,6 +138,9 @@ export function Leagues({
               {table.length} {tr("clubs")}
             </Badge>
           )}
+          {wide && !archived && domestic.includes(league) && (
+            <Badge>{week ? "Week " + week : "Preseason"}</Badge>
+          )}
           {wide && archived && (
             <Badge>{grouped ? tr("Group stage") : tr("Final table")}</Badge>
           )}
@@ -132,7 +148,7 @@ export function Leagues({
         {picker}
         {wide && <SearchBox query={query} onChange={setQuery} />}
       </div>
-      {!archived && domestic.includes(league) && (
+      {!wide && !archived && domestic.includes(league) && (
         <div className="mb-4 flex items-center gap-2 tabular-nums">
           <Badge>{week ? "Week " + week : "Preseason"}</Badge>
           <small>Estimated from league fixtures</small>
@@ -157,6 +173,7 @@ export function Leagues({
           className="min-w-0 scroll-mt-20"
         >
           <Standings
+            focusClub={focusClub}
             competition={competition}
             league={league}
             tab={tab}
@@ -178,6 +195,7 @@ export function Leagues({
             {!filtered.length && (
               <div className="card p-5">
                 <EmptyState
+                  icon={<EmptyIcon size={24} />}
                   title={tr("No matching teams.")}
                   action={
                     <Action className="pill" onClick={() => setQuery("")}>

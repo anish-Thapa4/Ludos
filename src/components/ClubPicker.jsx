@@ -1,7 +1,12 @@
 import { tr } from "../utils/i18n.js";
 import { useState } from "react";
 import { EmptyState, Action, Dropdown } from "@anish-thapa4/forma";
-import { ArrowRight, ChevronDown, Star } from "lucide-react";
+import {
+  Search as EmptyIcon,
+  ArrowRight,
+  ChevronDown,
+  Star,
+} from "lucide-react";
 import { coverage, clubGroups } from "../utils/clubs.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { SearchBox } from "./SearchBox.jsx";
@@ -93,7 +98,10 @@ export function ClubPicker({
         })}
       </div>
       {filtering && !choices.length && (
-        <EmptyState title={tr("No matching clubs. Try a different name.")} />
+        <EmptyState
+          icon={<EmptyIcon size={24} />}
+          title={tr("No matching clubs. Try a different name.")}
+        />
       )}
       <div className="picker-actions">
         {!filtering && !more && choices.length > 6 && (

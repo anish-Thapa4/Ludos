@@ -14,7 +14,7 @@ export async function checkMobileNavigation(page, offset) {
       ),
   );
   const nav = page.locator("main nav.forma-nav");
-  assert.equal(await nav.getByRole("button").count(), 5);
+  assert.equal(await nav.getByRole("button").count(), 4);
   assert(
     await nav.evaluate((el) => {
       const box = el.getBoundingClientRect();

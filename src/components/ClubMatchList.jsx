@@ -1,3 +1,4 @@
+import { MatchStatus } from "./MatchStatus.jsx";
 import "../styles/ClubMatchList.css";
 import { MatchButton } from "./MatchButton.jsx";
 import { revealOnEntry } from "../utils/motion.js";
@@ -119,7 +120,7 @@ function MatchGroup({ team, games, hour12, upcoming }) {
                 {upcoming ? (
                   <b className="tabular-nums" data-state={game.state}>
                     {scored(game) && score(game, [club, other]) + " · "}
-                    {matchLabel(game, hour12)}
+                    <MatchStatus game={game} hour12={hour12} />
                   </b>
                 ) : (
                   <>

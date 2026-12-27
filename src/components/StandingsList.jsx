@@ -1,3 +1,4 @@
+import { Search as EmptyIcon } from "lucide-react";
 import { EmptyState } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef } from "react";
@@ -42,7 +43,13 @@ export function StandingsList({
     measure();
     return () => observer.disconnect();
   }, [teams, visibleRows, limited]);
-  if (!teams.length) return <EmptyState title={tr("No matching teams.")} />;
+  if (!teams.length)
+    return (
+      <EmptyState
+        icon={<EmptyIcon size={24} />}
+        title={tr("No matching teams.")}
+      />
+    );
   return (
     <div
       ref={list}

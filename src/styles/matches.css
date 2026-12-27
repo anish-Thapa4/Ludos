@@ -8,6 +8,7 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
   .scoreline .side {
+    min-height: 44px;
     @apply flex flex-col items-center gap-1 text-xs text-balance wrap-anywhere;
   }
   .scoreline .score {

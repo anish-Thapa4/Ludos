@@ -4,7 +4,11 @@ import { tr } from "../utils/i18n.js";
 import "../styles/clubs.css";
 import { domesticLeague } from "./stats/domesticLeague.js";
 import { clubPath } from "../data/routes.mjs";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import {
+  ChartColumn as EmptyIcon,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
 import {
   EmptyState,
   Loading,
@@ -234,6 +238,7 @@ export function Stats({
                 {!results.length && (
                   <div className="p-6 text-center search-miss">
                     <EmptyState
+                      icon={<EmptyIcon size={24} />}
                       title={
                         savedOnly && !trackedIds.length
                           ? "You haven’t followed any clubs yet."

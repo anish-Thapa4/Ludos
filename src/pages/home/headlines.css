@@ -77,3 +77,37 @@
     }
   }
 }
+
+@layer components {
+  .headline-item .source-mark {
+    width: 20px;
+    height: 20px;
+  }
+  .home-headlines:has(a) {
+    border-left: 4px solid var(--accent);
+  }
+}
+
+@layer components {
+  @media (width<800px) {
+    .ludos-home .home-headlines .headline-item {
+      text-align: center;
+      justify-items: center;
+      font: 600 clamp(17px, 4.8vw, 24px)/1.2 var(--heading-face);
+    }
+    .ludos-home .headline-item span[lang] {
+      display: block;
+      line-height: 1.24;
+      text-wrap: balance;
+    }
+    .ludos-home .headline-item .headline-result {
+      display: grid;
+      grid-template-columns: auto auto auto auto auto;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      font-size: clamp(14px, 4.2vw, 21px);
+      overflow-wrap: anywhere;
+    }
+  }
+}

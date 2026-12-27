@@ -129,7 +129,10 @@ try {
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await p.getByText(/Showing saved scores/).waitFor();
-  assert((await overview.innerText()).includes("67'"));
+  assert((await overview.innerText()).includes("Score unavailable"));
+  assert(
+    await overview.getByRole("button", { name: "Retry" }).first().isVisible(),
+  );
   await p.clock.fastForward(60000);
   assert.equal(calls, 1);
   await p.clock.fastForward(61000);

@@ -39,7 +39,7 @@ export function Navigation({
   refreshing,
 }) {
   const pages = routes.map(([label]) => tr(label));
-  const order = [Page.home, Page.myClubs, Page.leagues, Page.cups, Page.stats];
+  const order = [Page.home, Page.myClubs, Page.leagues, Page.cups];
   const badge = count > 0 && (
     <span key={count} className="nav-count" aria-hidden="true">
       {count}

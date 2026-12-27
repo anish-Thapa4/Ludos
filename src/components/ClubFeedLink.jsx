@@ -1,8 +1,19 @@
 import { ArrowRight } from "lucide-react";
-export function ClubFeedLink() {
+export function ClubFeedLink({ onClick, inline = false }) {
   return (
-    <a className="pill club-feed w-fit ml-auto mb-3" href="./feed/">
-      Club feed <ArrowRight size={16} />
+    <a
+      onClick={
+        onClick
+          ? (e) => {
+              e.preventDefault();
+              onClick();
+            }
+          : undefined
+      }
+      className={"pill club-feed w-fit" + (inline ? "" : " ml-auto mb-3")}
+      href="./feed/"
+    >
+      Club Feed <ArrowRight size={16} />
     </a>
   );
 }

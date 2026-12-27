@@ -1,10 +1,16 @@
+import { MatchButton } from "./MatchButton.jsx";
+import { ClubCrest } from "./ClubCrest.jsx";
+import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
+import { Share } from "./Season.jsx";
+import { Star, Target } from "lucide-react";
+import "../pages/my-clubs/fixtures.css";
 // Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
 import { Loading, Action } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { codes } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
-import { scheduleFor, gameKey } from "../utils/matchday.mjs";
+import { score, scored, scheduleFor, gameKey } from "../utils/matchday.mjs";
 import { date } from "../utils/football.js";
 import { read, save } from "../utils/storage.js";
 import { trackEvent } from "../utils/appEvents.js";
@@ -82,7 +88,7 @@ function ScoreForm({ game, pick, submit }) {
  * Keeps prediction locks tied to kickoff time and caps stored stars at 50 by evicting the oldest past fixture.
  * @param props
  */
-export function useFixtures(data, saved) {
+export function useFixtures(data, saved, hour12) {
   const [stars, setStars] = useSaved("starredFixtures");
   const [picks, setPicks] = useSaved("predictions");
   const schedule = scheduleFor(data, [
@@ -149,17 +155,52 @@ export function useFixtures(data, saved) {
   function unstar(item) {
     setStars(stars.filter((s) => s.id !== item.id));
   }
+  const seasonPicks = picks.filter((p) => p.season === current);
+  const predictions = (
+    <section className="card p-4 prediction-hub">
+      <h2 className="flex items-center gap-2">
+        <Target size={20} />
+        Season predictions
+      </h2>
+      <p>
+        {settled.reduce((sum, p) => sum + p.points, 0)} pts · Current streak{" "}
+        {miss < 0 ? settled.length : miss}
+      </p>
+      <small>
+        Choose Predict under an upcoming match. Picks lock at kickoff.
+      </small>
+      {seasonPicks.length > 0 && (
+        <details>
+          <summary className="cursor-pointer py-3 font-semibold">
+            My picks ({seasonPicks.length})
+          </summary>
+          {seasonPicks.map((p) => (
+            <p key={p.id}>
+              {p.home} {p.pickHome} – {p.pickAway} {p.away}
+            </p>
+          ))}
+          <Share
+            label="Share predictions"
+            className="pill"
+            message={seasonPicks
+              .map(
+                (p) =>
+                  p.home + " " + p.pickHome + " – " + p.pickAway + " " + p.away,
+              )
+              .join("\n")}
+          />
+        </details>
+      )}
+    </section>
+  );
   const summary = (
     <>
-      {picks.some((p) => p.season === current) && (
-        <p className="mb-5">
-          Season predictions · {settled.reduce((sum, p) => sum + p.points, 0)}{" "}
-          pts · Current streak {miss < 0 ? settled.length : miss}
-        </p>
-      )}
       {stars.length > 0 && (
         <section className="card p-4 mb-5">
-          <h2>Starred</h2>
+          <h2 className="flex gap-2 items-center">
+            <Star size={19} fill="var(--accent)" />
+            Starred matches
+          </h2>
           <div
             className="starred-games"
             role="region"
@@ -167,18 +208,37 @@ export function useFixtures(data, saved) {
           >
             {sorted.map(({ item, game }) => {
               return (
-                <div key={item.id} className="fixture-tools">
-                  <span>
-                    {item.home} vs {item.away} · {date(game?.date ?? item.date)}
-                  </span>
-                  {game && (
-                    <Suspense fallback={<Loading label={tr("Loading…")} />}>
-                      <FixtureCalendar game={game} />
-                    </Suspense>
+                <div key={item.id} className="star-match">
+                  {game ? (
+                    <MatchButton game={game} className="star-opener">
+                      {game.teams.map((t) => (
+                        <span key={t.id}>
+                          <ClubCrest team={t} size={24} />
+                          {t.name}
+                        </span>
+                      ))}
+                      <small>
+                        {date(game.date)} ·{" "}
+                        {scored(game) && score(game) + " · "}
+                        <MatchStatus game={game} hour12={hour12} />
+                      </small>
+                    </MatchButton>
+                  ) : (
+                    <span>
+                      {item.home} vs {item.away} · {date(item.date)}
+                    </span>
                   )}
-                  <button className="pill" onClick={() => unstar(item)}>
-                    Unstar
-                  </button>
+                  <div className="fixture-tools">
+                    <RetryScore game={game} />
+                    {game && (
+                      <Suspense fallback={<Loading label={tr("Loading…")} />}>
+                        <FixtureCalendar game={game} />
+                      </Suspense>
+                    )}
+                    <button className="pill" onClick={() => unstar(item)}>
+                      Unstar
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -243,5 +303,5 @@ export function useFixtures(data, saved) {
       </>
     );
   }
-  return { summary, renderActions };
+  return { summary, predictions, renderActions };
 }

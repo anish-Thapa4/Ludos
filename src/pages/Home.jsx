@@ -1,3 +1,4 @@
+import { useFixtures } from "../components/FixtureActions.jsx";
 import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { Loading } from "@anish-thapa4/forma";
 // Home owns onboarding, the matchday clock and the selected preview league.
@@ -23,6 +24,7 @@ const Headlines = lazy(() => import("./home/Headlines.jsx"));
  * @param props
  */
 export function Home({
+  wide,
   loading,
   preferences,
   preview,
@@ -55,6 +57,7 @@ export function Home({
       document.removeEventListener("visibilitychange", update);
     };
   }, []);
+  const { summary } = useFixtures(data, trackedIds, hour12);
   const personal = trackedIds.length > 0;
   const schedule = useMemo(
     () => scheduleFor(data, personal ? trackedIds : null),
@@ -73,33 +76,44 @@ export function Home({
   const { updated, stale } = freshness(data, active, now, [
     ...new Set([id, ...schedule.map((g) => g.competitionIndex)]),
   ]);
+  const headlines = preferences.headlines && (
+    <Suspense fallback={<Loading label={tr("Loading…")} />}>
+      <Headlines data={data} now={now} still={preferences.still} />
+    </Suspense>
+  );
+  const status = (
+    <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
+  );
   return (
     <article className="ludos-home">
-      <ClubFeedLink />
-      {preferences.headlines && (
-        <Suspense fallback={<Loading label={tr("Loading…")} />}>
-          <Headlines data={data} now={now} still={preferences.still} />
-        </Suspense>
-      )}
+      {wide && !personal && <ClubFeedLink />}
+      {headlines}
+      {!wide && !personal && <ClubFeedLink />}
       {onboarding && (
         <ClubPicker
           {...{ clubs, trackedIds, track, finish, openPicker, clubSearchOrder }}
         />
       )}
       <div className="matchday-layout">
-        {personal && loading ? (
-          <Skeleton label={tr("Loading matches…")} compact />
-        ) : personal ? (
-          <YourMatchday
-            games={schedule}
-            {...{ data, clubs, trackedIds, changes, now, hour12 }}
-          />
-        ) : (
-          <FootballOverview
-            games={schedule}
-            {...{ now, hour12, openPicker, onboarding }}
-          />
-        )}
+        <div className="day-stack">
+          {personal && loading ? (
+            <Skeleton label={tr("Loading matches…")} compact />
+          ) : personal ? (
+            <YourMatchday
+              starred={summary}
+              status={status}
+              games={schedule}
+              {...{ data, clubs, trackedIds, changes, now, hour12 }}
+            />
+          ) : (
+            <FootballOverview
+              status={status}
+              games={schedule}
+              {...{ now, hour12, openPicker, onboarding }}
+            />
+          )}
+          {!personal && summary}
+        </div>
         <LeaguePreview
           {...{
             id,
@@ -114,7 +128,7 @@ export function Home({
           }}
         />{" "}
       </div>
-      <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
+
       <div className="welcome-links">
         {[
           [Trophy, "Cups", "Follow the road to the final.", "cups"],

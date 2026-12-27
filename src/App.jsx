@@ -1,10 +1,11 @@
+import { MatchContext } from "./components/MatchStatus.jsx";
 // The application shell owns shared state and connects it to the current
 // route. Individual pages and dialogs are loaded only when requested.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useNavigation } from "./app/useNavigation.js";
 import { useTrackedClubs } from "./app/useTrackedClubs.js";
 import { PageView } from "./app/PageView.jsx";
-import { AppDialogs } from "./app/AppDialogs.jsx";
+
 import { usePreferences } from "./utils/usePreferences.js";
 import { read } from "./utils/storage.js";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
@@ -24,6 +25,8 @@ import { Navigation } from "./components/Navigation.jsx";
 import { useClubChanges } from "./utils/useClubChanges.js";
 import { ReminderProvider } from "./components/Reminder.jsx";
 import { codes } from "./data/competitions.mjs";
+const AppDialogs = lazy(() => import("./app/AppDialogs.jsx"));
+const Install = lazy(() => import("./components/Install.jsx"));
 
 /**
  * Collects club IDs whose current-season competition schedules must be loaded for the active page.
@@ -36,8 +39,7 @@ import { codes } from "./data/competitions.mjs";
  */
 function clubsForPage(page, statsId, { saved, clubs }, sharedPair) {
   if (page === Page.stats) return [statsId];
-  if (page === Page.home) return saved;
-  if (page !== Page.myClubs) return [];
+  if (page !== Page.home && page !== Page.myClubs) return [];
   // Fixture stars and predictions outlive an unfollow. Either known side
   // identifies the competition whose schedule we need.
   const ids = [...saved];
@@ -113,6 +115,12 @@ export function App() {
   const [match, onGame] = useState(() =>
     new URLSearchParams(location.search).get("match"),
   );
+  const hasDialog = !!(
+    tracking.feedback ||
+    navigation.modal ||
+    tracking.shared ||
+    match
+  );
   const [playerOpen, setPlayerOpen] = useState(false);
   const [compareLink] = useState(
     () => new URLSearchParams(location.search).get("compare")?.split("-") ?? [],
@@ -164,116 +172,139 @@ export function App() {
   }
 
   return (
-    <ReminderProvider
-      onGame={onGame}
-      hour12={hour12}
-      minutes={preferences.minutes}
-      matchdays={preferences.matchdays}
+    <MatchContext.Provider
+      value={{
+        live,
+        clubs,
+        goToClub(team) {
+          onGame(null);
+          navigation.showClubInLeague(team.leagueIndex, team.id);
+        },
+      }}
     >
-      <main
-        className={page === Page.learn || page === Page.about ? "narrow" : ""}
-      >
-        <Navigation
-          count={saved.length}
-          compact={compact && preferences.collapse}
-          setCompact={setCompact}
-          page={page}
-          competitionIndex={competitionIndex}
-          navigate={navigate}
-          setModal={setModal}
-          refresh={refresh}
-          refreshing={refreshing}
-        />
-        {page !== Page.home && (
-          <div className="status-bar">
-            <div className="page-label">
-              <Badge>{tr(pages[page][0])}</Badge>
-            </div>
-            {page === Page.about ||
-            page === Page.learn ||
-            page === Page.feed ||
-            page === Page.sources ? (
-              <span className="grow border-b border-line" />
-            ) : (
-              <UpdateStatus
-                hour12={hour12}
-                updated={updated}
-                stale={stale}
-                refreshing={refreshing}
-                notice={notice}
-                archive={historical ? year : null}
-              />
-            )}
-            {page !== Page.myClubs && (
-              <Share
-                key={path}
-                {...shareTarget(route, statsSection, clubs[statsId]?.[0])}
-              />
-            )}
-          </div>
-        )}
-        <span className="sr-only" aria-live="polite" aria-atomic="true">
-          {tr(pages[page][0])}{" "}
-          {isCompetition(page) ? competitionNames[competitionIndex] : ""}
-        </span>
-        <CupProvider data={data}>
-          <PageView
-            {...{
-              navigation,
-              tracking,
-              live,
-              needs,
-              preferences,
-              hour12,
-              data,
-              track,
-              changes,
-              onGame,
-              sharedPair,
-              statsId,
-              setPlayerOpen,
-              competitionIndex,
-              archive,
-            }}
-          />
-        </CupProvider>
-        {isCompetition(page) && (
-          <SeasonLinks
-            id={competitionIndex}
-            year={year}
-            knockout={page === Page.cups}
-          />
-        )}
-      </main>
-      <LudosFooter
-        navigate={navigate}
-        setCompact={setCompact}
-        setModal={setModal}
-        updated={historical ? null : updated}
+      <ReminderProvider
+        onGame={onGame}
         hour12={hour12}
-      />
-      {showTop && (
-        <FormaAction className="pill top" onClick={scrollToTop}>
-          <ArrowUp size={16} />
-          Top
-        </FormaAction>
-      )}
+        minutes={preferences.minutes}
+        matchdays={preferences.matchdays}
+      >
+        <main
+          className={page === Page.learn || page === Page.about ? "narrow" : ""}
+        >
+          <Navigation
+            count={saved.length}
+            compact={compact && preferences.collapse}
+            setCompact={setCompact}
+            page={page}
+            competitionIndex={competitionIndex}
+            navigate={navigate}
+            setModal={setModal}
+            refresh={refresh}
+            refreshing={refreshing}
+          />
+          {page !== Page.home && (
+            <div className="status-bar">
+              <div className="page-label">
+                <Badge>{tr(pages[page][0])}</Badge>
+              </div>
+              {page === Page.about ||
+              page === Page.learn ||
+              page === Page.feed ||
+              page === Page.sources ? (
+                <span className="grow border-b border-line" />
+              ) : (
+                <UpdateStatus
+                  hour12={hour12}
+                  updated={updated}
+                  stale={stale}
+                  refreshing={refreshing}
+                  notice={notice}
+                  archive={historical ? year : null}
+                />
+              )}
+              {page !== Page.myClubs && (
+                <Share
+                  key={path}
+                  {...shareTarget(route, statsSection, clubs[statsId]?.[0])}
+                />
+              )}
+            </div>
+          )}
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            {tr(pages[page][0])}{" "}
+            {isCompetition(page) ? competitionNames[competitionIndex] : ""}
+          </span>
+          <CupProvider data={data}>
+            <PageView
+              {...{
+                navigation,
+                tracking,
+                live,
+                needs,
+                preferences,
+                hour12,
+                data,
+                track,
+                changes,
+                onGame,
+                sharedPair,
+                statsId,
+                setPlayerOpen,
+                competitionIndex,
+                archive,
+              }}
+            />
+          </CupProvider>
+          {isCompetition(page) && (
+            <SeasonLinks
+              id={competitionIndex}
+              year={year}
+              knockout={page === Page.cups}
+            />
+          )}
+        </main>
+        <LudosFooter
+          navigate={navigate}
+          setCompact={setCompact}
+          setModal={setModal}
+          updated={historical ? null : updated}
+          hour12={hour12}
+        />
+        {showTop && (
+          <FormaAction className="pill top" onClick={scrollToTop}>
+            <ArrowUp size={16} />
+            Top
+          </FormaAction>
+        )}
 
-      <AppDialogs
-        {...{
-          navigation,
-          settings,
-          tracking,
-          track,
-          match,
-          onGame,
-          data,
-          setData,
-          hour12,
-          playerOpen,
-        }}
-        loading={needs.loading}
-      />
-    </ReminderProvider>
+        {import.meta.env.PROD && (
+          <Suspense fallback={null}>
+            <Install
+              tracked={saved.length > 0}
+              busy={hasDialog || playerOpen}
+            />
+          </Suspense>
+        )}
+        {hasDialog && (
+          <Suspense fallback={null}>
+            <AppDialogs
+              {...{
+                navigation,
+                settings,
+                tracking,
+                track,
+                match,
+                onGame,
+                data,
+                setData,
+                hour12,
+                playerOpen,
+              }}
+              loading={needs.loading}
+            />
+          </Suspense>
+        )}
+      </ReminderProvider>
+    </MatchContext.Provider>
   );
 }

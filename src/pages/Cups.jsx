@@ -13,6 +13,7 @@ import { Bracket } from "../components/Bracket.jsx";
 export function Cups({ cup, competition, picker, select }) {
   return (
     <>
+      <h1 className="mobile">Cups</h1>
       <h1 className="sr-only">
         {competitionNames[cup]} {competition.season} knockout bracket
       </h1>

@@ -1,3 +1,4 @@
+import { Dropdown } from "./Dropdown.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { Segments } from "./Tabs.jsx";
 import { tr } from "../utils/i18n.js";
@@ -21,6 +22,9 @@ function Team({ team }) {
  */
 export default function RoundPanel({
   competition,
+  week,
+  weeks,
+  selectWeek,
   fixtures,
   picks,
   setPicks,
@@ -41,7 +45,24 @@ export default function RoundPanel({
     <section className="card sim-panel">
       <div className="sim-tools">
         <div>
-          <h3>{tr("Next round")}</h3>
+          <Dropdown
+            label="Simulation week"
+            value={week}
+            onChange={selectWeek}
+            options={[
+              { id: "next", name: "Next round" },
+              ...weeks.map((id) => ({
+                id,
+                name:
+                  "Week of " +
+                  new Date(id + "T12:00:00Z").toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                  }),
+              })),
+            ]}
+          />
           <small aria-live="polite">
             {count} of {fixtures.length} picked
           </small>
@@ -51,6 +72,11 @@ export default function RoundPanel({
         </Action>
         <Share pageType="league" path={path} className="pill" />
       </div>
+      <progress
+        aria-label="Picks complete"
+        max={fixtures.length}
+        value={count}
+      />{" "}
       <Segments
         shortTooltip
         label="Simulation view"

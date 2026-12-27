@@ -79,6 +79,8 @@ export function usePreferences() {
     const sync = () => {
       loadFonts(preferences);
       apply({ ...preferences, mode });
+      document.querySelector('meta[name="theme-color"]').content =
+        getComputedStyle(root).getPropertyValue("--bg").trim();
       // Forma appends "Variable" to its bundled faces. These are static fonts.
       if (preferences.bodyFont === "Gamja Flower")
         root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');

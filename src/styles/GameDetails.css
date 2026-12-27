@@ -202,3 +202,16 @@
     letter-spacing: -0.02em;
   }
 }
+
+@layer components {
+  .team-link {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  button.team-link b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

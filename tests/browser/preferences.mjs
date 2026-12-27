@@ -93,7 +93,7 @@ export async function checkPreferences(p, click, checkLayout) {
   await p.getByRole("button", { name: /^Idioma,/ }).click();
   await p.getByRole("option", { name: "English" }).click();
   await p.getByRole("dialog", { name: "Settings" }).waitFor();
-  await click("Fonts");
+  await click("Design");
   await p.getByRole("button", { name: /^Headings,/ }).click();
   await p.getByRole("option", { name: "Source Serif 4" }).click();
   await p.getByRole("button", { name: /^Body,/ }).click();
@@ -188,9 +188,9 @@ export async function checkPreferences(p, click, checkLayout) {
   await p.evaluate(() => scrollTo(0, 0));
   await p.locator("nav.forma-nav").waitFor();
   await click("My Clubs");
-  await click("Bayern Munich Details");
+  await click("View more · Bayern Munich");
   await click("Remove Bayern Munich");
-  await click("Arsenal Details");
+  await click(/^(View more|Show less) · Arsenal$/);
   await click("Remove Arsenal");
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Who do you support?").waitFor();

@@ -1,5 +1,12 @@
+import { ClubFeedLink } from "../../components/ClubFeedLink.jsx";
+import { VisitChanges } from "../../components/VisitChanges.jsx";
+import {
+  MatchStatus,
+  RetryScore,
+  useUnavailable,
+} from "../../components/MatchStatus.jsx";
 import { MatchButton } from "../../components/MatchButton.jsx";
-import { EmptyState, Accordion } from "@anish-thapa4/forma";
+import { EmptyState } from "@anish-thapa4/forma";
 // Feature the primary club first and avoid listing a shared fixture twice.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -34,8 +41,13 @@ import { GameList } from "./FootballOverview.jsx";
  * @param props
  */
 function Feature({ game, now, hour12 }) {
+  const failed = useUnavailable(game);
   return (
-    <div ref={revealOnEntry} className="feature">
+    <div
+      ref={revealOnEntry}
+      className="feature"
+      data-live={!failed && game.state === "live"}
+    >
       <div className="feature-label">
         {game.competition} · {date(game.date)}
       </div>
@@ -46,17 +58,20 @@ function Feature({ game, now, hour12 }) {
             {team.name}
           </div>
         ))}
-        <div className="feature-time">
+        <div className="feature-time" aria-live="polite" aria-atomic="true">
           <time dateTime={game.date}>
             {scored(game) ? score(game) : kickoff(game, hour12)}
           </time>
-          <span data-state={game.state}>
-            {scored(game)
-              ? matchLabel(game, hour12, now)
-              : countdown(game, now)}
+          <span data-state={failed ? "offline" : game.state}>
+            <MatchStatus game={game}>
+              {scored(game)
+                ? matchLabel(game, hour12, now)
+                : countdown(game, now)}
+            </MatchStatus>
           </span>
         </div>
       </MatchButton>
+      <RetryScore game={game} />
       <Reminder game={game} competition={game.competition} />
     </div>
   );
@@ -66,8 +81,7 @@ function Feature({ game, now, hour12 }) {
  * Summarizes a followed club's current league position, form guide, movement since last visit, and latest result.
  * @param props
  */
-function ClubSummary({ team, changes, result }) {
-  const change = changes.find((c) => c.id === team.leagueIndex + "-" + team.id);
+function ClubSummary({ team, result }) {
   const other = result?.teams.find((t) => t.id !== team.id);
   const own = result?.teams.find((t) => t.id === team.id);
   const outcome = own?.win ? "W" : other?.win ? "L" : "D";
@@ -91,11 +105,6 @@ function ClubSummary({ team, changes, result }) {
         </span>
         <FormGuide team={team} />
       </a>
-      {change && (
-        <small className="movement">
-          Since your last visit · {change.rank} · {change.points}
-        </small>
-      )}
       <div className="last-score">
         <small>
           {tr("Last result")}
@@ -127,10 +136,12 @@ function ClubSummary({ team, changes, result }) {
  * @param props
  */
 export function YourMatchday({
+  starred,
   data,
   clubs,
   trackedIds,
   changes,
+  status,
   games,
   now,
   hour12,
@@ -152,62 +163,74 @@ export function YourMatchday({
     featured && stakes(data[featured.competitionIndex]?.table, featured);
   const other = upcoming.filter((g) => g !== featured);
   return (
-    <section className="personal-day card" key={primary}>
-      <div className="day-heading">
-        <div>
-          <span className="kicker">
-            <CalendarDays size={15} />
-            {date(now, { weekday: "long", month: "long", day: "numeric" })}
-          </span>
-          <h1>{tr("Your matchday")}</h1>
+    <>
+      <section className="personal-day card" key={primary}>
+        {status}
+        <div className="day-heading">
+          <div>
+            <span className="kicker">
+              <CalendarDays size={15} />
+              {date(now, { weekday: "long", month: "long", day: "numeric" })}
+            </span>
+            <h1>{tr("Your matchday")}</h1>
+          </div>
+          <div className="day-actions">
+            <ClubFeedLink inline />
+            <a className="pill club-feed" href="./my-clubs/">
+              {tr("My Clubs")} <ArrowRight size={15} />
+            </a>
+          </div>
         </div>
-        <a href="./my-clubs/">
-          {tr("My Clubs")} <ArrowRight size={15} />
-        </a>
+        {featured ? (
+          <>
+            <Feature game={featured} {...{ now, hour12 }} />
+            {line && <p className="stakes">{line}</p>}
+          </>
+        ) : (
+          <EmptyState
+            icon={<img src="./football.svg" width="26" height="26" alt="" />}
+            title={tr("No upcoming fixtures scheduled.")}
+          />
+        )}
+        <ClubSummary {...summaries[0]} />
+      </section>
+      <div className="day-following">
+        <VisitChanges changes={changes} />
+        {other.length > 0 && (
+          <ComingUp games={other} hour12={hour12} now={now} />
+        )}
+        {summaries.length > 1 && (
+          <MoreClubResults summaries={summaries.slice(1)} />
+        )}
+        {starred}
       </div>
-      {featured ? (
-        <>
-          <Feature game={featured} {...{ now, hour12 }} />
-          {line && <small>{line}</small>}
-        </>
-      ) : (
-        <EmptyState title={tr("No upcoming fixtures scheduled.")} />
-      )}
-      <ClubSummary {...summaries[0]} changes={changes} />
-      {other.length > 0 && (
-        <>
-          <h3>{tr("Also coming up")}</h3>
-          <GameList games={other} {...{ hour12, now }} />
-        </>
-      )}
-      {summaries.length > 1 && (
-        <Accordion
-          items={[
-            {
-              title:
-                "More club results and positions (" +
-                (summaries.length - 1) +
-                ")",
-              content: (
-                <div
-                  className="scroll-list"
-                  role="region"
-                  aria-label="Other club results"
-                  tabIndex={0}
-                >
-                  {summaries.slice(1).map((item) => (
-                    <ClubSummary
-                      key={item.team.id}
-                      {...item}
-                      changes={changes}
-                    />
-                  ))}
-                </div>
-              ),
-            },
-          ]}
-        />
-      )}
+    </>
+  );
+}
+
+function ComingUp(props) {
+  return (
+    <section className="card p-4 coming-up">
+      <h2>Coming up</h2>
+      <GameList {...props} />
+    </section>
+  );
+}
+
+function MoreClubResults({ summaries }) {
+  return (
+    <section className="card p-4">
+      <h2>More club results</h2>
+      <div
+        className="more-summaries scroll-list"
+        role="region"
+        aria-label="Other club results"
+        tabIndex={0}
+      >
+        {summaries.map((item) => (
+          <ClubSummary key={item.team.id} {...item} />
+        ))}
+      </div>
     </section>
   );
 }

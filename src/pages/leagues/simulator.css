@@ -32,7 +32,7 @@
     line-height: 1.2;
   }
   .sim-panel fieldset button:not(.on) {
-    @apply bg-canvas text-ink;
+    @apply bg-soft text-ink;
   }
   .sim-panel fieldset button:nth-of-type(2) {
     @apply text-label px-3;
@@ -136,5 +136,61 @@
     #league-table .table-heading .simulate {
       @apply size-10.5 p-0 justify-center rounded-full;
     }
+  }
+}
+
+@layer components {
+  .sim-panel progress {
+    width: 100%;
+    display: block;
+    height: 9px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--soft);
+    accent-color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .sim-panel .sim-tools {
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    border-radius: 18px;
+    padding: 12px;
+    gap: 6px;
+  }
+  @media (max-width: 480px) {
+    .sim-panel .sim-tools > div {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sim-panel .sim-tools small {
+      color: var(--ink);
+      text-align: right;
+      margin: 0;
+      font-size: 12px;
+    }
+    .sim-panel .sim-tools > .pill {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+  .sim-panel progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .sim-panel progress::-webkit-progress-value {
+    border-radius: 999px;
+    transition: width 320ms var(--settle);
+    background: var(--accent);
+  }
+  .sim-panel progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--soft);
+  }
+  .sim-tools small {
+    margin: 6px 0 0;
   }
 }

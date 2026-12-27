@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Action, Dialog, EmptyState } from "@anish-thapa4/forma";
-import { Check, ChevronDown } from "lucide-react";
+import { Trophy as EmptyIcon, Check, ChevronDown } from "lucide-react";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { competitionNames } from "../data/competitions.mjs";
 import { tr } from "../utils/i18n.js";
@@ -88,7 +88,10 @@ export function CupPicker({ cup, select }) {
                 ))}
               </div>
               {!matches.length && (
-                <EmptyState title="No matching cups">
+                <EmptyState
+                  icon={<EmptyIcon size={24} />}
+                  title="No matching cups"
+                >
                   Try another name or clear the search.
                 </EmptyState>
               )}

@@ -9,7 +9,12 @@ import {
   Button,
   SearchField,
 } from "@anish-thapa4/forma";
-import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
+import {
+  BookOpen as EmptyIcon,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+} from "lucide-react";
 import {
   LESSONS,
   nextLesson,
@@ -194,7 +199,10 @@ export function Learn({ data }) {
                   </Action>
                 ))
               ) : (
-                <EmptyState title={"No results for “" + query + "”"}>
+                <EmptyState
+                  icon={<EmptyIcon size={24} />}
+                  title={"No results for “" + query + "”"}
+                >
                   Try “offside” or “GD”.
                 </EmptyState>
               )}

@@ -75,7 +75,11 @@ function Club({ squad }) {
           </small>
         )}
       </div>
-      {squad.formation && <Badge>{squad.formation}</Badge>}
+      {squad.formation && (
+        <a href="./learn/#positions">
+          <Badge>{squad.formation}</Badge>
+        </a>
+      )}
     </div>
   );
 }
@@ -108,7 +112,11 @@ function Roster({ players }) {
         <div className="squad-player" key={p.athlete.id}>
           <b>{p.jersey || p.athlete.jersey}</b>
           <span>{p.athlete.displayName}</span>
-          {position(p) && <Badge>{position(p)}</Badge>}
+          {position(p) && (
+            <a href="./learn/#positions">
+              <Badge>{position(p)}</Badge>
+            </a>
+          )}
         </div>
       ))}
     </section>

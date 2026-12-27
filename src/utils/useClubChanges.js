@@ -52,6 +52,7 @@ export function useClubChanges(data, trackedIds, viewing) {
     changes.push({
       id,
       name: team.name,
+      logo: team.logo,
       league: competitionNames[league],
       from: old.updated,
       to: current.updated,

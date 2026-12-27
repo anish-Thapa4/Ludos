@@ -65,3 +65,39 @@
     @apply border-t border-line pt-2.5;
   }
 }
+
+@layer components {
+  .visit-changes.card,
+  .prediction-hub.card {
+    background: linear-gradient(115deg, var(--tint), var(--card));
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  }
+  .visit-changes .tabular-nums {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 15px;
+    padding: 4px 10px;
+  }
+  .prediction-hub p {
+    margin: 8px 0;
+    font-weight: 600;
+  }
+  .star-match {
+    padding: 12px 0;
+  }
+  .star-opener {
+    display: grid;
+    width: 100%;
+    text-align: left;
+    gap: 7px;
+    padding: 12px;
+    background: var(--soft);
+    border-radius: 16px;
+  }
+  .star-opener span:not(.crest-fallback) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 650;
+  }
+}
