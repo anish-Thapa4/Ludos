@@ -1,3 +1,4 @@
+import { MatchStatus, RetryScore } from "../../components/MatchStatus.jsx";
 import { MatchButton } from "../../components/MatchButton.jsx";
 // Upcoming matchday and recent results for visitors without saved clubs.
 import { revealOnEntry } from "../../utils/motion.js";
@@ -36,7 +37,8 @@ function MatchRow({ game, hour12, now }) {
         ))}
       </MatchButton>
       <div className="day-time" data-state={game.state}>
-        {matchLabel(game, hour12, now)}
+        <MatchStatus game={game}>{matchLabel(game, hour12, now)}</MatchStatus>
+        <RetryScore game={game} />
         {!game.done && <Reminder game={game} competition={game.competition} />}
       </div>
     </div>
@@ -129,7 +131,10 @@ export function FootballOverview({
           {...{ hour12, now }}
         />
       ) : (
-        <EmptyState title="No upcoming matches scheduled.">
+        <EmptyState
+          icon={<img src="./football.svg" width="26" height="26" alt="" />}
+          title="No upcoming matches scheduled."
+        >
           Check the final standings and latest scores.
         </EmptyState>
       )}

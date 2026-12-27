@@ -1,3 +1,5 @@
+import { useUnavailable } from "./MatchStatus.jsx";
+import { scored, matchLabel, score } from "../utils/matchday.mjs";
 // Resolve shared match IDs against local fixtures and request extra detail only while the sheet is open.
 import { GameDetails } from "./GameDetails.jsx";
 import { HeadToHead } from "./HeadToHead.jsx";
@@ -21,7 +23,8 @@ export default function MatchPage({ match, data, hour12, onClose }) {
     ? /^\d+$/.test(id) &&
       match === code + ":" + id &&
       feed?.games.find((g) => String(g.eventId) === id)
-    : match.game;
+    : (id && feed?.games.find((g) => g.eventId === id)) || match.game;
+  const failed = useUnavailable(game, competitionNames[codes.indexOf(code)]);
   useEffect(() => {
     const url = new URL(location.href);
     if (linked || !id) url.searchParams.delete("match");
@@ -56,6 +59,15 @@ export default function MatchPage({ match, data, hour12, onClose }) {
           {id && (
             <Share
               pageType="match"
+              message={
+                game.teams[0].name +
+                " " +
+                (scored(game) ? score(game) : "vs") +
+                " " +
+                game.teams[1].name +
+                " · " +
+                (failed ? "Score unavailable" : matchLabel(game, hour12))
+              }
               path={
                 location.pathname.slice(
                   new URL(document.baseURI).pathname.length,

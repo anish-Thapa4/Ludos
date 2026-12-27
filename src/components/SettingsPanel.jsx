@@ -4,7 +4,7 @@ import "../styles/SettingsPanel.css";
 import { EmptyState, Action as FormaAction } from "@anish-thapa4/forma";
 import { accents, fonts } from "../utils/appearance.js";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Settings as EmptyIcon, Check, RotateCcw } from "lucide-react";
 import { SearchBox } from "./SearchBox.jsx";
 import { SettingsQuery, Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { Tabs } from "./Tabs.jsx";
@@ -25,138 +25,168 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
   const [section, setSection] = useState(0);
   return (
     <div className="preferences">
-      <SearchBox label="Search settings" query={text} onChange={setText} />
+      <div className="settings-header">
+        <small>{tr("Saved on this device")}</small>
+        <div className="reset-options">
+          {confirming ? (
+            <>
+              <small>
+                {tr(
+                  "Restore default settings? Saved clubs and reminders will stay.",
+                )}
+              </small>
+              <FormaAction
+                className="pill on"
+                onClick={() => {
+                  reset();
+                  confirmReset(false);
+                }}
+              >
+                {tr("Restore defaults")}
+              </FormaAction>{" "}
+              <FormaAction className="pill" onClick={() => confirmReset(false)}>
+                {tr("Cancel")}
+              </FormaAction>
+            </>
+          ) : (
+            <FormaAction className="pill on" onClick={() => confirmReset(true)}>
+              <RotateCcw size={16} />
+              {tr("Restore Defaults")}
+            </FormaAction>
+          )}
+        </div>
+      </div>
       {!query && (
         <Tabs
           className="settings-sections"
-          items={["General", "Matches", "Design", "Fonts"]}
+          items={["General", "Matches", "Design"]}
           value={section}
           onChange={setSection}
         />
       )}
-      <SettingsQuery.Provider value={query}>
-        <div
-          className="settings-body"
-          key={query || section}
-          data-search={!!query}
-        >
-          {(query || section === 0) && (
-            <GeneralSettings
-              {...{ preferences, change, reset, confirming, confirmReset }}
-            />
-          )}
-          {(query || section === 1) && (
-            <>
-              <Group title="Matches">
-                <MenuRow
-                  label="Clock format"
-                  options={[
-                    { id: "auto", name: "Automatic" },
-                    { id: false, name: "24-hour" },
-                    { id: true, name: "12-hour" },
-                  ]}
-                  value={preferences.hour12}
-                  onChange={(v) => change("hour12", v)}
-                />
-                <MenuRow
-                  label="Kickoff reminders"
-                  hint="Applies to all reminders while Ludos is open."
-                  options={intervals.map((id) => ({ id, name: id + " min" }))}
-                  value={preferences.minutes}
-                  onChange={(v) => change("minutes", v)}
-                />
-              </Group>
-              <Group title="Fixtures">
-                <MenuRow
-                  label="Matchdays per list"
-                  hint="Include earlier results and later fixtures from the selected date."
-                  options={days.map((id) => ({ id, name: String(id) }))}
-                  value={preferences.matchdays}
-                  onChange={(v) => change("matchdays", v)}
-                />
-                <SwitchRow
-                  label="Fixtures first"
-                  hint="Desktop match order"
-                  value={preferences.fixturesFirst}
-                  onChange={(v) => change("fixturesFirst", v)}
-                />
-              </Group>
-            </>
-          )}
-          {(query || section === 2) && (
-            <>
-              <Group
-                title="Appearance"
-                keywords={["System", "Light", "Dark", "Design"]}
-              >
-                <Tabs
-                  items={["System", "Light", "Dark"]}
-                  value={theme}
-                  onChange={setTheme}
-                />
-              </Group>
-              <Group
-                title="Accent"
-                keywords={["Design", ...Object.keys(accents)]}
-              >
-                <div
-                  className="accent-options"
-                  role="group"
-                  aria-label={tr("Accent")}
-                >
-                  {Object.entries(accents).map(([name, color]) => (
-                    <FormaAction
-                      key={name}
-                      aria-label={tr(name)}
-                      aria-pressed={preferences.accent === name}
-                      onClick={() => change("accent", name)}
-                      className="accent-choice"
-                    >
-                      <span style={{ background: color }}>
-                        {preferences.accent === name && <Check size={16} />}
-                      </span>
-                      {tr(name)}
-                    </FormaAction>
-                  ))}
-                </div>
-              </Group>
-            </>
-          )}
-          {(query || section === 3) && (
-            <>
-              {!query && (
-                <div className="rounded-2xl border border-line bg-canvas p-5">
-                  <small>{tr("Preview")}</small>
-                  <h2 className="my-2">{tr("Matchday at home")}</h2>
-                  <p>
-                    {tr(
-                      "Follow your favourite teams, check the scores and see who plays next.",
-                    )}
-                  </p>
-                </div>
-              )}
-              <Group title="Fonts">
-                {["headingFont", "bodyFont"].map((key) => (
+      <div className="settings-scroll">
+        <SearchBox label="Search settings" query={text} onChange={setText} />
+        <SettingsQuery.Provider value={query}>
+          <div
+            className="settings-body"
+            key={query || section}
+            data-search={!!query}
+          >
+            {(query || section === 0) && (
+              <GeneralSettings {...{ preferences, change }} />
+            )}
+            {(query || section === 1) && (
+              <>
+                <Group title="Matches">
                   <MenuRow
-                    key={key}
-                    label={key === "headingFont" ? tr("Headings") : tr("Body")}
-                    options={fonts[key].map((name) => ({ id: name, name }))}
-                    value={preferences[key]}
-                    onChange={(v) => change(key, v)}
+                    label="Clock format"
+                    options={[
+                      { id: "auto", name: "Automatic" },
+                      { id: false, name: "24-hour" },
+                      { id: true, name: "12-hour" },
+                    ]}
+                    value={preferences.hour12}
+                    onChange={(v) => change("hour12", v)}
                   />
-                ))}
-              </Group>
-            </>
-          )}
-          {query && (
-            <EmptyState title="No matching settings">
-              Try a different search.
-            </EmptyState>
-          )}
-        </div>
-      </SettingsQuery.Provider>
-      <div className="flex justify-between items-center pt-3">
-        <small>{tr("Saved on this device")}</small>
+                  <MenuRow
+                    label="Kickoff reminders"
+                    hint="Applies to all reminders while Ludos is open."
+                    options={intervals.map((id) => ({ id, name: id + " min" }))}
+                    value={preferences.minutes}
+                    onChange={(v) => change("minutes", v)}
+                  />
+                </Group>
+                <Group title="Fixtures">
+                  <MenuRow
+                    label="Matchdays per list"
+                    hint="Include earlier results and later fixtures from the selected date."
+                    options={days.map((id) => ({ id, name: String(id) }))}
+                    value={preferences.matchdays}
+                    onChange={(v) => change("matchdays", v)}
+                  />
+                  <SwitchRow
+                    label="Fixtures first"
+                    hint="Desktop match order"
+                    value={preferences.fixturesFirst}
+                    onChange={(v) => change("fixturesFirst", v)}
+                  />
+                </Group>
+              </>
+            )}
+            {(query || section === 2) && (
+              <>
+                <Group
+                  title="Appearance"
+                  keywords={["System", "Light", "Dark", "Design"]}
+                >
+                  <Tabs
+                    items={["System", "Light", "Dark"]}
+                    value={theme}
+                    onChange={setTheme}
+                  />
+                </Group>
+                <Group
+                  title="Accent"
+                  keywords={["Design", ...Object.keys(accents)]}
+                >
+                  <div
+                    className="accent-options"
+                    role="group"
+                    aria-label={tr("Accent")}
+                  >
+                    {Object.entries(accents).map(([name, color]) => (
+                      <FormaAction
+                        key={name}
+                        aria-label={tr(name)}
+                        aria-pressed={preferences.accent === name}
+                        onClick={() => change("accent", name)}
+                        className="accent-choice"
+                      >
+                        <span style={{ background: color }}>
+                          {preferences.accent === name && <Check size={16} />}
+                        </span>
+                        {tr(name)}
+                      </FormaAction>
+                    ))}
+                  </div>
+                </Group>
+                {!query && (
+                  <div className="rounded-2xl border border-line bg-canvas p-5">
+                    <small>{tr("Preview")}</small>
+                    <h2 className="my-2">{tr("Matchday at home")}</h2>
+                    <p>
+                      {tr(
+                        "Follow your favourite teams, check the scores and see who plays next.",
+                      )}
+                    </p>
+                  </div>
+                )}
+                <Group title="Fonts">
+                  {["headingFont", "bodyFont"].map((key) => (
+                    <MenuRow
+                      key={key}
+                      label={
+                        key === "headingFont" ? tr("Headings") : tr("Body")
+                      }
+                      options={fonts[key].map((name) => ({ id: name, name }))}
+                      value={preferences[key]}
+                      onChange={(v) => change(key, v)}
+                    />
+                  ))}
+                </Group>
+              </>
+            )}
+            {query &&
+              !tr("Restore Defaults").toLocaleLowerCase().includes(query) && (
+                <EmptyState
+                  icon={<EmptyIcon size={24} />}
+                  title="No matching settings"
+                >
+                  Try a different search.
+                </EmptyState>
+              )}
+          </div>
+        </SettingsQuery.Provider>
       </div>
     </div>
   );

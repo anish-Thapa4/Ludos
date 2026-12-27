@@ -55,7 +55,7 @@ export function usePreferences() {
   });
   useLanguage(preferences.language);
   /**
-   * Updates one preference key; pairs Gamja Flower body text with Gaegu headings automatically.
+   * Updates one preference key.
    * @param {string} key
    * @param {unknown} value
    */
@@ -63,9 +63,6 @@ export function usePreferences() {
     setPreferences((previous) => ({
       ...previous,
       [key]: value,
-      ...(key === "bodyFont" && value === "Gamja Flower"
-        ? { headingFont: "Gaegu" }
-        : {}),
     }));
   }
   useLayoutEffect(() => {
@@ -79,7 +76,11 @@ export function usePreferences() {
     const sync = () => {
       loadFonts(preferences);
       apply({ ...preferences, mode });
+      document.querySelector('meta[name="theme-color"]').content =
+        getComputedStyle(root).getPropertyValue("--bg").trim();
       // Forma appends "Variable" to its bundled faces. These are static fonts.
+      if (preferences.headingFont === "Gaegu")
+        root.style.setProperty("--heading-face", '"Gaegu", sans-serif');
       if (preferences.bodyFont === "Gamja Flower")
         root.style.setProperty("--body-face", '"Gamja Flower", sans-serif');
     };

@@ -1,6 +1,6 @@
 @layer components {
   :root {
-    --glide-duration: 480ms;
+    --glide-duration: 550ms;
     --glide-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 

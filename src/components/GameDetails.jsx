@@ -1,3 +1,5 @@
+import { TeamLink, MatchStatus, RetryScore } from "./MatchStatus.jsx";
+import { codes, competitionNames } from "../data/competitions.mjs";
 import { trackEvent } from "../utils/appEvents.js";
 // Game detail sheet body: score header, goalscorers, stat comparison,
 // event timeline and lineups for one fixture.
@@ -17,7 +19,7 @@ import { fixtureKey, matchDetails } from "../data/matchDetails.mjs";
 import { summaryUrl } from "../data/provider.mjs";
 import { date } from "../utils/football.js";
 import { tr } from "../utils/i18n.js";
-import { matchLabel, scored } from "../utils/matchday.mjs";
+import { scored } from "../utils/matchday.mjs";
 import "../styles/GameDetails.css";
 
 import { Segments } from "./Tabs.jsx";
@@ -119,18 +121,32 @@ export function GameDetails({ game, code, hour12 }) {
     <div className="game-details">
       <small className="game-date">
         {date(game.date, { month: "short", day: "numeric", year: "numeric" })}{" "}
-        <b>{matchLabel(game, hour12)}</b>
+        <b>
+          <MatchStatus
+            game={game}
+            hour12={hour12}
+            competition={competitionNames[codes.indexOf(code)]}
+          />
+        </b>
+        <RetryScore
+          game={game}
+          competition={competitionNames[codes.indexOf(code)]}
+        />
       </small>
       <div className="game-teams">
-        <ClubCrest team={game.teams[0]} size={38} />
+        <TeamLink team={game.teams[0]} className="team-link">
+          <ClubCrest team={game.teams[0]} size={38} />
+          <b>{game.teams[0].name}</b>
+        </TeamLink>
         <strong>
           {scored(game)
             ? game.teams.map((team) => team.score ?? "–").join(" – ")
             : "vs"}
         </strong>
-        <ClubCrest team={game.teams[1]} size={38} />
-        <b>{game.teams[0].name}</b>
-        <b>{game.teams[1].name}</b>
+        <TeamLink team={game.teams[1]} className="team-link">
+          <ClubCrest team={game.teams[1]} size={38} />
+          <b>{game.teams[1].name}</b>
+        </TeamLink>
       </div>
       {game.teams.every((t) => t.pens != null) && !game.note && (
         <small>{game.teams.map((t) => t.pens).join(" – ")} pens</small>
@@ -148,12 +164,17 @@ export function GameDetails({ game, code, hour12 }) {
         }}
       />
       {view === "Lineups" ? (
-        <MatchLineups
-          squads={squads}
-          game={game}
-          code={code}
-          loading={summary === undefined}
-        />
+        <>
+          <a className="underline" href="./learn/#positions">
+            Positions &amp; formations
+          </a>
+          <MatchLineups
+            squads={squads}
+            game={game}
+            code={code}
+            loading={summary === undefined}
+          />
+        </>
       ) : !scored(game) ? (
         <p>{tr("Stats will appear once play begins.")}</p>
       ) : details === undefined ? (
@@ -211,7 +232,12 @@ function MatchLineups({ squads, game, code, loading }) {
     );
   if (loading || (canLoad && cached === undefined))
     return <Loading label={tr("Loading players…")} />;
-  return <EmptyState title={tr("Lineups unavailable")} />;
+  return (
+    <EmptyState
+      icon={<img src="./football.svg" width="26" height="26" alt="" />}
+      title={tr("Lineups unavailable")}
+    />
+  );
 }
 
 /**
@@ -386,7 +412,10 @@ function GameStats({ game, details }) {
           })}
         </section>
       ) : (
-        <EmptyState title={tr("Match stats unavailable")} />
+        <EmptyState
+          icon={<img src="./football.svg" width="26" height="26" alt="" />}
+          title={tr("Match stats unavailable")}
+        />
       )}
       <Timeline game={game} details={details} />
     </>

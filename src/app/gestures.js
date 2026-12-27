@@ -2,43 +2,133 @@ import "../styles/icon-motion.css";
 import { reducedMotion } from "../utils/motion.js";
 import "../styles/gestures.css";
 
-// Forma clears inline translate on release. Preserve that position for both
-// the dismissal animation and the short return when the sheet stays open.
-function grabSheet(event, title) {
-  const sheet = title.closest("dialog");
+// Only claim a single downward gesture. Upward scrolling, horizontal
+// selectors, text entry and ordinary taps stay with the browser.
+function startSheetDrag(event, sheet) {
+  const touch = event.type === "touchstart";
+  const start = touch ? event.touches[0] : event;
+  if (touch && event.touches.length !== 1) return;
+  const box = sheet.getBoundingClientRect();
   if (
-    !sheet ||
-    event.target.closest("button") ||
-    !matchMedia("(width < 800px)").matches ||
-    reducedMotion()
+    start.clientY < box.top ||
+    start.clientY > box.bottom ||
+    sheet.dataset.closing === "true"
   )
     return;
-  for (const animation of sheet.getAnimations()) {
-    if (
-      animation.animationName === "forma-sheet" ||
-      animation.id === "sheet-return"
-    )
-      animation.finish();
+  const controller = new AbortController();
+  const { signal } = controller;
+  const options = { capture: true, passive: false, signal };
+  let scrollers,
+    lastY = start.clientY,
+    offset = 0;
+  function move(e) {
+    if (touch && e.touches.length !== 1) return end(e);
+    if (!touch && e.pointerId !== start.pointerId) return;
+    const point = touch ? e.touches[0] : e;
+    const dy = point.clientY - start.clientY,
+      dx = point.clientX - start.clientX;
+    if (!scrollers) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (dy <= Math.abs(dx) || !e.cancelable) return controller.abort();
+      scrollers = scrollChain(event.target, sheet);
+      for (const a of sheet.getAnimations()) {
+        if (a.animationName === "forma-sheet" || a.id === "sheet-return")
+          a.finish();
+      }
+      sheet.dataset.dragging = "true";
+    }
+    if (e.cancelable) e.preventDefault();
+    let delta = point.clientY - lastY;
+    lastY = point.clientY;
+    // Unwind the sheet before scrolling back into the content on reversal.
+    if (delta < 0) {
+      const back = Math.min(offset, -delta);
+      offset -= back;
+      delta += back;
+    }
+    for (const node of scrollers) {
+      const before = Math.max(0, node.scrollTop);
+      const after = Math.min(
+        node.scrollHeight - node.clientHeight,
+        Math.max(0, before - delta),
+      );
+      node.scrollTop = after;
+      delta -= before - after;
+    }
+    offset += Math.max(0, delta);
+    sheet.style.translate = "0 " + offset + "px";
   }
-  sheet.style.willChange = "translate";
-  function release(e) {
-    if (e.pointerId !== event.pointerId) return;
-    for (const type of ends) title.removeEventListener(type, release, true);
-    const offset = sheet.style.translate;
-    sheet.style.removeProperty("will-change");
+  function end(e) {
+    if (!touch && e.pointerId !== start.pointerId) return;
+    controller.abort();
+    if (!scrollers) return;
+    if (e.cancelable) e.preventDefault();
+    delete sheet.dataset.dragging;
+    // A pointer release over the original control can otherwise activate it.
+    function suppress(click) {
+      if (click.detail) {
+        click.preventDefault();
+        click.stopPropagation();
+      }
+      clear();
+    }
+    function clear() {
+      sheet.removeEventListener("click", suppress, true);
+      document.removeEventListener("pointerdown", clear, true);
+    }
+    sheet.addEventListener("click", suppress, true);
+    document.addEventListener("pointerdown", clear, true);
+    setTimeout(clear, 400);
+    const from = sheet.style.translate;
+    sheet.style.removeProperty("translate");
     if (!offset) return;
-    sheet.style.setProperty("--release", offset);
-    requestAnimationFrame(() => {
-      if (sheet.dataset.closing === "true") return;
-      sheet.style.removeProperty("--release");
-      sheet.animate([{ translate: offset }, { translate: "0 0" }], {
+    if (
+      (e.type === "touchend" || e.type === "pointerup") &&
+      offset > Math.min(100, sheet.offsetHeight * 0.28)
+    ) {
+      sheet.style.setProperty("--release", from);
+      sheet.querySelector(".forma-dialog-title > button").click();
+    } else if (!reducedMotion()) {
+      sheet.animate([{ translate: from }, { translate: "0 0" }], {
         id: "sheet-return",
         duration: 240,
         easing: "cubic-bezier(.2,.85,.3,1)",
       });
-    });
+    }
   }
-  for (const type of ends) title.addEventListener(type, release, true);
+  document.addEventListener(touch ? "touchmove" : "pointermove", move, options);
+  for (const name of touch
+    ? ["touchend", "touchcancel"]
+    : ["pointerup", "pointercancel"])
+    document.addEventListener(name, end, options);
+  sheet.addEventListener("close", () => controller.abort(), { signal });
+}
+
+function scrollChain(target, sheet) {
+  const list = [];
+  const scrollable = (node) =>
+    node.scrollHeight > node.clientHeight &&
+    /auto|scroll/.test(getComputedStyle(node).overflowY);
+  for (let node = target; node && node !== sheet; node = node.parentElement) {
+    if (scrollable(node)) list.push(node);
+  }
+  // The title, padding and search bar sit outside the main scrolling area.
+  if (!list.length) {
+    const body = [
+      ...sheet.querySelectorAll(
+        ".settings-body,.club-results,[role=listbox],.outline-none",
+      ),
+    ].find(scrollable);
+    if (body) list.push(body);
+  }
+  if (scrollable(sheet)) list.push(sheet);
+  return list;
+}
+function mobileSheet(event) {
+  return (
+    matchMedia("(width < 800px)").matches &&
+    event.target.closest("dialog.forma-dialog[open]")
+  );
 }
 
 const ends = ["pointerup", "pointercancel", "lostpointercapture"];
@@ -59,6 +149,7 @@ function glide(event, button) {
   let preview, displacement;
   button.setPointerCapture(event.pointerId);
   function move(e) {
+    if (button.closest("[data-dragging]")) return;
     if (
       e.pointerId !== event.pointerId ||
       (!preview &&
@@ -108,7 +199,7 @@ function glide(event, button) {
     track.style.removeProperty("--pill-y");
     track.style.removeProperty("--pill-width");
     track.style.removeProperty("--pill-x");
-    if (e.type !== "pointerup") return;
+    if (e.type !== "pointerup" || button.closest("[data-dragging]")) return;
     // Ignore the compatibility click on the captured button after release.
     function suppress(click) {
       if (click.detail) click.stopPropagation();
@@ -147,6 +238,8 @@ function glide(event, button) {
 document.addEventListener(
   "touchstart",
   (event) => {
+    const sheet = mobileSheet(event);
+    if (sheet) startSheetDrag(event, sheet);
     if (event.target.closest(".forma-nav")) event.stopPropagation();
   },
   { capture: true, passive: true },
@@ -155,8 +248,16 @@ document.addEventListener(
   "pointerdown",
   (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    const title = event.target.closest(".forma-dialog-title");
-    if (title) grabSheet(event, title);
+    const sheet = mobileSheet(event);
+    if (sheet) {
+      // Do not let Forma's handle apply a second translation.
+      if (
+        event.target.closest(".forma-dialog-title") &&
+        !event.target.closest("button")
+      )
+        event.stopPropagation();
+      if (event.pointerType !== "touch") startSheetDrag(event, sheet);
+    }
     const button = event.target.closest(
       ":is(.forma-nav,.segments).forma-track > button",
     );

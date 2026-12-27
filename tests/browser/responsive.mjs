@@ -93,7 +93,7 @@ export async function checkResponsive(p, checkLayout) {
   await p.keyboard.press("End");
   assert.equal(await p.locator('[role="option"]:focus').count(), 1);
   await p.keyboard.press("Escape");
-  for (const name of ["Cups", "Stats", "Learn", "Leagues"]) {
+  for (const name of ["Cups", "Home", "Learn", "Leagues"]) {
     if (name === "Learn") {
       await footer.getByRole("link", { name, exact: true }).click();
     } else {
@@ -126,7 +126,8 @@ export async function checkResponsive(p, checkLayout) {
   await checkSchedule(p.locator(".expanded"));
   assert(await p.locator(".expanded").evaluate((el) => el.offsetHeight < 410));
   await p.evaluate(() => scrollTo(0, 0));
-  await p.locator("nav.forma-nav").getByText("Stats", { exact: true }).click();
+  await p.getByRole("button", { name: "Home", exact: true }).click();
+  await p.locator('.welcome-links a[href="./stats/"]').click();
   await p.getByRole("button", { name: "Filters", exact: true }).click();
   await p.getByRole("button", { name: "Filter by league" }).click();
   await p
@@ -178,7 +179,7 @@ export async function checkResponsive(p, checkLayout) {
       .locator("nav.forma-nav")
       .evaluate((el) => [el.offsetWidth, el.offsetHeight]);
   const size = await navSize();
-  for (const name of ["Stats", "My Clubs", "Leagues"]) {
+  for (const name of ["Home", "My Clubs", "Leagues"]) {
     await p.getByRole("button", { name, exact: true }).first().click();
     await p.waitForTimeout(480);
     assert.deepEqual(await navSize(), size);

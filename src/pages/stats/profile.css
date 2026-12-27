@@ -37,7 +37,7 @@
     @apply my-4 grid grid-cols-2 gap-2;
   }
   .honours-grid > div {
-    @apply flex flex-col-reverse justify-end gap-1 rounded-2xl bg-canvas p-3;
+    @apply flex flex-col-reverse justify-end gap-1 rounded-2xl bg-soft p-3;
   }
   .honours-grid dt {
     @apply flex items-start gap-2 text-xs font-medium text-muted;

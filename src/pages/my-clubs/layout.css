@@ -58,8 +58,20 @@
   .favorite h2 a {
     @apply m-0 no-underline hover:underline wrap-anywhere;
   }
+  .club-panel {
+    overflow-anchor: none;
+    scroll-margin-block: 16px;
+  }
+  .club-panel .disclosure {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 0.72, 0.28, 1);
+  }
+  .club-panel .disclosure[data-closing="true"] {
+    animation-duration: 300ms;
+    animation-timing-function: ease-in-out;
+  }
   .favorite .detail-toggle {
-    @apply shrink-0 rounded-full bg-canvas px-3 min-h-10 text-label font-semibold;
+    @apply w-fit justify-center shrink-0 rounded-full bg-soft mx-auto mt-2 px-4 min-h-11 text-label font-semibold;
   }
   .favorite .detail-toggle:is(:hover, [aria-expanded="true"]) {
     @apply bg-accent text-accent-ink;
@@ -82,7 +94,7 @@
   .next-for-club {
     @apply min-w-0 w-full min-h-11 text-left font-semibold text-label rounded-xl wrap-anywhere;
   }
-  .next-for-club > span {
+  .next-for-club > .opponent-copy {
     @apply flex flex-wrap items-center justify-between grow gap-x-3;
   }
   .next-for-club:hover {
@@ -184,7 +196,7 @@
     .club-calendar {
       @apply scroll-mt-20;
     }
-    .next-for-club > span {
+    .next-for-club > .opponent-copy {
       @apply block;
     }
     .club-layout .favorite .form {

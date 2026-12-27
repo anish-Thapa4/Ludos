@@ -1,3 +1,4 @@
+import { SourceLogo } from "../../components/SourceLogo.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@anish-thapa4/forma";
 import { ArrowUpRight } from "lucide-react";
@@ -91,6 +92,7 @@ export default function Headlines({ data, now, still }) {
   ) : (
     <a className="headline-item" href={url} target="_blank" rel="noreferrer">
       <small>
+        <SourceLogo />
         {tr(category)} · ESPN · {date(published)} <ArrowUpRight size={13} />
       </small>
       <span lang="en">{headline}</span>

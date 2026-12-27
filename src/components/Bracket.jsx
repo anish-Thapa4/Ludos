@@ -1,6 +1,6 @@
 import { tr } from "../utils/i18n.js";
 import { codes } from "../data/competitions.mjs";
-import { ChevronRight, Trophy } from "lucide-react";
+import { Trophy as EmptyIcon, ChevronRight, Trophy } from "lucide-react";
 import { EmptyState, Badge } from "@anish-thapa4/forma";
 import { scrollBehavior } from "../utils/motion.js";
 import { useRemembered } from "../utils/useRemembered.js";
@@ -74,7 +74,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   );
   const [focus, setFocus] = useState(0);
   const empty = !keys.length && (
-    <EmptyState title="No knockout fixtures yet">
+    <EmptyState icon={<EmptyIcon size={24} />} title="No knockout fixtures yet">
       Check again after the draw or choose another cup.
     </EmptyState>
   );
@@ -132,7 +132,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             {gamesByRound[selectedRound] || twoLegged(selectedRound) ? (
               cards(selectedRound)
             ) : (
-              <EmptyState title="Not drawn yet">
+              <EmptyState icon={<EmptyIcon size={24} />} title="Not drawn yet">
                 This round is still to come.
               </EmptyState>
             )}

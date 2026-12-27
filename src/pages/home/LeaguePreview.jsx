@@ -1,3 +1,4 @@
+import { MatchStatus } from "../../components/MatchStatus.jsx";
 import { MatchButton } from "../../components/MatchButton.jsx";
 // Preview a league independently of the selected full Leagues route.
 import { revealOnEntry } from "../../utils/motion.js";
@@ -15,12 +16,7 @@ import { clubPath, competitionPath } from "../../data/routes.mjs";
 import { Tabs } from "../../components/Tabs.jsx";
 import { date } from "../../utils/football.js";
 import { Skeleton } from "../../components/Skeleton.jsx";
-import {
-  matchLabel,
-  scored,
-  pending,
-  localDay,
-} from "../../utils/matchday.mjs";
+import { scored, pending, localDay } from "../../utils/matchday.mjs";
 
 const views = ["Standings", "Results", "Fixtures"];
 /**
@@ -31,6 +27,7 @@ function PreviewGames({ games, hour12, future }) {
   if (!games.length)
     return (
       <EmptyState
+        icon={<img src="./football.svg" width="26" height="26" alt="" />}
         title={
           future ? tr("No upcoming fixtures scheduled.") : tr("No results yet.")
         }
@@ -64,7 +61,9 @@ function PreviewGames({ games, hour12, future }) {
             ))}
           </div>
           <Badge>
-            <span data-state={game.state}>{matchLabel(game, hour12)}</span>
+            <span data-state={game.state}>
+              <MatchStatus game={game} hour12={hour12} />
+            </span>
           </Badge>
           {game.note && <small>{game.note}</small>}
         </MatchButton>

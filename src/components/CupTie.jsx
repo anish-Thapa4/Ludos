@@ -1,7 +1,9 @@
+import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
+import { competitionNames, codes } from "../data/competitions.mjs";
 import { Loading } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
-import { matchLabel, scored } from "../utils/matchday.mjs";
+import { scored } from "../utils/matchday.mjs";
 import { useMatchOptions } from "./Reminder.jsx";
 import { revealOnEntry } from "../utils/motion.js";
 import { date } from "../utils/football.js";
@@ -85,7 +87,17 @@ export function CupTie({ match, legs, code }) {
               )}
             </div>
           ))}
-          <small data-state={match.state}>{matchLabel(match, hour12)}</small>
+          <small data-state={match.state}>
+            <MatchStatus
+              game={match}
+              hour12={hour12}
+              competition={competitionNames[codes.indexOf(code)]}
+            />
+            <RetryScore
+              game={match}
+              competition={competitionNames[codes.indexOf(code)]}
+            />
+          </small>
           {match.note && <small>{match.note}</small>}
         </>
       ) : (
@@ -166,7 +178,17 @@ function TwoLegTie({ legs, hour12, code }) {
               <time dateTime={game.date}>
                 {date(game.date, { day: "numeric", month: "short" })}
               </time>{" "}
-              · {matchLabel(game, hour12)} · {game.teams[0].name} home
+              ·{" "}
+              <MatchStatus
+                game={game}
+                hour12={hour12}
+                competition={competitionNames[codes.indexOf(code)]}
+              />
+              <RetryScore
+                game={game}
+                competition={competitionNames[codes.indexOf(code)]}
+              />{" "}
+              · {game.teams[0].name} home
             </>
           ) : (
             "TBD"

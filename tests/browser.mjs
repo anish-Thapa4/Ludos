@@ -35,6 +35,11 @@ try {
     ) {
       await p.locator("nav.mini button").click();
     }
+    if (label === "Stats") {
+      await click("Home");
+      await p.locator('.welcome-links a[href="./stats/"]').click();
+      return;
+    }
     await p.getByRole("button", { name: label, exact: true }).first().click();
   }
 

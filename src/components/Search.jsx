@@ -1,3 +1,4 @@
+import { Search as EmptyIcon } from "lucide-react";
 import { EmptyState } from "@anish-thapa4/forma";
 // Search the local club directory immediately and request schedules only after typing pauses.
 import { tr } from "../utils/i18n.js";
@@ -129,7 +130,10 @@ export default function Search({
               ))}
           </>
         )}
-        <EmptyState title={tr("No matching clubs.")} />
+        <EmptyState
+          icon={<EmptyIcon size={24} />}
+          title={tr("No matching clubs.")}
+        />
       </div>
       {modal === "Track a club" && toast}
     </>

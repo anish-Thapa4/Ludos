@@ -9,7 +9,7 @@ import { useFixtures } from "../components/FixtureActions.jsx";
 import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/clubLinks.mjs";
 import "../styles/clubs.css";
-import { Loading, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";
@@ -19,7 +19,7 @@ import { TrackedClub } from "../components/TrackedClub.jsx";
 
 import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
-import { date } from "../utils/football.js";
+import { VisitChanges } from "../components/VisitChanges.jsx";
 
 const Players = lazy(() => import("../components/Players.jsx"));
 const Compare = lazy(() => import("../components/Compare.jsx"));
@@ -60,7 +60,11 @@ export function MyClubs({
   const [exporting, setExporting] = useState(false);
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
-  const { summary, renderActions } = useFixtures(data, saved);
+  const { summary, predictions, renderActions } = useFixtures(
+    data,
+    saved,
+    hour12,
+  );
   /**
    * Switches the combined calendar to upcoming fixtures filtered to one club and scrolls it into focus.
    * @param id
@@ -90,6 +94,7 @@ export function MyClubs({
   const share = (
     <Share
       pageType="clubs"
+      message={"My clubs · " + saved.map((id) => clubs[id][0].name).join(", ")}
       className="pill"
       label={tr("Share my clubs")}
       path={trackingPath(saved, saved[0])}
@@ -188,47 +193,12 @@ export function MyClubs({
               role="region"
               aria-label={tr("Tracked clubs")}
             >
-              {changes.length > 0 && (
-                <section className="card px-4">
-                  <Accordion
-                    items={[
-                      {
-                        title:
-                          tr("Since your last visit") + " · " + changes.length,
-                        content: (
-                          <div role="region" aria-label="Recent club changes">
-                            {changes.map((change) => (
-                              <div
-                                key={change.id}
-                                className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"
-                              >
-                                <div>
-                                  <b>{change.name}</b>
-                                  <small>
-                                    {change.league} ·{" "}
-                                    {date(change.from, {
-                                      month: "short",
-                                      day: "numeric",
-                                    })}{" "}
-                                    –{" "}
-                                    {date(change.to, {
-                                      month: "short",
-                                      day: "numeric",
-                                    })}
-                                  </small>
-                                </div>
-                                <b className="tabular-nums">
-                                  {change.rank} · {change.points}
-                                </b>
-                              </div>
-                            ))}
-                          </div>
-                        ),
-                      },
-                    ]}
-                  />
-                </section>
+              {!wide && (
+                <button className="pill" onClick={() => showSchedule("")}>
+                  Season predictions →
+                </button>
               )}
+              <VisitChanges changes={changes} />
               {saved.map((id) => (
                 <TrackedClub
                   data={data}
@@ -265,6 +235,7 @@ export function MyClubs({
                 setView(next);
               }}
             />
+            {predictions}
             <MatchList
               onGame={(game) => onGame({ game, index: game.competitionIndex })}
               renderActions={renderActions}

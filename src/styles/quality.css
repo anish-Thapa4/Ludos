@@ -1,0 +1,118 @@
+@layer components {
+  :root[data-design] {
+    --shadow: 0 2px 9px #00000009;
+  }
+  .row[data-highlighted] > .columns {
+    background: var(--tint);
+    box-shadow: inset 4px 0 var(--accent);
+  }
+  .standing-toggle,
+  .favorite h2 a {
+    min-height: 44px;
+  }
+  .favorite h2 a {
+    display: flex;
+    align-items: center;
+  }
+  .share-editor {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+  .share-editor textarea {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--soft);
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .source-mark {
+    max-width: 36px;
+    font-size: 11px;
+    font-style: italic;
+  }
+  [data-state="live"]::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4058;
+    margin-right: 3px;
+    flex: none;
+  }
+  .feature-time [data-state="live"]::before {
+    background: white;
+    margin: 0;
+  }
+  @keyframes live-dot {
+    50% {
+      scale: 1.28;
+      opacity: 0.55;
+      translate: 0 -1px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"]) [data-state="live"]::before {
+      animation: live-dot 1.7s ease-in-out infinite;
+    }
+    :root:not([data-still="true"])
+      main
+      .forma-nav
+      .forma-indicator[data-slide="true"] {
+      animation-duration: 380ms;
+    }
+  }
+  @media (width<800px) {
+    :root[data-theme] {
+      --nav-clearance: calc(86px + var(--nav-bottom));
+    }
+    :root main nav.forma-nav {
+      --glass-fill: color-mix(in srgb, var(--card) 95%, transparent);
+      height: 74px;
+      padding: 6px;
+    }
+    :root main .forma-nav .btn {
+      height: 60px;
+      font-size: clamp(11px, 3.4vw, 14px);
+      gap: 5px;
+    }
+    main .nav-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    main .page-content h1:not(.sr-only) {
+      font-size: clamp(30px, 8vw, 38px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      margin-block: 6px 14px;
+    }
+    :root dialog:is(.forma-dialog, .forma-picker)[open] {
+      margin: auto auto 0;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 94dvh;
+      border-radius: 26px 26px 0 0;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    :root .preferences-dialog .forma-dialog-title > button[aria-label="Close"] {
+      display: none;
+    }
+    .club-dialog > .outline-none:has(> .search),
+    :root dialog.cup-picker[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    .club-dialog .outline-none > .search,
+    dialog.cup-picker > .search {
+      order: 2;
+      flex: none;
+      margin: 12px 0 0;
+    }
+  }
+}

@@ -50,7 +50,7 @@ async function layout(p, name) {
     await p.waitForFunction(() => {
       const buttons = [...document.querySelectorAll("nav.forma-nav button")];
       return (
-        buttons.length === 5 &&
+        buttons.length === 4 &&
         buttons.every((b) => b.scrollWidth <= b.clientWidth + 1)
       );
     });
@@ -78,7 +78,7 @@ try {
   assert.equal(await sweep(), "0s");
   await p.emulateMedia({ reducedMotion: "no-preference" });
   await settings.hover();
-  assert.equal(await sweep(), "0.48s, 0.36s");
+  assert.equal(await sweep(), "0.55s, 0.36s");
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.evaluate(() => scrollTo(0, 0));
   await p.setViewportSize({ width: 360, height: 760 });
@@ -92,11 +92,22 @@ try {
   await layout(p, "personal");
   assert.match(await p.locator(".feature").innerText(), /Bayern Munich/);
   assert.match(await p.locator(".feature-time").innerText(), /AM|PM/);
+  await p.locator(".home-headlines").waitFor();
   assert(
-    await p
-      .locator(".last-score")
-      .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+    await p.evaluate(() => {
+      const headline = document
+        .querySelector(".home-headlines")
+        .getBoundingClientRect();
+      const matchday = document
+        .querySelector(".personal-day")
+        .getBoundingClientRect();
+      const feature = document
+        .querySelector(".feature")
+        .getBoundingClientRect();
+      return headline.bottom <= matchday.top && feature.bottom <= innerHeight;
+    }),
   );
+  assert(await p.locator(".last-score").isVisible());
   assert.equal(await p.locator(".demo-row[data-followed=true]").count(), 1);
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator(".personal-day").waitFor();
@@ -117,13 +128,13 @@ try {
   await p.screenshot({ path: "/tmp/ludos-notice.png" });
   await dialog.getByText("Arsenal added to My Clubs").waitFor();
   await button(dialog, "View").click();
-  await button(p, "Arsenal Details").click();
+  await button(p, /^(View more|Show less) · Arsenal$/).click();
   await button(p, "Make Arsenal primary").click();
   await button(p, "Remove Arsenal").click();
   await button(p, "Undo").click();
   assert.equal((await stored(p)).primaryClub, "359");
   await layout(p, "clubs");
-  await button(p, "Arsenal Details").click();
+  await button(p, /^(View more|Show less) · Arsenal$/).click();
   const breakdown = p.locator(".club-breakdown");
   await button(breakdown, "Cups").click();
   const arsenalCup = p
@@ -142,7 +153,7 @@ try {
   await button(breakdown, "Matches").click();
   await button(p, "Recent results").click();
   await p.locator(".favorite .recent-games").waitFor();
-  await button(p, "Arsenal Details").click();
+  await button(p, /^(View more|Show less) · Arsenal$/).click();
   await button(p, /^Show schedule for Arsenal/).click();
   await button(p, /Filter Up next by club, Arsenal/).waitFor();
   await p.evaluate(() => scrollTo(0, 0));
@@ -181,7 +192,8 @@ try {
   );
   await p.setViewportSize({ width: 360, height: 760 });
   await p.evaluate(() => scrollTo(0, 0));
-  await button(p, "Stats").click();
+  await p.getByRole("button", { name: "Home", exact: true }).click();
+  await p.locator('.welcome-links a[href="./stats/"]').click();
   await p.locator(".stats-tools").waitFor();
   await layout(p, "stats");
   await p.emulateMedia({ reducedMotion: "no-preference" });
@@ -249,11 +261,11 @@ try {
   );
   await button(picker, /^Arsenal Premier League/).click();
   await button(picker, "View").click();
-  await button(empty, "Arsenal Details").click();
+  await button(empty, /^(View more|Show less) · Arsenal$/).click();
   await button(empty, "Remove Arsenal").click();
   await empty.screenshot({ path: "/tmp/ludos-undo.png" });
   await button(empty, "Undo").click();
-  await button(empty, "Arsenal Details").click();
+  await button(empty, /^(View more|Show less) · Arsenal$/).click();
   await button(empty.locator(".club-breakdown"), "Cups").click();
   await empty.locator(".club-cups a").filter({ hasText: "FA Cup" }).click();
   await button(empty, /^Choose a cup, FA Cup/).waitFor();
@@ -299,7 +311,8 @@ try {
       );
       await page.locator(".personal-day").waitFor();
       await button(page, /Preview league, Ligue 1/).waitFor();
-      assert.match(await page.locator(".movement").innerText(), /8th →/);
+      await page.locator(".visit-changes button").first().click();
+      assert.match(await page.locator(".visit-changes").innerText(), /8th →/);
       assert.doesNotMatch(
         await page.locator(".feature-time").innerText(),
         /AM|PM/,

@@ -114,6 +114,7 @@ function SelectedPage({
   if (page === Page.home)
     return (
       <Home
+        wide={wide}
         preferences={preferences}
         loading={needs.loading}
         preview={preview}

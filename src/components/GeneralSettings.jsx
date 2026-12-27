@@ -1,24 +1,14 @@
-// Startup choices, table preferences and the non-destructive settings reset.
-import { tr } from "../utils/i18n.js";
+// Startup choices, table preferences.
 import { Page } from "../data/routes.mjs";
-import { Action as FormaAction } from "@anish-thapa4/forma";
-import { useContext } from "react";
-import { SettingsQuery, Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
+import { Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { leagueOptions } from "../data/competitions.mjs";
 
 const sizes = [0, 5, 10, 15];
 /**
- * Renders general app preferences (language, start route, league, table options, and non-destructive reset confirmation).
+ * Renders general app preferences (language, start route, league, and table options).
  * @param props
  */
-export function GeneralSettings({
-  preferences,
-  change,
-  reset,
-  confirming,
-  confirmReset,
-}) {
-  const query = useContext(SettingsQuery);
+export function GeneralSettings({ preferences, change }) {
   return (
     <>
       <Group title="General">
@@ -116,34 +106,6 @@ export function GeneralSettings({
           />
         ))}
       </Group>
-      {tr("Reset settings").toLocaleLowerCase().includes(query) && (
-        <div className="reset-options">
-          {confirming ? (
-            <>
-              <small>
-                {tr(
-                  "Restore default settings? Saved clubs and reminders will stay.",
-                )}
-              </small>
-              <FormaAction
-                onClick={() => {
-                  reset();
-                  confirmReset(false);
-                }}
-              >
-                {tr("Restore defaults")}
-              </FormaAction>{" "}
-              <FormaAction onClick={() => confirmReset(false)}>
-                {tr("Cancel")}
-              </FormaAction>
-            </>
-          ) : (
-            <FormaAction onClick={() => confirmReset(true)}>
-              {tr("Reset settings")}
-            </FormaAction>
-          )}
-        </div>
-      )}
     </>
   );
 }

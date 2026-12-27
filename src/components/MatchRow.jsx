@@ -1,3 +1,9 @@
+import {
+  useUnavailable,
+  TeamLink,
+  MatchStatus,
+  RetryScore,
+} from "./MatchStatus.jsx";
 // Keep nested reminder and prediction actions independent of the match opener.
 import { Badge } from "@anish-thapa4/forma";
 import { revealOnEntry } from "../utils/motion.js";
@@ -23,6 +29,7 @@ export function MatchRow({
   hour12,
   renderActions,
 }) {
+  const unavailable = useUnavailable(match, competition);
   return (
     <div
       ref={revealOnEntry}
@@ -37,24 +44,10 @@ export function MatchRow({
       }
     >
       {match.competition && <small className="mb-3">{match.competition}</small>}
-      <div
-        className="scoreline"
-        role={onGame ? "button" : undefined}
-        tabIndex={onGame ? 0 : undefined}
-        style={onGame ? { cursor: "pointer" } : undefined}
-        onKeyDown={
-          onGame
-            ? (e) => {
-                if (["Enter", " "].includes(e.key)) {
-                  e.preventDefault();
-                  onGame(match);
-                }
-              }
-            : undefined
-        }
-      >
+      <div className="scoreline">
         {match.teams.map((team) => (
-          <div
+          <TeamLink
+            team={team}
             key={team.id}
             className={
               "side " + (team.win ? "font-bold" : match.done ? "muted" : "")
@@ -62,15 +55,25 @@ export function MatchRow({
           >
             <ClubCrest team={team} size={25} />
             <span>{team.name}</span>
-          </div>
+          </TeamLink>
         ))}
-        <b className="score">
+        <button
+          className="score min-h-11"
+          aria-haspopup="dialog"
+          onClick={() => onGame?.(match)}
+        >
+          <span className="sr-only">
+            {match.teams.map((t) => t.name).join(" vs ")} · Match details{" "}
+          </span>
           <Badge>{scored(match) ? score(match) : kickoff(match, hour12)}</Badge>
-        </b>
+        </button>
       </div>
       {(scored(match) || updating(match)) && (
-        <small data-state={match.state}>
-          {scored(match) ? matchLabel(match, hour12) : "Score updating…"}
+        <small data-state={unavailable ? "offline" : match.state}>
+          <MatchStatus game={match} competition={competition}>
+            {scored(match) ? matchLabel(match, hour12) : "Score updating…"}
+          </MatchStatus>
+          <RetryScore game={match} competition={competition} />
         </small>
       )}
       {renderActions?.(match)}

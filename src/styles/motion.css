@@ -49,11 +49,11 @@
   }
 
   .page-content {
-    animation: page-in 260ms var(--settle);
+    animation: page-in 300ms var(--settle);
   }
   @media (min-width: 800px) {
     .page-content {
-      animation: desktop-page-in 320ms var(--settle);
+      animation: desktop-page-in 360ms var(--settle);
     }
   }
 
@@ -69,17 +69,17 @@
   .favorites .start-clubs,
   .about > .card,
   .stats-sources[open] > :is(p, div) {
-    animation: focus-in 280ms var(--settle);
+    animation: focus-in 320ms var(--settle);
   }
   [data-entry="pending"]:not(:focus-within) {
     @apply opacity-0;
   }
   [data-entry="visible"] {
-    animation: focus-in 330ms var(--settle) var(--delay) backwards;
+    animation: focus-in 370ms var(--settle) var(--delay) backwards;
   }
   [data-entry="visible"] .form i,
   .expanded .form i {
-    animation: pop-in 260ms var(--settle)
+    animation: pop-in 300ms var(--settle)
       calc(var(--delay, 0ms) + 65ms + var(--step, 0) * 35ms) backwards;
   }
 
@@ -90,20 +90,20 @@
     }
   }
   nav.mini {
-    animation: compact-in 220ms var(--settle);
+    animation: compact-in 260ms var(--settle);
   }
   nav:not(.mini) {
-    animation: settle-in 260ms var(--settle);
+    animation: settle-in 300ms var(--settle);
   }
   nav.mini .circle,
   .choice .circle,
   .preferences .lucide-check,
   .team .lucide-star,
   .record-actions button[aria-pressed] svg {
-    animation: pop-in 310ms var(--settle);
+    animation: pop-in 350ms var(--settle);
   }
   .top {
-    animation: settle-in 240ms var(--spring);
+    animation: settle-in 280ms var(--spring);
   }
   .row .standing-toggle:active,
   .select:active,
@@ -119,19 +119,19 @@
   .sheet,
   .sheet header {
     transition:
-      background-color 200ms,
-      border-color 200ms;
+      background-color 240ms,
+      border-color 240ms;
   }
   .columns > svg,
   .toggle::after {
-    transition: transform 280ms var(--settle);
+    transition: transform 320ms var(--settle);
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .rank-club svg {
-      transition: transform 250ms var(--settle);
+      transition: transform 290ms var(--settle);
     }
     .about-action svg {
-      transition: transform 250ms var(--spring);
+      transition: transform 290ms var(--spring);
     }
     :root:not([data-still="true"]) .rank-club:hover svg {
       transform: translateX(2px);
