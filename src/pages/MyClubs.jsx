@@ -93,7 +93,9 @@ export function MyClubs({
   const share = (
     <Share
       pageType="clubs"
-      message={"My clubs · " + saved.map((id) => clubs[id][0].name).join(", ")}
+      message={
+        tr("My Clubs") + " · " + saved.map((id) => clubs[id][0].name).join(", ")
+      }
       className="pill"
       label={tr("Share my clubs")}
       path={trackingPath(saved, saved[0])}
@@ -193,9 +195,10 @@ export function MyClubs({
               aria-label={tr("Tracked clubs")}
             >
               {!wide && (
-                <button className="pill" onClick={() => showSchedule("")}>
-                  {tr("Season predictions")} →
-                </button>
+                <div className="club-shortcuts">
+                  {predictions}
+                  {share}
+                </div>
               )}
               <VisitChanges changes={changes} />
               {saved.map((id) => (
@@ -219,7 +222,6 @@ export function MyClubs({
                 />
               ))}
               {players}
-              {!wide && share}
             </div>
           </div>
           <div ref={calendar} tabIndex={-1} className="club-calendar">

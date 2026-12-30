@@ -161,15 +161,8 @@
   .club-calendar .match .side {
     @apply text-body font-semibold;
   }
-  .club-calendar .match .fixture-tools,
-  .club-calendar .match .reminder-action {
-    @apply inline-flex align-middle my-1;
-  }
   .club-calendar .match .fixture-tools:empty {
     @apply hidden;
-  }
-  .club-calendar .match .fixture-tools .pill {
-    @apply text-caption px-3 h-9;
   }
   @media (min-width: 800px) {
     .club-layout {

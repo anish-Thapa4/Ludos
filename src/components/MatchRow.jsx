@@ -29,6 +29,9 @@ export function MatchRow({
   hour12,
   renderActions,
 }) {
+  const reminder = future && (
+    <Reminder game={match} competition={match.competition || competition} />
+  );
   const unavailable = useUnavailable(match, competition);
   return (
     <div
@@ -37,7 +40,7 @@ export function MatchRow({
       onClick={
         onGame
           ? (e) => {
-              if (!e.target.closest("button,a,form,input,select,label"))
+              if (!e.target.closest("button,a,form,input,select,label,dialog"))
                 onGame(match);
             }
           : undefined
@@ -76,11 +79,8 @@ export function MatchRow({
           <RetryScore game={match} competition={competition} />
         </small>
       )}
-      {renderActions?.(match)}
+      {renderActions?.(match, reminder) ?? reminder}
       {match.note && <small>{match.note}</small>}
-      {future && (
-        <Reminder game={match} competition={match.competition || competition} />
-      )}
     </div>
   );
 }

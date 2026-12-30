@@ -1,4 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { ClubCrest } from "./ClubCrest.jsx";
+import { Sheet } from "./Sheet.jsx";
+import { date } from "../utils/football.js";
 import { Action } from "@anish-thapa4/forma";
 import {
   fixtureMeta,
@@ -22,7 +26,12 @@ function subscribe(refresh) {
 }
 export const usePicks = () => useSyncExternalStore(subscribe, snapshot);
 
-export default function ScorePick({ game, feed, expanded = false }) {
+export default function ScorePick({
+  game,
+  feed,
+  expanded = false,
+  showTeams = false,
+}) {
   const picks = usePicks();
   const item = fixtureMeta(feed, game);
   const pick = picks.find((p) => p.id === item?.id);
@@ -48,20 +57,34 @@ export default function ScorePick({ game, feed, expanded = false }) {
     </small>
   );
   if (locked) return saved;
-  if (!editing && !(expanded && !pick))
+  const open = () => {
+    setDraft(undefined);
+    edit(true);
+    trackEvent("prediction_started");
+  };
+  const close = () => edit(false);
+  const trigger = (
+    <Action
+      className={expanded ? "pill" : "pill predict-action"}
+      onClick={open}
+      aria-haspopup={expanded ? undefined : "dialog"}
+      aria-label={
+        pick
+          ? tr("Edit prediction") + " " + pick.pickHome + "–" + pick.pickAway
+          : tr("Predict")
+      }
+    >
+      {pick
+        ? pick.pickHome + "–" + pick.pickAway + " · " + tr("Edit")
+        : tr("Predict")}
+    </Action>
+  );
+  if (!expanded && !editing) return trigger;
+  if (expanded && pick && !editing)
     return (
       <div className="pick-summary">
-        {saved}
-        <Action
-          className="pill"
-          onClick={() => {
-            setDraft(undefined);
-            edit(true);
-            trackEvent("prediction_started");
-          }}
-        >
-          {tr(pick ? "Edit prediction" : "Predict")}
-        </Action>
+        {showTeams && <b>{game.teams.map((t) => t.name).join(" · ")}</b>}
+        {trigger}
       </div>
     );
   function change(i, value) {
@@ -86,20 +109,23 @@ export default function ScorePick({ game, feed, expanded = false }) {
     edit(false);
     setDraft(undefined);
   }
-  return (
+  const form = (
     <form className="prediction-form" onSubmit={submit}>
-      {game.teams.map(({ name, id }, i) => (
-        <div key={id}>
-          <b>{name}</b>
+      {game.teams.map((team, i) => (
+        <div key={team.id}>
+          <b>
+            <ClubCrest team={team} size={23} />
+            {team.name}
+          </b>
           <div className="stepper">
-            <button
+            <Action
               type="button"
-              aria-label={tr("Subtract a goal") + " · " + name}
+              aria-label={tr("Subtract a goal") + " · " + team.name}
               disabled={values[i] <= 0}
               onClick={() => change(i, Number(values[i]) - 1)}
             >
               −
-            </button>
+            </Action>
             <input
               name={i ? "away" : "home"}
               type="number"
@@ -107,33 +133,54 @@ export default function ScorePick({ game, feed, expanded = false }) {
               max="20"
               required
               inputMode="numeric"
-              aria-label={name + " · " + tr("Predicted goals")}
+              aria-label={team.name + " · " + tr("Predicted goals")}
               value={values[i]}
               onChange={(e) =>
                 change(i, e.target.value === "" ? "" : Number(e.target.value))
               }
             />
-            <button
+            <Action
               type="button"
-              aria-label={tr("Add a goal") + " · " + name}
+              aria-label={tr("Add a goal") + " · " + team.name}
               disabled={values[i] >= 20}
               onClick={() => change(i, Number(values[i]) + 1)}
             >
               +
-            </button>
+            </Action>
           </div>
         </div>
       ))}
       <section className="pick-controls">
         {editing && (
-          <Action className="pill" onClick={() => edit(false)}>
+          <Action className="pill" onClick={close}>
             {tr("Cancel")}
           </Action>
         )}
-        <button className="pill on" type="submit">
+        <Action className="pill on" type="submit">
           {tr("Save")}
-        </button>
+        </Action>
       </section>
     </form>
+  );
+  if (expanded) return form;
+  return (
+    <>
+      {trigger}
+      {createPortal(
+        <Sheet
+          title={pick ? "Edit prediction" : "Your prediction"}
+          close={close}
+        >
+          <div className="pick-sheet">
+            <small>
+              {game.competition} · {date(game.date)}
+            </small>
+            {form}
+            <small>{tr("Picks lock at kickoff.")}</small>
+          </div>
+        </Sheet>,
+        document.body,
+      )}
+    </>
   );
 }

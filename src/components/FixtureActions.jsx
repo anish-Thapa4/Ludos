@@ -4,7 +4,7 @@ import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
 import { Star } from "lucide-react";
 import "../pages/my-clubs/fixtures.css";
 // Join local stars and predictions to the latest fixtures, keeping prediction locks tied to kickoff.
-import { Loading } from "@anish-thapa4/forma";
+import { Action, Loading } from "@anish-thapa4/forma";
 import { competitionNames, codes } from "../data/competitions.mjs";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
@@ -119,7 +119,7 @@ export function useFixtures(data, saved, hour12) {
    * Renders star/unstar and prediction controls for a single fixture row inside My Clubs.
    * @param game
    */
-  function renderActions(game) {
+  function renderActions(game, reminder) {
     const feed = data[game.competitionIndex];
     const item = fixtureMeta(feed, game);
     if (!item) return null;
@@ -127,10 +127,13 @@ export function useFixtures(data, saved, hour12) {
     const full = !star && stars.length >= 50 && !oldest;
     return (
       <>
-        <div className="fixture-tools">
+        <div className="fixture-tools schedule-actions">
           {!game.done && Date.parse(game.date) > Date.now() && (
-            <button
-              className="pill"
+            <Action
+              className="circle"
+              aria-label={tr(
+                star ? "Unstar" : full ? "50 stars saved" : "Star",
+              )}
               disabled={full}
               aria-pressed={!!star}
               onClick={() => {
@@ -143,9 +146,10 @@ export function useFixtures(data, saved, hour12) {
                 trackEvent("fixture_starred");
               }}
             >
-              {star ? "★ Unstar" : full ? "50 stars saved" : "☆ Star"}
-            </button>
+              <Star size={17} fill={star ? "currentColor" : "none"} />
+            </Action>
           )}
+          {reminder}
           <Suspense fallback={null}>
             <ScorePick game={game} feed={feed} />
           </Suspense>

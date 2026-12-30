@@ -103,7 +103,10 @@ function MatchDay({
                 weekday: "short",
                 month: "short",
                 day: "numeric",
-                year: "numeric",
+                year:
+                  new Date(id).getFullYear() === new Date().getFullYear()
+                    ? undefined
+                    : "2-digit",
               }),
             }))}
           />

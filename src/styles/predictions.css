@@ -1,18 +1,126 @@
 @reference "./global.css";
 @layer components {
-  .prediction-hub summary {
-    @apply cursor-pointer py-3 font-semibold;
+  .prediction-launch {
+    @apply flex w-full min-w-0 items-center gap-2 rounded-2xl text-label font-semibold text-ink text-left;
+    background: linear-gradient(115deg, var(--tint), var(--card));
+    border: 1px solid color-mix(in srgb, var(--accent) 52%, var(--line));
+    padding: 10px 12px;
+    min-height: 48px;
+  }
+  .prediction-launch svg {
+    flex: none;
+  }
+  .prediction-launch span {
+    flex: 1;
+  }
+  .prediction-launch:hover {
+    border-color: var(--accent);
+  }
+  .club-shortcuts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .club-shortcuts > .pill {
+    flex: none;
+    max-width: 46%;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 13px;
+  }
+  .club-shortcuts .prediction-launch {
+    border-radius: var(--pill);
+    line-height: 1.1;
+  }
+  .prediction-hub,
+  .pick-sheet {
+    @apply grid gap-3 text-center text-body;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prediction-hub .segments,
+  .prediction-hub .picker-trigger {
+    width: 100%;
+  }
+  .prediction-hub .segments button {
+    flex: 1;
+  }
+  .prediction-hub small,
+  .pick-sheet small {
+    @apply text-muted text-caption block;
+  }
+  .pick-metrics {
+    @apply grid grid-cols-3 rounded-2xl p-3 gap-2 bg-tint text-caption;
+  }
+  .pick-metrics b {
+    @apply block text-xl leading-tight mb-1;
+  }
+  .pick-history {
+    @apply flex gap-2 justify-between items-center border-b border-line pb-2 text-left;
+  }
+  .pick-history .forma-badge {
+    @apply text-body bg-accent text-accent-ink whitespace-nowrap;
+  }
+  .pick-pager {
+    @apply flex justify-between items-center;
+  }
+  .pick-pager button:disabled {
+    opacity: 0.35;
+  }
+  .round-pick {
+    @apply grid gap-3;
+  }
+  .round-pick .pick-summary {
+    min-height: 154px;
+    @apply flex-col py-3;
   }
   .prediction-form {
-    @apply grid w-full gap-2 text-center tabular-nums;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @apply grid w-full gap-2 text-left tabular-nums;
   }
   .prediction-form > div {
-    @apply grid gap-1 min-w-0;
-    grid-template-rows: 1fr auto;
+    @apply grid gap-2 min-w-0 items-center;
+    grid-template-columns: minmax(0, 1fr) 132px;
   }
   .prediction-form b {
-    @apply self-center text-label wrap-anywhere;
+    @apply flex items-center gap-2 text-body wrap-anywhere;
+  }
+  .prediction-form b > :first-child {
+    flex: none;
+  }
+  .prediction-form .pick-controls {
+    margin-top: 6px;
+  }
+  .prediction-form .pick-controls > button {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .fixture-tools.schedule-actions {
+    @apply flex items-center gap-2 flex-nowrap;
+    margin: 8px auto 0;
+    max-width: 264px;
+  }
+  .schedule-actions:empty {
+    display: none;
+  }
+  .schedule-actions .reminder-action,
+  .schedule-actions .circle {
+    @apply bg-soft text-ink mt-0 rounded-full shrink-0;
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .schedule-actions button[aria-pressed="true"] {
+    @apply bg-active text-inverse;
+  }
+  .schedule-actions .reminder-action span {
+    display: none;
+  }
+  .schedule-actions .predict-action {
+    @apply flex-1 justify-center bg-accent text-accent-ink min-h-11;
+  }
+  .schedule-actions .predict-action:hover {
+    filter: brightness(0.96);
   }
   .pick-controls,
   .pick-summary {
@@ -21,7 +129,7 @@
   }
   .stepper {
     @apply grid items-center rounded-2xl bg-soft overflow-hidden;
-    grid-template-columns: 1fr minmax(30px, 0.8fr) 1fr;
+    grid-template-columns: 44px 1fr 44px;
   }
   .stepper button {
     @apply min-h-11 text-xl font-bold disabled:opacity-40;
@@ -37,21 +145,12 @@
   .stepper input::-webkit-outer-spin-button {
     appearance: none;
   }
-  .pick-history,
-  .round-pick,
-  .estimate {
-    @apply grid gap-1 text-label border-t border-line py-3;
-  }
-  .round-pick,
   .match-pick,
   .game-details .match-pick h3 {
     text-align: center;
   }
-  .round-pick {
-    margin-top: 10px;
-  }
-  .round-pick:has(form) > b {
-    display: none;
+  .estimate {
+    @apply grid gap-1 text-label border-t border-line py-3;
   }
   .estimate {
     @apply mt-3 pb-0;

@@ -3,11 +3,12 @@ import { tr } from "../utils/i18n.js";
 
 import { Action } from "@anish-thapa4/forma";
 import { Dropdown } from "./Dropdown.jsx";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { current, yearsFor } from "../data/season.js";
 import { seasonLabel } from "../data/competitions.mjs";
 import { trackEvent } from "../utils/appEvents.js";
+const ShareEditor = lazy(() => import("./ShareEditor.jsx"));
 export function SeasonPicker({ id, year, change }) {
   return (
     <Dropdown
@@ -56,53 +57,40 @@ export function Share({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      if (error.name !== "AbortError") window.prompt("Copy to share", copy);
+      if (error.name !== "AbortError") window.prompt(tr("Copy to share"), copy);
     }
   }
-  return draft !== null ? (
-    <div className="share-editor">
-      <label>
-        Edit what you share
-        <textarea
-          value={draft}
-          rows={4}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            setCopied(false);
-          }}
-        />
-      </label>
-      {path && (
-        <label>
-          <input
-            type="checkbox"
-            checked={includeLink}
-            onChange={(e) => setLink(e.target.checked)}
-          />{" "}
-          Include link
-        </label>
-      )}
-      <div className="flex gap-2">
-        <Action
-          className="pill on"
-          disabled={!draft.trim() && !(path && includeLink)}
-          onClick={share}
-        >
-          {copied ? tr("Copied") : navigator.share ? tr("Share") : "Copy"}
-        </Action>
-        <Action className="pill" onClick={() => setDraft(null)}>
-          Cancel
-        </Action>
-      </div>
-    </div>
-  ) : (
-    <Action
-      className={className}
-      onClick={message ? () => setDraft(message) : share}
-      aria-live="polite"
-    >
-      {copied ? <Check size={14} /> : <Share2 size={14} />}{" "}
-      {copied ? tr("Copied") : tr(label)}
-    </Action>
+  const editor = draft !== null && (
+    <Suspense fallback={null}>
+      <ShareEditor
+        {...{
+          path,
+          draft,
+          setDraft,
+          share,
+          includeLink,
+          setLink,
+          copied,
+          setCopied,
+        }}
+        close={() => setDraft(null)}
+        popup={pageType === "clubs"}
+      />
+    </Suspense>
+  );
+  if (editor && pageType !== "clubs") return editor;
+  return (
+    <>
+      <Action
+        className={className}
+        aria-haspopup={pageType === "clubs" ? "dialog" : undefined}
+        onClick={message ? () => setDraft(message) : share}
+        aria-live="polite"
+      >
+        {copied ? <Check size={14} /> : <Share2 size={14} />}{" "}
+        {copied ? tr("Copied") : tr(label)}
+      </Action>
+      {editor}
+    </>
   );
 }

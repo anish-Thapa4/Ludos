@@ -336,5 +336,16 @@
   "No upcoming matches": "No hay próximos partidos",
   "W": "G",
   "D": "E",
-  "L": "P"
+  "L": "P",
+  "Star": "Destacar",
+  "Unstar": "Quitar de favoritos",
+  "50 stars saved": "50 favoritos guardados",
+  "Edit what you share": "Edita tu mensaje",
+  "Include link": "Incluir enlace",
+  "Copy to share": "Copiar para compartir",
+  "Copy": "Copiar",
+  "Previous": "Anterior",
+  "Next": "Siguiente",
+  "No picks yet": "Sin pronósticos",
+  "Edit": "Editar"
 }
