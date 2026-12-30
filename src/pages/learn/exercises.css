@@ -55,7 +55,7 @@
   .learn .score-example {
     @apply min-w-0;
     padding: clamp(6px, 3cqw, 18px);
-    background: var(--tint);
+    background: var(--card);
   }
   .score-example .circle {
     @apply text-[19px] text-ink bg-surface;

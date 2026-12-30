@@ -174,6 +174,7 @@ export function Leagues({
           className="min-w-0 scroll-mt-20"
         >
           <Standings
+            hour12={hour12}
             focusClub={focusClub}
             competition={competition}
             league={league}

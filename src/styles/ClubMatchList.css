@@ -11,7 +11,7 @@
     @apply grid grid-cols-3 gap-2 mt-2 text-center;
   }
   .season-numbers dl > div {
-    @apply bg-tint rounded-xl px-1 py-2 wrap-anywhere;
+    @apply bg-soft rounded-xl px-1 py-2 wrap-anywhere;
   }
   .season-numbers dd {
     @apply m-0 text-[20px] font-bold tabular-nums;

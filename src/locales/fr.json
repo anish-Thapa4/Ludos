@@ -358,5 +358,15 @@
   "Tackle success": "Tacles réussis",
   "Cross accuracy": "Précision des centres",
   "Accuracy": "Précision",
-  "Blocked shots": "Tirs contrés"
+  "Blocked shots": "Tirs contrés",
+  "Simulation week": "Semaine simulée",
+  "Week of": "Semaine du",
+  "Previous week": "Semaine précédente",
+  "Next week": "Semaine suivante",
+  "Simulation view": "Vue de simulation",
+  "Projected standings": "Classement projeté",
+  "Move": "Écart",
+  "GD": "Diff.",
+  "Pts": "Pts",
+  "Picks complete": "Pronostics effectués"
 }

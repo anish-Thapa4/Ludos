@@ -4,9 +4,7 @@
     @apply grid grid-cols-1 gap-3 text-center text-label tabular-nums wrap-anywhere;
   }
   .meeting-card {
-    @apply rounded-2xl p-3 border bg-surface;
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-    background: var(--tint);
+    @apply rounded-2xl p-3 border border-line bg-surface;
   }
   .meeting-heading {
     @apply flex gap-2 items-center justify-between;
@@ -26,7 +24,7 @@
     grid-template-columns: minmax(0, 1fr) 0.65fr minmax(0, 1fr);
   }
   .meeting-totals > div {
-    @apply grid items-center justify-items-center bg-surface rounded-xl p-2;
+    @apply grid items-center justify-items-center bg-soft rounded-xl p-2;
     grid-template-rows: 24px auto 1fr;
   }
   .meeting-totals b {
@@ -66,7 +64,7 @@
     @apply pt-2 pb-1;
   }
   .meeting-score b {
-    @apply py-1 px-3 rounded-full text-body bg-tint whitespace-nowrap;
+    @apply py-1 px-3 rounded-full text-body bg-soft whitespace-nowrap;
   }
   .meeting-score:first-of-type b {
     @apply bg-accent text-accent-ink;

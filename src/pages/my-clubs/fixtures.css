@@ -59,10 +59,6 @@
 }
 
 @layer components {
-  .visit-changes.card {
-    background: var(--tint);
-    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-  }
   .visit-changes .tabular-nums {
     background: var(--accent);
     color: var(--accent-ink);

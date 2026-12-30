@@ -29,8 +29,6 @@
   .stat-comparison,
   .game-panel {
     @apply p-3 rounded-2xl bg-surface border border-line text-left min-w-0;
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-    background: var(--tint);
   }
   .accuracy-bars {
     @apply grid grid-cols-2 gap-3 col-span-full;
@@ -281,11 +279,6 @@
   .preview-layout {
     @apply grid gap-3 items-start grid-cols-1;
   }
-  .preview-stats,
-  .match-pick {
-    background: var(--tint);
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  }
   .preview-heading {
     @apply flex items-center justify-between gap-2 mb-3;
   }
@@ -301,8 +294,7 @@
   .preview-clubs > div {
     @apply grid items-center gap-x-2 gap-y-1 rounded-xl p-2 text-label bg-surface;
     grid-template-columns: auto 1fr;
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--accent) 35%, var(--line));
+    border: 1px solid var(--line);
   }
   .preview-clubs > div {
     grid-template-rows: 1fr auto;

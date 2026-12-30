@@ -76,6 +76,7 @@ const RoundPanel = lazy(() => import("../../components/RoundPanel.jsx"));
  * @param props
  */
 export function Standings({
+  hour12,
   focusClub,
   competition,
   league,
@@ -86,7 +87,12 @@ export function Standings({
 }) {
   const canSimulate =
     domestic.includes(league) && !competition.archived && !competition.file;
-  const fixtures = canSimulate ? nextRound(competition.games) : [];
+  // A cached feed can still mark yesterday's games as scheduled.
+  const now = Date.now();
+  const games = canSimulate
+    ? competition.games.filter((g) => scheduled(g) && Date.parse(g.date) > now)
+    : [];
+  const fixtures = nextRound(games);
   if (!fixtures.length)
     return (
       <>
@@ -97,7 +103,17 @@ export function Standings({
   return (
     <Simulator
       key={league + "-" + competition.year}
-      {...{ fixtures, competition, league, heading, tab, setTab, focusClub }}
+      {...{
+        fixtures,
+        games,
+        competition,
+        hour12,
+        league,
+        heading,
+        tab,
+        setTab,
+        focusClub,
+      }}
     >
       {children}
     </Simulator>
@@ -109,25 +125,28 @@ export function Standings({
  * @param props
  */
 function Simulator({
+  hour12,
   focusClub,
   competition,
   league,
   fixtures: next,
+  games,
   heading,
   children,
   tab,
   setTab,
 }) {
   const code = codes[league];
-  const weeks = Object.groupBy(competition.games.filter(scheduled), (game) => {
+  const weeks = Object.groupBy(games, (game) => {
     const monday = new Date(game.date);
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
     return monday.toISOString().slice(0, 10);
   });
-  const [week, changeWeek] = useState(() => {
+  const [requestedWeek, changeWeek] = useState(() => {
     const requested = new URLSearchParams(location.search).get("week");
     return Object.hasOwn(weeks, requested) ? requested : "next";
   });
+  const week = weeks[requestedWeek] ? requestedWeek : "next";
   const fixtures = weeks[week] ?? next;
   const [open, toggle] = useState(false);
   // Store by fixture so the same match survives changes of week and
@@ -200,7 +219,9 @@ function Simulator({
         <Suspense fallback={<Loading label={tr("Loading fixtures…")} />}>
           <RoundPanel
             week={week}
-            weeks={Object.keys(weeks).sort()}
+            weeks={weeks}
+            next={next}
+            hour12={hour12}
             selectWeek={changeWeek}
             {...{ competition, fixtures, picks, setPicks, path, counted }}
           />

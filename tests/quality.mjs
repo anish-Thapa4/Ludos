@@ -283,6 +283,22 @@ try {
           parseFloat(getComputedStyle(el).borderRadius) >= el.offsetHeight / 2,
       ),
   );
+  const round = p.locator(".sim-week .picker-trigger");
+  const pickedWeek = await round.innerText();
+  await button("Previous week").click();
+  assert.notEqual(await round.innerText(), pickedWeek);
+  await button("Next week").click();
+  assert.equal(await round.innerText(), pickedWeek);
+  assert.equal(
+    await p
+      .locator(".sim-panel fieldset button")
+      .first()
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  await button("Projected table").click();
+  await p.locator(".sim-panel tbody tr").first().waitFor();
+  await button("Picks").click();
   await p.screenshot({ path: "/tmp/quality-simulator.png" });
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

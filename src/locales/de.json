@@ -358,5 +358,15 @@
   "Tackle success": "Erfolgreiche Tacklings",
   "Cross accuracy": "Flankengenauigkeit",
   "Accuracy": "Genauigkeit",
-  "Blocked shots": "Geblockte Schüsse"
+  "Blocked shots": "Geblockte Schüsse",
+  "Simulation week": "Simulationswoche",
+  "Week of": "Woche ab",
+  "Previous week": "Vorherige Woche",
+  "Next week": "Nächste Woche",
+  "Simulation view": "Simulationsansicht",
+  "Projected standings": "Simulierte Tabelle",
+  "Move": "Trend",
+  "GD": "TD",
+  "Pts": "Pkt.",
+  "Picks complete": "Abgegebene Tipps"
 }
