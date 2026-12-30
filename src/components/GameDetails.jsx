@@ -192,32 +192,37 @@ export function GameDetails({ game, code, hour12 }) {
       {venue && <small>{venue}</small>}
       {game.note && <p>{game.note}</p>}
 
-      <Segments
-        label={tr("Match details")}
-        values={["Stats", "Lineups"]}
-        value={view}
-        onChange={(next) => {
-          if (next !== view && next === "Lineups") trackEvent("lineups_open");
-          setView(next);
-        }}
-      />
+      <div className="game-switch">
+        <Segments
+          label={tr("Match details")}
+          values={["Stats", "Lineups"]}
+          value={view}
+          onChange={(next) => {
+            if (next !== view && next === "Lineups") trackEvent("lineups_open");
+            setView(next);
+          }}
+        />
+        <a
+          href="./learn/#positions"
+          className="formation-help"
+          aria-label={tr("Positions & formations")}
+          title={tr("Positions & formations")}
+        >
+          ?
+        </a>
+      </div>
       {view === "Lineups" ? (
-        <>
-          <a className="underline" href="./learn/#positions">
-            {tr("Positions & formations")}
-          </a>
-          <MatchLineups
-            squads={squads}
-            game={game}
-            details={details}
-            loading={summary === undefined || (fallback && extra === undefined)}
-          />
-        </>
+        <MatchLineups
+          squads={squads}
+          game={game}
+          details={details}
+          loading={summary === undefined || (fallback && extra === undefined)}
+        />
       ) : !scored(game) ? (
-        <>
-          <MatchPrediction game={game} code={code} />
+        <div className="preview-layout">
           <Preview game={game} code={code} />
-        </>
+          <MatchPrediction game={game} code={code} />
+        </div>
       ) : details === undefined ? (
         <Loading label={tr("Loading match stats…")} />
       ) : (

@@ -229,39 +229,138 @@
   .stat-comparison h4 {
     @apply text-label font-bold mt-5 mb-1 pt-3 border-t border-line;
   }
+  .game-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .game-switch .segments {
+    flex: 1;
+    min-width: 0;
+  }
+  .game-switch .segments button {
+    min-width: 0;
+    flex: 1;
+    white-space: normal;
+  }
+  .game-switch .formation-help {
+    @apply bg-surface rounded-full text-ink no-underline font-bold border border-line;
+  }
+  .formation-help:hover,
+  .formation-help:focus-visible {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .preview-layout {
+    @apply grid gap-3 items-start grid-cols-1;
+  }
   .preview-stats,
-  .game-details .preview-stats h3 {
-    text-align: center;
+  .match-pick {
+    background: linear-gradient(155deg, var(--tint), var(--card) 52%);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   }
-  .preview-stats > div {
-    @apply grid items-center text-label py-2 border-t border-line;
-    grid-template-columns: 1fr 1.25fr 1fr;
+  .preview-heading {
+    @apply flex items-center justify-between gap-2 mb-3;
   }
-  .preview-stats > small {
-    @apply block text-muted my-2;
+  .preview-heading h3 {
+    margin: 0;
+  }
+  .preview-heading .forma-badge {
+    @apply bg-accent text-accent-ink text-caption;
+  }
+  .preview-clubs {
+    @apply grid grid-cols-2 gap-2 mb-2;
+  }
+  .preview-clubs > div {
+    @apply grid items-center gap-x-2 gap-y-1 rounded-xl p-2 text-label bg-surface;
+    grid-template-columns: auto 1fr;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--accent) 35%, var(--line));
+  }
+  .preview-clubs > div {
+    grid-template-rows: 1fr auto;
+  }
+  .preview-clubs strong {
+    @apply text-[19px] text-center;
+  }
+  .preview-clubs small {
+    @apply text-muted text-label;
+  }
+  .preview-row {
+    @apply grid gap-1 text-label items-center text-center min-h-9;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+  }
+  .preview-row > :nth-child(2) {
+    @apply text-caption text-muted font-medium;
+  }
+  .recent-results,
+  .preview-record {
+    @apply flex justify-center gap-0.5;
+  }
+  .recent-results i {
+    @apply grid items-center rounded-full font-semibold not-italic text-white;
+    font-size: 10px;
+    width: min(18%, 19px);
+    aspect-ratio: 1;
+  }
+  .preview-record {
+    gap: 7px;
+  }
+  .preview-record b {
+    @apply inline-flex items-center gap-1;
+  }
+  .preview-record i {
+    @apply size-1.5 rounded-full;
+  }
+  .record-section {
+    @apply border-t border-line mt-1 pt-2;
+  }
+  .record-section small {
+    @apply block text-center text-caption font-semibold mb-1;
+  }
+  .record-section .preview-row {
+    min-height: 30px;
+  }
+  .chance-bar {
+    @apply flex gap-1 h-2 my-2;
+  }
+  .chance-bar i {
+    @apply rounded-full bg-active;
+  }
+  .chance-bar i:nth-child(2) {
+    background: color-mix(in srgb, var(--ink) 32%, var(--card));
+  }
+  .chance-bar i:last-child {
+    background: var(--accent);
   }
   @media (width >= 800px) {
     :root dialog.club-dialog[open]:has(.game-details) {
       width: min(960px, 96vw);
       max-width: 96vw;
     }
-    .match-body:has(.preview-stats):has(.meeting-history) {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      align-items: start;
+    .preview-layout:has(.match-pick):has(.preview-stats),
+    .squad-list:has(.pitch-column) {
+      @apply grid grid-cols-2 gap-4 items-start;
     }
-    .match-body:has(.preview-stats):has(.meeting-history) .game-details {
-      grid-row: span 2;
+    .squad-list:not(:has(.pitch-column)) {
+      max-width: 540px;
+      margin: auto;
+      width: 100%;
+    }
+    .pitch-column,
+    .bench-column {
+      min-width: 0;
+    }
+    .preview-layout > :only-child {
+      width: min(100%, 560px);
+      margin: auto;
     }
     .game-columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .game-details > .segments,
+    .game-details > .game-switch,
     .game-details > .game-teams {
       width: min(100%, 540px);
-      margin: auto;
-    }
-    .preview-stats {
-      width: min(100%, 620px);
       margin: auto;
     }
   }
@@ -303,63 +402,5 @@
   }
   .squad-list .segments {
     width: 100%;
-  }
-  @media (width >= 800px) {
-    .lineup-pitch {
-      grid-template: 1fr / 1fr 1fr;
-      background: repeating-linear-gradient(
-        90deg,
-        #146047 0 8.333%,
-        #17684c 8.333% 16.666%
-      );
-      min-height: 385px;
-    }
-    .lineup-pitch::before {
-      background: linear-gradient(
-        90deg,
-        transparent calc(50% - 0.5px),
-        var(--mark) 0 calc(50% + 0.5px),
-        transparent 0
-      );
-    }
-    .pitch-half,
-    .pitch-half[data-away="true"] {
-      padding: 8px 12px;
-      flex-direction: row;
-      gap: 2px;
-    }
-    .pitch-half[data-away="true"] {
-      flex-direction: row-reverse;
-    }
-    .pitch-half::before,
-    .pitch-half::after,
-    .pitch-half[data-away="true"]::before,
-    .pitch-half[data-away="true"]::after {
-      inset: 50% auto auto 0;
-      translate: 0 -50%;
-      width: 29%;
-      height: 55%;
-    }
-    .pitch-half[data-away="true"]::before,
-    .pitch-half[data-away="true"]::after {
-      left: auto;
-      right: 0;
-    }
-    .pitch-half::after,
-    .pitch-half[data-away="true"]::after {
-      width: 12%;
-      height: 26%;
-    }
-    .pitch-row {
-      flex: 1;
-      min-width: 0;
-      flex-direction: column-reverse;
-    }
-    .pitch-half[data-away="false"] .pitch-row {
-      flex-direction: column;
-    }
-    .pitch-row > button {
-      width: 100%;
-    }
   }
 }

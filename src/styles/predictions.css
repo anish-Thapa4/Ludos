@@ -155,7 +155,7 @@
   .estimate {
     @apply mt-3 pb-0;
   }
-  .estimate > div {
+  .estimate .chance-labels {
     @apply grid items-end grid-cols-3 gap-1 text-caption;
   }
   .estimate b {

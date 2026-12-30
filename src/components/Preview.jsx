@@ -1,4 +1,6 @@
 import { useContext } from "react";
+import { Badge } from "@anish-thapa4/forma";
+import { ClubCrest } from "./ClubCrest.jsx";
 import { MatchContext } from "./MatchStatus.jsx";
 import { codes, competitionNames } from "../data/competitions.mjs";
 import { tr } from "../utils/i18n.js";
@@ -20,54 +22,114 @@ function record(team, feed, kickoff) {
   function split(i) {
     const subset = games.filter((g) => g.teams[i].id === team.id);
     if (subset.length)
-      return [1, 0, -1]
-        .map((r) => subset.filter((g) => outcome(g) === r).length)
-        .join(" · ");
+      return [1, 0, -1].map(
+        (r) => subset.filter((g) => outcome(g) === r).length,
+      );
   }
-  return [
-    row?.stats[0],
-    row?.stats[8],
-    games
-      .slice(-5)
-      .map((g) => tr(["L", "D", "W"][outcome(g) + 1]))
-      .join(" ") || row?.form?.slice(-5).map(tr).join(" "),
-    split(0),
-    split(1),
-    games.length
+  return {
+    position: row?.stats[0],
+    points: row?.stats[8],
+    form: games.length
+      ? games.slice(-5).map((g) => ["L", "D", "W"][outcome(g) + 1])
+      : row?.form?.slice(-5),
+    home: split(0),
+    away: split(1),
+    rate: games.length
       ? (games.reduce((sum, g) => sum + goals(g), 0) / games.length).toFixed(2)
       : undefined,
-  ];
+  };
 }
-const labels = [
-  "Position",
-  "Points",
-  "Last five",
-  "At home",
-  "Away",
-  "Goals per game",
-];
+
+function Form({ results }) {
+  return (
+    <span className="recent-results">
+      {results?.map((r, i) => (
+        <i key={i} className={r}>
+          {tr(r)}
+        </i>
+      ))}
+    </span>
+  );
+}
+function Record({ counts }) {
+  return (
+    <span className="preview-record">
+      {counts?.map((n, i) => (
+        <b key={i}>
+          <i className={["W", "D", "L"][i]} />
+          {n}
+        </b>
+      ))}
+    </span>
+  );
+}
 export function Preview({ game, code }) {
   const { data } = useContext(MatchContext);
   const index = codes.indexOf(code);
   const sides = game.teams.map((t) => record(t, data[index], game.date));
-  if (!sides.some((side) => side.some((v) => v != null && v !== "")))
+  const available = (field) =>
+    sides.some((s) => s[field] != null && s[field] !== "");
+  if (
+    !available("position") &&
+    !available("rate") &&
+    !sides.some((s) => s.form?.length)
+  )
     return null;
   return (
     <section className="game-panel preview-stats">
-      <h3>{tr("Match preview")}</h3>
-      <small>{competitionNames[index]}</small>
-      {labels.map(
-        (label, i) =>
-          sides.some((s) => s[i] != null && s[i] !== "") && (
-            <div key={label}>
-              <b>{sides[0][i]}</b>
-              <span>{tr(label)}</span>
-              <b>{sides[1][i]}</b>
+      <div className="preview-heading">
+        <h3>{tr("Match preview")}</h3>
+        <Badge>{competitionNames[index]}</Badge>
+      </div>
+      <div className="preview-clubs">
+        {game.teams.map((team, i) => {
+          const s = sides[i];
+          return (
+            <div key={team.id}>
+              <ClubCrest team={team} size={24} />
+              <b>{team.name}</b>
+              {s.position != null && s.position !== "" && (
+                <strong>
+                  <span className="sr-only">{tr("Position")}</span>#{s.position}
+                </strong>
+              )}
+              {s.points != null && s.points !== "" && (
+                <small>
+                  {s.points} {tr("pts")}
+                </small>
+              )}
             </div>
-          ),
+          );
+        })}
+      </div>
+      {sides.some((s) => s.form?.length) && (
+        <div className="preview-row">
+          <Form results={sides[0].form} />
+          <span>{tr("Last five")}</span>
+          <Form results={sides[1].form} />
+        </div>
       )}
-      {sides.some((s) => s[3] || s[4]) && (
-        <small>{tr("Wins · Draws · Losses")}</small>
+      {available("rate") && (
+        <div className="preview-row">
+          <b>{sides[0].rate}</b>
+          <span>{tr("Goals per game")}</span>
+          <b>{sides[1].rate}</b>
+        </div>
+      )}
+      {(available("home") || available("away")) && (
+        <div className="record-section">
+          <small>{tr("Wins · Draws · Losses")}</small>
+          {["home", "away"].map(
+            (field, i) =>
+              available(field) && (
+                <div className="preview-row" key={field}>
+                  <Record counts={sides[0][field]} />
+                  <span>{tr(i ? "Away" : "At home")}</span>
+                  <Record counts={sides[1][field]} />
+                </div>
+              ),
+          )}
+        </div>
       )}
     </section>
   );

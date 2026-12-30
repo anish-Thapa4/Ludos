@@ -22,7 +22,12 @@ function Odds({ game, feed, index }) {
   return (
     <div className="estimate">
       <small>{tr("Estimated chances")}</small>
-      <div>
+      <div className="chance-bar" aria-hidden="true">
+        {percentages.map((n, i) => (
+          <i key={i} style={{ flex: n }} />
+        ))}
+      </div>
+      <div className="chance-labels">
         {[game.teams[0].name, tr("Draw"), game.teams[1].name].map(
           (label, i) => (
             <span key={i}>

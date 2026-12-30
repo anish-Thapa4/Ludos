@@ -241,7 +241,7 @@ export function Lineups({ squads: entries, managers, date, details }) {
   return (
     <section className="squad-list" aria-label={tr("Lineups")}>
       {pitch && (
-        <>
+        <div className="pitch-column">
           <Club squad={squads[0]} />
           <div
             className="lineup-pitch"
@@ -261,33 +261,35 @@ export function Lineups({ squads: entries, managers, date, details }) {
             )}
           </div>
           <Club squad={squads[1]} />
-        </>
+        </div>
       )}
-      {squads.length > 1 && (
-        <Tabs
-          items={squads.map((s) => s.team.name)}
-          label="Team"
-          value={index}
-          onChange={choose}
-        />
-      )}
-      {!pitch && (
-        <>
-          <Club squad={current} />
-          <Roster
-            squad={current}
-            players={current.starters}
-            details={details}
-            title="Starting lineup"
+      <div className="bench-column">
+        {squads.length > 1 && (
+          <Tabs
+            items={squads.map((s) => s.team.name)}
+            label="Team"
+            value={index}
+            onChange={choose}
           />
-        </>
-      )}
-      <Roster
-        squad={current}
-        players={current.subs}
-        details={details}
-        title="Substitutes"
-      />
+        )}
+        {!pitch && (
+          <>
+            <Club squad={current} />
+            <Roster
+              squad={current}
+              players={current.starters}
+              details={details}
+              title="Starting lineup"
+            />
+          </>
+        )}
+        <Roster
+          squad={current}
+          players={current.subs}
+          details={details}
+          title="Substitutes"
+        />
+      </div>
     </section>
   );
 }
