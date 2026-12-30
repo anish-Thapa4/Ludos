@@ -2,7 +2,6 @@ import { useUnavailable } from "./MatchStatus.jsx";
 import { scored, matchLabel, score } from "../utils/matchday.mjs";
 // Resolve shared match IDs against local fixtures and request extra detail only while the sheet is open.
 import { GameDetails } from "./GameDetails.jsx";
-import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect } from "react";
 import { codes, competitionNames } from "../data/competitions.mjs";
 import { Sheet } from "./Sheet.jsx";
@@ -27,7 +26,7 @@ export default function MatchPage({ match, data, hour12, onClose }) {
   const failed = useUnavailable(game, competitionNames[codes.indexOf(code)]);
   useEffect(() => {
     const url = new URL(location.href);
-    if (linked || !id) url.searchParams.delete("match");
+    if (!id) url.searchParams.delete("match");
     else url.searchParams.set("match", code + ":" + id);
     history.replaceState(history.state, "", url);
     return () => {
@@ -42,18 +41,12 @@ export default function MatchPage({ match, data, hour12, onClose }) {
   if (!game) return null;
   return (
     <Sheet title={game.teams.map((t) => t.name).join(" vs ")} close={onClose}>
-      <div className="grid gap-3 break-words">
+      <div className="match-body grid gap-3 break-words">
         <GameDetails
           key={code + (id ?? game.date)}
           game={game}
           code={code}
           hour12={hour12}
-        />
-        <HeadToHead
-          data={data}
-          teams={game.teams}
-          exclude={game}
-          index={codes.indexOf(code)}
         />
         <div className="flex flex-wrap gap-2">
           {id && (

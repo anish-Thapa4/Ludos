@@ -50,15 +50,8 @@
   .sync-line[data-refreshing="true"]::after,
   .crest-loading {
     @apply rounded-3xl;
-    background: linear-gradient(
-        108deg,
-        transparent 30%,
-        color-mix(in srgb, var(--card) 80%, transparent) 48%,
-        transparent 65%
-      )
-      var(--line);
-    background-size: 240% 100%;
-    animation: shimmer 1.45s linear infinite;
+    background: var(--line);
+    animation: loading-pulse 1.45s ease-in-out infinite;
     animation-delay: calc(var(--step, 0) * 65ms);
   }
   .crest-loading {
@@ -67,12 +60,9 @@
   .crest-ready {
     animation: fade 0.22s ease-out;
   }
-  @keyframes shimmer {
-    from {
-      background-position: 155% 0;
-    }
-    to {
-      background-position: -55% 0;
+  @keyframes loading-pulse {
+    50% {
+      opacity: 0.45;
     }
   }
   /* Keep the scroll shortcut and reminder controls clear of confirmations. */

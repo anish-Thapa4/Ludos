@@ -158,6 +158,7 @@ async function audit(width, design, theme) {
   await page.getByText("No matching settings").waitFor();
   await search.fill("");
   await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({ state: "detached" });
   await visit("sources/", ".reading h1");
   await scan("sources");
   await visit("feed/", ".reading h1");

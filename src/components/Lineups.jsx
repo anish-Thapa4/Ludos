@@ -1,4 +1,7 @@
-import { Accordion, Badge } from "@anish-thapa4/forma";
+import { useState } from "react";
+import { Tabs } from "./Tabs.jsx";
+import { date as formatDate } from "../utils/football.js";
+import { Badge } from "@anish-thapa4/forma";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { tr } from "../utils/i18n.js";
 
@@ -48,12 +51,14 @@ export function squadsFor(game, summary) {
     const players = squad?.roster?.filter((p) => p?.athlete?.displayName);
     if (!players?.length) return [];
     const starters = players.filter((p) => p.starter);
+    if (!starters.length) return [];
     const subs = players.filter((p) => !p.starter);
     const formation = squad.formation;
     return [
       {
         team,
         formation,
+        previous: squad.previous,
         manager: squad.coach?.displayName ?? squad.manager?.displayName,
         starters,
         subs,
@@ -69,6 +74,9 @@ function Club({ squad }) {
       <ClubCrest team={squad.team} size={22} />
       <div className="min-w-0 flex-1 text-left">
         <b>{squad.team.name}</b>
+        {squad.previous && (
+          <small className="block">{formatDate(squad.previous)}</small>
+        )}
         {squad.manager && (
           <small className="block text-muted text-caption">
             {tr("Manager")} · {squad.manager}
@@ -84,34 +92,125 @@ function Club({ squad }) {
   );
 }
 
-function Half({ rows, away }) {
+function incidents(player, team, details) {
+  const { id, displayName } = player.athlete;
+  const marks = [];
+  for (const g of details?.goals ?? []) {
+    if (g.name === displayName && (g.team === team.id || g.kind === "OG"))
+      marks.push([
+        "⚽",
+        g.kind === "OG" ? "Own goal" : g.kind === "pen" ? "Penalty" : "Goal",
+        g.minute,
+      ]);
+  }
+  for (const c of details?.cards ?? []) {
+    if (c.team === team.id && c.name === displayName)
+      marks.push([c.kind === "Red card" ? "🟥" : "🟨", c.kind, c.minute]);
+  }
+  for (const sub of details?.substitutions ?? []) {
+    if (sub.team !== team.id) continue;
+    if (sub.onId && id ? sub.onId === id : sub.name === displayName)
+      marks.push(["↑", "Came on", sub.minute, sub.off]);
+    if (sub.offId && id ? sub.offId === id : sub.off === displayName)
+      marks.push(["↓", "Went off", sub.minute, sub.name]);
+  }
+  return marks;
+}
+
+function Half({ squad, away, details, select, selected }) {
   return (
     <div className="pitch-half" data-away={away}>
-      {rows.map((row, i) => (
+      {squad.rows.map((row, i) => (
         <div className="pitch-row" key={i}>
-          {row.map(({ athlete, jersey }) => (
-            <div key={athlete.id} title={athlete.displayName}>
-              <b>{jersey || athlete.jersey || "–"}</b>
-              <span aria-hidden="true">
-                {athlete.lastName || athlete.displayName}
-              </span>
-              <span className="sr-only">{athlete.displayName}</span>
-            </div>
-          ))}
+          {row.map((player) => {
+            const { athlete, jersey } = player;
+            const marks = incidents(player, squad.team, details);
+            const active = selected?.player.athlete.id === athlete.id;
+            return (
+              <button
+                type="button"
+                key={athlete.id}
+                aria-expanded={active}
+                onClick={(event) => {
+                  const el = event.currentTarget;
+                  const bounds = el
+                    .closest(".lineup-pitch")
+                    .getBoundingClientRect();
+                  const box = el.getBoundingClientRect();
+                  const top = box.top - bounds.top;
+                  select(
+                    active
+                      ? null
+                      : {
+                          player,
+                          marks,
+                          style:
+                            top > bounds.height / 2
+                              ? { bottom: bounds.height - top + 5 }
+                              : { top: top + box.height + 5 },
+                        },
+                  );
+                }}
+              >
+                <b>
+                  {jersey || athlete.jersey}
+                  {marks.length > 0 && (
+                    <i aria-hidden="true">{marks.map((m) => m[0]).join("")}</i>
+                  )}
+                </b>
+                <span aria-hidden="true">
+                  {athlete.lastName || athlete.displayName}
+                </span>
+                <span className="sr-only">
+                  {athlete.displayName} {marks.map((m) => tr(m[1])).join(", ")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+function PlayerCard({ selected, close }) {
+  const { player, marks, style } = selected;
+  return (
+    <div className="player-card" style={style} role="status">
+      <button aria-label={tr("Close")} onClick={close}>
+        ×
+      </button>
+      <strong>{player.athlete.displayName}</strong>
+      <small className="block">
+        {[player.jersey, position(player)].filter(Boolean).join(" · ")}
+      </small>
+      {marks.map(([icon, label, minute, other], i) => (
+        <div key={i}>
+          {icon} {tr(label)} {minute} {other}
         </div>
       ))}
     </div>
   );
 }
 
-function Roster({ players }) {
+function Roster({ squad, players, details, title }) {
   if (!players.length) return null;
   return (
     <section className="game-panel">
+      <h3>{tr(title)}</h3>
       {players.map((p) => (
         <div className="squad-player" key={p.athlete.id}>
           <b>{p.jersey || p.athlete.jersey}</b>
-          <span>{p.athlete.displayName}</span>
+          <span>
+            {p.athlete.displayName}
+            {incidents(p, squad.team, details).map(
+              ([icon, label, minute], i) => (
+                <small key={i}>
+                  {" "}
+                  {icon} {tr(label)} {minute}
+                </small>
+              ),
+            )}
+          </span>
           {position(p) && (
             <a href="./learn/#positions">
               <Badge>{position(p)}</Badge>
@@ -123,48 +222,74 @@ function Roster({ players }) {
   );
 }
 
-export function Lineups({ squads: entries, managers, date }) {
-  const squads = entries.map((squad) => ({
-    ...squad,
-    manager:
-      squad.manager ??
-      managers?.[squad.team.id]?.find(
-        ([start, end]) => start <= date && date <= end,
-      )?.[2],
-  }));
+export function Lineups({ squads: entries, managers, date, details }) {
+  const [selected, select] = useState(null);
+  const [index, choose] = useState(0);
+  const squads = entries.map((squad) => {
+    const played = squad.previous?.slice(0, 10) ?? date;
+    return {
+      ...squad,
+      manager:
+        squad.manager ??
+        managers?.[squad.team.id]?.find(
+          ([start, end]) => start <= played && played <= end,
+        )?.[2],
+    };
+  });
   const pitch = squads.length === 2 && squads.every((s) => s.rows);
+  const current = squads[index] ?? squads[0];
   return (
     <section className="squad-list" aria-label={tr("Lineups")}>
       {pitch && (
-        <>
+        <div className="pitch-column">
           <Club squad={squads[0]} />
           <div
             className="lineup-pitch"
-            aria-label={tr("Starting lineup")}
             role="group"
+            aria-label={tr("Starting lineup")}
           >
-            <Half rows={squads[0].rows} away={false} />
-            <Half rows={squads[1].rows} away />
+            {squads.map((squad, i) => (
+              <Half
+                key={squad.team.id}
+                squad={squad}
+                away={i === 1}
+                {...{ details, select, selected }}
+              />
+            ))}
+            {selected && (
+              <PlayerCard selected={selected} close={() => select(null)} />
+            )}
           </div>
           <Club squad={squads[1]} />
-        </>
-      )}
-      {squads.map((s) => (
-        <div key={s.team.id}>
-          {!pitch && <Club squad={s} />}
-          <Accordion
-            items={[
-              ["Starting lineup", s.starters],
-              ["Substitutes", s.subs],
-            ]
-              .filter(([, players]) => players.length)
-              .map(([label, players]) => ({
-                title: s.team.name + " · " + tr(label),
-                content: <Roster players={players} />,
-              }))}
-          />
         </div>
-      ))}
+      )}
+      <div className="bench-column">
+        {squads.length > 1 && (
+          <Tabs
+            items={squads.map((s) => s.team.name)}
+            label="Team"
+            value={index}
+            onChange={choose}
+          />
+        )}
+        {!pitch && (
+          <>
+            <Club squad={current} />
+            <Roster
+              squad={current}
+              players={current.starters}
+              details={details}
+              title="Starting lineup"
+            />
+          </>
+        )}
+        <Roster
+          squad={current}
+          players={current.subs}
+          details={details}
+          title="Substitutes"
+        />
+      </div>
     </section>
   );
 }

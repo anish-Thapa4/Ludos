@@ -13,6 +13,16 @@ const statNames = [
   "saves",
   "offsides",
   "yellowCards",
+  "redCards",
+  "totalPasses",
+  "accuratePasses",
+  "totalCrosses",
+  "accurateCrosses",
+  "totalTackles",
+  "effectiveTackles",
+  "interceptions",
+  "totalClearance",
+  "blockedShots",
 ];
 
 /**
@@ -35,7 +45,7 @@ const playerName = (event) =>
  * @param {Array<object>} teams boxscore teams or scoreboard competitors;
  *   each carries team.id and a statistics array.
  * @returns {{ goals: Array<object>|undefined, cards: Array<object>,
- *   stats: Record<string, Record<string, string>> }}
+ *   substitutions:Array<object>, stats: Record<string, Record<string, string>> }}
  */
 export function matchDetails(events, teams) {
   /** @type {Record<string, Record<string, string>>} */
@@ -43,7 +53,12 @@ export function matchDetails(events, teams) {
   for (const team of teams ?? []) {
     stats[team.team.id] = Object.fromEntries(
       (team.statistics ?? [])
-        .filter((stat) => statNames.includes(stat.name))
+        .filter(
+          (stat) =>
+            statNames.includes(stat.name) &&
+            stat.displayValue != null &&
+            String(stat.displayValue).trim() !== "",
+        )
         .map((stat) => [stat.name, stat.displayValue]),
     );
   }
@@ -103,7 +118,25 @@ export function matchDetails(events, teams) {
     );
   });
 
-  return { goals, stats, cards };
+  // ESPN lists the incoming player first, followed by the player replaced.
+  const substitutions = (events ?? []).flatMap((event) => {
+    if (event.type?.type !== "substitution") return [];
+    const [on, off] = (event.participants ?? []).map((p) => p.athlete);
+    return on?.displayName && off?.displayName
+      ? [
+          {
+            team: event.team?.id,
+            minute: event.clock?.displayValue,
+            kind: "Substitution",
+            name: on.displayName,
+            off: off.displayName,
+            onId: on.id,
+            offId: off.id,
+          },
+        ]
+      : [];
+  });
+  return { goals, stats, cards, substitutions };
 }
 
 // Match older archives without ESPN IDs by UTC day and home/away order.

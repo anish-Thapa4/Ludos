@@ -1,11 +1,24 @@
-// Loaded on first refresh. Manual refresh replaces the entire season.
-// Automatic refresh merges only the active UTC match dates into a full feed.
+// Active feeds merge only the relevant UTC dates. Other selected feeds
+// use full seasons so fixture changes outside the live window are retained.
 import { codes, leagues } from "./competitions.mjs";
 import { scoreboardUrl, standingsUrl, seasonStart } from "./provider.mjs";
-import { liveTimeout } from "./refreshPolicy.mjs";
+import { pollInterval, liveTimeout } from "./refreshPolicy.mjs";
 import { inWindow } from "../utils/matchday.mjs";
 import { normalize } from "./normalize.mjs";
-import { fetchCurrent } from "./feeds.js";
+import { initial, fetchCurrent } from "./feeds.js";
+
+// Keep manual refresh scoped to the visible competition, live games and
+// followed clubs, even when only a directory preview has been loaded.
+export function manualFeeds(data, selected, tracked, active) {
+  const followed = initial.flatMap((entry, i) =>
+    tracked.some((id) => entry.members.includes(id)) ? [i] : [],
+  );
+  const order = new Set([selected, ...active, ...followed]);
+  const now = Date.now();
+  return [...order].filter(
+    (i) => data[i] && now - data[i].updated >= pollInterval,
+  );
+}
 
 async function request(url) {
   const response = await fetch(url, {

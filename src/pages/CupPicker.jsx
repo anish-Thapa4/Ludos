@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Action, Dialog, EmptyState } from "@anish-thapa4/forma";
+import { Dialog } from "../components/Dialog.jsx";
+import { Action, EmptyState } from "@anish-thapa4/forma";
 import { Trophy as EmptyIcon, Check, ChevronDown } from "lucide-react";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { competitionNames } from "../data/competitions.mjs";

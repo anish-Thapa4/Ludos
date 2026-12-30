@@ -1,9 +1,17 @@
 // Table expansion and the optional next-round simulator share the same heading.
+import { read, save } from "../../utils/storage.js";
 import { tr } from "../../utils/i18n.js";
 import { nextRound, scheduled } from "../../utils/season/standings.mjs";
 import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
-import { useRef, lazy, Suspense, useState, useLayoutEffect } from "react";
+import {
+  useEffectEvent,
+  useRef,
+  lazy,
+  Suspense,
+  useState,
+  useLayoutEffect,
+} from "react";
 import { statLabels, statDefinitions } from "../../utils/football.js";
 import { codes, domestic } from "../../data/competitions.mjs";
 import { StandingsList } from "../../components/StandingsList.jsx";
@@ -68,6 +76,7 @@ const RoundPanel = lazy(() => import("../../components/RoundPanel.jsx"));
  * @param props
  */
 export function Standings({
+  hour12,
   focusClub,
   competition,
   league,
@@ -78,7 +87,12 @@ export function Standings({
 }) {
   const canSimulate =
     domestic.includes(league) && !competition.archived && !competition.file;
-  const fixtures = canSimulate ? nextRound(competition.games) : [];
+  // A cached feed can still mark yesterday's games as scheduled.
+  const now = Date.now();
+  const games = canSimulate
+    ? competition.games.filter((g) => scheduled(g) && Date.parse(g.date) > now)
+    : [];
+  const fixtures = nextRound(games);
   if (!fixtures.length)
     return (
       <>
@@ -88,8 +102,18 @@ export function Standings({
     );
   return (
     <Simulator
-      key={fixtures.map((g) => g.teams.map((t) => t.id).join("-")).join(",")}
-      {...{ fixtures, competition, league, heading, tab, setTab, focusClub }}
+      key={league + "-" + competition.year}
+      {...{
+        fixtures,
+        games,
+        competition,
+        hour12,
+        league,
+        heading,
+        tab,
+        setTab,
+        focusClub,
+      }}
     >
       {children}
     </Simulator>
@@ -101,28 +125,47 @@ export function Standings({
  * @param props
  */
 function Simulator({
+  hour12,
   focusClub,
   competition,
   league,
   fixtures: next,
+  games,
   heading,
   children,
   tab,
   setTab,
 }) {
   const code = codes[league];
-  const weeks = Object.groupBy(competition.games.filter(scheduled), (game) => {
+  const weeks = Object.groupBy(games, (game) => {
     const monday = new Date(game.date);
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
     return monday.toISOString().slice(0, 10);
   });
-  const [week, changeWeek] = useState(() => {
+  const [requestedWeek, changeWeek] = useState(() => {
     const requested = new URLSearchParams(location.search).get("week");
     return Object.hasOwn(weeks, requested) ? requested : "next";
   });
+  const week = weeks[requestedWeek] ? requestedWeek : "next";
   const fixtures = weeks[week] ?? next;
   const [open, toggle] = useState(false);
-  const [picks, setPicks] = useState({});
+  // Store by fixture so the same match survives changes of week and
+  // order. Shared links continue to encode the visible order.
+  const storageKey = "sim." + competition.year + "." + code;
+  const [saved, store] = useState(() => read(storageKey) ?? {});
+  const key = (g) =>
+    g.eventId ?? [g.date, ...g.teams.map((t) => t.id)].join("-");
+  const picks = Object.fromEntries(fixtures.map((g, i) => [i, saved[key(g)]]));
+  function setPicks(values) {
+    const next = { ...saved };
+    fixtures.forEach((g, i) => {
+      if (values[i]) next[key(g)] = values[i];
+      else delete next[key(g)];
+    });
+    store(next);
+    save(storageKey, next);
+  }
+  const loadPicks = useEffectEvent(setPicks);
   const counted = useRef(false);
 
   useLayoutEffect(() => {
@@ -134,7 +177,7 @@ function Simulator({
     if (!sim?.startsWith(code + ":")) return;
     const values = sim.slice(code.length + 1);
     if (values.length !== fixtures.length || !/^[HDA-]+$/.test(values)) return;
-    setPicks(
+    loadPicks(
       Object.fromEntries([...values].map((v, i) => [i, v === "-" ? null : v])),
     );
     toggle(true);
@@ -159,7 +202,14 @@ function Simulator({
       onClick={() => toggle(!open)}
     >
       <Shuffle size={16} />
-      <span>{open ? tr("Back to standings") : tr("Simulate next round")}</span>
+      {open ? (
+        tr("Back to standings")
+      ) : (
+        <>
+          <span className="desktop">{tr("Simulate next round")}</span>
+          <span className="mobile">{tr("Simulate")}</span>
+        </>
+      )}
     </Action>
   );
   return (
@@ -169,11 +219,10 @@ function Simulator({
         <Suspense fallback={<Loading label={tr("Loading fixtures…")} />}>
           <RoundPanel
             week={week}
-            weeks={Object.keys(weeks).sort()}
-            selectWeek={(value) => {
-              changeWeek(value);
-              setPicks({});
-            }}
+            weeks={weeks}
+            next={next}
+            hour12={hour12}
+            selectWeek={changeWeek}
             {...{ competition, fixtures, picks, setPicks, path, counted }}
           />
         </Suspense>

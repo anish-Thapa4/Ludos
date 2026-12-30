@@ -1,7 +1,7 @@
 import { MatchContext } from "./components/MatchStatus.jsx";
 // The application shell owns shared state and connects it to the current
 // route. Individual pages and dialogs are loaded only when requested.
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { useNavigation } from "./app/useNavigation.js";
 import { useTrackedClubs } from "./app/useTrackedClubs.js";
 import { PageView } from "./app/PageView.jsx";
@@ -9,11 +9,12 @@ import { PageView } from "./app/PageView.jsx";
 import { usePreferences } from "./utils/usePreferences.js";
 import { read } from "./utils/storage.js";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
-import { SeasonLinks, Share } from "./components/Season.jsx";
+import { Share } from "./components/Season.jsx";
 import { current, useArchive } from "./data/season.js";
 import { tr } from "./utils/i18n.js";
 import { CupProvider } from "./components/ClubCups.jsx";
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
+import { ClubFeedLink } from "./components/ClubFeedLink.jsx";
 import { LudosFooter } from "./components/LudosFooter.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import { competitionNames, scrollToTop } from "./utils/football.js";
@@ -26,6 +27,7 @@ import { useClubChanges } from "./utils/useClubChanges.js";
 import { ReminderProvider } from "./components/Reminder.jsx";
 import { codes } from "./data/competitions.mjs";
 const AppDialogs = lazy(() => import("./app/AppDialogs.jsx"));
+const SeasonLinks = lazy(() => import("./components/SeasonLinks.jsx"));
 const Install = lazy(() => import("./components/Install.jsx"));
 
 /**
@@ -96,7 +98,19 @@ export function App() {
     statsSection,
   } = navigation;
   const { page, league, cup, year, path, club: statsClub, navigate } = route;
-  const live = useRefresh(data, setData, preferences.autoRefresh, trackedIds);
+  const live = useRefresh(
+    data,
+    setData,
+    preferences.autoRefresh,
+    trackedIds,
+    page === Page.cups
+      ? cup
+      : page === Page.home
+        ? (preview ?? league)
+        : page === Page.stats
+          ? (clubs[statsClub]?.[0].leagueIndex ?? league)
+          : league,
+  );
   const { refresh, refreshing, notice, active, now } = live;
   const hour12 =
     preferences.hour12 === "auto"
@@ -115,6 +129,12 @@ export function App() {
   const [match, onGame] = useState(() =>
     new URLSearchParams(location.search).get("match"),
   );
+  // Back can also arrive while a match chunk or fixture is still loading.
+  useEffect(() => {
+    const back = () => onGame(null);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
   const hasDialog = !!(
     tracking.feedback ||
     navigation.modal ||
@@ -137,6 +157,7 @@ export function App() {
   const archive = useArchive(competitionIndex, year);
   let requested = null;
   if (typeof match === "string") requested = codes.indexOf(match.split(":")[0]);
+  else if (match?.index != null) requested = match.index;
   else if (page === Page.home) requested = preview ?? league;
   else if (isCompetition(page) && !historical) requested = competitionIndex;
   const needs = useCurrent(
@@ -175,6 +196,7 @@ export function App() {
     <MatchContext.Provider
       value={{
         live,
+        data,
         clubs,
         goToClub(team) {
           onGame(null);
@@ -222,7 +244,9 @@ export function App() {
                   archive={historical ? year : null}
                 />
               )}
-              {page !== Page.myClubs && (
+              {page === Page.myClubs ? (
+                <ClubFeedLink inline />
+              ) : (
                 <Share
                   key={path}
                   {...shareTarget(route, statsSection, clubs[statsId]?.[0])}
@@ -256,11 +280,13 @@ export function App() {
             />
           </CupProvider>
           {isCompetition(page) && (
-            <SeasonLinks
-              id={competitionIndex}
-              year={year}
-              knockout={page === Page.cups}
-            />
+            <Suspense fallback={null}>
+              <SeasonLinks
+                id={competitionIndex}
+                year={year}
+                knockout={page === Page.cups}
+              />
+            </Suspense>
           )}
         </main>
         <LudosFooter
@@ -300,7 +326,7 @@ export function App() {
                 hour12,
                 playerOpen,
               }}
-              loading={needs.loading}
+              loading={typeof match === "string" && needs.loading}
             />
           </Suspense>
         )}

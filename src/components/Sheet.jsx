@@ -1,6 +1,6 @@
 import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Dialog } from "@anish-thapa4/forma";
+import { Dialog } from "./Dialog.jsx";
 /**
  * Modal dialog wrapper with Tab focus trapping, arrow-key navigation over `.choice` items, and focus restoration.
  * Falls back to looking up `trigger.id` when the opener was unmounted (e.g., on first club follow).
@@ -13,13 +13,17 @@ export function Sheet({ title, children, close }) {
     const dialog = content.current.closest("dialog");
 
     // Keep the first control's automatic tooltip off the score sheet.
-    if (dialog.querySelector(".game-details"))
+    if (
+      dialog.querySelector(
+        ".game-details,.share-editor,.pick-sheet,.prediction-hub",
+      )
+    )
       content.current.focus({ preventScroll: true });
     function trap(event) {
       if (event.key !== "Tab" || event.defaultPrevented || !dialog.open) return;
       const items = [
         ...dialog.querySelectorAll(
-          'button:enabled, input:enabled, select:enabled, a[href], [tabindex="0"]',
+          'button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], [tabindex="0"]',
         ),
       ].filter(
         (el) =>
@@ -65,6 +69,7 @@ export function Sheet({ title, children, close }) {
         onKeyDown={(event) => {
           if (settings) return;
           const buttons = [...event.currentTarget.querySelectorAll(".choice")];
+          if (!buttons.length) return;
           const index = buttons.indexOf(event.target);
           if (event.key === "Enter" && event.target.tagName === "INPUT")
             buttons[0]?.click();

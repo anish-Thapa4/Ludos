@@ -111,7 +111,7 @@ export default function Compare({ clubs, data, saved, shared }) {
           </div>
         </div>
       ))}
-      <HeadToHead data={data} teams={teams} />
+      <HeadToHead teams={teams} />
     </section>
   );
 }

@@ -1,4 +1,3 @@
-import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { trackEvent } from "../utils/appEvents.js";
 // Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
@@ -94,7 +93,9 @@ export function MyClubs({
   const share = (
     <Share
       pageType="clubs"
-      message={"My clubs · " + saved.map((id) => clubs[id][0].name).join(", ")}
+      message={
+        tr("My Clubs") + " · " + saved.map((id) => clubs[id][0].name).join(", ")
+      }
       className="pill"
       label={tr("Share my clubs")}
       path={trackingPath(saved, saved[0])}
@@ -118,7 +119,6 @@ export function MyClubs({
   );
   return (
     <section className="favorites">
-      <ClubFeedLink />
       <div className="clubs-header">
         <div>
           <h1>{tr("My Clubs")}</h1>
@@ -162,6 +162,7 @@ export function MyClubs({
             trackedIds={saved}
             {...{ track, openPicker, clubSearchOrder }}
           />
+          {predictions}
           {players}
           {summary}
         </>
@@ -194,9 +195,10 @@ export function MyClubs({
               aria-label={tr("Tracked clubs")}
             >
               {!wide && (
-                <button className="pill" onClick={() => showSchedule("")}>
-                  Season predictions →
-                </button>
+                <div className="club-pick-actions">
+                  {predictions}
+                  {share}
+                </div>
               )}
               <VisitChanges changes={changes} />
               {saved.map((id) => (
@@ -220,7 +222,6 @@ export function MyClubs({
                 />
               ))}
               {players}
-              {!wide && share}
             </div>
           </div>
           <div ref={calendar} tabIndex={-1} className="club-calendar">

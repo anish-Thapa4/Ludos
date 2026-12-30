@@ -59,3 +59,34 @@
     }
   }
 }
+
+@media (width < 800px) {
+  :root dialog.club-dialog[open]:has(.game-details) {
+    height: 68dvh;
+  }
+  :root dialog.club-dialog[open][data-full]:has(.game-details) {
+    height: 94dvh;
+  }
+  :root dialog.forma-dialog[open]::backdrop {
+    background: rgb(17 17 17 / calc(0.4 * var(--shade, 1)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"])
+      dialog.forma-dialog:not([data-dragging])::backdrop {
+      transition: background-color 0.24s;
+    }
+  }
+}
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+:root [data-refresh][style*="--pull"] {
+  box-shadow: inset 0 0 0 calc(3px * var(--pull)) var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still="true"]) [data-refresh][style*="--pull"] svg {
+    rotate: calc(var(--pull) * 270deg);
+  }
+}

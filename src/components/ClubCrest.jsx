@@ -13,6 +13,20 @@ export function ClubCrest({ team, size = 24 }) {
     window.addEventListener("online", retry);
     return () => window.removeEventListener("online", retry);
   }, [failed]);
+  const [original, fallback] = useState(null);
+  const path = team.logo?.match(
+    /^https:\/\/a\.espncdn\.com(\/i\/teamlogos\/soccer\/500\/[0-9]+\.png)$/,
+  )?.[1];
+  const pixels = size <= 28 ? 72 : size <= 40 ? 120 : 192;
+  const src =
+    path && original !== team.logo
+      ? "https://a.espncdn.com/combiner/i?img=" +
+        path +
+        "&w=" +
+        pixels +
+        "&h=" +
+        pixels
+      : team.logo;
   const style = { width: size, height: size };
   if (!team.logo || failed === team.logo) {
     const initials = team.name
@@ -41,8 +55,10 @@ export function ClubCrest({ team, size = 24 }) {
       height={size}
       style={style}
       alt=""
-      src={team.logo}
-      onError={() => setFailed(team.logo)}
+      src={src}
+      onError={() =>
+        src === team.logo ? setFailed(team.logo) : fallback(team.logo)
+      }
     />
   );
 }

@@ -171,6 +171,7 @@
   }
   .welcome-links a,
   .club-shortcuts button,
+  .club-pick-actions button,
   .club-cups a {
     animation: settle-in 310ms var(--spring) backwards;
     &:nth-child(2) {

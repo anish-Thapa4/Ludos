@@ -21,3 +21,14 @@ createRoot(document.getElementById("root")).render(
 );
 startEvents();
 void import("./app/gestures.js");
+function preloadMatch() {
+  Promise.all([
+    import("./app/AppDialogs.jsx"),
+    import("./components/MatchPage.jsx"),
+  ]).catch(() => {
+    /* Offline. Retry on demand. */
+  });
+}
+if (window.requestIdleCallback)
+  window.requestIdleCallback(preloadMatch, { timeout: 3000 });
+else setTimeout(preloadMatch, 1400);

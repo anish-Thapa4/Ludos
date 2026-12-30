@@ -4,14 +4,6 @@
   .fixture-tools {
     @apply flex flex-wrap items-center justify-center gap-1.5 my-1.5;
   }
-  .prediction-form input::placeholder {
-    @apply text-caption text-muted;
-  }
-  .fixture-tools input {
-    @apply text-[16px] p-1.5 rounded-lg bg-transparent text-inherit;
-    width: 4.5rem;
-    border: 1px solid currentColor;
-  }
 
   .compare-row {
     @apply text-center py-3.5 px-0;
@@ -67,20 +59,11 @@
 }
 
 @layer components {
-  .visit-changes.card,
-  .prediction-hub.card {
-    background: linear-gradient(115deg, var(--tint), var(--card));
-    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-  }
   .visit-changes .tabular-nums {
     background: var(--accent);
     color: var(--accent-ink);
     border-radius: 15px;
     padding: 4px 10px;
-  }
-  .prediction-hub p {
-    margin: 8px 0;
-    font-weight: 600;
   }
   .star-match {
     padding: 12px 0;

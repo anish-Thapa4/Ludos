@@ -223,7 +223,8 @@ try {
   assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
   for (let y = 80; y <= 190; y += 10) await touch("touchMove", y);
   assert.equal(await body.evaluate((el) => el.scrollTop), 0);
-  assert((await dialog.boundingBox()).y > restingY + 35);
+  // Momentum stays native through the end of this gesture.
+  assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
   await touch("touchEnd");
   await p.waitForTimeout(300);
   assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
@@ -232,15 +233,19 @@ try {
   await touch("touchEnd");
   await dialog.waitFor({ state: "detached" });
   await button("Schedule").click();
-  await button("☆ Star").click();
+  await button("Star").click();
   await button("Predict").click();
   const goals = p.locator(".prediction-form input");
   await goals.first().fill("2");
   await goals.last().fill("1");
   await button("Save").click();
-  await p.locator(".prediction-hub summary").click();
+  await p.locator("dialog.club-dialog").waitFor({ state: "detached" });
+  await button("Season predictions").click();
+  await button("My picks").click();
   await button("Share predictions").click();
   assert.match(await draft.inputValue(), /2 – 1/);
+  await p.goBack();
+  await p.locator("dialog.club-dialog").waitFor({ state: "detached" });
   await button("Home").click();
   await p.locator(".star-opener").first().waitFor();
   await p.locator(".day-actions .club-feed").first().click();
@@ -278,6 +283,22 @@ try {
           parseFloat(getComputedStyle(el).borderRadius) >= el.offsetHeight / 2,
       ),
   );
+  const round = p.locator(".sim-week .picker-trigger");
+  const pickedWeek = await round.innerText();
+  await button("Previous week").click();
+  assert.notEqual(await round.innerText(), pickedWeek);
+  await button("Next week").click();
+  assert.equal(await round.innerText(), pickedWeek);
+  assert.equal(
+    await p
+      .locator(".sim-panel fieldset button")
+      .first()
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  await button("Projected table").click();
+  await p.locator(".sim-panel tbody tr").first().waitFor();
+  await button("Picks").click();
   await p.screenshot({ path: "/tmp/quality-simulator.png" });
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

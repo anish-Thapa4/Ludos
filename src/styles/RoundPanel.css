@@ -1,0 +1,170 @@
+@reference "./global.css";
+
+@layer components {
+  .sim-panel {
+    @apply p-3.5 tabular-nums min-w-0;
+  }
+  .sim-week {
+    @apply grid gap-2;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .sim-week > button,
+  .sim-week .picker-trigger.field {
+    @apply w-full min-h-11 rounded-full justify-center bg-soft text-ink;
+  }
+  .sim-week > button {
+    @apply grid place-items-center;
+  }
+  .sim-week .forma-dropdown {
+    @apply w-full;
+  }
+  .sim-week .picker-trigger.field {
+    @apply gap-2 text-body;
+  }
+  .sim-panel button:disabled {
+    opacity: 0.4;
+  }
+  .sim-tools {
+    @apply flex items-center gap-2 my-2;
+  }
+  .sim-tools > div {
+    @apply flex-1 min-w-0 text-caption;
+  }
+  .sim-tools .pill {
+    @apply min-h-11 text-label px-3;
+  }
+  .sim-panel progress {
+    @apply block w-full mt-1.5 max-w-52 overflow-hidden rounded-full border-0 bg-soft;
+    height: 6px;
+    appearance: none;
+    accent-color: var(--accent);
+  }
+  .sim-panel progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .sim-panel progress::-webkit-progress-bar {
+    background: var(--soft);
+  }
+  .sim-panel progress::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 240ms var(--settle);
+  }
+  .sim-panel .segments {
+    @apply w-full;
+  }
+  .sim-panel .segments button {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .sim-panel .scroll-list {
+    max-height: clamp(260px, 56dvh, 600px);
+    scroll-padding-top: 40px;
+    padding: 0 2px 4px;
+  }
+  .sim-panel .scroll-list > small {
+    @apply block text-caption text-muted mt-3 mb-1 text-center;
+  }
+  .sim-panel fieldset {
+    @apply grid min-w-0 border-0 m-0 p-0 gap-1.5;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .sim-panel fieldset + fieldset {
+    margin-top: 7px;
+  }
+  .sim-panel legend {
+    @apply float-left w-full col-span-full flex gap-2 items-center text-muted font-semibold text-caption mt-2;
+  }
+  .sim-panel legend::before,
+  .sim-panel legend::after {
+    content: "";
+    @apply flex-1 h-px bg-line;
+  }
+  .sim-panel fieldset button {
+    @apply relative flex items-center justify-center min-h-12 rounded-xl p-2 min-w-0 text-label font-semibold text-ink bg-surface border border-line;
+    line-height: 1.2;
+  }
+  .sim-panel fieldset button:nth-of-type(2) {
+    @apply min-w-13 bg-soft text-caption;
+  }
+  .sim-panel fieldset button.on {
+    @apply bg-accent text-accent-ink border-transparent;
+  }
+  .sim-panel fieldset button > svg {
+    @apply absolute top-1 right-1;
+  }
+  @media (hover: hover) {
+    .sim-panel fieldset button:hover {
+      border-color: var(--accent);
+    }
+  }
+  .sim-team {
+    @apply flex gap-2 items-center min-w-0;
+  }
+  .sim-team > span:last-child {
+    @apply wrap-anywhere;
+    white-space: normal;
+  }
+  .sim-team img {
+    @apply flex-none;
+  }
+  .sim-panel fieldset .sim-team {
+    @apply flex-col gap-1 text-center;
+  }
+  .sim-panel table {
+    @apply w-full text-label text-right;
+  }
+  .sim-panel :is(td, th) {
+    @apply py-2.5 px-1 border-b border-line;
+  }
+  .sim-panel th,
+  .sim-panel td:first-child {
+    @apply text-caption text-muted;
+  }
+  .sim-panel :is(th, td):nth-child(2) {
+    @apply text-left w-full;
+  }
+  .sim-panel td:last-child {
+    @apply font-bold text-body;
+  }
+  .sim-panel thead {
+    @apply sticky top-0 bg-surface z-1;
+  }
+  .sim-panel :is(.sim-up, .sim-down) {
+    @apply inline-flex items-center justify-center font-bold min-w-8 text-caption rounded-full text-white py-0.5;
+    background: #087645;
+  }
+  .sim-panel .sim-down {
+    background: #b73633;
+  }
+  @media (width >= 960px) {
+    .sim-panel fieldset .sim-team {
+      flex-direction: row;
+      gap: 10px;
+      font-size: 15px;
+    }
+    .sim-panel fieldset button:first-of-type .sim-team {
+      flex-direction: row-reverse;
+    }
+    .sim-panel fieldset button {
+      padding-inline: 18px;
+    }
+    .sim-panel fieldset button:nth-of-type(2) {
+      min-width: 78px;
+    }
+  }
+  @media (width < 380px) {
+    .sim-panel {
+      padding: 10px;
+    }
+    .sim-tools .pill {
+      padding-inline: 8px;
+    }
+    .sim-panel .segments button {
+      padding-inline: 4px;
+    }
+  }
+}
