@@ -11,6 +11,7 @@ import { cardsFor, renderCards } from "./cards.mjs";
 import { calendar, calendarPath } from "../src/utils/calendar.mjs";
 import { scheduleFor } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
+import { questions } from "../src/data/learn.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
 import {
@@ -92,7 +93,7 @@ function pageContent(page) {
   if (page === Page.feed) return link("my-clubs/", "My Clubs");
   if (page === Page.sources) return link("about/", "About Ludos");
   if (page === Page.learn)
-    return content.questions
+    return questions
       .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
       .join("");
   if (page === Page.about)

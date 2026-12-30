@@ -1,6 +1,7 @@
 // Home onboarding, club tracking and navigation across the main dashboard views.
 import { dismissDialog } from "./browser/assertions.mjs";
 import { checkRecovery } from "./browser/recovery.mjs";
+import { checkPlanner } from "./browser/planner.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -327,6 +328,7 @@ try {
     }
   }
   await checkRecovery({ browser, base, errors, visit, button, stored });
+  await checkPlanner({ browser, base, errors });
   assert.deepEqual(errors, []);
   console.log(
     "First visits, matchday, primary club, Undo and saved preferences passed",

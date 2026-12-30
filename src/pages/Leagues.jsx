@@ -1,4 +1,4 @@
-import { Search as EmptyIcon } from "lucide-react";
+import { ChartColumn, Search as EmptyIcon } from "lucide-react";
 // Arrange the competition picker, filtered tables and match panels by viewport.
 import { tr } from "../utils/i18n.js";
 import "./leagues/layout.css";
@@ -13,8 +13,9 @@ import {
   Segments,
   Action,
   EmptyState,
+  Loading,
 } from "@anish-thapa4/forma";
-import { useMemo, useLayoutEffect } from "react";
+import { lazy, Suspense, useMemo, useLayoutEffect, useState } from "react";
 import { competitionNames, matchesSearch } from "../utils/football.js";
 import { domestic, european } from "../data/competitions.mjs";
 import { SearchBox } from "../components/SearchBox.jsx";
@@ -24,6 +25,8 @@ import { QualificationLegend } from "../components/QualificationLegend.jsx";
 import { MatchList } from "../components/MatchList.jsx";
 import { competitionPath } from "../data/routes.mjs";
 import { Table, Standings } from "./leagues/Standings.jsx";
+
+const LeagueInsights = lazy(() => import("../components/LeagueInsights.jsx"));
 
 /**
  * Renders the Leagues page with competition pickers, filtered standings, results, and upcoming fixtures.
@@ -78,6 +81,18 @@ export function Leagues({
     [filtered],
   );
   const title = competitionNames[league];
+  const [insights, setInsights] = useState(false);
+  const explore = domestic.includes(league) && (
+    <Action
+      className={"pill text-label shrink-0 " + (wide ? "min-h-9" : "min-h-11")}
+      aria-label={tr("League insights")}
+      aria-haspopup="dialog"
+      onClick={() => setInsights(true)}
+    >
+      <ChartColumn size={16} />
+      {tr("Insights")}
+    </Action>
+  );
   // Median games played resists postponed fixtures and uneven schedules.
   const played = table.map((t) => Number(t.stats[1])).sort((a, b) => a - b);
   const completed = played[Math.floor((played.length - 1) / 2)];
@@ -148,11 +163,31 @@ export function Leagues({
         {picker}
         {wide && <SearchBox query={query} onChange={setQuery} />}
       </div>
-      {!wide && !archived && domestic.includes(league) && (
-        <div className="mb-4 flex items-center gap-2 tabular-nums">
-          <Badge>{week ? "Week " + week : "Preseason"}</Badge>
-          <small>Estimated from league fixtures</small>
+      {!wide && explore && (
+        <div className="flex items-center gap-2 tabular-nums">
+          <div className="flex grow flex-wrap items-center gap-x-2">
+            <Badge>
+              {archived
+                ? tr("Final table")
+                : week
+                  ? "Week " + week
+                  : "Preseason"}
+            </Badge>
+            {!archived && <small>Estimated from league fixtures</small>}
+          </div>
+          {explore}
         </div>
+      )}
+      {insights && explore && (
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
+          <LeagueInsights
+            key={league + "-" + year}
+            competition={competition}
+            title={title}
+            trackedIds={trackedIds}
+            close={() => setInsights(false)}
+          />
+        </Suspense>
       )}
       {!wide && (
         <Tabs
@@ -190,7 +225,14 @@ export function Leagues({
                 <QualificationLegend
                   table={grouped ? table.slice(0, 4) : table}
                 />
-                {action}
+                {wide && explore ? (
+                  <div className="ml-auto flex items-center gap-2">
+                    {explore}
+                    {action}
+                  </div>
+                ) : (
+                  action
+                )}
               </div>
             )}
           >

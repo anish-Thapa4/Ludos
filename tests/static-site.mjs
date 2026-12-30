@@ -138,6 +138,7 @@ for (const [id, code] of codes.entries()) {
 }
 console.log("Verified records and static HTML for", count, "competition pages");
 assert(urls.includes(site + "sources/"));
+assert(urls.includes(site + "planner/"));
 assert(
   fs
     .readFileSync("dist/404.html", "utf8")

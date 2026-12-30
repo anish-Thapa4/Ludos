@@ -22,7 +22,7 @@ Ludos has two entry points. The browser runs React from [main.jsx](../src/main.j
 2. [routes.mjs](../src/data/routes.mjs) defines page numbers, paths and titles. [useRouter.js](../src/utils/useRouter.js) reads the URL and handles history. An explicit link wins over remembered choices. The primary club can supply a default league and cup.
 3. [useNavigation.js](../src/app/useNavigation.js) coordinates the route, dialogs, scrolling and keyboard shortcuts. [useTrackedClubs.js](../src/app/useTrackedClubs.js) owns follow, unfollow, primary club and shared list actions.
 4. `App` selects the feeds needed for the page and connects providers. [PageView.jsx](../src/app/PageView.jsx) passes the relevant data and callbacks to one page. [AppDialogs.jsx](../src/app/AppDialogs.jsx) handles overlays such as search, settings and match details.
-5. Changing the displayed season affects the competition view. My Clubs, reminders and predictions still use current fixtures. An unfollowed club can still have a saved fixture or prediction, so `clubsForPage` includes those teams.
+5. Changing the displayed season affects the competition view. My Clubs, reminders and predictions still use current fixtures. On Home and My Clubs, `savedSchedules` loads the competitions for saved fixtures and picks even if neither side is followed or in a league table.
 
 ## From ESPN to a match row
 
@@ -58,6 +58,10 @@ Two different browser stores are involved.
 [pages.mjs](../scripts/pages.mjs) enumerates routes and writes HTML, legacy redirects, the sitemap, robots file and club calendars. [static-html.mjs](../scripts/static-html.mjs) renders metadata and fallback content. [cards.mjs](../scripts/cards.mjs) renders share previews with Chrome. My Clubs stays out of the sitemap and uses `noindex`. Finally the worker script versions the shell against the generated files. Hosting and review instructions are in [Maintenance](MAINTENANCE.md).
 
 ## Contextual pages and recovery
+
+[Match planner](../src/pages/Planner.jsx) requests all current schedules through `useCurrent`. [Calendar helpers](../src/pages/planner/schedule.mjs) group kickoffs by local date. Day links carry the day and optional competition code. [Fixture stars](../src/components/useStars.jsx) use the existing `starredFixtures` record across Planner, Home and My Clubs. [Calendar export](../src/utils/calendar.mjs) accepts a preselected watchlist with `clubs = null` and links to the match when an event ID is available.
+
+[Feed library](../src/utils/feedLibrary.mjs) validates the `feedLibrary` entry at read and write time. It keeps up to 50 ESPN story references with display metadata and the 200 most recent read URLs. No article bodies are cached.
 
 [Sources](../src/pages/Sources.jsx) and [Feed](../src/pages/Feed.jsx) are lazy routes outside primary navigation. Feed is excluded from the sitemap. [headlines.mjs](../scripts/headlines.mjs) saves a limited set of ESPN stories and available team tags. [clubNews.mjs](../src/data/clubNews.mjs) matches those tags or whole names in headlines, filters unsafe URLs and future stories, and removes duplicates on device. Coverage is partial.
 

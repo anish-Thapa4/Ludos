@@ -1,3 +1,4 @@
+import { tr } from "../utils/i18n.js";
 import { Page } from "../data/routes.mjs";
 import { useEffect } from "react";
 import { Footer } from "@anish-thapa4/forma";
@@ -5,6 +6,7 @@ import { scrollToTop } from "../utils/football.js";
 import snapshotStatus from "virtual:snapshot-status";
 const { failureCount } = snapshotStatus;
 const links = [
+  { label: "Planner", href: "./planner/" },
   { label: "About", href: "./about/" },
   { label: "Learn", href: "./learn/" },
   { label: "Preferences", href: "./#preferences" },
@@ -58,7 +60,7 @@ export function LudosFooter({
         }
       }}
     >
-      <Footer links={links}>
+      <Footer links={links.map((link) => ({ ...link, label: tr(link.label) }))}>
         Ludos
         {failureCount > 0 && (
           <span className="snapshot-update">

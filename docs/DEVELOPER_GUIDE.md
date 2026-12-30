@@ -11,6 +11,10 @@ Start with the [local setup](../README.md#start-developing). Pick the page where
 | Home before following a club | `pages/home/FootballOverview.jsx` | `pages/home/matchday.css` |
 | Primary club and next match | `pages/home/YourMatchday.jsx` | `utils/useClubChanges.js` |
 | Compact league table on Home | `pages/home/LeaguePreview.jsx` | `pages/home/preview.css` |
+| Match planner and watchlist | `pages/Planner.jsx` and `pages/planner/` | `components/useStars.jsx` and `utils/calendar.mjs` |
+| League insights and results by date | `components/LeagueInsights.jsx` | `utils/season/leagueInsights.mjs` |
+| Pick history, editing and CSV export | `components/PredictionHub.jsx` and `components/ScorePick.jsx` | `utils/season/pickInsights.mjs` |
+| Story search, bookmarks and read history | `pages/Feed.jsx` | `utils/feedLibrary.mjs` |
 | Standings and simulator | `pages/leagues/Standings.jsx` and `components/StandingsRow.jsx` | `utils/season/` and `pages/leagues/simulator.css` |
 | Day picker and score line | `components/MatchList.jsx` and `components/MatchRow.jsx` | `utils/matchday.mjs` and `styles/matches.css` |
 | Cup stages and ties | `components/Bracket.jsx` and `components/CupTie.jsx` | `utils/rounds.mjs` and `styles/brackets.css` |

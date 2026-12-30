@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   LESSONS,
+  questions,
   nextLesson,
   validLearn,
   searchLearn,
@@ -24,8 +25,6 @@ import {
 import { read, save } from "../utils/storage.js";
 import { trackEvent } from "../utils/appEvents.js";
 import { scrollBehavior } from "../utils/motion.js";
-
-import { questions } from "../data/content.mjs";
 
 import "./learn/reader.css";
 import "./learn/exercises.css";

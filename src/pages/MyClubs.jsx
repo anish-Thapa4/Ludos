@@ -12,7 +12,7 @@ import { Loading, Action as FormaAction } from "@anish-thapa4/forma";
 import { MatchList } from "../components/MatchList.jsx";
 
 import { lazy, Suspense, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight, Target } from "lucide-react";
 import { ClubPicker } from "../components/ClubPicker.jsx";
 import { TrackedClub } from "../components/TrackedClub.jsx";
 
@@ -20,6 +20,7 @@ import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import { VisitChanges } from "../components/VisitChanges.jsx";
 
+const PredictionHub = lazy(() => import("../components/PredictionHub.jsx"));
 const Players = lazy(() => import("../components/Players.jsx"));
 const Compare = lazy(() => import("../components/Compare.jsx"));
 const CalendarExport = lazy(() => import("../components/CalendarExport.jsx"));
@@ -59,10 +60,18 @@ export function MyClubs({
   const [exporting, setExporting] = useState(false);
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
-  const { summary, predictions, renderActions } = useFixtures(
-    data,
-    saved,
-    hour12,
+  const { summary, renderActions } = useFixtures(data, hour12);
+  const [predicting, setPredicting] = useState(false);
+  const predictions = (
+    <FormaAction
+      className="prediction-launch"
+      aria-haspopup="dialog"
+      onClick={() => setPredicting(true)}
+    >
+      <Target size={19} />
+      <span>{tr("Season predictions")}</span>
+      <ChevronRight size={16} />
+    </FormaAction>
   );
   /**
    * Switches the combined calendar to upcoming fixtures filtered to one club and scrolls it into focus.
@@ -145,6 +154,15 @@ export function MyClubs({
           </div>
         )}
       </div>
+      {predicting && (
+        <Suspense fallback={<Loading label={tr("Loading…")} />}>
+          <PredictionHub
+            data={data}
+            primary={saved[0]}
+            close={() => setPredicting(false)}
+          />
+        </Suspense>
+      )}
       {exporting && (
         <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <CalendarExport

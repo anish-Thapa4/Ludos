@@ -1,0 +1,72 @@
+@reference "./global.css";
+
+@layer components {
+  .prediction-hub .ludos-segments {
+    @apply my-0;
+  }
+  .pick-progress,
+  .pick-trend,
+  .pick-exports {
+    @apply flex flex-wrap items-center justify-between gap-2 text-caption;
+  }
+  .pick-progress > span,
+  .pick-trend > div {
+    @apply flex flex-wrap gap-1 items-center;
+  }
+  .pick-progress {
+    @apply px-1 min-h-11 font-bold;
+  }
+  .pick-performance {
+    @apply bg-soft rounded-2xl px-3;
+  }
+  .pick-performance .pick-metrics {
+    @apply px-0 wrap-anywhere;
+  }
+  .pick-trend {
+    @apply border-t border-line py-2;
+  }
+  .pick-trend [data-points] {
+    @apply grid place-items-center rounded-full bg-surface text-muted size-5;
+  }
+  .pick-trend [data-points="1"] {
+    @apply text-ink border border-accent;
+  }
+  .pick-trend [data-points="3"] {
+    @apply bg-accent text-accent-ink;
+  }
+  .prediction-hub .pick-history {
+    @apply grid wrap-anywhere;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pick-history .prediction-form {
+    grid-column: 1/-1;
+  }
+  .pick-history .pick-summary {
+    grid-column: auto;
+  }
+  .pick-history .pick-result {
+    @apply block;
+  }
+  @media (width >= 480px) {
+    .pick-history .pick-result {
+      @apply inline;
+    }
+    .pick-history .pick-result::before {
+      content: " · ";
+    }
+  }
+  .pick-history .pick-remove {
+    @apply min-h-11 text-label underline text-muted;
+  }
+  .pick-exports .share-editor {
+    @apply w-full;
+  }
+  .pick-exports > button {
+    @apply grow h-auto py-1 whitespace-normal;
+  }
+  .pick-progress .pill,
+  .pick-history .pill,
+  .pick-exports > button {
+    @apply min-h-11 text-label;
+  }
+}

@@ -20,6 +20,7 @@ export const Page = Object.freeze({
   sources: 7,
   missing: 8,
   feed: 9,
+  planner: 10,
 });
 export const isCompetition = (page) =>
   page === Page.leagues || page === Page.cups;
@@ -69,6 +70,12 @@ export const pages = [
   ["Sources", "sources/", "Sources", "Football data, assets and attribution."],
   ["Not found", "404.html", "Page not found", "Unknown address."],
   ["Feed", "feed/", "Club feed", "News for your clubs."],
+  [
+    "Planner",
+    "planner/",
+    "Match planner",
+    "Browse league and cup matches by date, check for overlapping kickoffs and build a personal watchlist.",
+  ],
 ];
 export const slug = (name) =>
   name

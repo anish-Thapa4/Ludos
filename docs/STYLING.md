@@ -32,6 +32,8 @@
 | Page | Files |
 | --- | --- |
 | Home | [home/matchday.css](../src/pages/home/matchday.css) and [home/preview.css](../src/pages/home/preview.css) |
+| Match planner and Club Feed | [planner/layout.css](../src/pages/planner/layout.css) and [feed.css](../src/pages/feed.css) |
+| League insights and prediction history | [LeagueInsights.css](../src/styles/LeagueInsights.css) and [PickInsights.css](../src/styles/PickInsights.css) |
 | Leagues | [leagues/layout.css](../src/pages/leagues/layout.css), [leagues/fixtures.css](../src/pages/leagues/fixtures.css) and [leagues/simulator.css](../src/pages/leagues/simulator.css) |
 | My Clubs | [my-clubs/layout.css](../src/pages/my-clubs/layout.css) and [my-clubs/fixtures.css](../src/pages/my-clubs/fixtures.css) |
 | Stats | [stats/profile.css](../src/pages/stats/profile.css), [stats/rankings.css](../src/pages/stats/rankings.css) and [stats/leaderboard.css](../src/pages/stats/leaderboard.css) |

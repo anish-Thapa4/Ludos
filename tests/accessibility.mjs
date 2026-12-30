@@ -101,6 +101,7 @@ async function audit(width, design, theme) {
     if (
       [
         "home",
+        "planner",
         "tracked",
         "league",
         "bracket",
@@ -134,6 +135,8 @@ async function audit(width, design, theme) {
   await scan("home");
   await visit("", ".personal-day .feature, .personal-day .club-summary");
   await scan("tracked");
+  await visit("planner/", ".plan-fixture");
+  await scan("planner");
   await visit(competitionPath(0, feed.year), ".standings-card .row");
   await scan("league");
   await visit(competitionPath(5, feed.year - 1, true), ".bracket,.round-games");

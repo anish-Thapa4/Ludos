@@ -36,7 +36,7 @@
       @apply text-caption gap-1;
     }
     main nav.forma-nav {
-      width: calc(100% - 280px);
+      width: calc(100% - 320px);
     }
   }
   @media (max-width: 799px) {

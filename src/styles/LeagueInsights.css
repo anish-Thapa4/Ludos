@@ -1,0 +1,120 @@
+@reference "./global.css";
+
+@layer components {
+  /* Rewinding to the opening day can leave only one eligible team at
+     home. Keep the scrubber still under the pointer when rows disappear. */
+  :root dialog.club-dialog[open]:has(.insight-date) {
+    height: 94dvh;
+  }
+  @media (width >= 800px) {
+    :root dialog.club-dialog[open]:has(.league-insights) {
+      width: min(580px, 100% - 20px);
+    }
+  }
+  .league-insights {
+    @apply min-w-0 text-body tabular-nums;
+    container-type: inline-size;
+  }
+  .league-insights header {
+    @apply flex gap-2 items-center justify-between;
+  }
+  .league-insights header button {
+    @apply font-semibold min-h-10 px-2 underline underline-offset-4;
+  }
+  .league-insights header button:disabled {
+    @apply no-underline opacity-50 cursor-default;
+  }
+  .league-insights .ludos-segments {
+    @apply mt-1 mb-2;
+  }
+  .league-insights .segments button {
+    @apply min-h-10;
+  }
+  .insight-filters {
+    @apply grid gap-2;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .insight-filters .picker-trigger.field {
+    @apply min-h-11 text-body px-3;
+  }
+  .insight-date {
+    @apply grid items-center gap-x-2 my-1 text-label;
+    grid-template-columns: min(160px, 54%) 1fr;
+  }
+  .insight-date input {
+    @apply min-w-0 w-full h-11 accent-accent cursor-pointer;
+  }
+  .insight-table {
+    @apply bg-surface rounded-2xl mt-3 text-ink;
+  }
+  .insight-line {
+    @apply grid items-center w-full gap-1 px-2 text-center font-medium;
+    grid-template-columns: 22px minmax(0, 1fr) repeat(4, 26px) 32px 44px 16px;
+  }
+  .insight-table > .insight-line {
+    @apply sticky top-0 z-1 rounded-t-2xl bg-surface min-h-9 text-caption font-semibold;
+    color: color-mix(in srgb, var(--ink) 75%, var(--card));
+  }
+  .insight-line > :nth-child(2) {
+    @apply text-left;
+  }
+  .insight-table li {
+    border-top: 1px solid color-mix(in srgb, var(--ink) 12%, var(--card));
+  }
+  .insight-table button.insight-line {
+    @apply min-h-12 py-2;
+    outline-offset: -3px;
+  }
+  .insight-line b {
+    @apply text-[15px] font-bold;
+  }
+  .insight-club {
+    @apply flex items-center gap-2 font-semibold leading-tight wrap-anywhere;
+  }
+  .insight-table li[data-followed="true"] button {
+    background: color-mix(in srgb, var(--accent) 9%, var(--card));
+  }
+  .insight-table button.insight-line:is(:hover, [aria-expanded="true"]) {
+    @apply bg-soft;
+  }
+  .insight-line[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  .insight-results {
+    @apply p-3 text-label bg-canvas;
+  }
+  .insight-results small {
+    @apply text-caption text-ink font-medium mb-2;
+  }
+  .insight-results > div {
+    @apply grid items-center gap-2 py-1;
+    grid-template-columns: 54px minmax(0, 1fr) auto auto;
+  }
+  .insight-results > div > span:last-child {
+    @apply size-5 inline-grid place-items-center text-white text-fine rounded-full font-bold;
+  }
+  @container (width < 425px) {
+    .insight-line {
+      @apply text-label;
+      grid-template-columns: 18px minmax(0, 1fr) repeat(3, 20px) 32px 40px 14px;
+    }
+    .insight-played {
+      @apply hidden;
+    }
+  }
+  @container (width < 340px) {
+    .insight-line {
+      @apply gap-0.5 px-1.5;
+      grid-template-columns: 16px minmax(0, 1fr) repeat(3, 18px) 36px 14px;
+    }
+    .insight-gd {
+      @apply hidden;
+    }
+    .insight-club {
+      @apply gap-1;
+    }
+    .insight-filters .picker-trigger.field {
+      @apply text-label px-2;
+    }
+  }
+}

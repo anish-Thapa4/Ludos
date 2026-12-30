@@ -37,7 +37,7 @@ function fold(line) {
  * Serializes upcoming confirmed fixtures for the selected clubs into an RFC 5545 `.ics` calendar string.
  * Uses the season start date in each UID so rescheduled matches update the same event rather than duplicating.
  * @param {Array<object>} games
- * @param {Array<object>} clubs
+ * @param {Array<object> | null} clubs Use null for an already selected watchlist.
  * @param {number} year
  * @param {string} base
  * @param {number} [now]
@@ -50,14 +50,16 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
     "PRODID:-//Ludos//Football fixtures//EN",
     "CALSCALE:GREGORIAN",
     "X-WR-CALNAME:Ludos - " +
-      escape(clubs.length === 1 ? clubs[0].name : "My Clubs"),
+      escape(
+        !clubs ? "Watchlist" : clubs.length === 1 ? clubs[0].name : "My Clubs",
+      ),
   ];
   const seen = new Set();
   const occurrences = new Map();
   let skipped = 0;
   for (const g of games) {
-    const team = clubs.find((c) => g.teams.some((t) => t.id === c.id));
-    if (!team) continue;
+    const team = clubs?.find((c) => g.teams.some((t) => t.id === c.id));
+    if (clubs && !team) continue;
     // The season start date stays fixed when a match moves across days.
     const key =
       [
@@ -89,7 +91,12 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
     seen.add(uid);
     const end = Date.parse(g.endDate);
     const summary = escape(g.teams.map((t) => t.name).join(" vs "));
-    const url = new URL(clubPath(team), base).href;
+    const url = new URL(team ? clubPath(team) : "planner/", base);
+    if (!team && g.eventId)
+      url.searchParams.set(
+        "match",
+        codes[g.competitionIndex] + ":" + g.eventId,
+      );
     lines.push(
       "BEGIN:VEVENT",
       "UID:" + escape(uid),
@@ -98,7 +105,7 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
       "DTEND:" + utc(end > start ? end : start + 7200000),
       "SUMMARY:" + summary,
       "DESCRIPTION:" + escape(g.competition + "\n" + url),
-      "URL:" + url,
+      "URL:" + url.href,
     );
     if (g.venue) lines.push("LOCATION:" + escape(g.venue));
     lines.push(

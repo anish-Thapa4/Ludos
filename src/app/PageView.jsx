@@ -8,6 +8,7 @@ import { SeasonPicker } from "../components/Season.jsx";
 import { tr } from "../utils/i18n.js";
 import { Skeleton } from "../components/Skeleton.jsx";
 const Feed = lazy(() => import("../pages/Feed.jsx"));
+const Planner = lazy(() => import("../pages/Planner.jsx"));
 const Sources = lazy(() => import("../pages/Sources.jsx"));
 const MyClubs = lazy(() =>
   import("../pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
@@ -135,6 +136,16 @@ function SelectedPage({
           notice,
           dismiss,
         }}
+      />
+    );
+  if (page === Page.planner)
+    return (
+      <Planner
+        data={data}
+        saved={saved}
+        hour12={hour12}
+        wide={wide}
+        now={live.now}
       />
     );
   if (page === Page.feed)

@@ -4,7 +4,7 @@ import { Loading } from "@anish-thapa4/forma";
 // Home owns onboarding, the matchday clock and the selected preview league.
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState, useEffect, useMemo } from "react";
-import { ArrowRight, Trophy, ChartColumn, BookOpen } from "lucide-react";
+import { ArrowRight, Newspaper, ChartColumn, BookOpen } from "lucide-react";
 import { scrollToTop } from "../utils/football.js";
 import { ClubPicker } from "../components/ClubPicker.jsx";
 import { FootballOverview } from "./home/FootballOverview.jsx";
@@ -56,7 +56,7 @@ export function Home({
       document.removeEventListener("visibilitychange", update);
     };
   }, []);
-  const { summary } = useFixtures(data, trackedIds, hour12);
+  const { summary } = useFixtures(data, hour12);
   const personal = trackedIds.length > 0;
   const schedule = useMemo(
     () => scheduleFor(data, personal ? trackedIds : null),
@@ -84,7 +84,7 @@ export function Home({
     <>
       <div className="status-bar">
         <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
-        {!personal && <ClubFeedLink inline />}
+        <ClubFeedLink inline href="./planner/" label="Match planner" />
       </div>
       <article className="ludos-home">
         {headlines}
@@ -135,15 +135,15 @@ export function Home({
 
         <div className="welcome-links">
           {[
-            [Trophy, "Cups", "Follow the road to the final.", "cups"],
+            [Newspaper, "Club Feed", "Read and save headlines.", "feed"],
             [ChartColumn, "Stats", "Compare club trophy records.", "stats"],
             [BookOpen, "Learn", "Get to grips with the rules.", "learn"],
           ].map(([Icon, name, copy, url]) => (
             <a href={"./" + url + "/"} className="card" key={url}>
               <Icon size={21} />
               <span>
-                <strong>{name}</strong>
-                <small>{copy}</small>
+                <strong>{tr(name)}</strong>
+                <small>{tr(copy)}</small>
               </span>
               <ArrowRight size={16} />
             </a>

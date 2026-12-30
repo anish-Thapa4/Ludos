@@ -13,6 +13,7 @@ for (const page of [
   "About",
   "Sources",
   "Feed",
+  "Planner",
 ]) {
   const seen = new Set();
   const files = new Set();

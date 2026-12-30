@@ -1,0 +1,82 @@
+import { gameKey } from "../../utils/matchday.mjs";
+import { codes } from "../../data/competitions.mjs";
+
+// Local dates sort lexically. Use calendar arithmetic at noon to cross DST safely.
+export function dayKey(value) {
+  const date = new Date(value);
+  const pad = (n) => String(n).padStart(2, "0");
+  return [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+  ].join("-");
+}
+export const noon = (day) => new Date(day + "T12:00:00");
+export function shift(day, days) {
+  const date = noon(day);
+  date.setDate(date.getDate() + days);
+  return dayKey(date);
+}
+
+export function calendarDays(day, month) {
+  const first = month ? day.slice(0, 8) + "01" : day;
+  const offset = (noon(first).getDay() + 6) % 7;
+  const last = noon(first);
+  last.setMonth(last.getMonth() + 1, 0);
+  const cells = month ? Math.ceil((offset + last.getDate()) / 7) * 7 : 7;
+  return Array.from({ length: cells }, (_, i) => shift(first, i - offset));
+}
+
+export function readPlan(search, year) {
+  const params = new URLSearchParams(search);
+  const day = params.get("day");
+  return {
+    day:
+      day &&
+      /^\d{4}-\d\d-\d\d$/.test(day) &&
+      dayKey(noon(day)) === day &&
+      day >= year + "-07-01" &&
+      day < year + 1 + "-07-01"
+        ? day
+        : null,
+    competition: codes.indexOf(params.get("competition")),
+    starred: params.get("view") === "starred",
+  };
+}
+
+export function closestDay(days, target) {
+  return days.find((day) => day >= target) ?? days.at(-1) ?? target;
+}
+
+// Use the same two-hour fallback as iCalendar. Check every pair in the
+// bounded watchlist so simultaneous and cross-midnight fixtures both count.
+export function overlaps(games, now) {
+  const windows = games
+    .filter(
+      (g) =>
+        !g.done &&
+        !g.timeTBD &&
+        !g.status &&
+        (g.state === "scheduled" || g.state === "live"),
+    )
+    .map((g) => {
+      const start = Date.parse(g.date);
+      const end = Date.parse(g.endDate);
+      return {
+        key: gameKey(g),
+        start,
+        end: end > start ? end : start + 7200000,
+      };
+    })
+    .filter((g) => g.end > now);
+  const result = new Set();
+  for (const [i, a] of windows.entries()) {
+    for (const b of windows.slice(i + 1)) {
+      if (a.start < b.end && b.start < a.end) {
+        result.add(a.key);
+        result.add(b.key);
+      }
+    }
+  }
+  return result;
+}
