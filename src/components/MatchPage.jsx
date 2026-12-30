@@ -42,7 +42,7 @@ export default function MatchPage({ match, data, hour12, onClose }) {
   if (!game) return null;
   return (
     <Sheet title={game.teams.map((t) => t.name).join(" vs ")} close={onClose}>
-      <div className="grid gap-3 break-words">
+      <div className="match-body grid gap-3 break-words">
         <GameDetails
           key={code + (id ?? game.date)}
           game={game}

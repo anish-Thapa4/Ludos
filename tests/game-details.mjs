@@ -69,6 +69,22 @@ const events = [
   },
 ];
 const details = matchDetails(events, teams);
+const substitution = matchDetails(
+  [
+    {
+      type: { type: "substitution" },
+      team: { id: "363" },
+      clock: { displayValue: "62'" },
+      participants: [
+        { athlete: { id: "296395", displayName: "Cole Palmer" } },
+        { athlete: { id: "308947", displayName: "Malo Gusto" } },
+      ],
+    },
+  ],
+  [],
+);
+assert.equal(substitution.substitutions[0].name, "Cole Palmer");
+assert.equal(substitution.substitutions[0].off, "Malo Gusto");
 assert.equal(details.goals.length, 1, "shootout goals are excluded");
 assert.equal(details.goals[0].name, "Scorer One");
 assert.deepEqual(

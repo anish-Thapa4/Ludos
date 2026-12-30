@@ -218,3 +218,51 @@
     text-underline-offset: 3px;
   }
 }
+
+@layer components {
+  .game-columns {
+    @apply grid gap-3 items-start grid-cols-1;
+  }
+  .game-columns > div {
+    min-width: 0;
+  }
+  .stat-comparison h4 {
+    @apply text-label font-bold mt-5 mb-1 pt-3 border-t border-line;
+  }
+  .preview-stats,
+  .game-details .preview-stats h3 {
+    text-align: center;
+  }
+  .preview-stats > div {
+    @apply grid items-center text-label py-2 border-t border-line;
+    grid-template-columns: 1fr 1.25fr 1fr;
+  }
+  .preview-stats > small {
+    @apply block text-muted my-2;
+  }
+  @media (width >= 800px) {
+    :root dialog.club-dialog[open]:has(.game-details) {
+      width: min(960px, 96vw);
+      max-width: 96vw;
+    }
+    .match-body:has(.preview-stats):has(.meeting-history) {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .match-body:has(.preview-stats):has(.meeting-history) .game-details {
+      grid-row: span 2;
+    }
+    .game-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .game-details > .segments,
+    .game-details > .game-teams {
+      width: min(100%, 540px);
+      margin: auto;
+    }
+    .preview-stats {
+      width: min(100%, 620px);
+      margin: auto;
+    }
+  }
+}

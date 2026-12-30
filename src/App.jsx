@@ -156,6 +156,7 @@ export function App() {
   const archive = useArchive(competitionIndex, year);
   let requested = null;
   if (typeof match === "string") requested = codes.indexOf(match.split(":")[0]);
+  else if (match?.index != null) requested = match.index;
   else if (page === Page.home) requested = preview ?? league;
   else if (isCompetition(page) && !historical) requested = competitionIndex;
   const needs = useCurrent(
@@ -194,6 +195,7 @@ export function App() {
     <MatchContext.Provider
       value={{
         live,
+        data,
         clubs,
         goToClub(team) {
           onGame(null);
@@ -321,7 +323,7 @@ export function App() {
                 hour12,
                 playerOpen,
               }}
-              loading={needs.loading}
+              loading={typeof match === "string" && needs.loading}
             />
           </Suspense>
         )}

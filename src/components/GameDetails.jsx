@@ -22,6 +22,7 @@ import { tr } from "../utils/i18n.js";
 import { scored } from "../utils/matchday.mjs";
 import "../styles/GameDetails.css";
 
+import { Preview } from "./Preview.jsx";
 import { Segments } from "./Tabs.jsx";
 import { Lineups, squadsFor } from "./Lineups.jsx";
 
@@ -40,6 +41,7 @@ export function GameDetails({ game, code, hour12 }) {
   }, []);
   const [summary, setSummary] = useState();
   const [saved, setSaved] = useState();
+  const [extra, setExtra] = useState();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -84,8 +86,24 @@ export function GameDetails({ game, code, hour12 }) {
     return () => controller.abort();
   }, [code, game]);
 
-  const remote =
-    summary && matchDetails(summary.keyEvents, summary.boxscore?.teams);
+  useEffect(() => {
+    if (summary !== null || !game.done || !game.eventId) return;
+    const year = matchYear(game);
+    if (year < 2026) return;
+    const request = new AbortController();
+    fetch("./matches/" + year + "/" + code + ".extras.json", {
+      signal: request.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((result) => {
+        if (!request.signal.aborted) setExtra(result?.[game.eventId]);
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [summary, game, code]);
+  const remote = summary
+    ? matchDetails(summary.keyEvents, summary.boxscore?.teams)
+    : extra;
   // Never show a scorer list that disagrees with the final score: a
   // partial live feed would otherwise credit the wrong tally. Saved
   // goals were already validated this way when generated.
@@ -103,6 +121,7 @@ export function GameDetails({ game, code, hour12 }) {
     saved || remote
       ? {
           goals: saved?.goals ?? remoteGoals,
+          substitutions: remote?.substitutions,
           cards: remote?.cards?.length ? remote.cards : saved?.cards,
           stats: Object.fromEntries(
             game.teams.map((team) => [
@@ -176,7 +195,7 @@ export function GameDetails({ game, code, hour12 }) {
           />
         </>
       ) : !scored(game) ? (
-        <p>{tr("Stats will appear once play begins.")}</p>
+        <Preview game={game} code={code} />
       ) : details === undefined ? (
         <Loading label={tr("Loading match stats…")} />
       ) : (
@@ -186,11 +205,14 @@ export function GameDetails({ game, code, hour12 }) {
   );
 }
 
+function matchYear(game) {
+  const kickoff = new Date(game.date);
+  return kickoff.getUTCFullYear() - Number(kickoff.getUTCMonth() < 6);
+}
 function MatchLineups({ squads, game, code, loading }) {
   const [cached, setCached] = useState();
   const [managers, setManagers] = useState();
-  const kickoff = new Date(game.date);
-  const year = kickoff.getUTCFullYear() - Number(kickoff.getUTCMonth() < 6);
+  const year = matchYear(game);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -251,15 +273,19 @@ function MatchLineups({ squads, game, code, loading }) {
 function Timeline({ game, details }) {
   // Hook first: events can arrive after the first render, so the open
   // state must exist before any early return.
-  const [open, setOpen] = useState(false);
-  const events = [...(details?.goals ?? []), ...(details?.cards ?? [])];
+  const [open, setOpen] = useState(true);
+  const events = [
+    ...(details?.goals ?? []),
+    ...(details?.cards ?? []),
+    ...(details?.substitutions ?? []),
+  ];
   if (!events.length) return null;
   const time = (event) => {
     const [minute, added = 0] = event.minute?.match(/\d+/g) ?? [0];
     return Number(minute) * 100 + Number(added);
   };
   const label = (event) =>
-    event.kind?.endsWith("card")
+    event.off || event.kind?.endsWith("card")
       ? tr(event.kind)
       : event.kind === "OG"
         ? tr("Own goal")
@@ -289,7 +315,16 @@ function Timeline({ game, details }) {
                 <li key={index}>
                   <b>{event.minute}</b>
                   {team && <ClubCrest team={team} size={18} />}
-                  <span>{event.name || team?.name}</span>
+                  <span>
+                    {event.off ? (
+                      <>
+                        {event.name} ↑<br />
+                        {event.off} ↓
+                      </>
+                    ) : (
+                      event.name || team?.name
+                    )}
+                  </span>
                   {/* Forma Badge only renders children, so the event
                       kind rides on a wrapper for the card dot CSS. */}
                   <span data-event={event.kind}>
@@ -306,71 +341,113 @@ function Timeline({ game, details }) {
 
 // Stat rows shown in the comparison, in display order. Keys are the
 // ESPN boxscore names kept by matchDetails().
-const statRows = [
-  ["possessionPct", "Possession"],
-  ["totalShots", "Shots"],
-  ["shotsOnTarget", "On target"],
-  ["wonCorners", "Corners"],
-  ["foulsCommitted", "Fouls"],
-  ["saves", "Saves"],
-  ["offsides", "Offsides"],
-  ["yellowCards", "Yellow cards"],
+const categories = [
+  [
+    "Attack",
+    [
+      ["totalShots", "Shots"],
+      ["shotsOnTarget", "On target"],
+      ["wonCorners", "Corners"],
+      ["offsides", "Offsides"],
+    ],
+  ],
+  [
+    "Passing",
+    [
+      ["possessionPct", "Possession"],
+      ["totalPasses", "Passes"],
+      ["accuratePasses", "Completed passes"],
+      ["totalCrosses", "Crosses"],
+      ["accurateCrosses", "Accurate crosses"],
+    ],
+  ],
+  [
+    "Defence",
+    [
+      ["saves", "Saves"],
+      ["totalTackles", "Tackles"],
+      ["effectiveTackles", "Tackles won"],
+      ["interceptions", "Interceptions"],
+      ["totalClearance", "Clearances"],
+    ],
+  ],
+  [
+    "Discipline",
+    [
+      ["foulsCommitted", "Fouls"],
+      ["yellowCards", "Yellow cards"],
+      ["redCards", "Red cards"],
+    ],
+  ],
 ];
-
-/**
- * Goalscorers, stat comparison bars and the timeline.
- * @param {{ game: object, details: object }} props
- *   details may be null when neither saved nor live data exists;
- *   every section then shows its own honest empty line.
- */
 function GameStats({ game, details }) {
-  const rows = statRows.filter(([key]) => {
-    if (!game.teams.every((team) => details?.stats?.[team.id]?.[key] != null))
-      return false;
-    // Some saved records carry 0.0/0.0 possession when ESPN had no
-    // data; that reads as a real 0%–0% split, so hide the row.
-    if (
-      key === "possessionPct" &&
-      game.teams.every((team) => Number(details.stats[team.id][key]) === 0)
-    )
-      return false;
-    return true;
-  });
+  const hasStats = game.teams.some((t) =>
+    Object.values(details?.stats?.[t.id] ?? {}).some((v) => parseFloat(v) > 0),
+  );
+  const groups = (hasStats ? categories : [])
+    .map(([title, fields]) => [
+      title,
+      fields.filter(([key]) => {
+        const values = game.teams.map(
+          (team) => details?.stats?.[team.id]?.[key],
+        );
+        return (
+          values.every(
+            (v) =>
+              v != null &&
+              String(v).trim() &&
+              Number.isFinite(Number(String(v).replace(/%$/, ""))),
+          ) &&
+          (key !== "possessionPct" || values.some((v) => parseFloat(v) > 0))
+        );
+      }),
+    ])
+    .filter(([, rows]) => rows.length);
   return (
-    <>
-      {details?.goals?.length ? (
-        <section className="scorer-list">
-          <h3 className="text-center!">{tr("Goalscorers")}</h3>
-          {game.teams.map((team) => {
-            const goals = details.goals.filter((goal) => goal.team === team.id);
-            return Object.entries(
-              Object.groupBy(
-                goals,
-                (goal) => goal.name || tr("Unknown scorer"),
-              ),
-            ).map(([name, items]) => (
-              <div className="scorer" key={team.id + name}>
-                <ClubCrest team={team} size={17} />
-                <span>{name}</span>
-                <b>
-                  {items
-                    .map((goal) =>
-                      [goal.minute, goal.kind].filter(Boolean).join(" "),
-                    )
-                    .join(", ")}
-                </b>
-              </div>
-            ));
-          })}
-        </section>
-      ) : (
-        <small>
-          {game.teams.every((team) => Number(team.score) === 0)
-            ? tr("No goals")
-            : tr("Scorers unavailable")}
-        </small>
-      )}
-      {rows.length ? (
+    <div className="game-columns">
+      <div className="grid gap-3">
+        {details?.goals?.length ? (
+          <section className="scorer-list">
+            <h3 className="text-center!">{tr("Goalscorers")}</h3>
+            {game.teams.map((team) => {
+              const goals = details.goals.filter(
+                (goal) => goal.team === team.id,
+              );
+              return Object.entries(
+                Object.groupBy(
+                  goals,
+                  (goal) => goal.name || tr("Unknown scorer"),
+                ),
+              ).map(([name, items]) => (
+                <div className="scorer" key={team.id + name}>
+                  <ClubCrest team={team} size={17} />
+                  <span>{name}</span>
+                  <b>
+                    {items
+                      .map((goal) =>
+                        [goal.minute, goal.kind].filter(Boolean).join(" "),
+                      )
+                      .join(", ")}
+                  </b>
+                </div>
+              ));
+            })}
+          </section>
+        ) : (
+          <small>
+            {game.teams.every(
+              (team) =>
+                team.score != null &&
+                team.score !== "" &&
+                Number(team.score) === 0,
+            )
+              ? tr("No goals")
+              : tr("Scorers unavailable")}
+          </small>
+        )}
+        <Timeline game={game} details={details} />
+      </div>
+      {groups.length ? (
         <section className="stat-comparison">
           <h3>{tr("Match stats")}</h3>
           <div className="stat-clubs">
@@ -378,42 +455,47 @@ function GameStats({ game, details }) {
               <ClubCrest key={team.id} team={team} size={20} />
             ))}
           </div>
-          {rows.map(([key, label]) => {
-            const values = game.teams.map((team) =>
-              String(details.stats[team.id][key]).replace(/%$/, ""),
-            );
-            const [left, right] = values.map(Number);
-            const suffix = key === "possessionPct" ? "%" : "";
-            return (
-              <div key={key} className="stat-row">
-                {/* Screen readers get one sentence per row; the visual
+          {groups.map(([title, rows]) => (
+            <section key={title}>
+              <h4>{tr(title)}</h4>
+              {rows.map(([key, label]) => {
+                const values = game.teams.map((team) =>
+                  String(details.stats[team.id][key]).replace(/%$/, ""),
+                );
+                const [left, right] = values.map(Number);
+                const suffix = key === "possessionPct" ? "%" : "";
+                return (
+                  <div key={key} className="stat-row">
+                    {/* Screen readers get one sentence per row; the visual
                     numbers below are hidden from them to avoid reading
                     bare values with no club attached. */}
-                <span className="sr-only">
-                  {tr(label)}: {game.teams[0].name} {values[0]}
-                  {suffix}, {game.teams[1].name} {values[1]}
-                  {suffix}
-                </span>
-                <b aria-hidden="true">
-                  {values[0]}
-                  {suffix}
-                </b>
-                <span aria-hidden="true">{tr(label)}</span>
-                <b aria-hidden="true">
-                  {values[1]}
-                  {suffix}
-                </b>
-                <div className="stat-track" aria-hidden="true">
-                  {left + right > 0 && (
-                    <>
-                      <i style={{ flex: left }} />
-                      <i style={{ flex: right }} />
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                    <span className="sr-only">
+                      {tr(label)}: {game.teams[0].name} {values[0]}
+                      {suffix}, {game.teams[1].name} {values[1]}
+                      {suffix}
+                    </span>
+                    <b aria-hidden="true">
+                      {values[0]}
+                      {suffix}
+                    </b>
+                    <span aria-hidden="true">{tr(label)}</span>
+                    <b aria-hidden="true">
+                      {values[1]}
+                      {suffix}
+                    </b>
+                    <div className="stat-track" aria-hidden="true">
+                      {left + right > 0 && (
+                        <>
+                          <i style={{ flex: left }} />
+                          <i style={{ flex: right }} />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          ))}
         </section>
       ) : (
         <EmptyState
@@ -421,7 +503,6 @@ function GameStats({ game, details }) {
           title={tr("Match stats unavailable")}
         />
       )}
-      <Timeline game={game} details={details} />
-    </>
+    </div>
   );
 }
