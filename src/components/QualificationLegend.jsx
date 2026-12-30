@@ -1,9 +1,12 @@
 import * as standing from "../data/stats.mjs";
 import { createPortal } from "react-dom";
-import { Dialog } from "./Dialog.jsx";
+
 import { Action } from "@anish-thapa4/forma";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { color } from "../utils/football.js";
+const Dialog = lazy(() =>
+  import("./Dialog.jsx").then((m) => ({ default: m.Dialog })),
+);
 
 /**
  * Collapses contiguous table ranks sharing a qualification zone into readable ranges (keeping gaps distinct).
@@ -61,9 +64,11 @@ export function QualificationLegend({ table, places = false }) {
       </Action>
       {open &&
         createPortal(
-          <Dialog title="League places" close={() => setOpen(false)}>
-            {list}
-          </Dialog>,
+          <Suspense fallback={null}>
+            <Dialog title="League places" close={() => setOpen(false)}>
+              {list}
+            </Dialog>
+          </Suspense>,
           document.body,
         )}
     </>

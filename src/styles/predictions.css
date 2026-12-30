@@ -1,0 +1,65 @@
+@reference "./global.css";
+@layer components {
+  .prediction-hub summary {
+    @apply cursor-pointer py-3 font-semibold;
+  }
+  .prediction-form {
+    @apply grid w-full gap-2 text-center tabular-nums;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prediction-form > div {
+    @apply grid gap-1 min-w-0;
+    grid-template-rows: 1fr auto;
+  }
+  .prediction-form b {
+    @apply self-center text-label wrap-anywhere;
+  }
+  .pick-controls,
+  .pick-summary {
+    @apply flex flex-wrap gap-2 items-center justify-center;
+    grid-column: 1/-1;
+  }
+  .stepper {
+    @apply grid items-center rounded-2xl bg-soft overflow-hidden;
+    grid-template-columns: 1fr minmax(30px, 0.8fr) 1fr;
+  }
+  .stepper button {
+    @apply min-h-11 text-xl font-bold disabled:opacity-40;
+  }
+  .stepper button:active {
+    @apply bg-accent text-accent-ink;
+  }
+  .prediction-form .stepper input {
+    @apply w-full min-w-0 p-0 text-center text-ink text-[18px] font-bold border-none bg-transparent;
+    appearance: textfield;
+  }
+  .stepper input::-webkit-inner-spin-button,
+  .stepper input::-webkit-outer-spin-button {
+    appearance: none;
+  }
+  .pick-history,
+  .round-pick,
+  .estimate {
+    @apply grid gap-1 text-label border-t border-line py-3;
+  }
+  .round-pick,
+  .match-pick,
+  .game-details .match-pick h3 {
+    text-align: center;
+  }
+  .round-pick {
+    margin-top: 10px;
+  }
+  .round-pick:has(form) > b {
+    display: none;
+  }
+  .estimate {
+    @apply mt-3 pb-0;
+  }
+  .estimate > div {
+    @apply grid items-end grid-cols-3 gap-1 text-caption;
+  }
+  .estimate b {
+    @apply block mt-1 text-body tabular-nums;
+  }
+}

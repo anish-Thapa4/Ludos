@@ -160,6 +160,7 @@ export function MyClubs({
             trackedIds={saved}
             {...{ track, openPicker, clubSearchOrder }}
           />
+          {predictions}
           {players}
           {summary}
         </>
@@ -193,7 +194,7 @@ export function MyClubs({
             >
               {!wide && (
                 <button className="pill" onClick={() => showSchedule("")}>
-                  Season predictions →
+                  {tr("Season predictions")} →
                 </button>
               )}
               <VisitChanges changes={changes} />

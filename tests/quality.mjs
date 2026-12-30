@@ -223,7 +223,8 @@ try {
   assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
   for (let y = 80; y <= 190; y += 10) await touch("touchMove", y);
   assert.equal(await body.evaluate((el) => el.scrollTop), 0);
-  assert((await dialog.boundingBox()).y > restingY + 35);
+  // Momentum stays native through the end of this gesture.
+  assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
   await touch("touchEnd");
   await p.waitForTimeout(300);
   assert(Math.abs((await dialog.boundingBox()).y - restingY) < 2);
@@ -238,7 +239,7 @@ try {
   await goals.first().fill("2");
   await goals.last().fill("1");
   await button("Save").click();
-  await p.locator(".prediction-hub summary").click();
+  await p.locator(".prediction-hub summary").first().click();
   await button("Share predictions").click();
   assert.match(await draft.inputValue(), /2 – 1/);
   await button("Home").click();

@@ -29,8 +29,8 @@ function record(team, feed, kickoff) {
     row?.stats[8],
     games
       .slice(-5)
-      .map((g) => ["L", "D", "W"][outcome(g) + 1])
-      .join(" ") || row?.form?.slice(-5).join(" "),
+      .map((g) => tr(["L", "D", "W"][outcome(g) + 1]))
+      .join(" ") || row?.form?.slice(-5).map(tr).join(" "),
     split(0),
     split(1),
     games.length

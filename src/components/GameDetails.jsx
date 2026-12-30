@@ -22,6 +22,7 @@ import { tr } from "../utils/i18n.js";
 import { scored } from "../utils/matchday.mjs";
 import "../styles/GameDetails.css";
 
+import { MatchPrediction } from "./MatchPrediction.jsx";
 import { Preview } from "./Preview.jsx";
 import { Segments } from "./Tabs.jsx";
 import { Lineups, squadsFor } from "./Lineups.jsx";
@@ -213,7 +214,10 @@ export function GameDetails({ game, code, hour12 }) {
           />
         </>
       ) : !scored(game) ? (
-        <Preview game={game} code={code} />
+        <>
+          <MatchPrediction game={game} code={code} />
+          <Preview game={game} code={code} />
+        </>
       ) : details === undefined ? (
         <Loading label={tr("Loading match stats…")} />
       ) : (

@@ -9,7 +9,7 @@ import { PageView } from "./app/PageView.jsx";
 import { usePreferences } from "./utils/usePreferences.js";
 import { read } from "./utils/storage.js";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
-import { SeasonLinks, Share } from "./components/Season.jsx";
+import { Share } from "./components/Season.jsx";
 import { current, useArchive } from "./data/season.js";
 import { tr } from "./utils/i18n.js";
 import { CupProvider } from "./components/ClubCups.jsx";
@@ -27,6 +27,7 @@ import { useClubChanges } from "./utils/useClubChanges.js";
 import { ReminderProvider } from "./components/Reminder.jsx";
 import { codes } from "./data/competitions.mjs";
 const AppDialogs = lazy(() => import("./app/AppDialogs.jsx"));
+const SeasonLinks = lazy(() => import("./components/SeasonLinks.jsx"));
 const Install = lazy(() => import("./components/Install.jsx"));
 
 /**
@@ -279,11 +280,13 @@ export function App() {
             />
           </CupProvider>
           {isCompetition(page) && (
-            <SeasonLinks
-              id={competitionIndex}
-              year={year}
-              knockout={page === Page.cups}
-            />
+            <Suspense fallback={null}>
+              <SeasonLinks
+                id={competitionIndex}
+                year={year}
+                knockout={page === Page.cups}
+              />
+            </Suspense>
           )}
         </main>
         <LudosFooter

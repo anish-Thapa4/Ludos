@@ -1,5 +1,5 @@
-// Loaded on first refresh. Manual refresh replaces the entire season.
-// Automatic refresh merges only the active UTC match dates into a full feed.
+// Active feeds merge only the relevant UTC dates. Other selected feeds
+// use full seasons so fixture changes outside the live window are retained.
 import { codes, leagues } from "./competitions.mjs";
 import { scoreboardUrl, standingsUrl, seasonStart } from "./provider.mjs";
 import { pollInterval, liveTimeout } from "./refreshPolicy.mjs";

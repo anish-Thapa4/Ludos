@@ -46,7 +46,7 @@ Ludos has two entry points. The browser runs React from [main.jsx](../src/main.j
 
 ## Live scores and offline state
 
-[useRefresh.js](../src/utils/useRefresh.js) checks active feeds while the tab is visible. [live.js](../src/data/live.js) fetches full seasons on manual refresh. Production polling fetches active UTC dates and merges results into the full schedule by date and ordered team IDs. Cancellation keys also remove previous fixtures. A failed request retains the last scores. Development uses Vite's read-only `/api/update/<code>` endpoint. Production requests ESPN directly.
+[useRefresh.js](../src/utils/useRefresh.js) checks active feeds while the tab is visible. [live.js](../src/data/live.js) limits manual refresh to the selected competition, active fixtures and followed clubs, skipping feeds updated within the polling interval. Inactive selected feeds fetch full seasons. Production polling fetches active UTC dates and merges results into the full schedule by date and ordered team IDs. Cancellation keys also remove previous fixtures. A failed request retains the last scores. Development uses Vite's read-only `/api/update/<code>` endpoint. Production requests ESPN directly.
 
 Two different browser stores are involved.
 

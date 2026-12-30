@@ -4,7 +4,12 @@ import assert from "node:assert";
 import { nextRound, stakes } from "../src/utils/season/standings.mjs";
 import { seasonStory } from "../src/utils/season/story.mjs";
 import { simulate } from "../src/utils/season/simulation.mjs";
-import { predictionPoints } from "../src/utils/season/predictions.mjs";
+import {
+  fixtureMeta,
+  resolveFixture,
+  predictionLocked,
+  predictionPoints,
+} from "../src/utils/season/predictions.mjs";
 const team = (id, name, rank, pts, zone = "") => ({
   id,
   name,
@@ -89,3 +94,25 @@ assert.deepEqual(
   ["Round of 16", "Final"],
 );
 console.log("season logic OK");
+
+const first = g("2027-01-02", "1", "2"),
+  second = g("2027-02-03", "1", "2");
+const fixtures = { year: 2026, code: "eng.1", games: [second, first] };
+const repeat = fixtureMeta(fixtures, second);
+assert.equal(repeat.id, "eng.1:2026:1-2:1");
+assert.equal(
+  fixtureMeta(fixtures, { ...second, competition: "Premier League" }).id,
+  repeat.id,
+);
+assert.equal(resolveFixture(fixtures, repeat), second);
+assert.equal(fixtureMeta({ ...fixtures, file: "preview" }, first), undefined);
+assert.equal(predictionLocked(first, Date.parse(first.date)), true);
+assert.equal(predictionLocked(first, Date.parse(first.date) - 1), false);
+assert.equal(
+  predictionPoints({ home: 0, away: 1 }, g("2027-01-02", "1", "2", true, 1, 0)),
+  0,
+);
+assert.equal(
+  predictionPoints({ home: 0, away: 0 }, { done: true, teams: [{}, {}] }),
+  null,
+);

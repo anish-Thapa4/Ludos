@@ -17,7 +17,7 @@ export function ClubCrest({ team, size = 24 }) {
   const path = team.logo?.match(
     /^https:\/\/a\.espncdn\.com(\/i\/teamlogos\/soccer\/500\/[0-9]+\.png)$/,
   )?.[1];
-  const pixels = size <= 24 ? 72 : size <= 40 ? 120 : 192;
+  const pixels = size <= 28 ? 72 : size <= 40 ? 120 : 192;
   const src =
     path && original !== team.logo
       ? "https://a.espncdn.com/combiner/i?img=" +
