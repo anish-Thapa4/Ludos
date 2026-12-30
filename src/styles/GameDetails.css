@@ -29,6 +29,20 @@
   .stat-comparison,
   .game-panel {
     @apply p-3 rounded-2xl bg-surface border border-line text-left min-w-0;
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    background: var(--tint);
+  }
+  .accuracy-bars {
+    @apply grid grid-cols-2 gap-3 col-span-full;
+  }
+  .accuracy-bars > div {
+    @apply rounded-full bg-soft h-[5px];
+  }
+  .accuracy-bars i {
+    @apply block h-full bg-active rounded-full;
+  }
+  .accuracy-bars > div:last-child i {
+    @apply ml-auto bg-accent;
   }
   .scorer,
   .game-panel li,
@@ -118,10 +132,7 @@
     --mark: #ffffff50;
     isolation: isolate;
     grid-template-rows: 1fr 1fr;
-    background: repeating-linear-gradient(
-      #146047 0 8.333%,
-      #17684c 8.333% 16.666%
-    );
+    background: #146047;
   }
   .lineup-pitch::before,
   .lineup-pitch::after,
@@ -134,11 +145,9 @@
   }
   .lineup-pitch::before {
     @apply inset-1.5;
-    background: linear-gradient(
-      transparent calc(50% - 0.5px),
-      var(--mark) 0 calc(50% + 0.5px),
-      transparent 0
-    );
+  }
+  .pitch-half[data-away="false"] {
+    border-bottom: 1px solid var(--mark);
   }
   .lineup-pitch::after {
     @apply rounded-full;
@@ -242,6 +251,24 @@
     min-width: 0;
     flex: 1;
     white-space: normal;
+    line-height: 1.15;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  .game-switch .segments button:last-child {
+    flex: 1.35;
+  }
+  @media (width < 430px) {
+    .game-switch .segments button {
+      font-size: 12px;
+      padding-inline: 2px;
+    }
+    .game-switch .segments button:nth-child(2) {
+      flex: 1.4;
+    }
+    .game-switch .segments button:last-child {
+      flex: 1.55;
+    }
   }
   .game-switch .formation-help {
     @apply bg-surface rounded-full text-ink no-underline font-bold border border-line;
@@ -256,7 +283,7 @@
   }
   .preview-stats,
   .match-pick {
-    background: linear-gradient(155deg, var(--tint), var(--card) 52%);
+    background: var(--tint);
     border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   }
   .preview-heading {

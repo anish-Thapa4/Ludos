@@ -347,5 +347,16 @@
   "Previous": "Anterior",
   "Next": "Siguiente",
   "No picks yet": "Sin pronósticos",
-  "Edit": "Editar"
+  "Edit": "Editar",
+  "Season form": "Rendimiento de la temporada",
+  "Win rate": "Porcentaje de victorias",
+  "Clean sheets": "Porterías a cero",
+  "No previous meetings available": "No hay enfrentamientos anteriores disponibles",
+  "Recent meetings": "Últimos enfrentamientos",
+  "Shot accuracy": "Precisión de tiro",
+  "Pass completion": "Pases completados (%)",
+  "Tackle success": "Entradas exitosas",
+  "Cross accuracy": "Precisión de centros",
+  "Accuracy": "Precisión",
+  "Blocked shots": "Tiros bloqueados"
 }

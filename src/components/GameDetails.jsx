@@ -23,6 +23,8 @@ import { scored } from "../utils/matchday.mjs";
 import "../styles/GameDetails.css";
 
 import { MatchPrediction } from "./MatchPrediction.jsx";
+import { HeadToHead } from "./HeadToHead.jsx";
+import { percentage } from "../utils/season/matchStats.mjs";
 import { Preview } from "./Preview.jsx";
 import { Segments } from "./Tabs.jsx";
 import { Lineups, squadsFor } from "./Lineups.jsx";
@@ -35,6 +37,7 @@ import { Lineups, squadsFor } from "./Lineups.jsx";
  */
 export function GameDetails({ game, code, hour12 }) {
   // undefined = still loading, null = loaded but unavailable.
+  const [historyOpened, setHistoryOpened] = useState(false);
   const [view, setView] = useState("Stats");
   // MatchPage and KnockoutDetails key this body by fixture, including each leg.
   useEffect(() => {
@@ -195,10 +198,11 @@ export function GameDetails({ game, code, hour12 }) {
       <div className="game-switch">
         <Segments
           label={tr("Match details")}
-          values={["Stats", "Lineups"]}
+          values={["Stats", "Lineups", "Head to head"]}
           value={view}
           onChange={(next) => {
             if (next !== view && next === "Lineups") trackEvent("lineups_open");
+            if (next === "Head to head") setHistoryOpened(true);
             setView(next);
           }}
         />
@@ -211,7 +215,16 @@ export function GameDetails({ game, code, hour12 }) {
           ?
         </a>
       </div>
-      {view === "Lineups" ? (
+      {historyOpened && (
+        <div hidden={view !== "Head to head"}>
+          <HeadToHead
+            teams={game.teams}
+            index={codes.indexOf(code)}
+            exclude={game}
+          />
+        </div>
+      )}
+      {view === "Head to head" ? null : view === "Lineups" ? (
         <MatchLineups
           squads={squads}
           game={game}
@@ -388,6 +401,7 @@ const categories = [
     [
       ["totalShots", "Shots"],
       ["shotsOnTarget", "On target"],
+      ["blockedShots", "Blocked shots"],
       ["wonCorners", "Corners"],
       ["offsides", "Offsides"],
     ],
@@ -486,6 +500,7 @@ function GameStats({ game, details }) {
               : tr("Scorers unavailable")}
           </small>
         )}
+        <Accuracy teams={game.teams} stats={details?.stats} />
         <Timeline game={game} details={details} />
       </div>
       {groups.length ? (
@@ -545,5 +560,53 @@ function GameStats({ game, details }) {
         />
       )}
     </div>
+  );
+}
+
+const accuracyMetrics = [
+  ["Shot accuracy", "shotsOnTarget", "totalShots"],
+  ["Pass completion", "accuratePasses", "totalPasses"],
+  ["Cross accuracy", "accurateCrosses", "totalCrosses"],
+  ["Tackle success", "effectiveTackles", "totalTackles"],
+];
+function Accuracy({ teams, stats }) {
+  const rows = accuracyMetrics
+    .map(([label, made, total]) => ({
+      label,
+      values: teams.map(({ id }) =>
+        percentage(stats?.[id]?.[made], stats?.[id]?.[total]),
+      ),
+    }))
+    .filter((row) => row.values.every((value) => value !== null));
+  if (!rows.length) return null;
+  return (
+    <section className="stat-comparison">
+      <h3>{tr("Accuracy")}</h3>
+      <div className="stat-clubs">
+        {teams.map((team) => (
+          <ClubCrest key={team.id} team={team} size={20} />
+        ))}
+      </div>
+      {rows.map(({ label, values }) => (
+        <div key={label} className="stat-row">
+          <b>
+            <span className="sr-only">{teams[0].name} </span>
+            {values[0]}%
+          </b>
+          <span>{tr(label)}</span>
+          <b>
+            <span className="sr-only">{teams[1].name} </span>
+            {values[1]}%
+          </b>
+          <div className="accuracy-bars" aria-hidden="true">
+            {values.map((v, i) => (
+              <div key={i}>
+                <i style={{ width: v + "%" }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }

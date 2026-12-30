@@ -1,5 +1,10 @@
 // Pure checks for game-detail extraction and two-leg pairing; no
 // Chrome, network or built site needed.
+import {
+  completed,
+  recordFor,
+  percentage,
+} from "../src/utils/season/matchStats.mjs";
 import assert from "node:assert/strict";
 import {
   detailsIndex,
@@ -114,6 +119,54 @@ const game = {
     { id: "2", score: 0 },
   ],
 };
+const reverse = {
+  ...game,
+  date: "2025-09-11T14:00:00Z",
+  teams: [
+    { id: "2", score: "3" },
+    { id: "1", score: "1" },
+  ],
+};
+const meetings = completed(
+  [
+    game,
+    reverse,
+    { ...game, done: false },
+    { ...game, teams: [game.teams[0], { id: "2", score: "" }] },
+    { ...game, teams: [game.teams[0], { id: "3", score: 0 }] },
+  ],
+  ["1", "2"],
+);
+assert.deepEqual(meetings, [game, reverse]);
+assert.deepEqual(completed(meetings, ["1", "2"], game.date), [reverse]);
+assert.deepEqual(completed(meetings, ["1", "2"], reverse.date), []);
+assert.deepEqual(recordFor(meetings, "1"), {
+  wins: 1,
+  goals: 3,
+  against: 3,
+  clean: 1,
+  rate: "1.50",
+  winRate: 50,
+});
+assert.equal(recordFor([], "2"), null);
+const shootout = {
+  teams: [
+    { id: "1", score: 1, pens: "4" },
+    { id: "2", score: 1, pens: "5" },
+  ],
+};
+assert.equal(recordFor([shootout], "2").wins, 1);
+assert.equal(recordFor([shootout], "2").goals, 1);
+assert.equal(percentage(0, 6), 0);
+assert.equal(percentage("2", "3"), 67);
+for (const values of [
+  [0, 0],
+  [null, 1],
+  [2, 1],
+  ["", 2],
+  [3, undefined],
+])
+  assert.equal(percentage(...values), null);
 const index = detailsIndex(
   [game],
   [

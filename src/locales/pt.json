@@ -347,5 +347,16 @@
   "Previous": "Anterior",
   "Next": "Seguinte",
   "No picks yet": "Sem palpites",
-  "Edit": "Editar"
+  "Edit": "Editar",
+  "Season form": "Desempenho na temporada",
+  "Win rate": "Taxa de vitórias",
+  "Clean sheets": "Jogos sem sofrer gols",
+  "No previous meetings available": "Nenhum confronto anterior disponível",
+  "Recent meetings": "Últimos confrontos",
+  "Shot accuracy": "Precisão dos chutes",
+  "Pass completion": "Precisão dos passes",
+  "Tackle success": "Desarmes bem-sucedidos",
+  "Cross accuracy": "Precisão dos cruzamentos",
+  "Accuracy": "Precisão",
+  "Blocked shots": "Chutes bloqueados"
 }

@@ -56,6 +56,6 @@
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
     border-left: 4px solid var(--accent);
-    background: linear-gradient(120deg, var(--tint), var(--card));
+    background: var(--tint);
   }
 }

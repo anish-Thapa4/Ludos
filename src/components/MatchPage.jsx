@@ -2,7 +2,6 @@ import { useUnavailable } from "./MatchStatus.jsx";
 import { scored, matchLabel, score } from "../utils/matchday.mjs";
 // Resolve shared match IDs against local fixtures and request extra detail only while the sheet is open.
 import { GameDetails } from "./GameDetails.jsx";
-import { HeadToHead } from "./HeadToHead.jsx";
 import { useEffect } from "react";
 import { codes, competitionNames } from "../data/competitions.mjs";
 import { Sheet } from "./Sheet.jsx";
@@ -48,12 +47,6 @@ export default function MatchPage({ match, data, hour12, onClose }) {
           game={game}
           code={code}
           hour12={hour12}
-        />
-        <HeadToHead
-          data={data}
-          teams={game.teams}
-          exclude={game}
-          index={codes.indexOf(code)}
         />
         <div className="flex flex-wrap gap-2">
           {id && (

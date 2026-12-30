@@ -2,7 +2,7 @@
 @layer components {
   .prediction-launch {
     @apply flex w-full min-w-0 items-center gap-2 rounded-2xl text-label font-semibold text-ink text-left;
-    background: linear-gradient(115deg, var(--tint), var(--card));
+    background: var(--tint);
     border: 1px solid color-mix(in srgb, var(--accent) 52%, var(--line));
     padding: 10px 12px;
     min-height: 48px;

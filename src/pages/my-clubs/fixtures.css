@@ -60,7 +60,7 @@
 
 @layer components {
   .visit-changes.card {
-    background: linear-gradient(115deg, var(--tint), var(--card));
+    background: var(--tint);
     border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
   }
   .visit-changes .tabular-nums {

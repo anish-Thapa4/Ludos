@@ -62,6 +62,8 @@ Clubs, reminders, predictions, learning progress and preferences stay in this br
 - **Cmd/Ctrl+K** opens search for clubs, players, competitions and fixtures. Choose a club on **Stats** to share its profile or save it directly.
 
 </details>
+Open **Head to head** in a match sheet to compare earlier results in the same competition. **Stats** shows the preview before kickoff and compares accuracy when both teams have recorded attempts. The **?** beside the tabs opens Positions & formations.
+
 On phones, drag a match sheet up to expand it. Pull down from the top to dismiss it or use Back. Swipe match rows to change days and the rest of the league panel to change tabs. **Today** selects the nearest matchday. Arrow keys work with a focused match list. In the installed app, pull down at the top of the page to refresh.
 
 **Simulate** saves outcomes by fixture on this device. Changing weeks keeps your picks. The five domestic leagues also show estimated match chances from a Poisson model. Run `node scripts/backtest.mjs` to compare it with prior-season outcome rates on the archives.

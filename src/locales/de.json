@@ -278,7 +278,7 @@
   "Unknown scorer": "Unbekannter Torschütze",
   "Head to head": "Direkter Vergleich",
   "Last meeting": "Letztes Aufeinandertreffen",
-  "Draws": "Unentschieden",
+  "Draws": "Remis",
   "Match details": "Spieldetails",
   "Leg 1": "Hinspiel",
   "Leg 2": "Rückspiel",
@@ -347,5 +347,16 @@
   "Previous": "Zurück",
   "Next": "Weiter",
   "No picks yet": "Noch keine Tipps",
-  "Edit": "Bearbeiten"
+  "Edit": "Bearbeiten",
+  "Season form": "Saisonbilanz",
+  "Win rate": "Siegquote",
+  "Clean sheets": "Zu null",
+  "No previous meetings available": "Keine früheren Begegnungen verfügbar",
+  "Recent meetings": "Letzte Begegnungen",
+  "Shot accuracy": "Schussgenauigkeit",
+  "Pass completion": "Passquote",
+  "Tackle success": "Erfolgreiche Tacklings",
+  "Cross accuracy": "Flankengenauigkeit",
+  "Accuracy": "Genauigkeit",
+  "Blocked shots": "Geblockte Schüsse"
 }

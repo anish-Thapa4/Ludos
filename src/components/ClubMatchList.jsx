@@ -1,3 +1,4 @@
+import { completed, recordFor } from "../utils/season/matchStats.mjs";
 import { MatchStatus } from "./MatchStatus.jsx";
 import "../styles/ClubMatchList.css";
 import { MatchButton } from "./MatchButton.jsx";
@@ -37,6 +38,7 @@ export default function ClubMatchList({
       }
       data-view={single ? "Recent results" : tab}
     >
+      {!compact && <SeasonNumbers team={team} games={games} />}
       {compact && !single && (
         <div className="mobile">
           <Segments
@@ -150,6 +152,32 @@ function MatchGroup({ team, games, hour12, upcoming }) {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+function SeasonNumbers({ team, games }) {
+  const played = completed(games, [team.id]);
+  const record = recordFor(played, team.id);
+  if (!record) return null;
+  return (
+    <section className="season-numbers">
+      <b>
+        {tr("Season form")} · {played.length}{" "}
+        {tr(played.length === 1 ? "match" : "matches")}
+      </b>
+      <dl>
+        {[
+          ["Win rate", record.winRate + "%"],
+          ["Goals per game", record.rate],
+          ["Clean sheets", record.clean],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{tr(label)}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
