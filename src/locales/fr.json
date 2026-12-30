@@ -310,5 +310,10 @@
   "At home": "Domicile",
   "Goals per game": "Buts par match",
   "Wins · Draws · Losses": "Victoires · Nuls · Défaites",
-  "Match preview": "Avant-match"
+  "Match preview": "Avant-match",
+  "Last starting XI": "Dernier onze titulaire",
+  "Previous match only. This is not a prediction.": "Match précédent uniquement. Ce n’est pas un pronostic.",
+  "Came on": "Entrée",
+  "Went off": "Sortie",
+  "Close": "Fermer"
 }

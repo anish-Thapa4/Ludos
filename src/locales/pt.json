@@ -159,7 +159,7 @@
   "Choose a cup": "Escolher copa",
   "Choose a round": "Escolher fase",
   "League": "Liga",
-  "Team": "Time",
+  "Team": "Equipa",
   "Form": "Forma",
   "Position": "Posição",
   "Group stage": "Fase de grupos",
@@ -310,5 +310,10 @@
   "At home": "Em casa",
   "Goals per game": "Golos por jogo",
   "Wins · Draws · Losses": "Vitórias · Empates · Derrotas",
-  "Match preview": "Prévia"
+  "Match preview": "Prévia",
+  "Last starting XI": "Último onze inicial",
+  "Previous match only. This is not a prediction.": "Apenas o jogo anterior. Não é uma previsão.",
+  "Came on": "Entrou",
+  "Went off": "Saiu",
+  "Close": "Fechar"
 }

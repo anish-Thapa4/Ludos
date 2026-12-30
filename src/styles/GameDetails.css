@@ -178,7 +178,7 @@
   .pitch-half[data-away="false"] .pitch-row {
     @apply flex-row-reverse;
   }
-  .pitch-row > div {
+  .pitch-row > button {
     @apply min-w-0 px-px;
     width: 30%;
   }
@@ -263,6 +263,103 @@
     .preview-stats {
       width: min(100%, 620px);
       margin: auto;
+    }
+  }
+}
+
+@layer components {
+  .pitch-row > button {
+    min-height: 44px;
+    color: white;
+  }
+  .pitch-row b {
+    position: relative;
+  }
+  .pitch-row button[aria-expanded="true"] b {
+    outline: 3px solid #ffe48c;
+  }
+  .pitch-row b > i {
+    width: max-content;
+    white-space: nowrap;
+    @apply absolute font-bold rounded-full px-1 not-italic;
+    left: 65%;
+    top: -3px;
+    font-size: 10px;
+    line-height: 16px;
+    background: #102b20;
+    color: white;
+  }
+  .player-card {
+    @apply absolute rounded-2xl border border-line bg-surface text-ink p-3 shadow-lg text-label;
+    width: min(270px, 95%);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .player-card button {
+    @apply float-right size-11 text-xl;
+  }
+  .squad-list .ludos-segments {
+    margin-block: 10px;
+  }
+  .squad-list .segments {
+    width: 100%;
+  }
+  @media (width >= 800px) {
+    .lineup-pitch {
+      grid-template: 1fr / 1fr 1fr;
+      background: repeating-linear-gradient(
+        90deg,
+        #146047 0 8.333%,
+        #17684c 8.333% 16.666%
+      );
+      min-height: 385px;
+    }
+    .lineup-pitch::before {
+      background: linear-gradient(
+        90deg,
+        transparent calc(50% - 0.5px),
+        var(--mark) 0 calc(50% + 0.5px),
+        transparent 0
+      );
+    }
+    .pitch-half,
+    .pitch-half[data-away="true"] {
+      padding: 8px 12px;
+      flex-direction: row;
+      gap: 2px;
+    }
+    .pitch-half[data-away="true"] {
+      flex-direction: row-reverse;
+    }
+    .pitch-half::before,
+    .pitch-half::after,
+    .pitch-half[data-away="true"]::before,
+    .pitch-half[data-away="true"]::after {
+      inset: 50% auto auto 0;
+      translate: 0 -50%;
+      width: 29%;
+      height: 55%;
+    }
+    .pitch-half[data-away="true"]::before,
+    .pitch-half[data-away="true"]::after {
+      left: auto;
+      right: 0;
+    }
+    .pitch-half::after,
+    .pitch-half[data-away="true"]::after {
+      width: 12%;
+      height: 26%;
+    }
+    .pitch-row {
+      flex: 1;
+      min-width: 0;
+      flex-direction: column-reverse;
+    }
+    .pitch-half[data-away="false"] .pitch-row {
+      flex-direction: column;
+    }
+    .pitch-row > button {
+      width: 100%;
     }
   }
 }

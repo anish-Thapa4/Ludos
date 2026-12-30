@@ -48,12 +48,8 @@ export function GameDetails({ game, code, hour12 }) {
     const { signal } = controller;
     async function load() {
       let record;
-      if (game.done) {
-        const kickoff = new Date(game.date);
-        // Seasons are named for their starting year and roll over in
-        // July, matching seasonStart() in the data provider.
-        const season =
-          kickoff.getUTCFullYear() - Number(kickoff.getUTCMonth() < 6);
+      if (game.done && (!game.eventId || matchYear(game) < 2026)) {
+        const season = matchYear(game);
         try {
           const response = await fetch(
             "./matches/" + season + "/" + code + ".json",
@@ -86,21 +82,40 @@ export function GameDetails({ game, code, hour12 }) {
     return () => controller.abort();
   }, [code, game]);
 
+  const liveSquads = squadsFor(game, summary);
+  const fallback =
+    summary !== undefined &&
+    game.done &&
+    !!game.eventId &&
+    matchYear(game) >= 2026 &&
+    (!summary || liveSquads.length < 2);
   useEffect(() => {
-    if (summary !== null || !game.done || !game.eventId) return;
-    const year = matchYear(game);
-    if (year < 2026) return;
+    if (!fallback) return;
     const request = new AbortController();
-    fetch("./matches/" + year + "/" + code + ".extras.json", {
-      signal: request.signal,
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((result) => {
-        if (!request.signal.aborted) setExtra(result?.[game.eventId]);
-      })
-      .catch(() => {});
+    getJSON(
+      "./matches/" +
+        matchYear(game) +
+        "/" +
+        code +
+        "/" +
+        game.eventId +
+        ".json",
+      request.signal,
+    ).then((result) => {
+      if (!request.signal.aborted) {
+        setExtra(result);
+        // Older installations may still have the scoreboard index only.
+        if (!result)
+          getJSON(
+            "./matches/" + matchYear(game) + "/" + code + ".json",
+            request.signal,
+          ).then((index) => {
+            if (!request.signal.aborted) setSaved(index?.[fixtureKey(game)]);
+          });
+      }
+    });
     return () => request.abort();
-  }, [summary, game, code]);
+  }, [fallback, game, code]);
   const remote = summary
     ? matchDetails(summary.keyEvents, summary.boxscore?.teams)
     : extra;
@@ -130,9 +145,12 @@ export function GameDetails({ game, code, hour12 }) {
             ]),
           ),
         }
-      : summary;
+      : fallback && extra === undefined
+        ? undefined
+        : summary;
 
-  const squads = squadsFor(game, summary);
+  const squads =
+    fallback && extra?.rosters ? squadsFor(game, extra) : liveSquads;
   const venue =
     game.venue || saved?.venue || summary?.gameInfo?.venue?.fullName;
 
@@ -190,8 +208,8 @@ export function GameDetails({ game, code, hour12 }) {
           <MatchLineups
             squads={squads}
             game={game}
-            code={code}
-            loading={summary === undefined}
+            details={details}
+            loading={summary === undefined || (fallback && extra === undefined)}
           />
         </>
       ) : !scored(game) ? (
@@ -209,54 +227,68 @@ function matchYear(game) {
   const kickoff = new Date(game.date);
   return kickoff.getUTCFullYear() - Number(kickoff.getUTCMonth() < 6);
 }
-function MatchLineups({ squads, game, code, loading }) {
-  const [cached, setCached] = useState();
+async function getJSON(url, signal) {
+  try {
+    const r = await fetch(url, { signal });
+    if (r.ok) return await r.json();
+  } catch {
+    /* Saved events are optional offline. */
+  }
+  return null;
+}
+
+async function previousTeams(game, signal) {
+  const index = await getJSON("./matches/latest.json", signal);
+  const rosters = await Promise.all(
+    game.teams.map(async (team) => {
+      const last = index?.[team.id];
+      if (!last || last.date >= game.date) return;
+      const data = await getJSON("./" + last.file, signal);
+      const squad = data?.rosters?.find((s) => s.team.id === team.id);
+      if (squad) return { ...squad, previous: last.date };
+    }),
+  );
+  return squadsFor(game, { rosters });
+}
+
+function MatchLineups({ squads, game, loading, details }) {
+  const [previous, setPrevious] = useState();
   const [managers, setManagers] = useState();
   const year = matchYear(game);
+  const preview = !scored(game) && !loading && !squads.length;
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    fetch("./managers/" + year + ".json", { signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (!signal.aborted) setManagers(data);
-      })
-      .catch(() => {
-        if (!signal.aborted) setManagers(null);
+    const request = new AbortController();
+    const { signal } = request;
+    getJSON("./managers/" + year + ".json", signal).then((result) => {
+      if (!signal.aborted) setManagers(result);
+    });
+    if (preview)
+      previousTeams(game, signal).then((result) => {
+        if (!signal.aborted) setPrevious(result);
       });
-    return () => controller.abort();
-  }, [year]);
-  const canLoad =
-    !loading &&
-    game.done &&
-    !!game.eventId &&
-    year >= 2026 &&
-    squads.length < 2;
-  useEffect(() => {
-    if (!canLoad) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    fetch("./matches/" + year + "/" + code + ".lineups.json", { signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!signal.aborted) setCached(data?.[game.eventId] ?? null);
-      })
-      .catch(() => {
-        if (!signal.aborted) setCached(null);
-      });
-    return () => controller.abort();
-  }, [canLoad, year, code, game.eventId]);
-  const teams =
-    canLoad && cached ? squadsFor(game, { rosters: cached }) : squads;
-  if (teams.length)
+    return () => request.abort();
+  }, [year, game, preview]);
+  const teams = preview ? previous : squads;
+  if (teams?.length)
     return (
-      <Lineups
-        squads={teams}
-        managers={managers}
-        date={game.date.slice(0, 10)}
-      />
+      <>
+        {preview && (
+          <div>
+            <b>{tr("Last starting XI")}</b>
+            <small className="block">
+              {tr("Previous match only. This is not a prediction.")}
+            </small>
+          </div>
+        )}
+        <Lineups
+          squads={teams}
+          managers={managers}
+          date={game.date.slice(0, 10)}
+          details={preview ? null : details}
+        />
+      </>
     );
-  if (loading || (canLoad && cached === undefined))
+  if (loading || (preview && previous === undefined))
     return <Loading label={tr("Loading players…")} />;
   return (
     <EmptyState
