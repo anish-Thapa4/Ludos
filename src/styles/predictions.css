@@ -16,12 +16,12 @@
   .prediction-launch:hover {
     border-color: var(--accent);
   }
-  .club-shortcuts {
+  .club-pick-actions {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .club-shortcuts > .pill {
+  .club-pick-actions > .pill {
     flex: none;
     max-width: 46%;
     min-height: 44px;
@@ -29,7 +29,7 @@
     line-height: 1.15;
     font-size: 13px;
   }
-  .club-shortcuts .prediction-launch {
+  .club-pick-actions .prediction-launch {
     border-radius: var(--pill);
     line-height: 1.1;
   }

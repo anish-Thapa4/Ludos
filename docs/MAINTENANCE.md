@@ -62,21 +62,27 @@ Run `npm run test:full` separately for keyboard navigation, storage, live states
 
 ## GitHub Pages
 
-[Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a fixed Tuesday/Saturday 04:59 UTC schedule. That is Monday/Friday 23:59 at UTC−5. The cron does not adjust for daylight saving time.
+[Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a daily 23:00 schedule in `America/New_York`. The schedule follows daylight saving time. GitHub uses the workflow on the default branch and can queue a run later than its scheduled time.
 
 Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) and npm test without Chrome.
 
 Pushes and manual deployments on main use committed football data. Only the scheduled run contacts ESPN or commits changes.
 
 1. **update** runs `npm run check` and the fast suite, runs the snapshot tests, builds once and checks the generated site with `tests/static-site.mjs`. Chrome generates share images. On schedule, the bot first refreshes feeds with `--allow-partial` and updates headlines, completed lineups and managers. After validation it commits the validated data and status files. A concurrent push can reject its normal push. Leave the changes for the next scheduled refresh if the push is rejected.
-2. **deploy** publishes that same `dist/` artifact. A failed deployment leaves the previous site available.
+2. **deploy** publishes that same `dist/` artifact. It compares the published home page, offline worker, snapshot status and competition directory with the checksums from the build. It retries up to five times while Pages updates. If this check fails, the site may already be live. Inspect the reported file before retrying.
 3. **notify** runs only on schedule. It opens or updates *Ludos snapshot automation needs attention* on failures or partial updates and closes it after recovery. A red notify job can follow a successful deployment. Check the individual job results before assuming the site is stale.
 
 For a transient provider outage, check `snapshot-update-reports`, verify the feed has recovered and check the next scheduled refresh. A manual deployment uses the last committed data. Confirm the deployed sitemap, one direct season link and a club calendar.
 
+## Weekly maintenance
+
+[Dependabot](../.github/dependabot.yml) checks npm packages and GitHub Actions on Mondays. Minor and patch npm updates share a pull request. Review major changes separately. The local Forma tarball stays pinned. Dependabot leaves merging to a maintainer.
+
+The full suite runs on Sundays at 06:17 New York time. Check the Actions run and its browser reports when a scheduled test fails.
+
 ## Run the full checks on demand
 
-Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Manual reports expire after seven days. Scheduled reports last 30 days.
+Choose **Actions → Full tests → Run workflow** and select the branch. [Full tests](../.github/workflows/full-tests.yml) runs code checks, formatting, `npm run test:full` and bundle budgets using committed snapshots. It has read-only repository access and no deployment job. Download `verification-reports` for browser results. Verification reports expire after seven days. Snapshot update reports last 30 days.
 
 ## Reading GoatCounter events
 

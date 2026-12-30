@@ -195,7 +195,7 @@ export function MyClubs({
               aria-label={tr("Tracked clubs")}
             >
               {!wide && (
-                <div className="club-shortcuts">
+                <div className="club-pick-actions">
                   {predictions}
                   {share}
                 </div>

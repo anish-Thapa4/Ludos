@@ -5,8 +5,8 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Monday/Friday 23:59 EST (fixed UTC-5) is Tuesday/Saturday 04:59 UTC.
-    - cron: "59 4 * * 2,6"
+    - cron: "0 23 * * *"
+      timezone: "America/New_York"
 permissions:
   contents: read
 concurrency:
@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       degraded: ${{ steps.refresh.outputs.degraded }}
+      checksums: ${{ steps.fingerprint.outputs.checksums }}
     env:
       SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
@@ -64,6 +65,15 @@ jobs:
       - run: npm run build
       - name: Check generated pages and football data
         run: node --test tests/static-site.mjs
+      - name: Record the expected Pages files
+        id: fingerprint
+        working-directory: dist
+        run: |
+          {
+            echo 'checksums<<END'
+            sha256sum index.html alerts.js snapshot-status.json current/directory-*.json
+            echo 'END'
+          } >> "$GITHUB_OUTPUT"
       - name: Commit validated snapshots and activity status
         if: github.event_name == 'schedule'
         run: |
@@ -102,6 +112,29 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 
+      - name: Check the published app, offline worker and football data
+        timeout-minutes: 6
+        shell: bash
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          CHECKSUMS: ${{ needs.update.outputs.checksums }}
+        run: |
+          test -n "$SITE" && test -n "$CHECKSUMS" || exit 1
+          cd "$(mktemp -d)"
+          mkdir current
+          verify_release() {
+            while read -r hash file; do
+              curl -fsSL --max-time 10 -o "$file" "${SITE%/}/$file?build=$hash" || return 1
+            done <<< "$CHECKSUMS"
+            sha256sum --check - <<< "$CHECKSUMS"
+          }
+          for attempt in {1..5}; do
+            if verify_release; then exit 0; fi
+            if (( attempt < 5 )); then sleep 15; fi
+          done
+          echo "::error::Published Pages files do not match the validated build."
+          exit 1
+
   # Partial refreshes can deploy retained feeds and still need attention.
   notify:
     needs: [update, deploy]
@@ -134,7 +167,7 @@ jobs:
               issue.user?.login === 'github-actions[bot]'
             );
             const summary = failed
-              ? 'Snapshot refresh, checks, commit or deployment failed, or a provider was unavailable. Failed feeds retain their previous snapshots. A failed deployment leaves the previous Pages site live.'
+              ? 'Snapshot refresh, checks, commit or deployment failed, or a provider was unavailable. Failed feeds retain their previous snapshots. Check the deployment and published file checks separately. A site may be live even if verification failed.'
               : 'All feeds refreshed, checks passed and deployment succeeded.';
             const body = [
               marker,

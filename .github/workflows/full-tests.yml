@@ -1,6 +1,9 @@
 name: Full tests
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 0"
+      timezone: "America/New_York"
 permissions:
   contents: read
 concurrency:
