@@ -1,7 +1,7 @@
 import { MatchContext } from "./components/MatchStatus.jsx";
 // The application shell owns shared state and connects it to the current
 // route. Individual pages and dialogs are loaded only when requested.
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { useNavigation } from "./app/useNavigation.js";
 import { useTrackedClubs } from "./app/useTrackedClubs.js";
 import { PageView } from "./app/PageView.jsx";
@@ -115,6 +115,12 @@ export function App() {
   const [match, onGame] = useState(() =>
     new URLSearchParams(location.search).get("match"),
   );
+  // Back can also arrive while a match chunk or fixture is still loading.
+  useEffect(() => {
+    const back = () => onGame(null);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
   const hasDialog = !!(
     tracking.feedback ||
     navigation.modal ||

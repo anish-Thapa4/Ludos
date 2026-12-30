@@ -66,7 +66,7 @@ function MatchDay({
     );
   return (
     <>
-      <div className="flex items-center gap-2 p-3 border-b border-line">
+      <div className="match-days flex items-center gap-2 p-3 border-b border-line">
         <FormaAction
           className="circle disabled:opacity-30"
           aria-label="Matches to the left"
@@ -74,6 +74,22 @@ function MatchDay({
           onClick={() => choose(days[index - 1])}
         >
           <ChevronLeft size={17} />
+        </FormaAction>
+        <FormaAction
+          className="pill"
+          onClick={() => {
+            const today = new Date().setHours(0, 0, 0, 0);
+            choose(
+              days.reduce((a, b) =>
+                Math.abs(Date.parse(a) - today) <=
+                Math.abs(Date.parse(b) - today)
+                  ? a
+                  : b,
+              ),
+            );
+          }}
+        >
+          {tr("Today")}
         </FormaAction>
         {personal ? (
           <Dropdown
@@ -119,11 +135,10 @@ function MatchDay({
         </FormaAction>
       </div>
       <div
-        key={day}
         className="day-games"
         role="region"
         aria-label={title + " · " + date(day)}
-        tabIndex={personal ? undefined : 0}
+        tabIndex={0}
       >
         {visible.map((key, i) => (
           <Fragment key={key}>

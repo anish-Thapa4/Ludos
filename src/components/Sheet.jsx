@@ -1,6 +1,6 @@
 import { tr } from "../utils/i18n.js";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Dialog } from "@anish-thapa4/forma";
+import { Dialog } from "./Dialog.jsx";
 /**
  * Modal dialog wrapper with Tab focus trapping, arrow-key navigation over `.choice` items, and focus restoration.
  * Falls back to looking up `trigger.id` when the opener was unmounted (e.g., on first club follow).

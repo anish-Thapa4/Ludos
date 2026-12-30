@@ -137,14 +137,18 @@ export function useRouter(preferences, primaryLeague, onBack) {
       cup: next.cup ?? cup,
     });
     if (location.pathname !== url.pathname)
-      history.pushState({ view: next }, "", url);
+      history[history.state?.popup ? "replaceState" : "pushState"](
+        { view: next },
+        "",
+        url,
+      );
     setView(next);
   }
   useLayoutEffect(() => {
     const url = new URL(path, root);
     if (location.search) url.search = location.search;
     if (location.hash) url.hash = location.hash;
-    history.replaceState({ view: selection }, "", url);
+    history.replaceState({ ...history.state, view: selection }, "", url);
     document.title = title;
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {

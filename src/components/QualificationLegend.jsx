@@ -1,6 +1,7 @@
 import * as standing from "../data/stats.mjs";
 import { createPortal } from "react-dom";
-import { Dialog, Action } from "@anish-thapa4/forma";
+import { Dialog } from "./Dialog.jsx";
+import { Action } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { color } from "../utils/football.js";
 

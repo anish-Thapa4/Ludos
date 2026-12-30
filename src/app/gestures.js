@@ -2,8 +2,8 @@ import "../styles/icon-motion.css";
 import { reducedMotion } from "../utils/motion.js";
 import "../styles/gestures.css";
 
-// Only claim a single downward gesture. Upward scrolling, horizontal
-// selectors, text entry and ordinary taps stay with the browser.
+// Decide ownership once, before native scrolling starts. A swipe that
+// reaches the top partway through stays native through deceleration.
 function startSheetDrag(event, sheet) {
   const touch = event.type === "touchstart";
   const start = touch ? event.touches[0] : event;
@@ -12,56 +12,63 @@ function startSheetDrag(event, sheet) {
   if (
     start.clientY < box.top ||
     start.clientY > box.bottom ||
-    sheet.dataset.closing === "true"
+    sheet.dataset.closing === "true" ||
+    event.target.closest("input,textarea,select") ||
+    scrollChain(event.target, sheet).some((node) => node.scrollTop > 0)
   )
     return;
+
+  const partial = sheet.matches(":has(.game-details):not([data-full])");
+  const handle = event.target.closest(".forma-dialog-title");
   const controller = new AbortController();
   const { signal } = controller;
   const options = { capture: true, passive: false, signal };
-  let scrollers,
-    lastY = start.clientY,
-    offset = 0;
+  let claimed = false,
+    offset = 0,
+    sample = 0,
+    time = event.timeStamp,
+    velocity = 0;
   function move(e) {
     if (touch && e.touches.length !== 1) return end(e);
     if (!touch && e.pointerId !== start.pointerId) return;
     const point = touch ? e.touches[0] : e;
     const dy = point.clientY - start.clientY,
       dx = point.clientX - start.clientX;
-    if (!scrollers) {
+    if (!claimed) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
-      if (dy <= Math.abs(dx) || !e.cancelable) return controller.abort();
-      scrollers = scrollChain(event.target, sheet);
+      if (
+        Math.abs(dy) <= Math.abs(dx) ||
+        !e.cancelable ||
+        (dy < 0 && !partial && !handle)
+      )
+        return controller.abort();
       for (const a of sheet.getAnimations()) {
         if (a.animationName === "forma-sheet" || a.id === "sheet-return")
           a.finish();
       }
+      claimed = true;
       sheet.dataset.dragging = "true";
     }
     if (e.cancelable) e.preventDefault();
-    let delta = point.clientY - lastY;
-    lastY = point.clientY;
-    // Unwind the sheet before scrolling back into the content on reversal.
-    if (delta < 0) {
-      const back = Math.min(offset, -delta);
-      offset -= back;
-      delta += back;
+    const elapsed = e.timeStamp - time;
+    if (elapsed >= 12) {
+      velocity = (dy - sample) / elapsed;
+      sample = dy;
+      time = e.timeStamp;
     }
-    for (const node of scrollers) {
-      const before = Math.max(0, node.scrollTop);
-      const after = Math.min(
-        node.scrollHeight - node.clientHeight,
-        Math.max(0, before - delta),
-      );
-      node.scrollTop = after;
-      delta -= before - after;
-    }
-    offset += Math.max(0, delta);
-    sheet.style.translate = "0 " + offset + "px";
+    offset = dy;
+    if (partial) sheet.style.height = box.height + Math.max(0, -dy) + "px";
+    const translation = dy < 0 ? (partial ? 0 : Math.max(-16, dy * 0.12)) : dy;
+    sheet.style.translate = "0 " + translation + "px";
+    sheet.style.setProperty(
+      "--shade",
+      Math.max(0, 1 - Math.max(0, dy) / (box.height * 0.65)),
+    );
   }
   function end(e) {
     if (!touch && e.pointerId !== start.pointerId) return;
     controller.abort();
-    if (!scrollers) return;
+    if (!claimed) return;
     if (e.cancelable) e.preventDefault();
     delete sheet.dataset.dragging;
     // A pointer release over the original control can otherwise activate it.
@@ -79,21 +86,35 @@ function startSheetDrag(event, sheet) {
     sheet.addEventListener("click", suppress, true);
     document.addEventListener("pointerdown", clear, true);
     setTimeout(clear, 400);
+    const released = e.type === "touchend" || e.type === "pointerup";
     const from = sheet.style.translate;
+    const height = sheet.offsetHeight;
+    sheet.style.removeProperty("height");
     sheet.style.removeProperty("translate");
-    if (!offset) return;
+    if (e.timeStamp - time > 90) velocity = 0;
     if (
-      (e.type === "touchend" || e.type === "pointerup") &&
-      offset > Math.min(100, sheet.offsetHeight * 0.28)
+      released &&
+      (offset > Math.min(100, box.height * 0.28) ||
+        (offset > 32 && velocity > 0.55))
     ) {
       sheet.style.setProperty("--release", from);
       sheet.querySelector(".forma-dialog-title > button").click();
-    } else if (!reducedMotion()) {
-      sheet.animate([{ translate: from }, { translate: "0 0" }], {
-        id: "sheet-return",
-        duration: 240,
-        easing: "cubic-bezier(.2,.85,.3,1)",
-      });
+      return;
+    }
+    sheet.style.removeProperty("--shade");
+    if (partial && released && offset < -36) sheet.dataset.full = "true";
+    if (!reducedMotion()) {
+      sheet.animate(
+        [
+          { translate: from, height: height + "px" },
+          { translate: "0 0", height: sheet.offsetHeight + "px" },
+        ],
+        {
+          id: "sheet-return",
+          duration: 340,
+          easing: "cubic-bezier(.2,.95,.35,1.14)",
+        },
+      );
     }
   }
   document.addEventListener(touch ? "touchmove" : "pointermove", move, options);
@@ -111,15 +132,6 @@ function scrollChain(target, sheet) {
     /auto|scroll/.test(getComputedStyle(node).overflowY);
   for (let node = target; node && node !== sheet; node = node.parentElement) {
     if (scrollable(node)) list.push(node);
-  }
-  // The title, padding and search bar sit outside the main scrolling area.
-  if (!list.length) {
-    const body = [
-      ...sheet.querySelectorAll(
-        ".settings-body,.club-results,[role=listbox],.outline-none",
-      ),
-    ].find(scrollable);
-    if (body) list.push(body);
   }
   if (scrollable(sheet)) list.push(sheet);
   return list;
@@ -264,4 +276,123 @@ document.addEventListener(
     if (button && !button.disabled) glide(event, button);
   },
   true,
+);
+
+function changeDay(panel, step) {
+  const arrows = panel.querySelectorAll(".match-days > .circle");
+  const arrow = arrows[step === 1 ? 1 : 0];
+  if (!arrow || arrow.disabled) return false;
+  arrow.click();
+  panel.querySelector(".day-games")?.scrollTo(0, 0);
+  return true;
+}
+document.addEventListener("keydown", (e) => {
+  if (
+    e.defaultPrevented ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    !["ArrowLeft", "ArrowRight"].includes(e.key) ||
+    e.target.closest(
+      "input,textarea,select,[contenteditable],.ludos-picker,.forma-track,dialog",
+    ) ||
+    document.querySelector("dialog[open]")
+  )
+    return;
+  const panel =
+    e.target.closest(".card:has(.match-days)") ??
+    document.querySelector(".card:has(.match-days):hover") ??
+    (e.target === document.body &&
+      document.querySelector(".card:has(.match-days)"));
+  if (panel && changeDay(panel, e.key === "ArrowRight" ? 1 : -1))
+    e.preventDefault();
+});
+
+document.addEventListener(
+  "touchstart",
+  (event) => {
+    const target = event.target;
+    if (
+      event.touches.length !== 1 ||
+      target.closest(
+        "dialog,input,select,textarea,.forma-track,.day-strip,.forma-menu",
+      ) ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    const start = event.touches[0];
+    if (start.clientX < 22 || start.clientX > innerWidth - 22) return;
+    const panel = target.closest(".day-games")?.closest(".card");
+    const tabs =
+      target.closest(".league-layout") &&
+      document.querySelector(".league-switch");
+    let pull =
+      scrollY <= 0 &&
+      (navigator.standalone ||
+        matchMedia("(display-mode: standalone)").matches);
+    if (!panel && !tabs && !pull) return;
+    for (
+      let node = target;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      if (
+        node.scrollWidth > node.clientWidth + 1 &&
+        /auto|scroll/.test(getComputedStyle(node).overflowX)
+      )
+        return;
+      if (node.scrollTop > 0) pull = false;
+    }
+    const controller = new AbortController();
+    const options = { signal: controller.signal, passive: false };
+    const refresh = document.querySelector("[data-refresh]");
+    let pulling = false;
+    function finish(e) {
+      controller.abort();
+      refresh?.style.removeProperty("--pull");
+      if (e.type !== "touchend") return;
+      const end = e.changedTouches[0],
+        dx = end.clientX - start.clientX,
+        dy = end.clientY - start.clientY;
+      if (pulling) {
+        if (dy > 85) refresh?.click();
+        return;
+      }
+      if (Math.abs(dx) < 52 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+      const step = dx < 0 ? 1 : -1;
+      if (panel && changeDay(panel, step)) return;
+      const selected = tabs?.querySelector(
+        ".on,[aria-pressed=true],[aria-selected=true],[aria-current]",
+      );
+      const next =
+        step === 1
+          ? selected?.nextElementSibling
+          : selected?.previousElementSibling;
+      if (next?.matches("button")) next.click();
+    }
+    document.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches.length !== 1) return finish(e);
+        const point = e.touches[0],
+          dy = point.clientY - start.clientY;
+        if (!pull || !refresh) return;
+        if (!pulling && Math.abs(dy) < 6) return;
+        if (
+          !pulling &&
+          (dy < Math.abs(point.clientX - start.clientX) || !e.cancelable)
+        ) {
+          pull = false;
+          return;
+        }
+        pulling = true;
+        if (e.cancelable) e.preventDefault();
+        refresh.style.setProperty("--pull", Math.min(1, Math.max(0, dy / 85)));
+      },
+      options,
+    );
+    for (const type of ["touchend", "touchcancel"])
+      document.addEventListener(type, finish, options);
+  },
+  { passive: true },
 );

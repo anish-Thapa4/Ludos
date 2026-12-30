@@ -27,7 +27,7 @@ export default function MatchPage({ match, data, hour12, onClose }) {
   const failed = useUnavailable(game, competitionNames[codes.indexOf(code)]);
   useEffect(() => {
     const url = new URL(location.href);
-    if (linked || !id) url.searchParams.delete("match");
+    if (!id) url.searchParams.delete("match");
     else url.searchParams.set("match", code + ":" + id);
     history.replaceState(history.state, "", url);
     return () => {

@@ -156,6 +156,7 @@ export function Leagues({
       )}
       {!wide && (
         <Tabs
+          className="league-switch"
           items={
             archived ? ["Table", "Results"] : ["Table", "Results", "Fixtures"]
           }

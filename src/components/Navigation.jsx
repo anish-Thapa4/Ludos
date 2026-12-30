@@ -73,6 +73,7 @@ export function Navigation({
             <Settings size={17} />
           </FormaAction>
           <FormaAction
+            data-refresh=""
             aria-label={tr("Refresh")}
             disabled={refreshing}
             onClick={refresh}
