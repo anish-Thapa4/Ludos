@@ -66,7 +66,7 @@ export function stakes(table, game) {
       return `Win could take ${club.name} top, depending on results elsewhere`;
     if (
       club.id === leader.id &&
-      club.pts - 3 >= Math.max(...standings.slice(1).map((row) => row.pts))
+      club.pts - 3 > Math.max(...standings.slice(1).map((row) => row.pts))
     )
       return `${club.name} stay top whatever happens this round`;
     const below = standings.find(

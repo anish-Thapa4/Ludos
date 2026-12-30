@@ -18,7 +18,7 @@
     @apply self-start;
     line-height: 1.2;
   }
-  .game-teams b:last-child {
+  .game-teams > b:last-child {
     grid-column: 3;
   }
   .game-details h3 {
@@ -204,6 +204,9 @@
 }
 
 @layer components {
+  .game-details a[href$="#positions"] {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center;
+  }
   .team-link {
     display: grid;
     justify-items: center;

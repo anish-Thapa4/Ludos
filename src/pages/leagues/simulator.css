@@ -130,11 +130,8 @@
     #league-table .search {
       @apply min-w-0 flex-1;
     }
-    .table-heading .simulate span {
-      @apply hidden;
-    }
     #league-table .table-heading .simulate {
-      @apply size-10.5 p-0 justify-center rounded-full;
+      @apply min-h-11 px-3 justify-center rounded-full;
     }
   }
 }

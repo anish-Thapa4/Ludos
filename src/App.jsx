@@ -14,6 +14,7 @@ import { current, useArchive } from "./data/season.js";
 import { tr } from "./utils/i18n.js";
 import { CupProvider } from "./components/ClubCups.jsx";
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
+import { ClubFeedLink } from "./components/ClubFeedLink.jsx";
 import { LudosFooter } from "./components/LudosFooter.jsx";
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import { competitionNames, scrollToTop } from "./utils/football.js";
@@ -240,7 +241,9 @@ export function App() {
                   archive={historical ? year : null}
                 />
               )}
-              {page !== Page.myClubs && (
+              {page === Page.myClubs ? (
+                <ClubFeedLink inline />
+              ) : (
                 <Share
                   key={path}
                   {...shareTarget(route, statsSection, clubs[statsId]?.[0])}

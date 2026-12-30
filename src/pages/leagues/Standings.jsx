@@ -159,7 +159,14 @@ function Simulator({
       onClick={() => toggle(!open)}
     >
       <Shuffle size={16} />
-      <span>{open ? tr("Back to standings") : tr("Simulate next round")}</span>
+      {open ? (
+        tr("Back to standings")
+      ) : (
+        <>
+          <span className="desktop">{tr("Simulate next round")}</span>
+          <span className="mobile">{tr("Simulate")}</span>
+        </>
+      )}
     </Action>
   );
   return (

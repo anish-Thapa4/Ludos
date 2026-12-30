@@ -40,6 +40,13 @@ assert.equal(
   stakes(table, { ...g("2027-01-02", "2", "3"), state: "live" }),
   "",
 );
+const lead = (pts) =>
+  stakes(
+    [team("1", "Alpha", 1, pts), team("2", "Beta", 2, 19)],
+    g("2027-01-02", "1", "2"),
+  );
+assert.doesNotMatch(lead(22), /whatever happens/);
+assert.match(lead(23), /whatever happens/);
 const story = seasonStory(
   table,
   [

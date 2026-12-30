@@ -166,7 +166,7 @@ export function GameDetails({ game, code, hour12 }) {
       {view === "Lineups" ? (
         <>
           <a className="underline" href="./learn/#positions">
-            Positions &amp; formations
+            {tr("Positions & formations")}
           </a>
           <MatchLineups
             squads={squads}

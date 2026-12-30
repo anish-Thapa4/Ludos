@@ -24,7 +24,6 @@ const Headlines = lazy(() => import("./home/Headlines.jsx"));
  * @param props
  */
 export function Home({
-  wide,
   loading,
   preferences,
   preview,
@@ -85,11 +84,10 @@ export function Home({
     <>
       <div className="status-bar">
         <UpdateStatus {...{ hour12, updated, stale, refreshing, notice }} />
+        {!personal && <ClubFeedLink inline />}
       </div>
       <article className="ludos-home">
-        {wide && !personal && <ClubFeedLink />}
         {headlines}
-        {!wide && !personal && <ClubFeedLink />}
         {onboarding && (
           <ClubPicker
             {...{

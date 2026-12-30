@@ -1,4 +1,3 @@
-import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { trackEvent } from "../utils/appEvents.js";
 // Combine followed clubs, upcoming fixtures, calendar downloads and locally saved player stars.
 import { Segments } from "../components/Tabs.jsx";
@@ -118,7 +117,6 @@ export function MyClubs({
   );
   return (
     <section className="favorites">
-      <ClubFeedLink />
       <div className="clubs-header">
         <div>
           <h1>{tr("My Clubs")}</h1>
