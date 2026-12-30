@@ -205,7 +205,11 @@ function MatchLineups({ squads, game, code, loading }) {
     return () => controller.abort();
   }, [year]);
   const canLoad =
-    game.done && !!game.eventId && year >= 2026 && squads.length < 2;
+    !loading &&
+    game.done &&
+    !!game.eventId &&
+    year >= 2026 &&
+    squads.length < 2;
   useEffect(() => {
     if (!canLoad) return;
     const controller = new AbortController();

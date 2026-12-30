@@ -19,9 +19,10 @@ import { activeFeeds } from "./matchday.mjs";
  * @param {Function} setData
  * @param {boolean} enabled
  * @param {string[]} trackedIds
+ * @param {number} selected
  * @returns {{ refresh: () => Promise<void>, refreshing: boolean, notice: string, active: number[], now: number }}
  */
-export function useRefresh(data, setData, enabled, trackedIds) {
+export function useRefresh(data, setData, enabled, trackedIds, selected) {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");
   const [now, tick] = useState(Date.now);
@@ -30,7 +31,7 @@ export function useRefresh(data, setData, enabled, trackedIds) {
   const busy = useRef(false);
   const banner = useRef();
   const run = useCallback(
-    async (jobs, automatic = false) => {
+    async (jobs, automatic = false, live = []) => {
       if (busy.current || !jobs.length) return;
       busy.current = true;
       clearTimeout(banner.current);
@@ -45,7 +46,10 @@ export function useRefresh(data, setData, enabled, trackedIds) {
             const last = attempts.current.get(i);
             try {
               const { update } = await import("../data/live.js");
-              const res = await update(i, automatic ? data[i] : null);
+              const res = await update(
+                i,
+                automatic || live.includes(i) ? data[i] : null,
+              );
               if (res.year !== current || !res.games?.length)
                 throw Error("Invalid season");
               const feed = prepareCompetition(res, codes[i]);
@@ -126,7 +130,14 @@ export function useRefresh(data, setData, enabled, trackedIds) {
   return {
     failedFeeds,
     retry: (index) => run([index]),
-    refresh: () => run(codes.map((_, i) => i)),
+    refresh: async () => {
+      const { manualFeeds } = await import("../data/live.js");
+      return run(
+        manualFeeds(data, selected, trackedIds, active),
+        false,
+        active,
+      );
+    },
     refreshing,
     notice,
     active,

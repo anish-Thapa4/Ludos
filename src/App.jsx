@@ -96,7 +96,19 @@ export function App() {
     statsSection,
   } = navigation;
   const { page, league, cup, year, path, club: statsClub, navigate } = route;
-  const live = useRefresh(data, setData, preferences.autoRefresh, trackedIds);
+  const live = useRefresh(
+    data,
+    setData,
+    preferences.autoRefresh,
+    trackedIds,
+    page === Page.cups
+      ? cup
+      : page === Page.home
+        ? (preview ?? league)
+        : page === Page.stats
+          ? (clubs[statsClub]?.[0].leagueIndex ?? league)
+          : league,
+  );
   const { refresh, refreshing, notice, active, now } = live;
   const hour12 =
     preferences.hour12 === "auto"
