@@ -1,5 +1,6 @@
 // The regular suite checks accessibility. Visual mode reuses the same
 // routes and browser state against any previously built dist directory.
+import { dismissDialog } from "./browser/assertions.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -157,8 +158,7 @@ async function audit(width, design, theme) {
   await search.fill("zzzzz");
   await page.getByText("No matching settings").waitFor();
   await search.fill("");
-  await page.keyboard.press("Escape");
-  await page.locator("dialog").waitFor({ state: "detached" });
+  await dismissDialog(page);
   await visit("sources/", ".reading h1");
   await scan("sources");
   await visit("feed/", ".reading h1");

@@ -1,6 +1,6 @@
 // Visit the build under a project subpath, then check saved state across reloads.
 import assert from "node:assert/strict";
-import { checkMobileNavigation } from "./assertions.mjs";
+import { checkMobileNavigation, dismissDialog } from "./assertions.mjs";
 import path from "node:path";
 export async function checkPreferences(p, click, checkLayout) {
   await p.setViewportSize({ width: 390, height: 844 });
@@ -161,7 +161,7 @@ export async function checkPreferences(p, click, checkLayout) {
     await checkLayout(mode);
   }
   await checkLayout("settings");
-  await p.keyboard.press("Escape");
+  await dismissDialog(p);
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByRole("heading", { name: "My Clubs", exact: true }).waitFor();
   assert.equal(await p.locator(".favorite").count(), 2);
