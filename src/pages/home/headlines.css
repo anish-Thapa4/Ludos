@@ -1,113 +1,94 @@
 @reference "../../styles/global.css";
 @layer components {
-  .ludos-home .home-headlines {
-    @apply flex items-center justify-between gap-2 mb-4 py-2 px-4 min-h-22;
+  .ludos-home .home-headlines.card {
+    @apply relative isolate overflow-hidden grid justify-items-center mb-5 py-6 px-4;
+    background: linear-gradient(
+      105deg,
+      var(--wash),
+      var(--card) 42% 58%,
+      var(--wash)
+    );
+    box-shadow: var(--shadow);
+  }
+  .pitch-lines {
+    @apply absolute inset-0 w-full h-full pointer-events-none;
+    fill: none;
+    stroke: var(--control);
+    opacity: 0.16;
+    z-index: -1;
+  }
+  .pitch-lines path {
+    vector-effect: non-scaling-stroke;
   }
   .headline-body {
-    @apply min-w-0 flex-1;
+    width: min(100%, 760px);
   }
   .home-headlines .headline-item {
-    @apply grid w-full text-left gap-1 text-label font-semibold;
+    @apply grid justify-items-center text-center w-full gap-2 font-display font-bold;
+    font-size: clamp(18px, 2.2vw, 30px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
   }
   .headline-item small {
-    @apply flex items-center gap-1 text-muted text-caption font-medium;
+    @apply flex items-center gap-1 text-ink text-caption font-semibold font-sans;
+    letter-spacing: 0.02em;
   }
-  .headline-result {
-    @apply flex gap-2 items-center font-bold;
-  }
-  .headline-item span[lang] {
-    @apply line-clamp-2 leading-5;
-  }
-  .headline-result .forma-badge {
-    @apply bg-accent text-accent-ink whitespace-nowrap tabular-nums;
-  }
-  .headline-result img {
-    @apply shrink-0;
-  }
-  @keyframes headline-enter {
-    from {
-      opacity: 0;
-      translate: 0 8px;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-still="true"]) .headline-item {
-      animation: headline-enter 420ms var(--settle);
-    }
-  }
-  @media (min-width: 800px) {
-    .ludos-home .home-headlines {
-      padding: 24px;
-    }
-    .home-headlines .headline-item {
-      text-align: center;
-      justify-items: center;
-      gap: 8px;
-      font:
-        600 clamp(1.25rem, 2.2vw, 2rem)/1.15 var(--heading-face),
-        sans-serif;
-      letter-spacing: -0.025em;
-    }
-    .headline-item span[lang] {
-      display: block;
-      max-width: 40ch;
-      line-height: inherit;
-      text-wrap: balance;
-    }
-    .headline-result {
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-  }
-  @media (max-width: 640px) {
-    .ludos-home .home-headlines {
-      @apply px-3 min-h-22;
-    }
-    .home-headlines .headline-item {
-      @apply gap-2;
-    }
-    .headline-item small {
-      @apply leading-4;
-    }
-    .headline-item > span {
-      @apply min-h-10 text-control;
-    }
-    .headline-result {
-      @apply gap-1.5 wrap-anywhere;
-    }
-  }
-}
-
-@layer components {
   .headline-item .source-mark {
     width: 20px;
     height: 20px;
   }
-  .home-headlines:has(a) {
-    border-left: 4px solid var(--accent);
+  .headline-item span[lang] {
+    text-wrap: balance;
+    max-width: 42ch;
   }
-}
-
-@layer components {
+  .headline-result {
+    @apply grid gap-3 items-center w-full wrap-anywhere;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .headline-result > span:not(.forma-badge) {
+    @apply flex items-center gap-3;
+    text-align: left;
+  }
+  .headline-result > span:first-child {
+    justify-content: end;
+    text-align: right;
+  }
+  .headline-result .forma-badge {
+    @apply bg-accent text-accent-ink tabular-nums whitespace-nowrap;
+    font-size: 0.8em;
+    padding: 0.3em 0.7em;
+  }
+  .headline-result :is(img, .crest-fallback) {
+    flex-shrink: 0;
+  }
   @media (width<800px) {
-    .ludos-home .home-headlines .headline-item {
-      text-align: center;
-      justify-items: center;
-      font: 600 clamp(17px, 4.8vw, 24px)/1.2 var(--heading-face);
+    .pitch-lines {
+      display: none;
     }
-    .ludos-home .headline-item span[lang] {
-      display: block;
-      line-height: 1.24;
-      text-wrap: balance;
+    .ludos-home .home-headlines.card {
+      @apply px-2 py-4 mb-3;
     }
-    .ludos-home .headline-item .headline-result {
-      display: grid;
-      grid-template-columns: auto auto auto auto auto;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      font-size: clamp(14px, 4.2vw, 21px);
-      overflow-wrap: anywhere;
+    .headline-result,
+    .headline-result > span:not(.forma-badge) {
+      @apply gap-1.5;
+    }
+    .headline-result {
+      font-size: clamp(14px, 4vw, 20px);
+    }
+    .headline-result :is(img, .crest-fallback) {
+      width: 22px !important;
+      height: 22px !important;
+    }
+  }
+  @keyframes headline-enter {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-still="true"]) .headline-item {
+      animation: headline-enter 320ms var(--settle);
     }
   }
 }

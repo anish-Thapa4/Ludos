@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Sheet } from "./Sheet.jsx";
 import { Tabs } from "./Tabs.jsx";
 import { Loading, Action, Badge } from "@anish-thapa4/forma";
@@ -27,6 +27,8 @@ import { Dropdown } from "./Dropdown.jsx";
 import { Share } from "./Season.jsx";
 import ScorePick, { usePicks } from "./ScorePick.jsx";
 import "../styles/PickInsights.css";
+
+const PickReports = lazy(() => import("./PickReports.jsx"));
 
 function Pager({ page, count, change, children }) {
   return (
@@ -151,21 +153,21 @@ export default function PredictionHub({ data, primary, close }) {
     <Sheet title="Season predictions" close={close}>
       <section className="prediction-hub">
         <Tabs
-          items={["This round", "My picks"]}
+          items={["This round", "My picks", "Reports"]}
           value={tab}
           onChange={select}
         />
         {tab === 0 ? (
           <Round data={data} primary={primary} />
         ) : (
-          <History data={data} />
+          <History data={data} reports={tab === 2} />
         )}
       </section>
     </Sheet>
   );
 }
 
-function History({ data }) {
+function History({ data, reports }) {
   const all = usePicks();
   const seasons = [...new Set([current, ...all.map((p) => p.season)])].sort(
     (a, b) => b - a,
@@ -182,6 +184,7 @@ function History({ data }) {
         />
       )}
       <SeasonHistory
+        reports={reports}
         key={year}
         year={year}
         data={data}
@@ -305,6 +308,13 @@ function PickRow({ pick: p, feed, currentSeason }) {
         </b>
         <small>
           {date(p.date)} · {p.competition}
+          {p.confidence && (
+            <span>
+              {" "}
+              · {tr("Confidence")} ·{" "}
+              {tr(["", "Low", "Medium", "High"][p.confidence])}
+            </span>
+          )}
           {p.points != null && (
             <span className="pick-result">
               {tr("Result")} {score(p.game)} · {p.points} {tr("pts")}
@@ -327,7 +337,7 @@ function PickRow({ pick: p, feed, currentSeason }) {
   );
 }
 
-function SeasonHistory({ year, data, picks }) {
+function SeasonHistory({ year, data, picks, reports }) {
   const competitions = [...new Set(picks.map((p) => p.code))].sort();
   const feedFor = usePickFeeds(year, data, competitions);
   const [page, change] = useState(0);
@@ -335,7 +345,7 @@ function SeasonHistory({ year, data, picks }) {
   const [status, setStatus] = useState("all");
   const code = competitions.includes(selected) ? selected : "all";
   const history = picks
-    .filter((p) => code === "all" || code === p.code)
+    .filter((p) => reports || code === "all" || code === p.code)
     .map((p) => {
       const game = resolveFixture(feedFor(p.code), p);
       return {
@@ -347,6 +357,16 @@ function SeasonHistory({ year, data, picks }) {
       };
     })
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  if (reports)
+    return (
+      <Suspense fallback={<Loading label={tr("Loading…")} />}>
+        <PickReports
+          history={history}
+          feedFor={feedFor}
+          renderPick={(p) => <PickRow key={p.id} pick={p} />}
+        />
+      </Suspense>
+    );
   if (!history.length) return <p>{tr("No picks yet")}</p>;
   const filter = (id) =>
     history.filter((p) => id === "all" || (p.points ?? "pending") === id);

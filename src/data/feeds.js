@@ -78,17 +78,3 @@ export function prepareCompetition(feed, code) {
   }));
   return { ...feed, code, games, table };
 }
-/**
- * Loads the published player leaderboard JSON for a competition, returning an empty list on failure.
- * @param code ESPN competition code.
- */
-export async function fetchPlayers(code) {
-  try {
-    const res = await fetch("./players/" + code + ".json");
-    if (!res.ok) return [];
-    const { players } = await res.json();
-    return Array.isArray(players) ? players : [];
-  } catch {
-    return [];
-  }
-}

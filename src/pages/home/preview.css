@@ -2,7 +2,7 @@
 
 @layer components {
   .ludos-home {
-    @apply mt-8;
+    @apply mt-4;
   }
   .ludos-home a {
     @apply flex items-center gap-[9px] m-0 no-underline text-inherit font-strong;
@@ -186,5 +186,54 @@
     .preview-controls .picker-trigger.field {
       @apply text-label px-2;
     }
+  }
+}
+@layer components {
+  .home-tools {
+    @apply inline-flex max-w-full items-center bg-surface border border-line shadow-panel rounded-full p-1;
+  }
+  .home-status .home-tools .pill {
+    @apply border-0 gap-2 m-0;
+  }
+  .home-status .home-tools a.pill {
+    @apply bg-tint;
+  }
+  @media (width<=850px) {
+    .home-status {
+      max-width: 620px;
+      margin-inline: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .home-status .sync-line {
+      flex-basis: 100%;
+    }
+    .home-status .home-tools .pill {
+      font-size: 12px;
+      padding-inline: 9px;
+    }
+  }
+  @media (width<480px) {
+    .home-status .home-tools svg {
+      display: none;
+    }
+    .home-status .home-tools button.pill {
+      @apply px-2 justify-center;
+      white-space: normal;
+      line-height: 1.15;
+    }
+    .home-status .home-tools a.pill {
+      white-space: normal;
+    }
+  }
+  .home-tools button:hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .home-tools .pill {
+    @apply min-h-11 text-label;
+  }
+  .welcome-links:has(+ *) {
+    @apply mt-0 mb-5;
   }
 }

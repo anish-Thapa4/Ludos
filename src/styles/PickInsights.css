@@ -70,3 +70,9 @@
     @apply min-h-11 text-label;
   }
 }
+
+@layer components {
+  .prediction-hub .segments button {
+    @apply min-w-0 min-h-11 px-1 whitespace-normal wrap-anywhere leading-tight;
+  }
+}

@@ -129,3 +129,15 @@
     @apply block mt-1 text-body tabular-nums;
   }
 }
+
+@layer components {
+  .pick-confidence {
+    @apply flex flex-wrap gap-1 border-none min-w-0 p-0 mt-1;
+  }
+  .pick-confidence legend {
+    @apply text-caption text-muted mb-1;
+  }
+  .pick-confidence button.pill {
+    @apply min-h-11 grow justify-center px-2 text-label whitespace-normal wrap-anywhere;
+  }
+}

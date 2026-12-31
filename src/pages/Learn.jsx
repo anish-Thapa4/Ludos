@@ -22,7 +22,7 @@ import {
   validLearn,
   searchLearn,
 } from "../data/learn.mjs";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
 import { trackEvent } from "../utils/appEvents.js";
 import { scrollBehavior } from "../utils/motion.js";
 
@@ -63,7 +63,7 @@ const entries = [
  */
 export function Learn({ data }) {
   const [league, setLeague] = useState(0);
-  const [learn, setLearn] = useState(() => validLearn(read("learn")));
+  const [learn, setLearn] = useStored("learn", validLearn());
   const [query, setQuery] = useState("");
   const [view, setView] = useState(() =>
     lessonIds.includes(location.hash.slice(1)) ? location.hash.slice(1) : null,
@@ -79,7 +79,6 @@ export function Learn({ data }) {
   function update(patch) {
     const nextState = validLearn({ ...learn, ...patch });
     setLearn(nextState);
-    save("learn", nextState);
   }
 
   /**

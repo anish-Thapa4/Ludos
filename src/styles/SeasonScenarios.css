@@ -1,0 +1,48 @@
+@reference "./global.css";
+
+@layer components {
+  .season-scenarios {
+    @apply grid grid-cols-1 gap-2 mt-3 text-label;
+  }
+  .season-scenarios small {
+    @apply block text-caption text-muted text-center;
+  }
+  .season-scenarios .scenario-labels,
+  .season-scenarios .scenario-pickers {
+    @apply grid grid-cols-2 gap-2 wrap-anywhere;
+  }
+  .scenario-labels b {
+    @apply inline-grid place-items-center rounded-full w-5 h-5 bg-soft;
+  }
+  .scenario-labels :first-child b {
+    @apply bg-accent text-accent-ink;
+  }
+  .season-scenarios .picker-trigger.field {
+    @apply min-h-11 w-full px-2;
+  }
+  .season-scenarios form,
+  .scenario-actions {
+    @apply flex justify-center items-center gap-2 flex-wrap;
+  }
+  .season-scenarios .pill {
+    @apply min-h-11 h-auto whitespace-normal;
+  }
+  .season-scenarios form input {
+    @apply min-w-0 flex-1 border border-line min-h-11 rounded-full px-3 bg-surface text-ink;
+  }
+  .season-scenarios :is(.scenario-actions, form) small {
+    @apply w-full;
+  }
+  .season-scenarios .sim-team {
+    @apply text-ink underline-offset-2;
+  }
+  .season-scenarios .sim-team:hover {
+    @apply underline;
+  }
+  .season-scenarios td:last-child {
+    @apply text-muted font-medium;
+  }
+  .season-scenarios td:nth-last-child(2) {
+    @apply font-bold;
+  }
+}

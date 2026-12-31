@@ -23,7 +23,7 @@ export function Sheet({ title, children, close }) {
       if (event.key !== "Tab" || event.defaultPrevented || !dialog.open) return;
       const items = [
         ...dialog.querySelectorAll(
-          'button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], [tabindex="0"]',
+          'button:enabled, input:enabled, textarea:enabled, select:enabled, summary, a[href], [tabindex="0"]',
         ),
       ].filter(
         (el) =>

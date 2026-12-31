@@ -3,7 +3,11 @@ import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
 import { Loading, Action, Badge } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
-import { save } from "../utils/storage.js";
+import { date } from "../utils/football.js";
+import { competitionNames } from "../data/competitions.mjs";
+import { competitionPath } from "../data/routes.mjs";
+import { current } from "../data/season.js";
+import { metrics } from "../utils/playerAnalysis.mjs";
 import { trackEvent } from "../utils/appEvents.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 /**
@@ -11,22 +15,23 @@ import { ClubCrest } from "./ClubCrest.jsx";
  * @param props
  */
 export function PlayerStar({ player, saved, setSaved }) {
-  const active = saved.some((v) => v.id === player.id);
+  const existing = saved.find((v) => v.id === player.id);
+  const active = !!existing;
   const full = !active && saved.length >= 20;
   return (
     <Action
       className={active ? "circle on" : "circle"}
-      aria-label={(active ? "Unstar " : "Star ") + player.name}
+      aria-label={tr(active ? "Unstar" : "Star") + " " + player.name}
       aria-pressed={active}
       disabled={full}
-      title={full ? "20 players saved" : undefined}
+      title={full ? tr("20 players saved") : undefined}
       onClick={() => {
         const { id, name, teamId, team } = player;
-        const next = active
-          ? saved.filter((v) => v.id !== id)
-          : [...saved, { id, name, teamId, team }];
-        save("trackedPlayers", next);
-        setSaved(next);
+        setSaved((previous) =>
+          active
+            ? previous.filter((v) => v.id !== (existing.savedId ?? id))
+            : [...previous, { id, name, teamId, team }],
+        );
         if (!active) trackEvent("player_starred");
       }}
     >
@@ -34,7 +39,15 @@ export function PlayerStar({ player, saved, setSaved }) {
     </Action>
   );
 }
-function Totals({ list, highlight, ready }) {
+export function decimal(value) {
+  return value == null
+    ? "—"
+    : value.toLocaleString(document.documentElement.lang, {
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 2,
+      });
+}
+export function Totals({ list, highlight, ready }) {
   if ((!highlight && !ready) || !list.length)
     return (
       <small className="player-missing">
@@ -94,12 +107,22 @@ export function PlayerRow({
         >
           {player.name}
         </Action>
-        <small className="block">{player.team}</small>
+        <small className="block">
+          {clubs[player.teamId]?.[0]?.name ?? player.team}
+        </small>
+        {rank && ["Goals + assists", "G+A per game"].includes(mode) && (
+          <b className="involvement">
+            {tr(mode)} ·{" "}
+            {mode === "Goals + assists"
+              ? metrics[mode](player)
+              : decimal(metrics[mode](player))}
+          </b>
+        )}
       </div>
       {rank ? (
         <Totals
           list={[player]}
-          highlight={mode === "Assists" ? "Assists" : "Goals"}
+          highlight={mode === "Golden Boot" ? "Goals" : mode}
           ready={ready}
         />
       ) : (
@@ -122,10 +145,12 @@ export function PlayerBreakdown({ list, ready }) {
         list.map((r) => (
           <section key={r.league}>
             <div className="player-line">
-              <strong>{r.league}</strong>
+              <strong>
+                <a href={competitionPath(r.index, current)}>{r.league}</a>
+              </strong>
               {r.apps > 0 && (
                 <small>
-                  {(r.goals / r.apps).toFixed(2)} {tr("Goals")}/{tr("Apps")}
+                  {decimal(r.goals / r.apps)} {tr("Goals")}/{tr("Apps")}
                 </small>
               )}
             </div>
@@ -146,5 +171,34 @@ export function PlayerBreakdown({ list, ready }) {
           </section>
         ))}
     </div>
+  );
+}
+
+export function FeedStatus({ missing, retry, entries }) {
+  const dates = entries.map((p) => p.updated).filter(Boolean);
+  return (
+    <>
+      <small className="player-coverage">
+        {tr("ESPN leaders only. Totals may be incomplete.")}
+        {dates.length > 0 && (
+          <>
+            {" "}
+            · {tr("Updated")}{" "}
+            {date(Math.min(...dates), { dateStyle: "medium" })}
+          </>
+        )}
+      </small>
+      {missing.length > 0 && (
+        <div className="player-line flex-wrap" role="status">
+          <small>
+            {tr("Unavailable")} ·{" "}
+            {missing.map((i) => competitionNames[i]).join(", ")}
+          </small>
+          <Action className="pill" onClick={retry}>
+            {tr("Retry")}
+          </Action>
+        </div>
+      )}
+    </>
   );
 }

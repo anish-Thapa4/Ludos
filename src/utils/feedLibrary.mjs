@@ -36,7 +36,12 @@ export function storyLibrary(value) {
   return {
     saved: uniqueStories(saved, Infinity)
       .slice(0, bookmarkLimit)
-      .map(({ url, headline, category, published }) => ({
+      .map(({ url, headline, category, published, folder }) => ({
+        ...(typeof folder === "string" &&
+        folder.trim() &&
+        folder.trim().length <= 32
+          ? { folder: folder.trim() }
+          : {}),
         url,
         headline,
         category,
@@ -63,5 +68,18 @@ export function searchStories(stories, query, translate) {
   return stories.filter(({ headline, category }) => {
     const text = normalize([headline, category, translate(category)].join(" "));
     return terms.every((term) => text.includes(term));
+  });
+}
+
+// A read flag is a link, not an archived article. Only show a headline when a
+// saved reference or the current edition can supply its verified metadata.
+export function readHistory(library, stories) {
+  const byUrl = new Map([...library.saved, ...stories].map((s) => [s.url, s]));
+  return library.read.map((url) => byUrl.get(url)).filter(Boolean);
+}
+export function markSelection(library, stories) {
+  return storyLibrary({
+    ...library,
+    read: [...stories.map((s) => s.url), ...library.read],
   });
 }

@@ -252,3 +252,33 @@
     background: color-mix(in srgb, var(--accent) 15%, var(--card));
   }
 }
+@layer components {
+  .device-data {
+    @apply grid gap-2 p-2 text-body wrap-anywhere;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .device-data label,
+  .device-data summary {
+    @apply min-h-11 py-2 cursor-pointer;
+  }
+  .device-data details > div {
+    @apply py-2 border-t border-line;
+  }
+  .device-data label {
+    @apply flex gap-2 items-center border-b border-line;
+  }
+  .device-data input[type="checkbox"] {
+    @apply size-5 shrink-0;
+    accent-color: var(--active);
+  }
+  .device-data .pill {
+    @apply h-auto min-h-11 whitespace-normal;
+  }
+  .device-data button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .device-data legend {
+    @apply font-semibold;
+  }
+}

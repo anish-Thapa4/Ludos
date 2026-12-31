@@ -84,3 +84,118 @@
     }
   }
 }
+
+@layer components {
+  .involvement {
+    @apply text-caption font-semibold text-ink wrap-anywhere;
+  }
+  .player-board .player-filters .search {
+    min-width: min(100%, 210px);
+  }
+  .player-coverage {
+    @apply my-2 text-caption;
+  }
+  .player-profile,
+  .player-quiz,
+  .club-shares {
+    @apply min-w-0 wrap-anywhere;
+  }
+  .player-profile:focus {
+    outline: none;
+  }
+  .player-profile .ludos-picker {
+    @apply mt-3 max-w-full;
+  }
+  .player-profile .share-link {
+    @apply m-0;
+  }
+  .player-quiz,
+  .player-choice,
+  .club-shares {
+    @apply grid gap-2.5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .player-choice,
+  .club-shares {
+    @apply border-t border-line mt-4 pt-3 mb-3;
+  }
+  .player-choice .club-results {
+    max-height: 48dvh;
+  }
+  .player-choice h3 {
+    @apply my-2;
+  }
+  .player-quiz .pill,
+  .player-profile .pill,
+  .player-board .pill {
+    @apply whitespace-normal min-h-11 h-auto py-2 text-label;
+  }
+  .player-quiz .pill:disabled {
+    @apply cursor-default;
+  }
+  .club-shares .ludos-picker {
+    @apply m-0;
+  }
+  .club-shares .share-member {
+    @apply grid gap-x-1.5 gap-y-1 items-center py-1 text-left text-label min-h-11;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .club-shares button.share-member:hover span:first-child {
+    @apply underline;
+  }
+  .club-shares div.share-member {
+    @apply font-bold bg-soft p-2 rounded-xl;
+  }
+  .share-member i {
+    @apply block w-full bg-line rounded-full h-1.5 col-span-full;
+  }
+  .share-member i span {
+    @apply block h-full bg-accent rounded-full;
+  }
+  .player-pair {
+    @apply table-fixed w-full my-3 text-center text-label;
+  }
+  .player-pair td,
+  .player-pair th {
+    @apply py-2 px-1;
+  }
+  .player-pair tbody tr {
+    @apply border-t border-line;
+  }
+  .player-pair tbody td {
+    @apply text-[16px];
+  }
+  .player-pair td[data-leader="true"] {
+    @apply bg-soft font-bold;
+  }
+  .player-pair small {
+    @apply text-caption;
+  }
+  @container (max-width:450px) {
+    .player-board .leader-tools .segments button {
+      @apply whitespace-normal text-caption;
+      height: auto;
+    }
+  }
+}
+
+@layer components {
+  @container (max-width:520px) {
+    .player-board .player-filters .player-mode:has(+ .player-minimum) {
+      flex: 1 1 0;
+    }
+    .player-board .player-filters .player-minimum {
+      width: 41%;
+    }
+    .player-board .leader-tools .player-quiz-start {
+      @apply px-2 text-caption;
+      max-width: 52%;
+    }
+    .player-board .leader-tools:has(.player-coverage) {
+      @apply mb-1;
+    }
+    .player-board .player-coverage {
+      @apply mt-0;
+    }
+  }
+}

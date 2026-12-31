@@ -44,13 +44,23 @@ export function leagueResults({ table, games }) {
 export function leagueRankings(
   table,
   results,
-  { through = Infinity, venue = 0, limit = 0, metric = "points" } = {},
+  {
+    through = Infinity,
+    venue = 0,
+    limit = 0,
+    metric = "points",
+    opponents,
+  } = {},
 ) {
   const byClub = new Map(table.map((team) => [team.id, []]));
   for (const { game, day } of results) {
     if (day > through) break;
     game.teams.forEach((team, index) => {
-      if (!venue || venue === index + 1) byClub.get(team.id).push(game);
+      if (
+        (!venue || venue === index + 1) &&
+        (!opponents || opponents.has(game.teams[1 - index].id))
+      )
+        byClub.get(team.id).push(game);
     });
   }
   const rows = [];

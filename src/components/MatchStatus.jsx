@@ -39,8 +39,8 @@ export function RetryScore({ game, competition }) {
 export function MatchStatus({ game, competition, hour12, children }) {
   const unavailable = useUnavailable(game, competition);
   return unavailable
-    ? "Score unavailable"
-    : (children ?? matchLabel(game, hour12));
+    ? tr("Score unavailable")
+    : (children ?? tr(matchLabel(game, hour12)));
 }
 
 export function TeamLink({ team, children, className }) {

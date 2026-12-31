@@ -2,11 +2,11 @@
 import { rows } from "./standings.mjs";
 import { fixtureId } from "./predictions.mjs";
 /**
- * Projects a league table by applying user fixture picks as 1-0, 0-1, or 0-0 results.
+ * Projects exact personal scores or outcome-only simulations (1-0, 0-1, 0-0).
  * Preserves the original ESPN rank as the final tie-breaker after points, goal difference, and goals scored.
  * @param {Array<object>} table
  * @param {Array<object>} fixtures
- * @param {Record<string, "H" | "D" | "A">} picks
+ * @param {Record<string, "H" | "D" | "A" | number[]>} picks
  * @param {string} [code]
  * @param {string | number} [season]
  * @returns {Array<object>}
@@ -19,8 +19,13 @@ export function simulate(table, fixtures, picks, code = "", season = "") {
     if (!pick) return;
     const [home, away] = game.teams.map((t) => byId[t.id]);
     if (!home || !away) return;
-    const [homeGoals, awayGoals] =
-      pick === "H" ? [1, 0] : pick === "A" ? [0, 1] : [0, 0];
+    const [homeGoals, awayGoals] = Array.isArray(pick)
+      ? pick
+      : pick === "H"
+        ? [1, 0]
+        : pick === "A"
+          ? [0, 1]
+          : [0, 0];
     home.played++;
     away.played++;
     home.gf += homeGoals;

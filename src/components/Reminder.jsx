@@ -3,8 +3,10 @@ import { trackEvent } from "../utils/appEvents.js";
 import { Action as FormaAction } from "@anish-thapa4/forma";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Bell, BellRing } from "lucide-react";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
+import { tr } from "../utils/i18n.js";
 
+const emptyAlerts = {};
 const Alerts = createContext(null);
 export function useMatchOptions() {
   return useContext(Alerts);
@@ -45,16 +47,16 @@ export function ReminderProvider({
   matchdays = 3,
 }) {
   const lead = minutes * 60000;
-  const [alerts, setAlerts] = useState(() => read("reminders") || {});
+  const [alerts, setAlerts] = useStored("reminders", emptyAlerts);
   const [message, setMessage] = useState("");
   const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
   function announce(text) {
     setMessage(text);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMessage(""), 8000);
   }
   useEffect(() => {
-    save("reminders", alerts);
     const ids = Object.keys(alerts);
     if (!ids.length) return;
     function check() {
@@ -68,7 +70,12 @@ export function ReminderProvider({
         delete next[id];
         if (at <= now) continue;
         const text =
-          title + " kicks off in " + Math.ceil((at - now) / 60000) + " min";
+          title +
+          " " +
+          tr("kicks off in") +
+          " " +
+          Math.ceil((at - now) / 60000) +
+          " min";
         messages.push(text);
         notify(text, id);
       }
@@ -82,14 +89,14 @@ export function ReminderProvider({
       clearInterval(interval);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [alerts, lead]);
+  }, [alerts, lead, setAlerts]);
   async function toggle(id, title, at) {
     if (alerts[id]) {
       const next = { ...alerts };
       delete next[id];
       setAlerts(next);
       trackEvent("reminder_removed");
-      announce("Reminder removed");
+      announce(tr("Reminder removed"));
       return;
     }
     try {
@@ -101,9 +108,11 @@ export function ReminderProvider({
     trackEvent("reminder_set");
     setAlerts((current) => ({ ...current, [id]: { title, at } }));
     announce(
-      window.Notification?.permission === "granted"
-        ? "Reminder set. Keep Ludos open for alerts."
-        : "In-app reminder set. Keep Ludos visible for alerts.",
+      tr(
+        window.Notification?.permission === "granted"
+          ? "Reminder set. Keep Ludos open for alerts."
+          : "In-app reminder set. Keep Ludos visible for alerts.",
+      ),
     );
   }
   return (
@@ -147,17 +156,22 @@ export function Reminder({ game, competition }) {
   return (
     <FormaAction
       className="reminder-action"
-      tooltip={active ? "Cancel reminder" : "Remind me"}
+      tooltip={tr(active ? "Cancel reminder" : "Remind me")}
       aria-pressed={active}
       aria-label={
         (active
-          ? "Cancel reminder for "
-          : "Remind me " + minutes + " minutes before ") + title
+          ? tr("Cancel reminder for") + " "
+          : tr("Remind me") +
+            " " +
+            minutes +
+            " " +
+            tr("minutes before") +
+            " ") + title
       }
       onClick={() => toggle(id, title, at)}
     >
       <Icon size={15} />
-      <span>{active ? "Reminder set" : "Remind me"}</span>
+      <span>{tr(active ? "Reminder set" : "Remind me")}</span>
     </FormaAction>
   );
 }

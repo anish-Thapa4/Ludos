@@ -181,6 +181,7 @@ export function Leagues({
       {insights && explore && (
         <Suspense fallback={<Loading label={tr("Loading…")} />}>
           <LeagueInsights
+            {...{ onGame, showStats, league }}
             key={league + "-" + year}
             competition={competition}
             title={title}

@@ -3,7 +3,7 @@ import { tr } from "../utils/i18n.js";
 import { updating, matchLabel, score, scored } from "../utils/matchday.mjs";
 import { MatchContext } from "./MatchStatus.jsx";
 import { useMatchOptions } from "./Reminder.jsx";
-import { createContext, useContext, useMemo } from "react";
+import { useContext } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
 import { competitionNames, cups } from "../data/competitions.mjs";
 import { competitionPath } from "../data/routes.mjs";
@@ -11,7 +11,7 @@ import { current } from "../data/season.js";
 import { rounds } from "../utils/rounds.mjs";
 import { date } from "../utils/football.js";
 
-const CupContext = createContext({});
+const indexes = new WeakMap();
 
 /**
  * Indexes current-season knockout ties per club and competition, preferring live or next scheduled fixtures.
@@ -43,21 +43,13 @@ function cupIndex(data) {
 }
 
 /**
- * Provides the memoized club-to-cup-ties lookup index to descendant club cards and summaries.
- * @param props
- */
-export function CupProvider({ data, children }) {
-  const index = useMemo(() => cupIndex(data), [data]);
-  return <CupContext value={index}>{children}</CupContext>;
-}
-
-/**
  * Displays a club's active or latest current-season cup ties linked directly to each knockout bracket.
  * @param props
  */
 export function ClubCups({ team, empty = null, compact = false }) {
-  const index = useContext(CupContext);
-  const { live } = useContext(MatchContext);
+  const { live, data } = useContext(MatchContext);
+  if (!indexes.has(data)) indexes.set(data, cupIndex(data));
+  const index = indexes.get(data);
   const { hour12 } = useMatchOptions();
   const ties = Object.values(index[team.id] ?? {}).sort(
     (a, b) =>

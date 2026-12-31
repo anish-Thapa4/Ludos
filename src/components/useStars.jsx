@@ -1,25 +1,15 @@
-import { useState } from "react";
+import { useStored } from "../utils/useStored.js";
 import { Action } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
 import { competitionNames, codes } from "../data/competitions.mjs";
 import { tr } from "../utils/i18n.js";
-import { read, save } from "../utils/storage.js";
+
 import { trackEvent } from "../utils/appEvents.js";
 import { resolveFixture } from "../utils/season/predictions.mjs";
 
-function useSaved(key) {
-  const [items, set] = useState(() => read(key) ?? []);
-  return [
-    items,
-    (next) => {
-      save(key, next);
-      set(next);
-    },
-  ];
-}
 // Share the 50-match limit and eviction policy across Planner and My Clubs.
 export function useStars(data) {
-  const [stars, setStars] = useSaved("starredFixtures");
+  const [stars, setStars] = useStored("starredFixtures", []);
   function resolve(item) {
     const i = codes.indexOf(item.code);
     const game = resolveFixture(data[i], item);

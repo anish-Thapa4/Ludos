@@ -59,7 +59,10 @@ export function PageView(props) {
             </button>
           </div>
         )}
-        {needs.loading && page !== Page.home && page !== Page.stats ? (
+        {needs.loading &&
+        page !== Page.home &&
+        page !== Page.myClubs &&
+        page !== Page.stats ? (
           <Skeleton page={page} label={tr("Loading matches…")} />
         ) : (
           <SelectedPage {...props} />
@@ -149,7 +152,12 @@ function SelectedPage({
       />
     );
   if (page === Page.feed)
-    return <Feed teams={saved.map((id) => clubs[id]?.[0]).filter(Boolean)} />;
+    return (
+      <Feed
+        clubs={clubs}
+        teams={saved.map((id) => clubs[id]?.[0]).filter(Boolean)}
+      />
+    );
   if (page === Page.missing)
     return (
       <section className="card p-5 text-center">

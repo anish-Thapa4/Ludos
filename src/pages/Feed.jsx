@@ -15,9 +15,13 @@ import { SearchBox } from "../components/SearchBox.jsx";
 import { Segments } from "../components/Tabs.jsx";
 import { Dropdown } from "../components/Dropdown.jsx";
 import { tr } from "../utils/i18n.js";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
+import { codes, competitionNames } from "../data/competitions.mjs";
+import { clubPath } from "../data/routes.mjs";
 import {
   bookmarkLimit,
+  readHistory,
+  markSelection,
   edition,
   searchStories,
   storyLibrary,
@@ -26,44 +30,88 @@ import news from "./home/news.json";
 import "./reading.css";
 import "./feed.css";
 
-const load = () => storyLibrary(read("feedLibrary"));
+const views = ["Latest", "Unread", "Saved", "History"];
+const competitions = Object.keys(news).filter((c) => codes.includes(c));
 
-export default function Feed({ teams }) {
-  const [id, choose] = useState("all");
-  const [view, select] = useState("Latest");
+export default function Feed({ teams, clubs }) {
+  const [params] = useState(() => new URLSearchParams(location.search));
+  const [id, choose] = useState(() =>
+    clubs[params.get("club")]
+      ? params.get("club")
+      : competitions.includes(params.get("competition"))
+        ? "explore"
+        : "all",
+  );
+  const [view, select] = useState(
+    () => views.find((v) => v.toLowerCase() === params.get("view")) ?? "Latest",
+  );
   const [query, search] = useState("");
-  const [library, update] = useState(load);
-  useEffect(() => {
-    const refresh = () => update(load());
-    window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
-  }, []);
+  const [category, setCategory] = useState("");
+  const [competition, setCompetition] = useState(() =>
+    competitions.includes(params.get("competition"))
+      ? params.get("competition")
+      : "",
+  );
+  const [collection, open] = useState("");
+  const [stored, update] = useStored("feedLibrary");
+  const library = storyLibrary(stored);
+  const [undo, setUndo] = useState(null);
   function change(next) {
-    const value = storyLibrary({ ...library, ...next });
-    save("feedLibrary", value);
-    update(value);
+    update(storyLibrary({ ...library, ...next }));
   }
-  const club = teams.find((t) => t.id === id);
+  const club = clubs[id]?.[0];
   const saved = view === "Saved";
-  const explore = !teams.length || id === "explore";
+  const historyView = view === "History";
+  const channel = !saved && !historyView;
+  const explore = !club && (!teams.length || id === "explore");
   const now = Date.now();
+  const folders = [
+    ...new Set(library.saved.map((s) => s.folder).filter(Boolean)),
+  ].sort();
+  const folder = folders.includes(collection) ? collection : "";
   const stories = saved
-    ? library.saved
-    : edition(news, explore ? [] : club ? [club] : teams, now);
+    ? library.saved.filter((s) => !folder || s.folder === folder)
+    : historyView
+      ? readHistory(library, edition(news, [], now))
+      : edition(
+          competition ? { [competition]: news[competition] } : news,
+          explore ? [] : club ? [club] : teams,
+          now,
+        );
   const unread = view === "Unread";
   const filtered = searchStories(stories, query, tr).filter(
-    (story) => !unread || !library.read.includes(story.url),
+    (story) =>
+      (!category || story.category === category) &&
+      (!unread || !library.read.includes(story.url)),
   );
+  const toRead = filtered.filter((s) => !library.read.includes(s.url));
+  const canUndo = undo && stored === undo.next;
+  function markAll() {
+    const next = markSelection(library, toRead);
+    setUndo({ previous: library.read, next });
+    update(next);
+  }
+  function assign(url, name) {
+    change({
+      saved: library.saved.map((s) =>
+        s.url === url ? { ...s, folder: name } : s,
+      ),
+    });
+  }
   const full = library.saved.length >= bookmarkLimit;
   const searching = !!query.trim();
-  const canExplore = saved || unread || !explore;
-  const empty = searching
-    ? "No matching headlines"
-    : saved
-      ? "No saved stories"
-      : unread
-        ? "No unread stories"
-        : "No matching headlines";
+  const canExplore =
+    saved || historyView || unread || !explore || category || competition;
+  const empty =
+    searching || category || (competition && channel)
+      ? "No matching headlines"
+      : historyView
+        ? "No reading history"
+        : saved
+          ? "No saved stories"
+          : unread
+            ? "No unread stories"
+            : "No matching headlines";
   return (
     <article className="reading news-feed">
       <header>
@@ -71,13 +119,21 @@ export default function Feed({ teams }) {
         <h1>
           {saved
             ? tr("Saved stories")
-            : (club?.name ?? tr(explore ? "All stories" : "Your feed"))}
+            : historyView
+              ? tr("Reading history")
+              : (club?.name ?? tr(explore ? "All stories" : "Your feed"))}
         </h1>
         {saved ? (
           <small>
             {tr("Saved on this device")} · {library.saved.length} /{" "}
             {bookmarkLimit}
           </small>
+        ) : historyView ? (
+          <small>
+            {tr("Read stories still in this edition or your bookmarks.")}
+          </small>
+        ) : club ? (
+          <a href={clubPath(club)}>{tr("Club profile")}</a>
         ) : (
           !teams.length && <p>{tr("Follow clubs to personalise your feed.")}</p>
         )}
@@ -86,16 +142,21 @@ export default function Feed({ teams }) {
         <Segments
           shortTooltip
           label={tr("Club Feed")}
-          values={["Latest", "Unread", "Saved"]}
+          values={views}
           value={view}
-          onChange={select}
+          onChange={(v) => {
+            select(v);
+            open("");
+            setCategory("");
+          }}
         />
         <div className="feed-search">
-          {!saved && !!teams.length && (
+          {channel && (!!teams.length || !!club) && (
             <Dropdown
               label="Club"
               options={[
-                { id: "all", name: "All My Clubs" },
+                ...(teams.length ? [{ id: "all", name: "All My Clubs" }] : []),
+                ...(club && !teams.some((t) => t.id === id) ? [club] : []),
                 ...teams,
                 { id: "explore", name: "All stories" },
               ]}
@@ -103,7 +164,60 @@ export default function Feed({ teams }) {
               onChange={choose}
             />
           )}
+          {saved && !!folders.length && (
+            <Dropdown
+              label="Collection"
+              options={[
+                { id: "", name: "All collections" },
+                ...folders.map((id) => ({ id, name: "· " + id })),
+              ]}
+              value={folder}
+              onChange={open}
+            />
+          )}
           <SearchBox query={query} onChange={search} label="Search headlines" />
+        </div>
+        <div className="feed-tools">
+          {channel && (
+            <Dropdown
+              label="Competition"
+              options={[
+                { id: "", name: "All competitions" },
+                ...competitions.map((id) => ({
+                  id,
+                  name: competitionNames[codes.indexOf(id)],
+                })),
+              ]}
+              value={competition}
+              onChange={setCompetition}
+            />
+          )}
+          <Dropdown
+            label="Category"
+            options={[
+              { id: "", name: "All categories" },
+              ...["News", "Injuries", "Team news"].map((id) => ({
+                id,
+                name: id,
+              })),
+            ]}
+            value={category}
+            onChange={setCategory}
+          />
+          {canUndo ? (
+            <Action
+              className="pill"
+              onClick={() => change({ read: undo.previous })}
+            >
+              {tr("Undo")} · {tr("Mark as read")}
+            </Action>
+          ) : (
+            toRead.length > 0 && (
+              <Action className="pill" onClick={markAll}>
+                {tr("Mark all as read")} · {toRead.length}
+              </Action>
+            )
+          )}
         </div>
       </div>
       <span role="status" className="sr-only">
@@ -112,7 +226,7 @@ export default function Feed({ teams }) {
       {full && (
         <small role="status">{tr("Remove a bookmark to save another.")}</small>
       )}
-      {!saved && now - Date.parse(stories[0]?.published) > 7 * 86400000 && (
+      {channel && now - Date.parse(stories[0]?.published) > 7 * 86400000 && (
         <p role="status">{tr("No new stories in the past week.")}</p>
       )}
       {!filtered.length && (
@@ -126,6 +240,9 @@ export default function Feed({ teams }) {
                 onClick={() => {
                   if (searching) search("");
                   else {
+                    setCategory("");
+                    setCompetition("");
+                    open("");
                     select("Latest");
                     choose("explore");
                   }
@@ -147,6 +264,16 @@ export default function Feed({ teams }) {
           <Story
             key={url}
             {...{ story, marked, bookmarked, full }}
+            collection={
+              saved && (
+                <Collection
+                  key={story.folder}
+                  story={story}
+                  folders={folders}
+                  assign={(name) => assign(url, name)}
+                />
+              )
+            }
             mark={() =>
               change({
                 read: marked
@@ -172,7 +299,15 @@ export default function Feed({ teams }) {
   );
 }
 
-function Story({ story, marked, bookmarked, full, mark, bookmark }) {
+function Story({
+  story,
+  marked,
+  bookmarked,
+  full,
+  mark,
+  bookmark,
+  collection,
+}) {
   const { url, headline, published, category } = story;
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -198,9 +333,12 @@ function Story({ story, marked, bookmarked, full, mark, bookmark }) {
         <small className="story-source">
           <SourceLogo /> {tr(category)} ·{" "}
           <time dateTime={published}>
-            {new Date(published).toLocaleDateString(undefined, {
-              dateStyle: "medium",
-            })}
+            {new Date(published).toLocaleDateString(
+              document.documentElement.lang,
+              {
+                dateStyle: "medium",
+              },
+            )}
           </time>
         </small>
         <h2>
@@ -217,6 +355,7 @@ function Story({ story, marked, bookmarked, full, mark, bookmark }) {
             <span className="sr-only"> {tr("Opens in a new tab")}</span>
           </a>
         </h2>
+        {collection}
         <div className="story-actions">
           <Action onClick={mark}>
             {marked ? <CircleCheck size={17} /> : <Mail size={17} />}
@@ -237,5 +376,53 @@ function Story({ story, marked, bookmarked, full, mark, bookmark }) {
         </div>
       </article>
     </section>
+  );
+}
+
+function Collection({ story, folders, assign }) {
+  const [editing, edit] = useState(false);
+  const [name, change] = useState("");
+  return editing ? (
+    <form
+      className="feed-tools"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (name.trim()) {
+          assign(name.trim());
+          edit(false);
+        }
+      }}
+    >
+      <input
+        aria-label={tr("Collection name")}
+        value={name}
+        onChange={(e) => change(e.target.value)}
+        maxLength={32}
+        placeholder={tr("Collection name")}
+      />
+      <Action type="submit" className="pill on" disabled={!name.trim()}>
+        {tr("Save")}
+      </Action>
+      <Action type="button" className="pill" onClick={() => edit(false)}>
+        {tr("Cancel")}
+      </Action>
+    </form>
+  ) : (
+    <div className="feed-tools">
+      {folders.length > 0 && (
+        <Dropdown
+          label="Collection"
+          options={[
+            { id: "", name: "Unfiled" },
+            ...folders.map((id) => ({ id, name: "· " + id })),
+          ]}
+          value={story.folder ?? ""}
+          onChange={assign}
+        />
+      )}
+      <Action className="pill" onClick={() => edit(true)}>
+        {tr("New collection")}
+      </Action>
+    </div>
   );
 }

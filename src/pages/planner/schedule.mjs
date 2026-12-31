@@ -50,6 +50,12 @@ export function closestDay(days, target) {
 
 // Use the same two-hour fallback as iCalendar. Check every pair in the
 // bounded watchlist so simultaneous and cross-midnight fixtures both count.
+export function endsAt(game) {
+  const start = Date.parse(game.date);
+  const end = Date.parse(game.endDate);
+  return end > start ? end : start + 7200000;
+}
+
 export function overlaps(games, now) {
   const windows = games
     .filter(
@@ -61,11 +67,11 @@ export function overlaps(games, now) {
     )
     .map((g) => {
       const start = Date.parse(g.date);
-      const end = Date.parse(g.endDate);
+
       return {
         key: gameKey(g),
         start,
-        end: end > start ? end : start + 7200000,
+        end: endsAt(g),
       };
     })
     .filter((g) => g.end > now);

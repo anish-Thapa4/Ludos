@@ -32,7 +32,7 @@ export function useFixtures(data, hour12) {
           <div
             className="starred-games"
             role="region"
-            aria-label="Starred fixtures"
+            aria-label={tr("Starred matches")}
           >
             {sorted.map(({ item, game }) => {
               return (
@@ -64,7 +64,7 @@ export function useFixtures(data, hour12) {
                       </Suspense>
                     )}
                     <button className="pill" onClick={() => unstar(item)}>
-                      Unstar
+                      {tr("Unstar")}
                     </button>
                   </div>
                 </div>
@@ -94,4 +94,8 @@ export function useFixtures(data, hour12) {
     );
   }
   return { summary, renderActions };
+}
+
+export default function Starred({ data, hour12 }) {
+  return useFixtures(data, hour12).summary;
 }

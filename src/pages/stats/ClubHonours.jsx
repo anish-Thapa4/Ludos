@@ -84,6 +84,7 @@ export function ClubHonours({
   const total = trophyCount(record, "total");
   return (
     <aside
+      id="club"
       ref={focusRef}
       tabIndex={0}
       className="card honours"
@@ -108,6 +109,20 @@ export function ClubHonours({
         <Star size={16} fill={tracked ? "currentColor" : "none"} />
         {tracked ? tr("Remove from My Clubs") : tr("Add to My Clubs")}
       </FormaAction>
+      <div className="flex flex-wrap gap-2 mt-2">
+        <a
+          className="pill text-label no-underline"
+          href={"./stats/?squad=" + team.id + "#players"}
+        >
+          {tr("Players")} <ChevronRight size={14} />
+        </a>
+        <a
+          className="pill text-label no-underline"
+          href={"./feed/?club=" + team.id}
+        >
+          {tr("Club Feed")} <ChevronRight size={14} />
+        </a>
+      </div>
       {record ? (
         <dl className="honours-grid">
           {categories.map(([field, label, Icon]) => {

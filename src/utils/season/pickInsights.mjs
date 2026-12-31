@@ -23,7 +23,7 @@ export function pickSummary(history) {
 
 // Quote all cells, including commas and embedded quotes in team names.
 // Spreadsheet apps can evaluate formulas even when the cell is quoted.
-function csvCell(value) {
+export function csvCell(value) {
   const text = String(value ?? "");
   const guard = /^\s*[=+@\-＝＋＠－]|^[\t\r\n]/.test(text) ? "'" : "";
   return '"' + guard + text.replaceAll('"', '""') + '"';

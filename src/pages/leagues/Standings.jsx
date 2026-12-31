@@ -1,17 +1,14 @@
 // Table expansion and the optional next-round simulator share the same heading.
-import { read, save } from "../../utils/storage.js";
+import { useStored } from "../../utils/useStored.js";
+import {
+  eventKey as key,
+  cleanOutcomes,
+} from "../../utils/season/scenarioStorage.mjs";
 import { tr } from "../../utils/i18n.js";
 import { nextRound, scheduled } from "../../utils/season/standings.mjs";
 import { Loading, Action } from "@anish-thapa4/forma";
 import { ChevronsUpDown, Shuffle, ChevronUp } from "lucide-react";
-import {
-  useEffectEvent,
-  useRef,
-  lazy,
-  Suspense,
-  useState,
-  useLayoutEffect,
-} from "react";
+import { useRef, lazy, Suspense, useState, useLayoutEffect } from "react";
 import { statLabels, statDefinitions } from "../../utils/football.js";
 import { codes, domestic } from "../../data/competitions.mjs";
 import { StandingsList } from "../../components/StandingsList.jsx";
@@ -152,10 +149,12 @@ function Simulator({
   // Store by fixture so the same match survives changes of week and
   // order. Shared links continue to encode the visible order.
   const storageKey = "sim." + competition.year + "." + code;
-  const [saved, store] = useState(() => read(storageKey) ?? {});
-  const key = (g) =>
-    g.eventId ?? [g.date, ...g.teams.map((t) => t.id)].join("-");
-  const picks = Object.fromEntries(fixtures.map((g, i) => [i, saved[key(g)]]));
+  const [record, store] = useStored(storageKey, {});
+  const saved = cleanOutcomes(record);
+  const [shared, preview] = useState(null);
+  const picks = Object.fromEntries(
+    fixtures.map((g, i) => [i, (shared ?? saved)[key(g)]]),
+  );
   function setPicks(values) {
     const next = { ...saved };
     fixtures.forEach((g, i) => {
@@ -163,9 +162,7 @@ function Simulator({
       else delete next[key(g)];
     });
     store(next);
-    save(storageKey, next);
   }
-  const loadPicks = useEffectEvent(setPicks);
   const counted = useRef(false);
 
   useLayoutEffect(() => {
@@ -177,15 +174,18 @@ function Simulator({
     if (!sim?.startsWith(code + ":")) return;
     const values = sim.slice(code.length + 1);
     if (values.length !== fixtures.length || !/^[HDA-]+$/.test(values)) return;
-    loadPicks(
-      Object.fromEntries([...values].map((v, i) => [i, v === "-" ? null : v])),
+    // A URL can preview a round but cannot overwrite the recipient's own outcomes.
+    preview(
+      Object.fromEntries(
+        fixtures.map((g, i) => [key(g), values[i] === "-" ? null : values[i]]),
+      ),
     );
     toggle(true);
     if (tab) setTab(0);
     url.searchParams.delete("sim");
     url.searchParams.delete("week");
     history.replaceState(history.state, "", url);
-  }, [code, fixtures.length, tab, setTab]);
+  }, [code, fixtures, tab, setTab]);
   const path =
     competitionPath(league, competition.year) +
     "?sim=" +
@@ -223,7 +223,21 @@ function Simulator({
             next={next}
             hour12={hour12}
             selectWeek={changeWeek}
-            {...{ competition, fixtures, picks, setPicks, path, counted }}
+            shared={!!shared}
+            finishPreview={(accept) => {
+              if (accept) setPicks(picks);
+              preview(null);
+            }}
+            {...{
+              competition,
+              fixtures,
+              picks,
+              setPicks,
+              path,
+              counted,
+              saved,
+              store,
+            }}
           />
         </Suspense>
       ) : (

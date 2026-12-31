@@ -61,7 +61,9 @@ export function MyClubs({
   const calendar = useRef(null);
   const schedule = scheduleFor(data, saved);
   const { summary, renderActions } = useFixtures(data, hour12);
-  const [predicting, setPredicting] = useState(false);
+  const [predicting, setPredicting] = useState(
+    () => new URLSearchParams(location.search).get("view") === "predictions",
+  );
   const predictions = (
     <FormaAction
       className="prediction-launch"

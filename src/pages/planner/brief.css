@@ -1,0 +1,43 @@
+@reference "../../styles/global.css";
+@layer components {
+  .planner .day-brief {
+    @apply grid p-4 gap-5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-brief section {
+    @apply grid gap-2 min-w-0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-brief dl {
+    @apply grid grid-cols-2 gap-2;
+  }
+  .day-brief dl > div {
+    @apply bg-canvas rounded-2xl p-3 text-label;
+  }
+  .day-brief dd {
+    @apply text-2xl font-display font-bold;
+  }
+  .plan-story {
+    @apply flex min-h-11 gap-2 items-center justify-between border-t border-line text-body text-left wrap-anywhere;
+  }
+  .plan-story b {
+    @apply shrink-0;
+  }
+  .plan-story:hover {
+    text-decoration: underline;
+  }
+  .plan-choices {
+    @apply flex gap-2 flex-wrap;
+  }
+  .plan-choices .ludos-picker {
+    @apply min-w-0 max-w-full;
+  }
+  .plan-choices .picker-trigger.field {
+    @apply min-h-11 max-w-full;
+  }
+  @media (width>490px) {
+    .day-brief dl {
+      @apply grid-cols-4;
+    }
+  }
+}

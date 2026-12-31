@@ -4,7 +4,15 @@ Ludos is a mobile-first football dashboard for league standings, fixtures, resul
 
 The site runs as a static React app. Committed football snapshots let you develop locally without an API key or a database. Live scores, crests and match details use ESPN. Historical honours have separate sources listed on Stats.
 
-## New in 1.8
+## New in 1.8.2
+
+[Explore all 37 additions](CHANGELOG.md). On Home, use **Seven days → Add competition** to mix league and cup fixtures with followed clubs, then open a date in **Match planner → Matchday briefing**. Use **Edit Home** to change the order or review alerts. Other Clubs scrolls within its own card.
+
+Compare club trajectories and records in **Leagues → League insights**. Try **Stats → Player → All competitions** to find comparable players. Review predictions under **My Clubs → Season predictions → Reports**, then compare your score picks with named scenarios in **Leagues → Simulate next round → Season**.
+
+Organise stories under **Club Feed → Saved**. **Settings → Data** exports or restores selected local data. Keep downloaded files private. Browser alerts require Ludos to stay open. Calendar files are one-time exports.
+
+## Previously in 1.8
 
 | Where | What you can do |
 | --- | --- |

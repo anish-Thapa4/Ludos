@@ -62,3 +62,18 @@ JS
 **Text.** `tr("English label")` looks up that exact key in [locales](../src/locales). Update the German, Spanish, French and Portuguese catalogs when changing a translated key. The fallback is the original string.
 
 Finish with the [release checks](../README.md#check-a-change) and [visual comparison](MAINTENANCE.md#compare-two-builds) for UI changes. The full suite discovers `tests/*.mjs`. Keep helpers in a subdirectory. Only add fast, build-independent tests to `npm test`.
+
+## Working on 1.8.2 features
+
+| Change | Start here | Regression coverage |
+| --- | --- | --- |
+| Homepage layout, competition sources and reminder list | `src/pages/home/Dashboard.jsx`, `dashboard.mjs`, `YourMatchday.jsx` | `tests/home-island.mjs`, `tests/personal-browser.mjs` |
+| Briefing, recap and itinerary | `src/pages/planner/Brief.jsx` and `brief.mjs` | `tests/personal.mjs` |
+| Competition trends, records and race | `src/components/LeagueTrends.jsx`, `LeagueRace.jsx`, `src/utils/season/leagueAnalysis.mjs` | `tests/league-analysis.mjs`, `tests/league-analysis-browser.mjs` |
+| Players, comparisons and quiz | `src/components/PlayerProfile.jsx`, `PlayerQuiz.jsx`, `src/utils/playerAnalysis.mjs` | `tests/player-analysis.mjs`, `tests/player-browser.mjs` |
+| Predictions and season projections | `src/components/PickReports.jsx`, `SeasonScenarios.jsx` and matching logic in `src/utils/season/` | `tests/season-tools.mjs`, `tests/season-journey.mjs` |
+| Device data and story collections | `src/components/DeviceData.jsx`, `src/utils/backup.mjs`, `src/utils/feedLibrary.mjs` | `tests/personal.mjs`, `tests/personal-browser.mjs` |
+
+Use [the storage table](ARCHITECTURE.md#182-shared-state-and-portable-data) before adding persistent fields. Keep keys stable across translations and validate new optional data independently of existing scores and bookmarks. Add portable fields explicitly to the relevant backup group. Test a round trip, a rejected malformed file and a second open tab. For data shared by several views, subscribe through `useStored` and use the shared fixture, player and schedule helpers.
+
+Run `npm run check`, `npm run format:check`, `npm test`, `npm run test:full` and `npm run budget`. The full command builds the Pages output first. Rebuild after changes before using standalone preview tests. Chrome must be available. Set `LUDOS_HOME_SHOTS=1` for Home screenshots, `LUDOS_PERSONAL_SHOTS=1` for tracker and device checks or `LUDOS_PICK_SHOTS=1` for extended prediction checks. Keep generated images out of commits. Initial gzip limits remain 120,000 bytes of JS and 24,000 bytes of CSS per route.

@@ -27,6 +27,7 @@ export default function AppDialogs({
   tracking,
   track,
   match,
+  archive,
   onGame,
   data,
   setData,
@@ -59,7 +60,7 @@ export default function AppDialogs({
       {match && !loading && !shared && !modal && !playerOpen && (
         <Suspense fallback={<Loading label="Loading match…" />}>
           <MatchPage
-            {...{ match, data, hour12 }}
+            {...{ match, archive, data, hour12 }}
             onClose={() => onGame(null)}
           />
         </Suspense>

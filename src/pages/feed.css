@@ -61,3 +61,30 @@
     }
   }
 }
+@layer components {
+  .feed-tools {
+    @apply flex flex-wrap gap-2 items-center;
+  }
+  .feed-tools .pill,
+  .feed-tools .picker-trigger.field {
+    @apply min-h-11 text-label;
+  }
+  .feed-tools .ludos-picker,
+  .feed-tools input {
+    @apply min-w-0 max-w-full;
+  }
+  .feed-tools input {
+    @apply bg-canvas px-3 py-2 min-h-11 rounded-2xl border border-line;
+  }
+  .feed-tools .pill {
+    @apply whitespace-normal h-auto;
+  }
+  .feed-filters > .segments button {
+    @apply min-h-11;
+  }
+  @media (width<420px) {
+    .feed-filters > .segments button {
+      @apply px-1 text-caption whitespace-normal wrap-anywhere;
+    }
+  }
+}

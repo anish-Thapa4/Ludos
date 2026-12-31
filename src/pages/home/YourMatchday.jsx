@@ -23,6 +23,7 @@ import {
 } from "../../utils/football.js";
 import {
   countdown,
+  gameKey,
   involves,
   kickoff,
   matchLabel,
@@ -34,7 +35,7 @@ import { coverage, europeOnly } from "../../utils/clubs.js";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
 import { Reminder } from "../../components/Reminder.jsx";
 import { FormGuide } from "../../components/FormGuide.jsx";
-import { GameList } from "./FootballOverview.jsx";
+import { MatchRow } from "./FootballOverview.jsx";
 
 /**
  * Highlighted hero fixture card on Home featuring crests, kickoff countdown or live score, and a reminder action.
@@ -212,24 +213,29 @@ function OtherClubs({ summaries, games, hour12, now }) {
   return (
     <section className="card p-4 other-clubs">
       <h2>{tr("Other Clubs")}</h2>
-      {games.length > 0 && (
-        <>
-          <h3 className="mt-3 text-label text-muted">{tr("Coming Up")}</h3>
-          <GameList {...{ games, hour12, now }} />
-        </>
-      )}
-      {summaries.length > 0 && (
-        <div
-          className="more-summaries scroll-list"
-          role="region"
-          aria-label={tr("Other club results")}
-          tabIndex={0}
-        >
-          {summaries.map((item) => (
-            <ClubSummary key={item.team.id} {...item} />
-          ))}
-        </div>
-      )}
+      <div
+        className="club-scroll"
+        role="region"
+        aria-label={tr("Other Clubs")}
+        tabIndex={0}
+      >
+        {games.length > 0 && (
+          <h3 className="text-label text-muted">{tr("Coming Up")}</h3>
+        )}
+        {games.map((game) => (
+          <MatchRow key={gameKey(game)} {...{ game, hour12, now }} />
+        ))}
+        {summaries.length > 0 && (
+          <div className="more-summaries">
+            <h3 className="text-label text-muted">
+              {tr("Other club results")}
+            </h3>
+            {summaries.map((item) => (
+              <ClubSummary key={item.team.id} {...item} />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

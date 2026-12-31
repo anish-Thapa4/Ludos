@@ -1,3 +1,5 @@
+import { read, save } from "../../utils/storage.js";
+import { storyLibrary } from "../../utils/feedLibrary.mjs";
 import { SourceLogo } from "../../components/SourceLogo.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@anish-thapa4/forma";
@@ -76,21 +78,39 @@ export default function Headlines({ data, now, still }) {
   }, [manual, focused, reading, index, count]);
   if (!count) return null;
   const { game, category, headline, url, published } = items[index % count];
+  function mark() {
+    const library = storyLibrary(read("feedLibrary"));
+    save(
+      "feedLibrary",
+      storyLibrary({ ...library, read: [url, ...library.read] }),
+    );
+  }
   const content = game ? (
     <MatchButton game={game} className="headline-item">
       <small>
         {game.competition} · {date(game.date)}
       </small>
       <span className="headline-result">
-        <ClubCrest team={game.teams[0]} size={19} />
-        {game.teams[0].name}
+        <span>
+          <ClubCrest team={game.teams[0]} size={36} />
+          {game.teams[0].name}
+        </span>
         <Badge>{score(game)}</Badge>
-        {game.teams[1].name}
-        <ClubCrest team={game.teams[1]} size={19} />
+        <span>
+          {game.teams[1].name}
+          <ClubCrest team={game.teams[1]} size={36} />
+        </span>
       </span>
     </MatchButton>
   ) : (
-    <a className="headline-item" href={url} target="_blank" rel="noreferrer">
+    <a
+      className="headline-item"
+      href={url}
+      onClick={mark}
+      onAuxClick={(e) => e.button === 1 && mark()}
+      target="_blank"
+      rel="noreferrer"
+    >
       <small>
         <SourceLogo />
         {tr(category)} · ESPN · {date(published)} <ArrowUpRight size={13} />
@@ -99,14 +119,28 @@ export default function Headlines({ data, now, still }) {
     </a>
   );
   return (
-    <section className="home-headlines card" aria-label={tr("Home headlines")}>
-      <div
-        className="headline-body"
-        onMouseEnter={() => setReading(true)}
-        onMouseLeave={() => setReading(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+    <section
+      className="home-headlines card"
+      aria-label={tr("Home headlines")}
+      onMouseEnter={() => setReading(true)}
+      onMouseLeave={() => setReading(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      <svg
+        aria-hidden="true"
+        className="pitch-lines"
+        viewBox="0 0 960 156"
+        preserveAspectRatio="none"
       >
+        {[0, 1].map((i) => (
+          <g key={i} transform={i ? "translate(960 0) scale(-1 1)" : undefined}>
+            <path d="M26 0v156M26 15h90v126H26M26 47h32v62H26M116 45a40 40 0 0 1 0 66" />
+            <circle cx="90" cy="78" r="2" />
+          </g>
+        ))}
+      </svg>
+      <div className="headline-body">
         <div key={url ?? gameKey(game)}>{content}</div>
       </div>
     </section>

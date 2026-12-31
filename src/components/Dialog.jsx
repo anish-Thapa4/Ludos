@@ -5,6 +5,20 @@ import { useLayoutEffect, useRef } from "react";
 // navigation out of a dialog replaces that slot in useRouter instead.
 let active,
   sequence = 0;
+
+// Reserve the current popup slot while the match bundle loads. Otherwise
+// cleanup navigates Back before the new sheet mounts and cancels the match.
+export function openMatchDialog(
+  close,
+  onGame,
+  game,
+  index = game.competitionIndex,
+) {
+  active = null;
+  close();
+  onGame({ game, index });
+}
+
 export function Dialog({ close, ...props }) {
   const latest = useRef(close);
   useLayoutEffect(() => {
@@ -13,8 +27,10 @@ export function Dialog({ close, ...props }) {
   useLayoutEffect(() => {
     const id = ++sequence;
     const base = new URL(location.href);
-    for (const key of ["match", "player", "track"])
+    for (const key of ["match", "player", "against", "in", "track"])
       base.searchParams.delete(key);
+    if (base.searchParams.get("view") === "predictions")
+      base.searchParams.delete("view");
     const state = { view: history.state?.view };
     if (!history.state?.popup) {
       history.replaceState(state, "", base);

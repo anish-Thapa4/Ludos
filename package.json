@@ -1,9 +1,9 @@
 {
   "name": "ludos",
-  "version": "1.8.0",
+  "version": "1.8.2",
   "scripts": {
     "check": "npm run lint && npm run typecheck",
-    "test": "node --test tests/game-details.mjs tests/match-states.mjs tests/storage.mjs tests/tracking.mjs tests/analytics.mjs tests/learn.mjs tests/season.mjs tests/planner.mjs tests/pick-insights.mjs tests/league-insights.mjs tests/feed-library.mjs",
+    "test": "node --test tests/game-details.mjs tests/match-states.mjs tests/storage.mjs tests/tracking.mjs tests/analytics.mjs tests/learn.mjs tests/season.mjs tests/planner.mjs tests/pick-insights.mjs tests/league-insights.mjs tests/feed-library.mjs tests/league-analysis.mjs tests/player-analysis.mjs tests/season-tools.mjs tests/personal.mjs",
     "test:full": "npm run build && node --test --test-concurrency=2 tests/*.mjs",
     "dev": "vite",
     "network": "vite --host",

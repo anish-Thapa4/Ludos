@@ -5,7 +5,7 @@
     @apply p-3.5 tabular-nums min-w-0;
   }
   .sim-week {
-    @apply grid gap-2;
+    @apply grid gap-2 mt-3;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
   .sim-week > button,
@@ -25,10 +25,10 @@
     opacity: 0.4;
   }
   .sim-tools {
-    @apply flex items-center gap-2 my-2;
+    @apply flex items-center gap-2 my-2 flex-wrap;
   }
   .sim-tools > div {
-    @apply flex-1 min-w-0 text-caption;
+    @apply flex-1 min-w-14 text-caption wrap-anywhere;
   }
   .sim-tools .pill {
     @apply min-h-11 text-label px-3;
@@ -56,6 +56,8 @@
   }
   .sim-panel .segments button {
     flex: 1;
+    overflow-wrap: anywhere;
+    min-height: 44px;
     min-width: 0;
     white-space: normal;
     line-height: 1.2;

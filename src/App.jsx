@@ -7,12 +7,12 @@ import { useTrackedClubs } from "./app/useTrackedClubs.js";
 import { PageView } from "./app/PageView.jsx";
 
 import { usePreferences } from "./utils/usePreferences.js";
-import { read } from "./utils/storage.js";
+import { useStored } from "./utils/useStored.js";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Share } from "./components/Season.jsx";
 import { current, useArchive } from "./data/season.js";
 import { tr } from "./utils/i18n.js";
-import { CupProvider } from "./components/ClubCups.jsx";
+
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
 import { ClubFeedLink } from "./components/ClubFeedLink.jsx";
 import { LudosFooter } from "./components/LudosFooter.jsx";
@@ -32,13 +32,17 @@ const Install = lazy(() => import("./components/Install.jsx"));
 
 // A starred cup tie can involve two clubs outside the standings directory.
 // Fetch its competition directly, even after a club is unfollowed.
-function savedSchedules(page) {
+function useSavedSchedules(page) {
+  const [stars] = useStored("starredFixtures", []);
+  const [predictions] = useStored("predictions", []);
+  const [pinned] = useStored("favouriteCompetitions", []);
   if (page !== Page.home && page !== Page.myClubs) return [];
-  return ["starredFixtures", "predictions"].flatMap((key) =>
-    (read(key) ?? [])
-      .filter((item) => item.season === current)
-      .map((item) => item.code),
-  );
+  return [
+    ...(page === Page.home && Array.isArray(pinned) ? pinned : []),
+    ...[stars, predictions].flatMap((items) =>
+      items.filter((item) => item.season === current).map((item) => item.code),
+    ),
+  ];
 }
 
 /**
@@ -141,8 +145,15 @@ export function App() {
   const competitionIndex = page === Page.cups ? cup : league;
   const historical = year !== current;
   const archive = useArchive(competitionIndex, year);
+  const pastMatch =
+    historical &&
+    (typeof match === "string"
+      ? match.startsWith(codes[competitionIndex] + ":past-")
+      : !!match && archive.feed?.games.includes(match.game));
   let requested = null;
-  if (typeof match === "string") requested = codes.indexOf(match.split(":")[0]);
+  if (pastMatch) requested = null;
+  else if (typeof match === "string")
+    requested = codes.indexOf(match.split(":")[0]);
   else if (match?.index != null) requested = match.index;
   else if (page === Page.home) requested = preview ?? league;
   else if (isCompetition(page) && !historical) requested = competitionIndex;
@@ -157,7 +168,7 @@ export function App() {
         : page === Page.home || page === Page.myClubs
           ? saved
           : [],
-    savedSchedules(page),
+    useSavedSchedules(page),
   );
   const { updated, stale } = freshness(
     data,
@@ -253,27 +264,27 @@ export function App() {
             {tr(pages[page][0])}{" "}
             {isCompetition(page) ? competitionNames[competitionIndex] : ""}
           </span>
-          <CupProvider data={data}>
-            <PageView
-              {...{
-                navigation,
-                tracking,
-                live,
-                needs,
-                preferences,
-                hour12,
-                data,
-                track,
-                changes,
-                onGame,
-                sharedPair,
-                statsId,
-                setPlayerOpen,
-                competitionIndex,
-                archive,
-              }}
-            />
-          </CupProvider>
+
+          <PageView
+            {...{
+              navigation,
+              tracking,
+              live,
+              needs,
+              preferences,
+              hour12,
+              data,
+              track,
+              changes,
+              onGame,
+              sharedPair,
+              statsId,
+              setPlayerOpen,
+              competitionIndex,
+              archive,
+            }}
+          />
+
           {isCompetition(page) && (
             <Suspense fallback={null}>
               <SeasonLinks
@@ -321,7 +332,11 @@ export function App() {
                 hour12,
                 playerOpen,
               }}
-              loading={typeof match === "string" && needs.loading}
+              archive={pastMatch ? archive.feed : null}
+              loading={
+                typeof match === "string" &&
+                (pastMatch ? !archive.feed && !archive.error : needs.loading)
+              }
             />
           </Suspense>
         )}

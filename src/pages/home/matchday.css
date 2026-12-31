@@ -49,9 +49,24 @@
   .feature {
     @apply grid justify-items-center gap-3.5 py-4.5 px-3 rounded-[20px] bg-surface relative border border-line overflow-hidden;
     isolation: isolate;
+    background:
+      radial-gradient(ellipse at 50% 100%, var(--card), transparent),
+      var(--wash);
+  }
+  .personal-day .day-heading {
+    text-align: center;
+    justify-content: center;
+  }
+  .feature-teams > div:not(.feature-time) > :first-child {
+    background: var(--card);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 6px var(--card),
+      0 6px 18px #0001;
+    margin: 7px;
   }
   .feature-label {
-    @apply text-label font-semibold text-center text-muted;
+    @apply text-label font-semibold text-center text-ink;
   }
   .feature-teams {
     @apply w-full grid gap-1.5;
@@ -303,6 +318,27 @@
       .other-clubs {
         order: -1;
       }
+    }
+  }
+}
+
+@layer components {
+  .other-clubs.card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 480px;
+    min-width: 0;
+  }
+  .club-scroll {
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    padding-inline: 3px;
+    scroll-padding: 8px;
+  }
+  @media (width<=850px) {
+    .other-clubs.card {
+      height: 410px;
     }
   }
 }

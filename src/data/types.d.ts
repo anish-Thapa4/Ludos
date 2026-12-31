@@ -40,6 +40,7 @@ export interface Preferences {
   hour12: boolean | "auto";
   language: "en" | "es" | "fr" | "de" | "pt";
   dense: boolean;
+  contrast: boolean;
   still: boolean;
   startLeague: number | "last";
   clubSearchOrder: "popular" | "league";

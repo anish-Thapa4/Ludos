@@ -121,6 +121,13 @@ function migrateFavourites(state) {
     !state.predictions.every(validPrediction)
   )
     delete state.predictions;
+  else
+    state.predictions = state.predictions.map((p) => {
+      if (!("confidence" in p) || [1, 2, 3].includes(p.confidence)) return p;
+      const clean = { ...p };
+      delete clean.confidence;
+      return clean;
+    });
   state.trackedClubs = Array.isArray(state.trackedClubs)
     ? [
         ...new Set(
@@ -154,6 +161,7 @@ function migratePreferences(value) {
   for (const key of [
     "still",
     "dense",
+    "contrast",
     "autoRefresh",
     "headlines",
     "showZones",

@@ -16,9 +16,9 @@ import { codes, competitionNames, leagues } from "../data/competitions.mjs";
 import { current } from "../data/season.js";
 import { date, matchesSearch } from "../utils/football.js";
 import { tr } from "../utils/i18n.js";
-import { gameKey, scheduleFor } from "../utils/matchday.mjs";
+import { gameKey, scheduleFor, inWindow } from "../utils/matchday.mjs";
 import { fixtureMeta } from "../utils/season/predictions.mjs";
-import { useRemembered } from "../utils/useRemembered.js";
+
 import Fixture from "./planner/Fixture.jsx";
 import { MatchCalendar } from "./planner/MatchCalendar.jsx";
 import {
@@ -30,6 +30,15 @@ import {
 } from "./planner/schedule.mjs";
 import "./planner/layout.css";
 
+import { useStored } from "../utils/useStored.js";
+import { favourites } from "./home/dashboard.mjs";
+const Brief = lazy(() => import("./planner/Brief.jsx"));
+const states = {
+  live: "Live",
+  scheduled: "Upcoming",
+  final: "Results",
+  changed: "Schedule changes",
+};
 const Watchlist = lazy(() => import("./planner/Watchlist.jsx"));
 const competitions = [
   { id: -1, name: "All competitions" },
@@ -41,8 +50,23 @@ const competitions = [
 
 export default function Planner({ data, saved, wide, hour12, now }) {
   const [link] = useState(() => readPlan(location.search, current));
-  const [scope, setScope] = useState(link.starred ? "Starred" : "All matches");
-  const [competition, setCompetition] = useState(link.competition);
+  const [requestedScope, setScope] = useState(
+    link.starred ? "Starred" : "All matches",
+  );
+  const [selectedLeague, setCompetition] = useState(link.competition);
+  const [rawPinned] = useStored("favouriteCompetitions");
+  const pins = useMemo(() => favourites(rawPinned), [rawPinned]);
+  const scope =
+    requestedScope === "My Clubs" && !saved.length
+      ? "All matches"
+      : requestedScope;
+  const competition =
+    selectedLeague === -2 && !pins.length ? -1 : selectedLeague;
+  const [brief, showBrief] = useState(false);
+  const [status, filter] = useState(() => {
+    const value = new URLSearchParams(location.search).get("status");
+    return Object.hasOwn(states, value) ? value : "";
+  });
   const [query, search] = useState("");
   const [selected, select] = useState(link.day);
   // Preserve explicit choices on reload without storing searches or club IDs.
@@ -54,16 +78,15 @@ export default function Planner({ data, saved, wide, hour12, now }) {
     else params.delete("day");
     if (competition >= 0) params.set("competition", codes[competition]);
     else params.delete("competition");
+    if (status) params.set("status", status);
+    else params.delete("status");
     if (scope === "Starred") params.set("view", "starred");
     else params.delete("view");
     if (url.href !== location.href)
       history.replaceState(history.state, "", url);
-  }, [selected, competition, scope]);
-  const [hide, mask] = useRemembered(
-    "hidePlannerScores",
-    false,
-    (v) => typeof v === "boolean",
-  );
+  }, [selected, competition, scope, status]);
+  const [hidden, mask] = useStored("view.hidePlannerScores", false);
+  const hide = hidden === true;
   const stars = useStars(data);
   const today = dayKey(now);
   const games = useMemo(() => scheduleFor(data, null, true), [data]);
@@ -72,14 +95,23 @@ export default function Planner({ data, saved, wide, hour12, now }) {
       Object.groupBy(
         games.filter(
           (g) =>
-            (competition === -1 || competition === g.competitionIndex) &&
+            (competition === -1 ||
+              competition === g.competitionIndex ||
+              (competition === -2 &&
+                pins.includes(codes[g.competitionIndex]))) &&
+            (!status ||
+              (status === "changed"
+                ? ["postponed", "suspended"].includes(g.state) || g.timeTBD
+                : g.state === status &&
+                  (status !== "live" || inWindow(g, now)) &&
+                  (status !== "scheduled" || Date.parse(g.date) > now))) &&
             (scope !== "My Clubs" ||
               g.teams.some((t) => saved.includes(t.id))) &&
             (!query.trim() || g.teams.some((t) => matchesSearch(t, query))),
         ),
         (g) => dayKey(g.date),
       ),
-    [competition, scope, saved, query, games],
+    [competition, scope, saved, query, games, status, pins, now],
   );
   const days = Object.keys(byDay).sort();
   const day = selected ?? closestDay(days, today);
@@ -92,7 +124,8 @@ export default function Planner({ data, saved, wide, hour12, now }) {
   const path =
     "planner/?day=" +
     day +
-    (competition < 0 ? "" : "&competition=" + codes[competition]);
+    (competition < 0 ? "" : "&competition=" + codes[competition]) +
+    (status ? "&status=" + status : "");
   function renderGame(game) {
     const key = gameKey(game);
     const savedItem = stars.sorted.find(
@@ -120,6 +153,7 @@ export default function Planner({ data, saved, wide, hour12, now }) {
   function reset() {
     setScope("All matches");
     setCompetition(-1);
+    filter("");
     select(null);
     search("");
   }
@@ -162,10 +196,30 @@ export default function Planner({ data, saved, wide, hour12, now }) {
             <div className="plan-search">
               <Dropdown
                 label="Competition"
-                options={competitions}
+                options={
+                  pins.length
+                    ? [
+                        competitions[0],
+                        { id: -2, name: "Favourite competitions" },
+                        ...competitions.slice(1),
+                      ]
+                    : competitions
+                }
                 value={competition}
                 onChange={(value) => {
                   setCompetition(value);
+                  select(null);
+                }}
+              />
+              <Dropdown
+                label="Match status"
+                options={[
+                  { id: "", name: "All statuses" },
+                  ...Object.entries(states).map(([id, name]) => ({ id, name })),
+                ]}
+                value={status}
+                onChange={(v) => {
+                  filter(v);
                   select(null);
                 }}
               />
@@ -211,6 +265,25 @@ export default function Planner({ data, saved, wide, hour12, now }) {
                 <ChevronRight size={18} />
               </Action>
             </div>
+            {!!visible.length && (
+              <Action
+                className={"pill min-h-11" + (brief ? " on" : "")}
+                aria-expanded={brief}
+                onClick={() => showBrief(!brief)}
+              >
+                {tr("Matchday briefing")}
+              </Action>
+            )}
+            {brief && !!visible.length && (
+              <Suspense fallback={<Loading label={tr("Loading…")} />}>
+                <Brief
+                  key={day}
+                  games={visible}
+                  schedule={games}
+                  {...{ now, hour12, hide }}
+                />
+              </Suspense>
+            )}
             {Object.entries(groups).map(([name, matches]) => (
               <section key={name} className="card plan-group">
                 <h3>

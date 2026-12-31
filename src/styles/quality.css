@@ -116,3 +116,32 @@
     }
   }
 }
+
+@layer components {
+  :root[data-contrast="true"] {
+    --sub: var(--ink);
+    --line: color-mix(in srgb, var(--ink) 65%, var(--card));
+    --glass-rim: var(--line);
+    --glass-fill: var(--card);
+    --glass-shadow: none;
+  }
+  :root[data-contrast="true"]
+    :is(
+      .forma-nav,
+      .settings-inset,
+      .forma-dialog,
+      .forma-search,
+      .settings-scroll > .forma-search.search
+    ) {
+    --glass-fill: var(--card);
+    --sub: var(--ink);
+    --line: var(--ink);
+  }
+  :root[data-contrast="true"] .settings-scroll > .forma-search.search {
+    background: var(--card);
+  }
+  :root[data-contrast="true"] :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+}

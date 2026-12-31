@@ -1,3 +1,5 @@
+import { leagues } from "../data/competitions.mjs";
+import { usePlayerFeeds } from "./usePlayerFeeds.js";
 import { useState } from "react";
 import { Tabs } from "./Tabs.jsx";
 import { date as formatDate } from "../utils/football.js";
@@ -172,14 +174,24 @@ function Half({ squad, away, details, select, selected }) {
     </div>
   );
 }
-function PlayerCard({ selected, close }) {
+function PlayerName({ athlete, available }) {
+  return available.has(String(athlete.id)) ? (
+    <a href={"./stats/?player=" + athlete.id}>{athlete.displayName}</a>
+  ) : (
+    athlete.displayName
+  );
+}
+
+function PlayerCard({ selected, close, available }) {
   const { player, marks, style } = selected;
   return (
     <div className="player-card" style={style} role="status">
       <button aria-label={tr("Close")} onClick={close}>
         ×
       </button>
-      <strong>{player.athlete.displayName}</strong>
+      <strong>
+        <PlayerName athlete={player.athlete} available={available} />
+      </strong>
       <small className="block">
         {[player.jersey, position(player)].filter(Boolean).join(" · ")}
       </small>
@@ -192,7 +204,7 @@ function PlayerCard({ selected, close }) {
   );
 }
 
-function Roster({ squad, players, details, title }) {
+function Roster({ squad, players, details, title, available }) {
   if (!players.length) return null;
   return (
     <section className="game-panel">
@@ -201,7 +213,7 @@ function Roster({ squad, players, details, title }) {
         <div className="squad-player" key={p.athlete.id}>
           <b>{p.jersey || p.athlete.jersey}</b>
           <span>
-            {p.athlete.displayName}
+            <PlayerName athlete={p.athlete} available={available} />
             {incidents(p, squad.team, details).map(
               ([icon, label, minute], i) => (
                 <small key={i}>
@@ -223,6 +235,8 @@ function Roster({ squad, players, details, title }) {
 }
 
 export function Lineups({ squads: entries, managers, date, details }) {
+  const { entries: leaders } = usePlayerFeeds(leagues);
+  const available = new Set(leaders.map((p) => p.id));
   const [selected, select] = useState(null);
   const [index, choose] = useState(0);
   const squads = entries.map((squad) => {
@@ -257,7 +271,11 @@ export function Lineups({ squads: entries, managers, date, details }) {
               />
             ))}
             {selected && (
-              <PlayerCard selected={selected} close={() => select(null)} />
+              <PlayerCard
+                available={available}
+                selected={selected}
+                close={() => select(null)}
+              />
             )}
           </div>
           <Club squad={squads[1]} />
@@ -276,6 +294,7 @@ export function Lineups({ squads: entries, managers, date, details }) {
           <>
             <Club squad={current} />
             <Roster
+              available={available}
               squad={current}
               players={current.starters}
               details={details}
@@ -284,6 +303,7 @@ export function Lineups({ squads: entries, managers, date, details }) {
           </>
         )}
         <Roster
+          available={available}
           squad={current}
           players={current.subs}
           details={details}
