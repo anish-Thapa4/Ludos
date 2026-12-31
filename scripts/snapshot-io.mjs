@@ -58,7 +58,8 @@ export function validateSnapshot(feed, code, year, previous, archive = false) {
     typeof t.name === "string" &&
     t.name.trim();
   ensure(
-    feed?.year === year && feed.season === seasonLabel(year),
+    feed?.year === year &&
+      feed.season === seasonLabel(year, codes.indexOf(code)),
     "wrong season",
   );
   ensure(

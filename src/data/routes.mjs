@@ -30,13 +30,13 @@ export const pages = [
     "Leagues",
     "leagues/",
     "League standings, fixtures & results",
-    "Browse five domestic soccer leagues and three European competitions, with six seasons of tables and match results.",
+    "Browse MLS, five European domestic leagues and three European competitions, with six seasons of tables and match results.",
   ],
   [
     "Cups",
     "cups/",
     "Football cup brackets & results",
-    "Explore knockout rounds, scores and winners in domestic and European cups.",
+    "Explore knockout rounds, scores and winners in domestic, European and North American cups.",
   ],
   [
     "Learn",
@@ -81,7 +81,7 @@ export const pages = [
     "International",
     "international/",
     "International football",
-    "UEFA Nations League and EURO groups, national team fixtures, knockout results and European Qualifiers.",
+    "Follow the World Cup, regional qualifiers, Nations League and EURO with national team squads, group tables and knockout results.",
   ],
 ];
 export const slug = (name) =>
@@ -108,7 +108,7 @@ export function competitionPath(id, year, knockout = false) {
     (knockout ? "cups/" : "leagues/") +
     slug(competitionNames[id]) +
     "/" +
-    seasonLabel(year).replace("–", "-") +
+    seasonLabel(year, id).replace("–", "-") +
     "/"
   );
 }
@@ -147,7 +147,7 @@ export function pageMeta(page, team) {
  * @param knockout
  */
 export function competitionMeta(id, year, current, knockout) {
-  const name = competitionNames[id] + " " + seasonLabel(year);
+  const name = competitionNames[id] + " " + seasonLabel(year, id);
   return {
     path: competitionPath(id, year, knockout),
     title: titleFor(id, year, current, knockout),

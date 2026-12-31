@@ -713,5 +713,12 @@
   "Editions": "Ausgaben",
   "Total": "Gesamt",
   "Bench counts squad selections, including unused substitutes. Totals cover only the editions shown.": "Bank zählt alle Nominierungen als Ersatzspieler, auch ohne Einsatz. Die Summe gilt für die gezeigten Ausgaben.",
-  "Formations are estimated from UEFA starting positions.": "Die Formationen werden aus den UEFA-Startpositionen abgeleitet."
+  "Formations are estimated from UEFA starting positions.": "Die Formationen werden aus den UEFA-Startpositionen abgeleitet.",
+  "World Cup": "Weltmeisterschaft",
+  "World Cup qualifiers": "WM-Qualifikation",
+  "Other leagues": "Weitere Ligen",
+  "North America": "Nordamerika",
+  "Select all": "Alle auswählen",
+  "Deselect all": "Alle abwählen",
+  "Intercontinental play-offs": "Interkontinentale Play-offs"
 }

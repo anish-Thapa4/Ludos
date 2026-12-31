@@ -23,7 +23,9 @@ function validFixture(item) {
   if (
     !record(item) ||
     (!codes.includes(item.code) &&
-      !["nations-2027", "euro-2028"].includes(item.code)) ||
+      !["nations-2027", "euro-2028", "world-2026", "qualifiers-2026"].includes(
+        item.code,
+      )) ||
     !Number.isInteger(item.season) ||
     ![item.homeId, item.awayId, item.home, item.away, item.date, item.id].every(
       (v) => typeof v === "string" && v.length,

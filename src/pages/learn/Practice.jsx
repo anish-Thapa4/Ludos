@@ -70,20 +70,22 @@ export default function Practice({ id }) {
         </p>
         <div className="lesson-worked">
           <Tabs
-            items={["Nations League", "EURO 2024"]}
+            items={["Nations League", "EURO 2024", "World Cup"]}
             label="Competition"
             value={value}
             onChange={change}
           />
           <p aria-live="polite">
-            {value
-              ? "3 opponents × 1 meeting = 3 games. At EURO 2024, the top two in each of six groups and the four best third-place teams reached the round of 16."
-              : "3 opponents × 2 meetings = 6 games. In 2026–27, the top two in each League A group reach the quarter-finals. Lower leagues compete for promotion."}
+            {value === 2
+              ? "At the 2026 World Cup, each team plays three group games. Two teams from each of 12 groups advance, plus the eight best third-place teams. That makes 32 teams in the first knockout round."
+              : value
+                ? "3 opponents × 1 meeting = 3 games. At EURO 2024, the top two in each of six groups and the four best third-place teams reached the round of 16."
+                : "3 opponents × 2 meetings = 6 games. In 2026–27, the top two in each League A group reach the quarter-finals. Lower leagues compete for promotion."}
           </p>
           <a
             href={
               "./international/?edition=" +
-              (value ? "euro-2024" : "nations-2027")
+              ["nations-2027", "euro-2024", "world-2026"][value]
             }
           >
             {tr("Groups")} →
@@ -95,6 +97,9 @@ export default function Practice({ id }) {
           was a single game. Shootout goals decide who advances and stay
           separate from the match score.
         </p>
+        <a href="./international/?edition=qual-uefa">
+          {tr("World Cup qualifiers")} →
+        </a>
         <a href="./international/?edition=euro-2028">
           {tr("European Qualifiers")} →
         </a>

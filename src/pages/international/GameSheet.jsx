@@ -4,6 +4,7 @@ import { Fixtures } from "./Fixtures.jsx";
 import { Share } from "../../components/Season.jsx";
 import { tr } from "../../utils/i18n.js";
 import "./layout.css";
+import { isWorld, worldLabel } from "./editions.js";
 export default function GameSheet({
   game,
   close,
@@ -18,9 +19,11 @@ export default function GameSheet({
       <div className="national national-team game-details">
         <div className="national-row">
           <b>
-            {edition.startsWith("euro")
-              ? "EURO " + edition.slice(-4)
-              : "Nations League"}
+            {isWorld(edition)
+              ? worldLabel(edition)
+              : edition.startsWith("euro")
+                ? "EURO " + edition.slice(-4)
+                : "Nations League"}
           </b>
           <Share path={path} />
         </div>

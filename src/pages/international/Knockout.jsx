@@ -6,7 +6,13 @@ import "../../styles/brackets.css";
 import "../cups.css";
 
 // Keep relegation ties and the bronze medal match separate from the title path.
-const path = ["Round of 16", "Quarter-finals", "Semi-finals", "Final"];
+const path = [
+  "Round of 32",
+  "Round of 16",
+  "Quarter-finals",
+  "Semi-finals",
+  "Final",
+];
 function asMatch(game, name) {
   const score = game.pen ?? game.aggregate ?? game.result;
   return {
@@ -17,6 +23,7 @@ function asMatch(game, name) {
     timeTBD: game.date.length === 10,
     teams: sides(game).map((id, i) => ({
       id,
+      nation: id,
       name: name(id),
       score: game.result?.[i],
       pens: game.pen?.[i],

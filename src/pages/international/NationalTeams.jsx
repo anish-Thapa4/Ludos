@@ -10,6 +10,7 @@ import { useNations } from "./useNations.js";
 import { CountryFlag } from "../../components/CountryFlag.jsx";
 import { schedule, standings, name, rounds } from "./schedule.js";
 import "./layout.css";
+import { worldLabel, isWorld, groupPath } from "./editions.js";
 const codes = [...nationalTeams];
 export default function NationalTeams({ hour12 }) {
   const { followed: saved, toggle } = useNations();
@@ -18,11 +19,23 @@ export default function NationalTeams({ hour12 }) {
     .sort((a, b) => name(a).localeCompare(name(b)));
   const [selection, select] = useState("");
   const filter = saved.includes(selection) ? selection : "";
-  const [past, setPast] = useState(0);
-  const games = schedule.filter(
-    (game) =>
-      Boolean(game.result) === Boolean(past) &&
-      sides(game).some((id) => (filter ? id === filter : saved.includes(id))),
+  const [chosen, setPast] = useState(null);
+  const [competition, setCompetition] = useState("");
+  const teamGames = schedule.filter((g) =>
+    sides(g).some((id) => (filter ? id === filter : saved.includes(id))),
+  );
+  const availableCompetitions = [
+    ...new Set(teamGames.map((g) => g.competition)),
+  ];
+  const scope = availableCompetitions.includes(competition) ? competition : "";
+  const selectedGames = teamGames.filter(
+    (g) => !scope || g.competition === scope,
+  );
+  const past =
+    chosen ??
+    Number(selectedGames.length > 0 && selectedGames.every((g) => g.result));
+  const games = selectedGames.filter(
+    (g) => Boolean(g.result) === Boolean(past),
   );
   if (past) games.reverse();
   return (
@@ -44,8 +57,9 @@ export default function NationalTeams({ hour12 }) {
               onChange={(id) => {
                 if (id) {
                   toggle(id);
+                  setCompetition("");
                   select("");
-                  setPast(0);
+                  setPast(null);
                 }
               }}
             />
@@ -57,7 +71,7 @@ export default function NationalTeams({ hour12 }) {
           )}
           <div className="nation-scroll">
             {saved.map((id) => {
-              const { group, points, rank } = standings[id];
+              const { group, points, rank, edition } = standings[id];
               return (
                 <div key={id} className="nation-saved">
                   <Action
@@ -66,26 +80,29 @@ export default function NationalTeams({ hour12 }) {
                     tooltip={tr("Unfollow")}
                     onClick={() => {
                       toggle(id);
+                      setCompetition("");
+                      setPast(null);
                       if (selection === id) select("");
                     }}
                   >
                     <Star size={16} fill="currentColor" />
                   </Action>
-                  <a
-                    href={
-                      "./international/?edition=nations-2027&league=" +
-                      group[0] +
-                      "&team=" +
-                      id
-                    }
-                  >
+                  <a href={groupPath(standings[id]) + "&team=" + id}>
                     <span>
                       <b>
                         <CountryFlag code={id} /> {name(id)}
                       </b>
                       <small>
-                        Nations League · {groupTitle(group)} · #{rank} ·{" "}
-                        {points} {tr("Pts")}
+                        {isWorld(edition)
+                          ? worldLabel(edition)
+                          : "Nations League"}
+                        {group && (
+                          <>
+                            {" "}
+                            · {groupTitle(group)} · #{rank} · {points}{" "}
+                            {tr("Pts")}
+                          </>
+                        )}
                       </small>
                     </span>
                     <ChevronRight size={16} />
@@ -93,14 +110,29 @@ export default function NationalTeams({ hour12 }) {
                 </div>
               );
             })}
+            <a className="nation-link" href="./international/">
+              <Trophy size={16} />
+              Nations League 2026–27 <ChevronRight size={16} />
+            </a>
+            <a
+              className="nation-link"
+              href="./international/?edition=euro-2028"
+            >
+              EURO 2028 · {tr("Qualifiers")} <ChevronRight size={16} />
+            </a>
+            <a
+              className="nation-link"
+              href="./international/?edition=world-2026"
+            >
+              {worldLabel("world-2026")} <ChevronRight size={16} />
+            </a>
+            <a
+              className="nation-link"
+              href="./international/?edition=qual-uefa"
+            >
+              {tr("World Cup qualifiers")} <ChevronRight size={16} />
+            </a>
           </div>
-          <a className="nation-link" href="./international/">
-            <Trophy size={16} />
-            Nations League 2026–27 <ChevronRight size={16} />
-          </a>
-          <a className="nation-link" href="./international/?edition=euro-2028">
-            EURO 2028 · {tr("Qualifiers")} <ChevronRight size={16} />
-          </a>
         </section>
         <section className="card national-card">
           <h2>
@@ -121,7 +153,24 @@ export default function NationalTeams({ hour12 }) {
                 ...saved.map((id) => ({ id, name: name(id) })),
               ]}
               value={filter}
-              onChange={select}
+              onChange={(v) => {
+                select(v);
+                setPast(null);
+              }}
+            />
+          )}
+          {availableCompetitions.length > 1 && (
+            <Dropdown
+              label="Competition"
+              value={scope}
+              options={[
+                { id: "", name: "All competitions" },
+                ...availableCompetitions.map((id) => ({ id, name: id })),
+              ]}
+              onChange={(value) => {
+                setCompetition(value);
+                setPast(null);
+              }}
             />
           )}
           {games.length ? (

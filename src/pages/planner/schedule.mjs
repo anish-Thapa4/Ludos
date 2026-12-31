@@ -35,7 +35,7 @@ export function readPlan(search, year) {
       day &&
       /^\d{4}-\d\d-\d\d$/.test(day) &&
       dayKey(noon(day)) === day &&
-      day >= year + "-07-01" &&
+      day >= "2023-09-01" &&
       day <= year + 1 + "-12-31"
         ? day
         : null,
@@ -44,7 +44,11 @@ export function readPlan(search, year) {
         ? -3
         : params.get("competition") === "euro-2028"
           ? -4
-          : codes.indexOf(params.get("competition")),
+          : params.get("competition") === "world-2026"
+            ? -5
+            : params.get("competition") === "qualifiers-2026"
+              ? -6
+              : codes.indexOf(params.get("competition")),
     mine: params.get("view") === "mine",
     starred: params.get("view") === "starred",
   };

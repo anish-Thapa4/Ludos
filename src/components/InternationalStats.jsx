@@ -3,7 +3,10 @@ import { CountryFlag } from "./CountryFlag.jsx";
 import { tr } from "../utils/i18n.js";
 import profiles from "../data/internationalProfiles.json";
 
+import worldProfiles from "../data/worldProfiles.json";
+import { isWorld, worldLabel } from "../pages/international/editions.js";
 const label = (edition) => {
+  if (isWorld(edition)) return worldLabel(edition);
   const year = Number(edition.slice(-4));
   return edition.startsWith("euro")
     ? "EURO " + year
@@ -12,9 +15,14 @@ const label = (edition) => {
 
 export function InternationalStats({ id }) {
   const profile = profiles[id];
-  if (!profile) return null;
-  const entries = Object.entries(profile.stats).sort(([a], [b]) =>
-    b.slice(-4).localeCompare(a.slice(-4)),
+  if (!profile && !worldProfiles[id]) return null;
+  const entries = Object.entries({
+    ...profile?.stats,
+    ...worldProfiles[id],
+  }).sort(([a], [b]) =>
+    (isWorld(b) ? "2026" : b.slice(-4)).localeCompare(
+      isWorld(a) ? "2026" : a.slice(-4),
+    ),
   );
   const total = entries.reduce(
     (sum, [, row]) => sum.map((n, i) => n + row[i + 1]),
@@ -49,7 +57,7 @@ export function InternationalStats({ id }) {
                     "&team=" +
                     code +
                     "&person=" +
-                    profile.id
+                    (isWorld(edition) ? id : profile.id)
                   }
                 >
                   <CountryFlag code={code} size={18} describe />{" "}

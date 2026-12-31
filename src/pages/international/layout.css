@@ -31,6 +31,10 @@
     justify-content: space-between;
     flex-wrap: wrap;
   }
+  .national-select {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
   .national-head h1 {
     font-size: clamp(26px, 3vw, 36px);
     margin: 5px 0 0;
@@ -45,14 +49,14 @@
     width: 218px;
   }
   .national-select .ludos-picker {
-    width: 178px;
+    width: 224px;
   }
   .national .ludos-segments {
     width: 350px;
     max-width: 100%;
   }
   .national .national-select .ludos-segments {
-    width: 260px;
+    width: 370px;
   }
   .national-grid {
     display: grid;
@@ -384,6 +388,12 @@
 @layer components {
   .national .national-group {
     height: 364px;
+  }
+  .national .world-games .national-games {
+    overflow-y: auto;
+    max-height: clamp(360px, 60dvh, 620px);
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
   }
   .national-group .group-table {
     flex: 1;

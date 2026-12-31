@@ -195,14 +195,16 @@ for (const [knockout, ids] of [
           : unpack(read("public/archive/" + y + "/" + code + ".json"));
       if (feed.year !== y) throw Error("Inconsistent season for " + code);
       const games = feed.games.filter(
-        (g) => !knockout || !["group-stage", "league-phase"].includes(g.round),
+        (g) =>
+          !knockout ||
+          !["group-stage", "league-phase", "regular-season"].includes(g.round),
       );
       const recent = games
         .filter((g) => g.done)
         .slice(-10)
         .reverse();
       const upcoming = games.filter((g) => !g.done).slice(0, 10);
-      const name = competitionNames[id] + " " + seasonLabel(y);
+      const name = competitionNames[id] + " " + seasonLabel(y, id);
       const heading = name + (knockout ? " knockout bracket" : " standings");
       const title = titleFor(id, y, current, knockout);
       const final = recent.find((g) => /^(finals?|20)/.test(g.round));
@@ -232,7 +234,7 @@ for (const [knockout, ids] of [
         "<h2>Seasons</h2>" +
         years
           .map((year) =>
-            link(competitionPath(id, year, knockout), seasonLabel(year)),
+            link(competitionPath(id, year, knockout), seasonLabel(year, id)),
           )
           .join(" · ") +
         directory;

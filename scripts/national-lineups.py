@@ -50,6 +50,7 @@ def shape(team):
 
 
 for file in sorted(root.glob("*.json"), reverse=True):
+    if not file.stem.startswith(("nations-","euro-")):continue
     games = json.loads(file.read_text())["games"]
     ids = [str(game["id"]) for game in games if game["result"]]
     if not ids:

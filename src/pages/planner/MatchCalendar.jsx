@@ -10,7 +10,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
   const [expanded, expand] = useState(false);
   const month = wide || expanded;
   const cells = calendarDays(day, month);
-  const first = current + "-07-01";
+  const first = "2023-09-01";
   const last = current + 1 + "-12-31";
   const startMonth = day.slice(0, 8) + "01";
   const label = date(noon(day), { month: "long", year: "numeric" });

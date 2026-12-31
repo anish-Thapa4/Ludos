@@ -31,6 +31,7 @@ for file in (root / "public/players").glob("*.json"):
         rosters.setdefault(p["teamId"],file.stem)
 
 for file in (archive / "lineups").glob("*.json"):
+    if not file.stem.startswith(("nations-","euro-")):continue
     matches = json.loads(file.read_text())["matches"]
     for g in json.loads((archive / file.name).read_text())["games"]:
         if g["id"] not in matches:

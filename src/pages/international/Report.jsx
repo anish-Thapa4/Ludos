@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { useEffect, lazy, Suspense, useState } from "react";
 import { Loading } from "@anish-thapa4/forma";
 import { Tabs } from "../../components/Tabs.jsx";
 import { CountryFlag } from "../../components/CountryFlag.jsx";
@@ -7,7 +7,31 @@ import { sides } from "./names.js";
 import { Lineups } from "./People.jsx";
 
 const Preview = lazy(() => import("./Preview.jsx"));
-export function Report({ game, edition, name }) {
+const reports = import.meta.glob(["./world-*.json", "./qual-*.json"], {
+  import: "default",
+});
+export function Report(props) {
+  const { game, edition } = props;
+  const [full, setFull] = useState(null);
+  const load = game.competition && reports["./" + edition + ".json"];
+  useEffect(() => {
+    if (!load) return;
+    let active = true;
+    load()
+      .then((data) => {
+        if (active) setFull(data.games.find((g) => g.id === game.id) ?? game);
+      })
+      .catch(() => {
+        if (active) setFull(game);
+      });
+    return () => {
+      active = false;
+    };
+  }, [load, game]);
+  if (load && full?.id !== game.id) return <Loading label={tr("Loading…")} />;
+  return <ReportBody {...props} game={load ? full : game} />;
+}
+function ReportBody({ game, edition, name }) {
   const [tab, select] = useState(0);
   const preview =
     !game.result && ["nations-2027", "euro-2028"].includes(edition);

@@ -38,13 +38,35 @@ export function Bracket({ competition, cup = 4, isEuropean, tournament }) {
   const gamesByRound = tournament?.rounds ?? rounds(competition);
   const keys = Object.keys(gamesByRound);
   const columns =
-    tournament?.columns ?? bracketColumns(keys, isEuropean, grouped);
+    tournament?.columns ??
+    (cup === 20
+      ? [
+          "Wild card",
+          "Round one",
+          "Conference semi-finals",
+          "Conference finals",
+          "Final",
+        ].filter((stage) => keys.includes(stage))
+      : cup === 22
+        ? ["Quarter-finals", "Semi-finals", "Final"]
+        : cup === 23
+          ? [
+              "Round One",
+              "Round of 16",
+              "Quarter-finals",
+              "Semi-finals",
+              "Final",
+            ]
+          : bracketColumns(keys, isEuropean, grouped));
   // All three European competitions play two-legged ties before the
   // single-match final, and all three have saved match details.
   const title = tournament?.title ?? ((stage) => stage);
   const twoLegged =
     tournament?.twoLegged ??
-    ((round) => isEuropean && columns.includes(round) && round !== "Final");
+    ((round) =>
+      (isEuropean || cup === 23) &&
+      columns.includes(round) &&
+      round !== "Final");
   function cards(round) {
     const count = 2 ** (columns.length - columns.indexOf(round) - 1);
     const games = gamesByRound[round];
@@ -207,7 +229,7 @@ export function Bracket({ competition, cup = 4, isEuropean, tournament }) {
               </section>
             ))}
           </div>
-          {tournament &&
+          {(tournament || cup === 22) &&
             keys
               .filter((stage) => !columns.includes(stage))
               .map((stage) => (

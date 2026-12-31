@@ -19,7 +19,7 @@ export function cardsFor(feeds, clubs, year, site) {
     minute: "2-digit",
     timeZone: "UTC",
   });
-  const season = seasonLabel(year);
+
   function add(path, name, label, games) {
     const next = games.find(
       (g) =>
@@ -48,12 +48,15 @@ export function cardsFor(feeds, clubs, year, site) {
   for (const knockout of [false, true]) {
     for (const i of knockout ? cups : leagues) {
       const games = feeds[i].games.filter(
-        (g) => !knockout || !["league-phase", "group-stage"].includes(g.round),
+        (g) =>
+          !knockout ||
+          !["league-phase", "group-stage", "regular-season"].includes(g.round),
       );
       add(
         competitionPath(i, year, knockout),
-        competitionNames[i],
-        season + (knockout ? " · Cup bracket" : " · League table"),
+        knockout && i === 20 ? "MLS Cup Playoffs" : competitionNames[i],
+        seasonLabel(year, i) +
+          (knockout ? " · Cup bracket" : " · League table"),
         games,
       );
     }

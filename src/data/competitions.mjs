@@ -21,7 +21,13 @@ const competitions = [
   ["uefa.europa.conf", "Conference League", "UECL"],
   ["fra.coupe_de_france", "Coupe de France", "Coupe de France"],
   ["fra.super_cup", "Trophée des Champions", "Trophée FR"],
+  ["usa.1", "Major League Soccer", "MLS"],
+  ["usa.open", "U.S. Open Cup", "USOC"],
+  ["concacaf.leagues.cup", "Leagues Cup", "LC"],
+  ["concacaf.champions", "Concacaf Champions Cup", "CCC"],
 ];
+export const mls = 20;
+export const northAmerica = [mls, 21, 22, 23];
 export const codes = competitions.map(([code]) => code);
 export const competitionNames = competitions.map(([, name]) => name);
 export const shortNames = competitions.map(([, , label]) => label);
@@ -30,16 +36,20 @@ export const shortNames = competitions.map(([, , label]) => label);
 export const domesticCup = { 0: 5, 1: 9, 2: 11, 3: 13, 15: 18 };
 export const domestic = [0, 1, 2, 3, 15];
 export const european = [4, 16, 17];
-export const leagues = [...domestic, ...european];
+export const leagues = [...domestic, ...european, mls];
 export const cups = [
   ...european,
+  mls,
   ...codes.map((_, i) => i).filter((i) => !leagues.includes(i)),
 ];
 export const leagueOptions = leagues.map((id) => ({
   id,
   name: competitionNames[id],
 }));
-export const seasonLabel = (year) => year + "–" + String(year + 1).slice(-2);
+export const seasonLabel = (year, id = -1) =>
+  northAmerica.includes(id)
+    ? String(year)
+    : year + "–" + String(year + 1).slice(-2);
 export const seasonYears = (current) =>
   Array.from({ length: 6 }, (_, i) => current - i);
 /**
@@ -56,9 +66,9 @@ export function fileName(id, year, knockout = false) {
     .replaceAll(" ", "-");
   return (
     slug +
-    (european.includes(id) && knockout ? "-knockout" : "") +
+    ((european.includes(id) || id === mls) && knockout ? "-knockout" : "") +
     "-" +
-    seasonLabel(year).replace("–", "-") +
+    seasonLabel(year, id).replace("–", "-") +
     ".html"
   );
 }
@@ -71,9 +81,9 @@ export function fileName(id, year, knockout = false) {
  */
 export function titleFor(id, year, current, knockout = false) {
   return (
-    competitionNames[id] +
+    (knockout && id === mls ? "MLS Cup Playoffs" : competitionNames[id]) +
     (knockout && european.includes(id) ? " Knockout" : "") +
-    (year === current ? "" : " " + seasonLabel(year)) +
+    (year === current ? "" : " " + seasonLabel(year, id)) +
     " | Ludos"
   );
 }

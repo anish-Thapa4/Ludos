@@ -713,5 +713,12 @@
   "Editions": "Ediciones",
   "Total": "Total",
   "Bench counts squad selections, including unused substitutes. Totals cover only the editions shown.": "Suplentes incluye a los convocados que no jugaron. Los totales solo cubren las ediciones mostradas.",
-  "Formations are estimated from UEFA starting positions.": "Las formaciones se estiman a partir de las posiciones iniciales de la UEFA."
+  "Formations are estimated from UEFA starting positions.": "Las formaciones se estiman a partir de las posiciones iniciales de la UEFA.",
+  "World Cup": "Mundial",
+  "World Cup qualifiers": "Eliminatorias del Mundial",
+  "Other leagues": "Otras ligas",
+  "North America": "Norteamérica",
+  "Select all": "Seleccionar todo",
+  "Deselect all": "Deseleccionar todo",
+  "Intercontinental play-offs": "Repesca intercontinental"
 }

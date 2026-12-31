@@ -17,7 +17,12 @@ import {
 } from "@anish-thapa4/forma";
 import { lazy, Suspense, useMemo, useLayoutEffect, useState } from "react";
 import { competitionNames, matchesSearch } from "../utils/football.js";
-import { domestic, european } from "../data/competitions.mjs";
+import {
+  domestic,
+  european,
+  mls,
+  northAmerica,
+} from "../data/competitions.mjs";
 import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
@@ -152,6 +157,19 @@ export function Leagues({
               onChange={(name) => select(competitionNames.indexOf(name))}
             />
           </div>
+          <div
+            className={
+              "europe-menu other-menu" + (league === mls ? " active" : "")
+            }
+          >
+            <Dropdown
+              label={tr("Other leagues")}
+              shortTooltip
+              values={["MLS"]}
+              value={league === mls ? "MLS" : tr("Other leagues")}
+              onChange={() => select(mls)}
+            />
+          </div>
         </div>
       )}
       {!wide && <h1>{tr("Leagues")}</h1>}
@@ -190,6 +208,15 @@ export function Leagues({
             {!archived && <small>Estimated from league fixtures</small>}
           </div>
           {explore}
+        </div>
+      )}
+      {league === mls && (
+        <div className="mls-links">
+          {northAmerica.map((i) => (
+            <a className="pill" key={i} href={competitionPath(i, year, true)}>
+              {i === mls ? "MLS Cup Playoffs" : competitionNames[i]}
+            </a>
+          ))}
         </div>
       )}
       {insights && explore && (
@@ -233,7 +260,13 @@ export function Leagues({
             heading={(action) => (
               <div className="table-heading">
                 {wide ? (
-                  <h2>{grouped ? tr("Group standings") : tr("Standings")}</h2>
+                  <h2>
+                    {league === mls
+                      ? tr("Standings")
+                      : grouped
+                        ? tr("Group standings")
+                        : tr("Standings")}
+                  </h2>
                 ) : (
                   <SearchBox query={query} onChange={setQuery} />
                 )}

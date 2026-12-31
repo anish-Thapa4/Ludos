@@ -10,7 +10,13 @@ import {
   groupTitle,
 } from "./international/Fixtures.jsx";
 import { Badge, Loading, Action } from "@anish-thapa4/forma";
-import { BookOpen, ChevronRight, Trophy, Star } from "lucide-react";
+import {
+  CalendarDays,
+  BookOpen,
+  ChevronRight,
+  Trophy,
+  Star,
+} from "lucide-react";
 import { tr } from "../utils/i18n.js";
 import { date } from "../utils/football.js";
 import { Dropdown } from "../components/Dropdown.jsx";
@@ -24,7 +30,9 @@ const Squad = lazy(() =>
   import("./international/People.jsx").then((m) => ({ default: m.Squad })),
 );
 const Knockout = lazy(() => import("./international/Knockout.jsx"));
+import { isWorld, worldEditions } from "./international/editions.js";
 const editions = {
+  ...worldEditions,
   "nations-2027": "2026–27",
   "nations-2025": "2024–25",
   "nations-2023": "2022–23",
@@ -33,7 +41,10 @@ const editions = {
   "euro-2020": "2020",
   "euro-2016": "2016",
 };
-const files = import.meta.glob("./international/*.json", { import: "default" });
+const files = import.meta.glob(
+  ["./international/*.json", "!./international/worldSchedule.json"],
+  { import: "default" },
+);
 const params = () => new URLSearchParams(location.search);
 export default function International({ hour12 }) {
   const [edition, setEdition] = useState(() =>
@@ -43,6 +54,8 @@ export default function International({ hour12 }) {
   );
   const [data, setData] = useState(null);
   const [attempt, retry] = useState(0);
+  const world = isWorld(edition);
+  const regional = edition.startsWith("qual-");
   const euro = edition.startsWith("euro");
   const qualifying = edition === "euro-2028";
   useEffect(() => {
@@ -69,30 +82,45 @@ export default function International({ hour12 }) {
       <header className="card national-head">
         <div>
           <span className="kicker">
-            <Trophy size={15} /> UEFA · {editions[edition]}
+            <Trophy size={15} /> {world ? "FIFA" : "UEFA"} ·{" "}
+            {tr(editions[edition])}
           </span>
           <h1>
-            {qualifying
-              ? tr("European Qualifiers")
-              : euro
-                ? "EURO"
-                : "Nations League"}
+            {world
+              ? tr(regional ? "World Cup qualifiers" : "World Cup")
+              : qualifying
+                ? tr("European Qualifiers")
+                : euro
+                  ? "EURO"
+                  : "Nations League"}
           </h1>
         </div>
         <div className="national-select">
           <Tabs
             label="Competition"
-            items={["Nations League", "EURO"]}
-            value={Number(euro)}
-            onChange={(i) => change(i ? "euro-2024" : "nations-2027")}
+            items={["Nations League", "EURO", "World Cup"]}
+            value={world ? 2 : Number(euro)}
+            onChange={(i) =>
+              change(["nations-2027", "euro-2024", "world-2026"][i])
+            }
           />
           <Dropdown
-            label="Season"
+            label={world ? "Competition" : "Season"}
             options={Object.entries(editions)
-              .filter(([id]) => id.startsWith(euro ? "euro" : "nations"))
+              .filter(([id]) =>
+                world ? isWorld(id) : id.startsWith(euro ? "euro" : "nations"),
+              )
               .map(([id, name]) => ({
                 id,
-                name: id === "euro-2028" ? "2028 · " + tr("Qualifiers") : name,
+                name: world
+                  ? id === "world-2026"
+                    ? "2026 · " + tr("World Cup")
+                    : id === "qual-playoff"
+                      ? tr(name)
+                      : name + " · " + tr("Qualifiers")
+                  : id === "euro-2028"
+                    ? "2028 · " + tr("Qualifiers")
+                    : name,
               }))}
             value={edition}
             onChange={change}
@@ -114,22 +142,34 @@ export default function International({ hour12 }) {
       ) : (
         <Tournament
           key={edition}
-          {...{ data, edition, euro, qualifying, hour12 }}
+          {...{ data, edition, world, regional, euro, qualifying, hour12 }}
         />
       )}
     </article>
   );
 }
 
-function Tournament({ data, edition, euro, qualifying, hour12 }) {
+function Tournament({
+  data,
+  edition,
+  world,
+  regional,
+  euro,
+  qualifying,
+  hour12,
+}) {
   const groups = Object.keys(data.groups).sort();
   const finals = data.games.filter((g) => !g.group);
-  const views = ["Groups", "Matches", ...(finals.length ? ["Knockout"] : [])];
+  const views = [
+    ...(groups.length ? ["Groups"] : []),
+    "Matches",
+    ...(!regional && finals.length ? ["Knockout"] : []),
+  ];
   const [view, show] = useState(() =>
     Math.max(0, views.indexOf(params().get("stage"))),
   );
   const [division, limit] = useState(() =>
-    !euro && ["A", "B", "C", "D"].includes(params().get("league"))
+    !world && !euro && ["A", "B", "C", "D"].includes(params().get("league"))
       ? params().get("league")
       : "A",
   );
@@ -149,9 +189,14 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
   const [teamTab, selectTab] = useState(person ? 1 : 0);
   const saved = followed.includes(nation);
   const name = (code) => local(data.teams[code]);
-  const liveGroups = groups.filter((id) => euro || id.startsWith(division));
-  const games = data.games.filter((g) => liveGroups.includes(g.group));
-  const final = finals.find((g) => g.stage === "Final" && g.result);
+  const liveGroups = groups.filter(
+    (id) => world || euro || id.startsWith(division),
+  );
+  const games = data.games.filter(
+    (g) => liveGroups.includes(g.group) || (regional && !g.group),
+  );
+  const final =
+    !regional && finals.find((g) => g.stage === "Final" && g.result);
   const winner = final && (final.pen || final.result);
   const champion = winner && sides(final)[Number(winner[1] > winner[0])];
   const stage = views[view];
@@ -160,7 +205,7 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
     edition +
     "&stage=" +
     stage +
-    (euro || view === 2 ? "" : "&league=" + division);
+    (world || euro || view === 2 ? "" : "&league=" + division);
   useEffect(() => {
     history.replaceState(history.state, "", new URL(path, document.baseURI));
   }, [path]);
@@ -173,11 +218,17 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
       (k) => !/^[0-9]/.test(k) && data.games.some((g) => sides(g).includes(k)),
     )
     .sort((a, b) => name(a).localeCompare(name(b)));
-  const grouped = Object.groupBy(games, (g) => g.stage);
+  const grouped = Object.groupBy(games, (g) =>
+    regional ? g.date.slice(0, 7) : g.stage,
+  );
   return (
     <>
       <div className="national-row">
-        <Tabs label="Stage" items={views} value={view} onChange={show} />
+        {views.length > 1 ? (
+          <Tabs label="Stage" items={views} value={view} onChange={show} />
+        ) : (
+          <h2>{tr("Matches")}</h2>
+        )}
         <Dropdown
           label="National team"
           options={[
@@ -188,7 +239,7 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
           onChange={(id) => open(id || null)}
         />
       </div>
-      {!euro && view !== 2 && (
+      {!world && !euro && view !== 2 && (
         <div className="national-divisions">
           <b>{tr("League")}</b>
           {["A", "B", "C", "D"].map((key) => (
@@ -221,6 +272,17 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
           <Star size={15} />
           {tr("National teams")}
         </a>
+        {world && (
+          <a
+            href={
+              "./planner/?competition=" +
+              (regional ? "qualifiers-2026" : "world-2026")
+            }
+          >
+            <CalendarDays size={15} />
+            {tr("Match planner")}
+          </a>
+        )}
         <Share key={path} path={path} />
       </div>
       {view === 2 ? (
@@ -229,7 +291,7 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
         </Suspense>
       ) : (
         <div className="national-grid">
-          {view === 0
+          {stage === "Groups"
             ? liveGroups.map((id) => (
                 <Group
                   key={id}
@@ -240,9 +302,19 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
                 />
               ))
             : Object.entries(grouped).map(([round, rows]) => (
-                <section key={round} className="card national-card">
+                <section
+                  key={round}
+                  className={
+                    "card national-card" + (world ? " world-games" : "")
+                  }
+                >
                   <h2>
-                    {tr("Matchday") + " " + round}
+                    {regional
+                      ? date(round + "-01T12:00:00", {
+                          month: "long",
+                          year: "numeric",
+                        })
+                      : tr("Matchday") + " " + round}
                     <Badge>{rows.length}</Badge>
                   </h2>
                   <Fixtures games={rows} {...context} />
@@ -256,7 +328,7 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
           {tr("How the tournaments work")}
         </a>
         <a href="./sources/">
-          UEFA · {tr("Updated")}{" "}
+          {world ? "ESPN" : "UEFA"} · {tr("Updated")}{" "}
           {date(data.updated + "T12:00:00", { dateStyle: "medium" })}
         </a>
       </footer>
@@ -276,8 +348,13 @@ function Tournament({ data, edition, euro, qualifying, hour12 }) {
         >
           <div className="national national-team">
             <b>
-              <CountryFlag code={nation} /> {euro ? "EURO" : "Nations League"} ·{" "}
-              {editions[edition]}
+              <CountryFlag code={nation} />{" "}
+              {world
+                ? tr(regional ? "World Cup qualifiers" : "World Cup")
+                : euro
+                  ? "EURO"
+                  : "Nations League"}{" "}
+              · {tr(editions[edition])}
             </b>
             <div className="national-row">
               {nationalTeams.has(nation) && (

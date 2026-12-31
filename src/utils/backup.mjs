@@ -103,7 +103,12 @@ function clean(input) {
             (id) =>
               isId(id) ||
               (!prediction &&
-                ["nations-2027", "euro-2028"].includes(r.code) &&
+                [
+                  "nations-2027",
+                  "euro-2028",
+                  "world-2026",
+                  "qualifiers-2026",
+                ].includes(r.code) &&
                 nationalTeams.has(id)),
           ) &&
           r.home.length <= 200 &&

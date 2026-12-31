@@ -1,4 +1,9 @@
-import { nationalFeeds } from "./international/schedule.js";
+const internationalCodes = [
+  "nations-2027",
+  "euro-2028",
+  "world-2026",
+  "qualifiers-2026",
+];
 import { useNations } from "./international/useNations.js";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Action, EmptyState, Loading } from "@anish-thapa4/forma";
@@ -46,6 +51,8 @@ const competitions = [
   { id: -1, name: "All competitions" },
   { id: -3, name: "Nations League" },
   { id: -4, name: "EURO 2028" },
+  { id: -5, name: "World Cup" },
+  { id: -6, name: "World Cup qualifiers" },
   ...[
     ...leagues,
     ...codes.map((_, i) => i).filter((i) => !leagues.includes(i)),
@@ -55,7 +62,21 @@ const competitions = [
 export default function Planner({ data, saved, wide, hour12, now }) {
   const { followed } = useNations();
   const savedTeams = useMemo(() => [...saved, ...followed], [saved, followed]);
-  const feeds = useMemo(nationalFeeds, [document.documentElement.lang]);
+  const [feeds, setFeeds] = useState([]);
+  const language = document.documentElement.lang;
+  useEffect(() => {
+    let active = true;
+    import("./international/schedule.js")
+      .then(({ nationalFeeds }) => {
+        if (active) setFeeds(nationalFeeds());
+      })
+      .catch(() => {
+        if (active) setFeeds(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [language]);
   const [link] = useState(() => readPlan(location.search, current));
   const [requestedScope, setScope] = useState(
     link.starred ? "Starred" : link.mine ? "My Clubs" : "All matches",
@@ -86,7 +107,7 @@ export default function Planner({ data, saved, wide, hour12, now }) {
     if (competition >= 0 || competition <= -3)
       params.set(
         "competition",
-        codes[competition] ?? feeds[-competition - 3].code,
+        codes[competition] ?? internationalCodes[-competition - 3],
       );
     else params.delete("competition");
     if (status) params.set("status", status);
@@ -103,9 +124,10 @@ export default function Planner({ data, saved, wide, hour12, now }) {
   const today = dayKey(now);
   const games = useMemo(
     () =>
-      [...scheduleFor(data, null, true), ...feeds.flatMap((f) => f.games)].sort(
-        (a, b) => Date.parse(a.date) - Date.parse(b.date),
-      ),
+      [
+        ...scheduleFor(data, null, true),
+        ...(feeds ?? []).flatMap((f) => f.games),
+      ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)),
     [data, feeds],
   );
   const byDay = useMemo(
@@ -145,7 +167,7 @@ export default function Planner({ data, saved, wide, hour12, now }) {
     (competition === -1 || competition === -2
       ? ""
       : "&competition=" +
-        (codes[competition] ?? feeds[-competition - 3].code)) +
+        (codes[competition] ?? internationalCodes[-competition - 3])) +
     (status ? "&status=" + status : "");
   function renderGame(game) {
     const key = gameKey(game);
@@ -265,6 +287,11 @@ export default function Planner({ data, saved, wide, hour12, now }) {
             </div>
           </div>
           <div className="plan-list">
+            {feeds === null ? (
+              <a href="./international/">{tr("International")} →</a>
+            ) : !feeds.length && competition <= -3 ? (
+              <Loading label={tr("Loading…")} />
+            ) : null}
             <div className="plan-line plan-heading">
               <div aria-live="polite" aria-atomic="true">
                 <h2>

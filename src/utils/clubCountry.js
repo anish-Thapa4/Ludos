@@ -6,6 +6,16 @@
 // https://www.uefa.com/uefaeuropaleague/clubs/
 // https://www.uefa.com/uefaconferenceleague/clubs/
 const leagues = [
+  [
+    "Major League Soccer",
+    "US",
+    [
+      18986, 20232, 189, 182, 21300, 10739, 183, 12011, 18267, 190, 17606,
+      18418, 193, 185, 21812, 191, 6077, 18966, 9723, 9726, 4771, 17362, 187,
+      184, 22529, 20906, 186,
+    ],
+  ],
+  ["Major League Soccer", "CA", [7318, 9720, 9727]],
   ["Primeira Liga", "PT", [2250, 437, 1929, 2994]],
   // https://www.torreense.com/futebol-profissional/equipa-principal/classificacao
   ["Liga Portugal 2", "PT", [21615]],

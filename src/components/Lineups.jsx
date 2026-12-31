@@ -31,7 +31,7 @@ const side = (p) => {
   if (role.startsWith("R")) return 2;
   return 0;
 };
-function formationRows(starters, formation) {
+export function formationRows(starters, formation) {
   if (
     starters.length !== 11 ||
     !/^([1-5]-){1,4}[1-5]$/.test(formation) ||

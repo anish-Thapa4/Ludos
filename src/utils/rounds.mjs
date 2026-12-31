@@ -22,6 +22,13 @@ const stageLabels = {
  * @returns {string}
  */
 function roundName(slug, code) {
+  if (code === "usa.1") {
+    if (slug === "mls-cup") return "Final";
+    if (slug.endsWith("wild-card")) return "Wild card";
+    if (slug.endsWith("round-one")) return "Round one";
+    if (slug.endsWith("semifinals")) return "Conference semi-finals";
+    if (slug.endsWith("final")) return "Conference finals";
+  }
   if (slug === "fourth-round" && code === "eng.league_cup") return stages[1];
   if (stageLabels[slug]) return stageLabels[slug];
   if (slug.includes("playoff")) return stages[0];
@@ -39,7 +46,8 @@ function roundName(slug, code) {
  */
 export function rounds(competition) {
   const fixtures = (competition?.games ?? []).filter(
-    (game) => !["league-phase", "group-stage"].includes(game.round),
+    (game) =>
+      !["league-phase", "group-stage", "regular-season"].includes(game.round),
   );
   return Object.groupBy(fixtures, (game) =>
     roundName(game.round, competition.code),

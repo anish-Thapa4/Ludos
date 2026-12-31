@@ -1,5 +1,14 @@
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Action } from "@anish-thapa4/forma";
+import "virtual:forma-reader.css";
+import {
+  HardDrive,
+  Download,
+  Upload,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
+import { SwitchRow } from "./SettingsRows.jsx";
+import { Action, Accordion, Badge } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { date } from "../utils/football.js";
 import { codes, competitionNames } from "../data/competitions.mjs";
@@ -79,30 +88,80 @@ export default function DeviceData() {
   }
   return (
     <div className="device-data">
-      <strong>
-        {tr("Browser storage")} · {kb(size(record))}
-      </strong>
+      <div className="storage-heading">
+        <HardDrive size={20} />
+        <strong>{kb(size(record))}</strong>
+        <Badge>
+          {cache.length}/{codes.length} {tr("Cached schedules")}
+        </Badge>
+      </div>
       <small>
         {tr(
           "JSON size including cached schedules. Backups exclude caches and analytics.",
         )}
       </small>
-      <details>
-        <summary>
-          {tr("Cached schedules")} · {cache.length}/{codes.length}
-        </summary>
-        {cache.map(({ i, feed }) => (
-          <div key={i}>
-            {competitionNames[i]}
-            <small>
-              {date(feed.updated, { dateStyle: "medium", timeStyle: "short" })}{" "}
-              · {kb(size(feed))}
-            </small>
-          </div>
+      {cache.length > 0 && (
+        <Accordion
+          items={[
+            {
+              title: tr("Cached schedules"),
+              content: (
+                <div className="storage-cache">
+                  {cache.map(({ i, feed }) => (
+                    <div key={i}>
+                      <span>
+                        {competitionNames[i]}
+                        <small>
+                          {date(feed.updated, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </small>
+                      </span>
+                      <b>{kb(size(feed))}</b>
+                    </div>
+                  ))}
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
+      <div className="storage-heading">
+        <strong>{tr("Data to include")}</strong>
+        <Badge>
+          {selected.length}/{options.length}
+        </Badge>
+        <Action
+          className="pill"
+          onClick={() =>
+            choose(selected.length === options.length ? [] : options)
+          }
+        >
+          {tr(
+            selected.length === options.length ? "Deselect all" : "Select all",
+          )}
+        </Action>
+      </div>
+      <div className="storage-options">
+        {options.map((id) => (
+          <SwitchRow
+            key={id}
+            label={sections[id]}
+            value={selected.includes(id)}
+            onChange={() =>
+              choose(
+                selected.includes(id)
+                  ? selected.filter((s) => s !== id)
+                  : [...selected, id],
+              )
+            }
+          />
         ))}
-      </details>
+      </div>
       {pending && (
-        <div role="status">
+        <div role="status" className="storage-confirm">
+          <TriangleAlert size={19} />
           <strong>
             {tr(incoming ? "Replace selected data?" : "Clear selected data?")}
           </strong>
@@ -116,25 +175,6 @@ export default function DeviceData() {
           </small>
         </div>
       )}
-      <fieldset>
-        <legend>{tr("Data to include")}</legend>
-        {options.map((id) => (
-          <label key={id}>
-            <input
-              type="checkbox"
-              checked={selected.includes(id)}
-              onChange={() =>
-                choose(
-                  selected.includes(id)
-                    ? selected.filter((s) => s !== id)
-                    : [...selected, id],
-                )
-              }
-            />
-            {tr(sections[id])}
-          </label>
-        ))}
-      </fieldset>
       <div className="flex gap-2 flex-wrap">
         {pending ? (
           <>
@@ -156,6 +196,7 @@ export default function DeviceData() {
               disabled={busy || !selected.length}
               onClick={download}
             >
+              <Download size={16} />
               {tr("Download backup")}
             </Action>
             <input
@@ -174,16 +215,18 @@ export default function DeviceData() {
               disabled={busy}
               onClick={() => input.current.click()}
             >
+              <Upload size={16} />
               {tr("Open backup")}
             </Action>
             <Action
-              className="pill"
+              className="pill storage-clear"
               disabled={busy || !selected.length}
               onClick={() => {
                 preview({});
                 tell("");
               }}
             >
+              <Trash2 size={16} />
               {tr("Clear selected")}
             </Action>
           </>

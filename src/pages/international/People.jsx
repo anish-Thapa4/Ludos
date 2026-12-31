@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Action, Loading, EmptyState } from "@anish-thapa4/forma";
-import { Lineups as ClubLineups } from "../../components/Lineups.jsx";
+import worldProfiles from "../../data/worldProfiles.json";
+import { isWorld } from "./editions.js";
+import {
+  formationRows,
+  Lineups as ClubLineups,
+} from "../../components/Lineups.jsx";
 import "../../styles/GameDetails.css";
 import profiles from "../../data/internationalProfiles.json";
 import { CountryFlag } from "../../components/CountryFlag.jsx";
@@ -60,28 +65,30 @@ export function Lineups({ game, edition, name, fixedTeam }) {
   if (!teamSheets) return <Pending data={data} />;
   const squads = sides(game).flatMap((code, i) => {
     if (fixedTeam != null && fixedTeam !== i) return [];
-    const [shape, manager] = data.shapes?.[game.id]?.[i] ?? [];
-    const players = teamSheets[i].map(([id, jersey, position, starter]) => {
-      const displayName = data.players[id];
-      return {
-        starter,
-        jersey,
-        position: { abbreviation: role[position] },
-        athlete: {
-          id,
-          displayName,
-          lastName: displayName.split(" ").at(-1),
-          nation: code,
-          profile:
-            "./international/?edition=" +
-            edition +
-            "&team=" +
-            code +
-            "&person=" +
+    const [shape, manager, formation] = data.shapes?.[game.id]?.[i] ?? [];
+    const players = teamSheets[i].map(
+      ([id, jersey, position, starter, abbreviation]) => {
+        const displayName = data.players[id];
+        return {
+          starter,
+          jersey,
+          position: { abbreviation: abbreviation || role[position] },
+          athlete: {
             id,
-        },
-      };
-    });
+            displayName,
+            lastName: displayName.split(" ").at(-1),
+            nation: code,
+            profile:
+              "./international/?edition=" +
+              edition +
+              "&team=" +
+              code +
+              "&person=" +
+              id,
+          },
+        };
+      },
+    );
     const starters = players.filter((p) => p.starter);
     return [
       {
@@ -89,11 +96,15 @@ export function Lineups({ game, edition, name, fixedTeam }) {
         manager,
         starters,
         subs: players.filter((p) => !p.starter),
-        rows: shape?.map((row) => row.map((index) => starters[index])),
-        formation: shape
-          ?.slice(1)
-          .map((row) => row.length)
-          .join("-"),
+        rows:
+          shape?.map((row) => row.map((index) => starters[index])) ??
+          formationRows(starters, formation),
+        formation:
+          formation ??
+          shape
+            ?.slice(1)
+            .map((row) => row.length)
+            .join("-"),
       },
     ];
   });
@@ -122,9 +133,11 @@ export function Lineups({ game, edition, name, fixedTeam }) {
         date={game.date.slice(0, 10)}
         details={details}
       />
-      <small>
-        {tr("Formations are estimated from UEFA starting positions.")}
-      </small>
+      {!isWorld(edition) && (
+        <small>
+          {tr("Formations are estimated from UEFA starting positions.")}
+        </small>
+      )}
     </div>
   );
 }
@@ -158,6 +171,11 @@ export function Squad({ games, nation, edition, name, person }) {
     }
   }
   const active = players.get(selected);
+  const clubId = isWorld(edition)
+    ? worldProfiles[selected]
+      ? selected
+      : null
+    : profileIds.get(selected);
   if (active)
     return (
       <>
@@ -171,11 +189,8 @@ export function Squad({ games, nation, edition, name, person }) {
           {tr(positions[active.position] ?? "Player")} · {active.starts}{" "}
           {tr("Starts")} · {active.goals} {tr("Goals")}
         </small>
-        {profileIds.has(active.id) && (
-          <a
-            className="nation-link"
-            href={"./stats/?player=" + profileIds.get(active.id)}
-          >
+        {clubId && (
+          <a className="nation-link" href={"./stats/?player=" + clubId}>
             {tr("Club football")} · {tr("Stats")} →
           </a>
         )}
@@ -187,8 +202,8 @@ export function Squad({ games, nation, edition, name, person }) {
           >
             <CountryFlag code={sides(g).find((id) => id !== nation)} />
             {name(sides(g).find((id) => id !== nation))} ·{" "}
-            {date(g.date, { day: "numeric", month: "short" })} ·{" "}
-            {tr(start ? "Starting XI" : "Bench")}
+            {date(g.date, { day: "numeric", month: "short", year: "numeric" })}{" "}
+            · {tr(start ? "Starting XI" : "Bench")}
           </a>
         ))}
       </>

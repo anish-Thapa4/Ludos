@@ -125,16 +125,6 @@ for (const [id, years] of [
     }
     if (!games.length || !Object.keys(groups).length)
       throw Error("Missing tournament " + slug);
-    if (slug === "nations-2027") {
-      const codes = Object.keys(teams)
-        .filter((code) => /^[A-Z]{3}$/.test(code))
-        .sort()
-        .join(" ");
-      await writeFile(
-        new URL("../src/data/nationalTeams.mjs", import.meta.url),
-        'export const nationalTeams = new Set("' + codes + '".split(" "));\n',
-      );
-    }
     const data = {
       updated: new Date().toISOString().slice(0, 10),
       teams,

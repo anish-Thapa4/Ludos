@@ -11,7 +11,18 @@ import { date, time } from "../../utils/football.js";
 import { Reminder } from "../../components/Reminder.jsx";
 import { local, sides } from "./names.js";
 export { local, sides };
-export const groupTitle = (id) => tr("Group") + " " + id;
+export const groupTitle = (id) =>
+  id === "CONMEBOL"
+    ? id
+    : id.includes(" · ")
+      ? tr("Round") +
+        " " +
+        id.split(" · ")[0] +
+        " · " +
+        tr("Group") +
+        " " +
+        id.split(" · ")[1]
+      : tr("Group") + " " + id;
 const renderScore = (pair) => pair.join(" – ");
 export function Fixtures({
   games,
@@ -41,9 +52,11 @@ export function Fixtures({
         return (
           <div className="national-game" key={g.date + g.home + g.away}>
             <small>
-              {g.competition && g.competition + " · "}
-              {g.group ? groupTitle(g.group) : local(rounds[g.stage])} ·{" "}
-              {date(day, { day: "numeric", month: "short", year: "numeric" })}
+              {g.competition && tr(g.competition) + " · "}
+              {g.group
+                ? groupTitle(g.group)
+                : local(rounds[g.stage] ?? [g.stage])}{" "}
+              · {date(day, { day: "numeric", month: "short", year: "numeric" })}
               {g.venue && " · " + g.venue}
             </small>
             <Action

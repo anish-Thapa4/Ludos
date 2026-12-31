@@ -7,6 +7,11 @@ import {
 } from "../../components/MatchStatus.jsx";
 import { MatchButton } from "../../components/MatchButton.jsx";
 import { EmptyState } from "@anish-thapa4/forma";
+import {
+  groupPath as internationalPath,
+  worldLabel,
+  isWorld,
+} from "../international/editions.js";
 // Feature the primary club first and avoid listing a shared fixture twice.
 import { revealOnEntry } from "../../utils/motion.js";
 import { tr } from "../../utils/i18n.js";
@@ -50,7 +55,7 @@ function Feature({ game, now, hour12 }) {
       data-live={!failed && game.state === "live"}
     >
       <div className="feature-label">
-        {game.competition} · {date(game.date)}
+        {tr(game.competition)} · {date(game.date)}
       </div>
       <MatchButton game={game} className="feature-teams">
         {game.teams.map((team) => (
@@ -84,9 +89,7 @@ function Feature({ game, now, hour12 }) {
  */
 function ClubSummary({ team, result }) {
   const country = team.nation;
-  const groupPath = country
-    ? "./international/?edition=nations-2027&league=" + team.group[0]
-    : "";
+  const groupPath = country ? internationalPath(team) : "";
   const other = result?.teams.find((t) => t.id !== team.id);
   const own = result?.teams.find((t) => t.id === team.id);
   const outcome = own?.win ? "W" : other?.win ? "L" : "D";
@@ -105,15 +108,25 @@ function ClubSummary({ team, result }) {
         <span>
           <small>
             {country
-              ? "Nations League · " + tr("Group") + " " + team.group
+              ? isWorld(team.edition)
+                ? worldLabel(team.edition)
+                : "Nations League · " + tr("Group") + " " + team.group
               : competitionNames[team.leagueIndex]}
           </small>
           <span
             className="rank-place"
             style={{ "--zone": country ? "var(--line)" : color(team.zone) }}
           >
-            {formatPosition(country ? team.rank : standing.rank(team))} ·{" "}
-            {country ? team.points : standing.points(team)} {tr("Pts")}
+            {country && !team.rank ? (
+              tr("Matches")
+            ) : (
+              <>
+                {" "}
+                {formatPosition(
+                  country ? team.rank : standing.rank(team),
+                )} · {country ? team.points : standing.points(team)} {tr("Pts")}
+              </>
+            )}
           </span>
         </span>
         <FormGuide team={team} />
@@ -172,9 +185,15 @@ export function YourMatchday({
     ...new Set(summaries.map((s) => s.next).filter(Boolean)),
   ].sort((a, b) => a.date.localeCompare(b.date));
   const featured = nations.length
-    ? nextGame(upcoming, now)
+    ? (nextGame(upcoming, now) ??
+      nations
+        .map((n) => n.result)
+        .filter(Boolean)
+        .sort((a, b) => b.date.localeCompare(a.date))[0])
     : (summaries[0].next ?? upcoming[0]);
-  const focus = summaries.find((row) => row.next === featured) ?? summaries[0];
+  const focus =
+    summaries.find((row) => row.next === featured || row.result === featured) ??
+    summaries[0];
   const primary = focus.team.id;
   const line =
     featured &&

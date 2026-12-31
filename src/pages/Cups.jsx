@@ -21,6 +21,7 @@ export function Cups({ cup, competition, picker, select }) {
         <CupPicker {...{ cup, select }} />
         {picker}
       </div>
+      {cup === 20 && <h2>MLS Cup Playoffs</h2>}
       <Bracket
         key={cup + "-" + competition.year}
         cup={cup}

@@ -3,10 +3,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
 import subprocess
+import sys
 
 root = Path(__file__).resolve().parents[1]
 clubs = {}
-for code in ["eng.1","ger.1","ita.1","esp.1","fra.1","uefa.champions","uefa.europa","uefa.europa.conf"]:
+for code in sys.argv[1:] or ["eng.1","ger.1","ita.1","esp.1","fra.1","uefa.champions","uefa.europa","uefa.europa.conf","usa.1"]:
     for team in json.loads((root / "snapshots" / (code+".json")).read_text())["table"]:
         clubs.setdefault(team["id"],code)
 

@@ -3,6 +3,17 @@ import "./reading.css";
 const espn = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/";
 const sources = [
   [
+    "World Cup 2026",
+    "ESPN supplies finals and qualifying fixtures, match reports and player IDs. For rounds without published standings, Ludos calculates tables from results using points, goal difference and goals scored. Official tie-breaks and sanctions can change the order. Lineups and player totals reflect available match sheets.",
+    [
+      ["World Cup", "https://www.espn.com/soccer/league/_/name/fifa.world"],
+      [
+        "Qualifiers",
+        "https://www.espn.com/soccer/league/_/name/fifa.worldq.uefa",
+      ],
+    ],
+  ],
+  [
     "International football",
     "UEFA supplies national team names, fixtures, results, match events, lineups and official group rankings. Ludos estimates formations from starting positions and links player records by matching names and birth dates. ESPN club rosters supply player citizenship where available. International pages show dated snapshots. Unresolved EURO qualifying places follow UEFA’s draw.",
     [

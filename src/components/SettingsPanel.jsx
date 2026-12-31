@@ -194,6 +194,11 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                   "Open backup",
                   "Clear selected",
                   "Cached schedules",
+                  "Data to include",
+                  "Select all",
+                  "Stars and reminders",
+                  "Settings and layout",
+                  "Clubs, national teams, players and competitions",
                   "Restore selected",
                 ]}
               >
