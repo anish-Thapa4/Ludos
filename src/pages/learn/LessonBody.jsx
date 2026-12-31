@@ -11,6 +11,7 @@ import { QualificationLegend } from "../../components/QualificationLegend.jsx";
 import { KnockoutGuide } from "../../components/KnockoutGuide.jsx";
 import { MatchStory, Tactics, Restarts } from "../FootballGuide.jsx";
 
+const Practice = lazy(() => import("./Practice.jsx"));
 const Positions = lazy(() => import("../../components/Positions.jsx"));
 /**
  * Interactive goal counter demonstrating how match results affect league points and goal difference.
@@ -87,8 +88,8 @@ export function LessonBody({ lesson, data, league, setLeague }) {
         <div className="lesson-worked">
           <h3>Worked example</h3>
           <p>
-            Bayern win 2–1. Points: +3. Goal difference: 2 − 1 = +1. So one
-            result moves two numbers — points first, GD as the tie-breaker.
+            Bayern win 2–1. Points: +3. Goal difference: 2 − 1 = +1. The win
+            adds three points and increases GD by one.
           </p>
         </div>
         <ScoreExample />
@@ -176,5 +177,9 @@ export function LessonBody({ lesson, data, league, setLeague }) {
       </>
     );
 
-  return null;
+  return (
+    <Suspense fallback={null}>
+      <Practice id={lesson.id} />
+    </Suspense>
+  );
 }

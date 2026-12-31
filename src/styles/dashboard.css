@@ -145,3 +145,17 @@
     }
   }
 }
+
+@layer components {
+  .status-bar:has(a[href="./international/"]) {
+    flex-wrap: wrap;
+  }
+  @media (width<600px) {
+    .status-bar:has(a[href="./international/"]) .sync-line {
+      flex-basis: 100%;
+    }
+    .status-bar a[href="./international/"] {
+      margin-right: auto;
+    }
+  }
+}

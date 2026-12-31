@@ -23,6 +23,18 @@ export function LessonReader({
 }) {
   const lesson = LESSONS.find((l) => l.id === shown) || LESSONS[0];
   const index = LESSONS.findIndex((item) => item.id === lesson.id);
+  const related = {
+    table: "reading-trends",
+    finishes: "international",
+    europe: "international",
+    positions: "comparing-players",
+    match: "predictions",
+    "reading-trends": "table",
+    international: "europe",
+    "comparing-players": "positions",
+    predictions: "reading-trends",
+  };
+  const extra = LESSONS.find((l) => l.id === related[shown]);
   const nextLessonData = LESSONS[index + 1];
   return (
     <section className="learn-lesson card">
@@ -55,7 +67,7 @@ export function LessonReader({
           }
         }}
       >
-        <h2>{lesson.title}</h2>
+        <h2>{tr(lesson.title)}</h2>
       </div>
       <section className="lesson" style={{ fontSize: learn.size }}>
         <div className="lesson-key">
@@ -92,9 +104,14 @@ export function LessonReader({
         </p>
       </section>
       <footer className="lesson-nav">
+        {extra && extra !== nextLessonData && (
+          <Button onClick={() => open(extra.id)}>
+            {tr("Related lesson")} · {tr(extra.title)}
+          </Button>
+        )}
         {nextLessonData ? (
           <Button variant="primary" onClick={() => open(nextLessonData.id)}>
-            Next · {nextLessonData.title} →
+            Next · {tr(nextLessonData.title)} →
           </Button>
         ) : (
           <Button variant="primary" onClick={close}>

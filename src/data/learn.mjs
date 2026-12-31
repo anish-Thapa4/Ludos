@@ -49,6 +49,40 @@ export const LESSONS = [
     minutes: 2,
     words: ["league phase", "aggregate", "knockout"],
   },
+  {
+    id: "reading-trends",
+    title: "Reading the charts",
+    outcome: "Tell a winning run from a rise in the table",
+    minutes: 3,
+    words: ["points per match", "clean sheet", "trend", "PPG", "form change"],
+  },
+  {
+    id: "international",
+    title: "Nations League & EURO",
+    outcome: "Follow a national team from the group draw to a knockout tie",
+    minutes: 3,
+    words: [
+      "national team",
+      "group stage",
+      "promotion",
+      "qualifiers",
+      "penalty shootout",
+    ],
+  },
+  {
+    id: "comparing-players",
+    title: "Comparing players",
+    outcome: "Compare scoring rates with different appearances",
+    minutes: 2,
+    words: ["goal involvement", "assist", "G+A", "sample size"],
+  },
+  {
+    id: "predictions",
+    title: "Scoring your predictions",
+    outcome: "Understand exact scores, outcomes and your reports",
+    minutes: 2,
+    words: ["confidence", "accuracy", "prediction bias", "simulation"],
+  },
 ];
 export { validLearn } from "./learnProgress.mjs";
 export const nextLesson = (done = []) =>

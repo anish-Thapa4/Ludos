@@ -28,11 +28,12 @@
     @apply flex-1 text-body min-h-10;
   }
   .plan-columns {
-    @apply grid gap-6 items-start mt-5;
+    @apply grid gap-5 mt-5;
     grid-template-columns: minmax(315px, 34%) minmax(0, 1fr);
   }
   .plan-filters,
   .plan-list,
+  .plan-scroll,
   .plan-export,
   .plan-search {
     @apply grid min-w-0 gap-3;
@@ -161,6 +162,58 @@
       @apply bg-soft;
     }
   }
+  @media (min-width: 800px) {
+    /* Both panes share one grid row. Long fixture lists scroll in their
+       own region, leaving the month, navigation and share action in view. */
+    .plan-filters,
+    .plan-list {
+      @apply bg-surface rounded-3xl border border-line shadow-panel p-4;
+    }
+    .plan-filters {
+      @apply content-between gap-4;
+    }
+    .plan-columns .plan-calendar {
+      @apply border-0 shadow-none p-0 rounded-none;
+    }
+    .plan-search {
+      @apply pt-4 border-t border-line;
+    }
+    .plan-heading h2,
+    .plan-calendar h2 {
+      @apply text-xl;
+    }
+    .plan-list {
+      contain: size;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 380px;
+    }
+    .plan-scroll {
+      @apply min-h-0 overflow-y-auto content-start;
+      grid-auto-rows: max-content;
+      scrollbar-width: thin;
+      scroll-padding-block: 12px;
+    }
+    .plan-scroll .card {
+      @apply shadow-none rounded-2xl;
+    }
+    .plan-scroll .plan-row {
+      @apply px-2;
+    }
+    .plan-scroll .plan-fixture {
+      @apply gap-2;
+    }
+    .plan-list.plan-scroll {
+      grid-template-rows: none;
+    }
+    .planner .plan-export {
+      @apply content-start;
+    }
+    .plan-export > .pill {
+      height: auto;
+      min-height: 44px;
+      white-space: normal;
+    }
+  }
   @media (max-width: 799px) {
     .planner {
       @apply max-w-[600px] mx-auto mt-2;
@@ -192,6 +245,9 @@
     .plan-search {
       @apply gap-2;
       grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    }
+    .plan-search .search {
+      grid-column: 1/-1;
     }
     .plan-search .picker-trigger.field {
       @apply px-2.5 gap-1 h-auto min-h-12 text-label;

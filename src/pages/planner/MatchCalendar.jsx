@@ -11,7 +11,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
   const month = wide || expanded;
   const cells = calendarDays(day, month);
   const first = current + "-07-01";
-  const last = current + 1 + "-06-30";
+  const last = current + 1 + "-12-31";
   const startMonth = day.slice(0, 8) + "01";
   const label = date(noon(day), { month: "long", year: "numeric" });
   const selected = useRef(null);
@@ -48,7 +48,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
         {wide ? (
           <h2>{label}</h2>
         ) : (
-          <button
+          <Action
             type="button"
             className="plan-month"
             aria-expanded={month}
@@ -56,7 +56,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
           >
             {label}
             <ChevronDown size={15} />
-          </button>
+          </Action>
         )}
         {today >= first && today <= last && (
           <Action className="plan-today" onClick={() => select(today)}>
@@ -88,7 +88,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
           const count = byDay[d]?.length || 0;
           const outside = month && d.slice(0, 7) !== day.slice(0, 7);
           return (
-            <button
+            <Action
               type="button"
               key={d}
               ref={d === day ? selected : null}
@@ -116,7 +116,7 @@ export function MatchCalendar({ day, today, select, days, byDay, wide }) {
                   <i key={i} />
                 ))}
               </span>
-            </button>
+            </Action>
           );
         })}
       </div>

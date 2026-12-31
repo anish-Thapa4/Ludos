@@ -6,6 +6,7 @@ import { scrollToTop } from "../utils/football.js";
 import snapshotStatus from "virtual:snapshot-status";
 const { failureCount } = snapshotStatus;
 const links = [
+  { label: "International", href: "./international/" },
   { label: "Planner", href: "./planner/" },
   { label: "About", href: "./about/" },
   { label: "Learn", href: "./learn/" },

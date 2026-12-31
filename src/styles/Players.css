@@ -199,3 +199,29 @@
     }
   }
 }
+@layer components {
+  .international-stats {
+    @apply my-4 border border-line rounded-2xl bg-surface p-3;
+  }
+  .international-stats table {
+    @apply w-full my-2 text-label tabular-nums;
+  }
+  .international-stats :is(td, th) {
+    @apply text-center border-t border-line px-1 py-2;
+  }
+  .international-stats tr > :first-child {
+    text-align: left;
+  }
+  .international-stats thead th {
+    @apply text-muted text-caption border-0;
+  }
+  .international-stats tfoot {
+    @apply font-bold;
+  }
+  .international-stats a {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    min-height: 32px;
+  }
+}

@@ -3,9 +3,9 @@
 @layer components {
   .ludos-home,
   .favorites .start-clubs {
-    --wash: color-mix(in srgb, var(--accent) 23%, var(--card));
-    --tint: color-mix(in srgb, var(--accent) 12%, var(--card));
-    --control: color-mix(in srgb, var(--accent) 38%, var(--ink));
+    --wash: var(--soft);
+    --tint: var(--soft);
+    --control: var(--ink);
   }
   .start-clubs.card,
   .personal-day.card,

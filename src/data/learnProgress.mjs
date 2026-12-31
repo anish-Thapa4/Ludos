@@ -8,6 +8,10 @@ export const lessonIds = [
   "table",
   "finishes",
   "europe",
+  "reading-trends",
+  "international",
+  "comparing-players",
+  "predictions",
 ];
 export const validLearn = (value) => {
   const done = Array.isArray(value?.done)

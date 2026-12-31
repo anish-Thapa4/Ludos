@@ -206,6 +206,9 @@ export default function Players({
         <section id="players" className="card p-4 player-board">
           <div className="leader-tools">
             <h1>{tr("Players")}</h1>
+            <a className="text-label" href="./learn/#comparing-players">
+              {tr("Comparing players")} →
+            </a>
             {!mine && !boot && !combined && feeds[index]?.length > 0 && (
               <Action className="pill player-quiz-start" onClick={launchQuiz}>
                 <Dices size={16} />

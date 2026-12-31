@@ -1,7 +1,9 @@
+import { CountryFlag } from "./CountryFlag.jsx";
+import { countryCode } from "../utils/clubCountry.js";
 import { useEffect, useState } from "react";
 
 /**
- * Renders a club's crest image with fade-in loading and an initials fallback to keep rows aligned when missing or failed.
+ * Renders a club's crest image with fade-in loading and a country flag fallback to keep rows aligned when missing or failed.
  * @param props
  */
 export function ClubCrest({ team, size = 24 }) {
@@ -29,19 +31,12 @@ export function ClubCrest({ team, size = 24 }) {
       : team.logo;
   const style = { width: size, height: size };
   if (!team.logo || failed === team.logo) {
-    const initials = team.name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("");
     return (
-      <span
-        className="crest-fallback"
-        aria-hidden="true"
-        style={{ ...style, fontSize: Math.round(size * 0.42) }}
-      >
-        {initials}
-      </span>
+      <CountryFlag
+        code={team.nation ?? countryCode(team) ?? team.id}
+        size={size}
+        fallback
+      />
     );
   }
   return (

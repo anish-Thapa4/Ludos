@@ -1,3 +1,4 @@
+import { Action } from "@anish-thapa4/forma";
 import { useState } from "react";
 import { Clock3, Eye } from "lucide-react";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
@@ -43,21 +44,25 @@ export default function Fixture({ game, hour12, star, hide, clash }) {
   return (
     <div className="plan-row">
       {masked ? (
-        <button
+        <Action
           type="button"
           className="plan-fixture"
           aria-label={tr("Reveal score") + " · " + title}
           onClick={() => reveal(true)}
         >
           {content}
-        </button>
+        </Action>
       ) : (
         <MatchButton game={game} className="plan-fixture">
           {content}
         </MatchButton>
       )}
       <div className="plan-tools">
-        {!played && <Reminder game={game} competition={game.competition} />}
+        {!played &&
+          (!game.national ||
+            game.teams.every((t) => /^[A-Z]{3}$/.test(t.id))) && (
+            <Reminder game={game} competition={game.competition} />
+          )}
         {star}
         {!masked && <RetryScore game={game} />}
       </div>

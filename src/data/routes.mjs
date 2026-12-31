@@ -21,6 +21,7 @@ export const Page = Object.freeze({
   missing: 8,
   feed: 9,
   planner: 10,
+  international: 11,
 });
 export const isCompetition = (page) =>
   page === Page.leagues || page === Page.cups;
@@ -41,7 +42,7 @@ export const pages = [
     "Learn",
     "learn/",
     "Football rules and standings explained",
-    "Seven short interactive lessons: follow a match, explore positions on the pitch, understand offside, and learn how scores change the table.",
+    "Interactive lessons in football and statistics help you follow a match, explore positions on the pitch, understand offside, and learn how scores change the table.",
   ],
   [
     "Stats",
@@ -75,6 +76,12 @@ export const pages = [
     "planner/",
     "Match planner",
     "Browse league and cup matches by date, check for overlapping kickoffs and build a personal watchlist.",
+  ],
+  [
+    "International",
+    "international/",
+    "International football",
+    "UEFA Nations League and EURO groups, national team fixtures, knockout results and European Qualifiers.",
   ],
 ];
 export const slug = (name) =>

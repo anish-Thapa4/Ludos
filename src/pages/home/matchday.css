@@ -2,7 +2,7 @@
 
 @layer components {
   .matchday-layout {
-    @apply grid gap-5 items-start;
+    @apply grid gap-5;
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
   }
   .day-heading {
@@ -49,15 +49,13 @@
   .feature {
     @apply grid justify-items-center gap-3.5 py-4.5 px-3 rounded-[20px] bg-surface relative border border-line overflow-hidden;
     isolation: isolate;
-    background:
-      radial-gradient(ellipse at 50% 100%, var(--card), transparent),
-      var(--wash);
+    background: var(--card);
   }
   .personal-day .day-heading {
     text-align: center;
     justify-content: center;
   }
-  .feature-teams > div:not(.feature-time) > :first-child {
+  .feature-teams > div:not(.feature-time) > :first-child:not(.country-flag) {
     background: var(--card);
     border-radius: 50%;
     box-shadow:
@@ -280,8 +278,48 @@
 
 @layer components {
   @media (width > 850px) {
-    .day-stack:has(.other-clubs) {
+    /* Let the preview size its shared row. Alerts and stars get their
+       own rows so adding either cannot move one card below the other. */
+    .day-stack {
       display: contents;
+    }
+    .day-following > *,
+    .overview ~ * {
+      grid-column: 1/-1;
+    }
+    .league-demo {
+      grid-area: 1 / 2;
+      display: flex;
+      flex-direction: column;
+    }
+    .demo-scroll {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-scroll > div:not(.sr-only),
+    .demo-day {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .demo-day {
+      grid-template-rows: max-content;
+    }
+    .matchday-layout:has(.other-clubs) {
+      grid-template-rows: auto clamp(450px, 60dvh, 600px);
+      align-items: stretch;
+    }
+    .day-stack:has(.other-clubs) {
+      & + .league-demo {
+        grid-row: 2;
+        min-height: 0;
+        .demo-scroll {
+          min-height: 0;
+          overflow-y: auto;
+          scrollbar-width: thin;
+          grid-auto-rows: max-content;
+        }
+      }
       .personal-day {
         grid-column: 1/-1;
         display: grid;
@@ -310,13 +348,10 @@
         grid-column: 1;
         margin-bottom: 0;
       }
-      .day-following {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
-      }
       .other-clubs {
-        order: -1;
+        grid-area: 2 / 1;
+        contain: size;
+        min-height: 320px;
       }
     }
   }
@@ -326,7 +361,7 @@
   .other-clubs.card {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    height: 480px;
+
     min-width: 0;
   }
   .club-scroll {

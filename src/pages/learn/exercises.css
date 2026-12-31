@@ -4,7 +4,7 @@
   .story,
   .lesson .forma-quiz {
     @apply rounded-[18px] my-4.5 mx-0;
-    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    background: var(--soft);
     padding: clamp(14px, 2vw, 22px);
     line-height: 1.55;
   }
@@ -74,7 +74,7 @@
   }
   .learn-glossary dt {
     @apply py-[5px] px-0 text-center min-w-10.5 rounded-[10px] text-label font-bold;
-    background: color-mix(in srgb, var(--accent) 25%, var(--card));
+    background: var(--soft);
   }
   .form-example {
     @apply mt-3;

@@ -1,3 +1,4 @@
+import { useNations } from "./international/useNations.js";
 import { ClubFeedLink } from "../components/ClubFeedLink.jsx";
 import { Action, Loading } from "@anish-thapa4/forma";
 // Home owns onboarding, the matchday clock and the selected preview league.
@@ -23,6 +24,7 @@ import { freshness, scheduleFor } from "../utils/matchday.mjs";
 import "./home/preview.css";
 import "./home/matchday.css";
 import { LeaguePreview } from "./home/LeaguePreview.jsx";
+const HomeTeams = lazy(() => import("./international/HomeTeams.jsx"));
 const Starred = lazy(() => import("../components/FixtureActions.jsx"));
 const Dashboard = lazy(() => import("./home/Dashboard.jsx"));
 const Headlines = lazy(() => import("./home/Headlines.jsx"));
@@ -52,11 +54,12 @@ export function Home({
   notice,
   dismiss,
 }) {
+  const { followed } = useNations();
   const [editing, setEditing] = useState(false);
   const [savedLayout] = useStored("dashboard", defaultLayout);
   const order = layout(savedLayout);
   const [onboarding, showPicker] = useState(
-    () => !trackedIds.length && !read("onboarded"),
+    () => !trackedIds.length && !followed.length && !read("onboarded"),
   );
   const [now, tick] = useState(Date.now);
   useEffect(() => {
@@ -74,7 +77,8 @@ export function Home({
       <Starred {...{ data, hour12 }} />
     </Suspense>
   ) : null;
-  const personal = trackedIds.length > 0;
+  const personal = trackedIds.length > 0 || followed.length > 0;
+  const Matchday = followed.length ? HomeTeams : YourMatchday;
   const schedule = useMemo(
     () => scheduleFor(data, personal ? trackedIds : null),
     [data, trackedIds, personal],
@@ -139,14 +143,21 @@ export function Home({
           section === "day" ? (
             <div className="matchday-layout" key={section}>
               <div className="day-stack">
-                {personal && loading ? (
+                {trackedIds.length > 0 && loading ? (
                   <Skeleton label={tr("Loading matches…")} compact />
                 ) : personal ? (
-                  <YourMatchday
-                    starred={summary}
-                    games={schedule}
-                    {...{ data, clubs, trackedIds, changes, now, hour12 }}
-                  />
+                  <Suspense
+                    fallback={
+                      <Skeleton label={tr("Loading matches…")} compact />
+                    }
+                  >
+                    <Matchday
+                      followed={followed}
+                      starred={summary}
+                      games={schedule}
+                      {...{ data, clubs, trackedIds, changes, now, hour12 }}
+                    />
+                  </Suspense>
                 ) : (
                   <FootballOverview
                     games={schedule}

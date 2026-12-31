@@ -7,6 +7,7 @@ import { current } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
 import { tr } from "../utils/i18n.js";
 import { Skeleton } from "../components/Skeleton.jsx";
+const International = lazy(() => import("../pages/International.jsx"));
 const Feed = lazy(() => import("../pages/Feed.jsx"));
 const Planner = lazy(() => import("../pages/Planner.jsx"));
 const Sources = lazy(() => import("../pages/Sources.jsx"));
@@ -115,6 +116,7 @@ function SelectedPage({
   const { page, league, cup, year, navigate } = route;
   const { trackedIds, saved, clubs, choosePrimary, dismiss } = tracking;
   const { active, refreshing, notice } = live;
+  if (page === Page.international) return <International hour12={hour12} />;
   if (page === Page.home)
     return (
       <Home

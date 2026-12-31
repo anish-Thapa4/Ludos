@@ -31,7 +31,7 @@
 }
 @layer theme {
   :root {
-    --bg: #f4f4f5;
+    --bg: #fff;
     --card: #fff;
     --surface: var(--card);
     --muted: var(--sub);
@@ -45,8 +45,8 @@
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #09090b;
-    --card: #18181b;
+    --bg: #000;
+    --card: #000;
     --ink: #fafafa;
     --sub: #a1a1aa;
     --line: #303034;
@@ -57,8 +57,8 @@
   @media (prefers-color-scheme: dark) {
     :root[data-theme="system"] {
       color-scheme: dark;
-      --bg: #09090b;
-      --card: #18181b;
+      --bg: #000;
+      --card: #000;
       --ink: #fafafa;
       --sub: #a1a1aa;
       --line: #303034;

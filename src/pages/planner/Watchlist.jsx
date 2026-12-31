@@ -75,7 +75,12 @@ export default function Watchlist({ stars, exit, clashes, now, renderGame }) {
           {tr("Browse matches")}
         </Action>
       </section>
-      <div className="plan-list">
+      <div
+        className="plan-list plan-scroll"
+        role="region"
+        aria-label={tr("Starred matches")}
+        tabIndex={0}
+      >
         {ordered.map((day) => (
           <section key={day} className="card plan-group">
             <h2>{date(noon(day), { dateStyle: "full" })}</h2>

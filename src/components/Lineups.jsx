@@ -1,9 +1,11 @@
+import { CountryFlag } from "./CountryFlag.jsx";
+import { PlayerFlag } from "./PlayerFlag.jsx";
 import { leagues } from "../data/competitions.mjs";
 import { usePlayerFeeds } from "./usePlayerFeeds.js";
 import { useState } from "react";
 import { Tabs } from "./Tabs.jsx";
 import { date as formatDate } from "../utils/football.js";
-import { Badge } from "@anish-thapa4/forma";
+import { Action, Badge } from "@anish-thapa4/forma";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { tr } from "../utils/i18n.js";
 
@@ -98,7 +100,11 @@ function incidents(player, team, details) {
   const { id, displayName } = player.athlete;
   const marks = [];
   for (const g of details?.goals ?? []) {
-    if (g.name === displayName && (g.team === team.id || g.kind === "OG"))
+    if (
+      g.playerId
+        ? String(g.playerId) === id
+        : g.name === displayName && (g.team === team.id || g.kind === "OG")
+    )
       marks.push([
         "⚽",
         g.kind === "OG" ? "Own goal" : g.kind === "pen" ? "Penalty" : "Goal",
@@ -106,7 +112,11 @@ function incidents(player, team, details) {
       ]);
   }
   for (const c of details?.cards ?? []) {
-    if (c.team === team.id && c.name === displayName)
+    if (
+      c.playerId
+        ? String(c.playerId) === id
+        : c.team === team.id && c.name === displayName
+    )
       marks.push([c.kind === "Red card" ? "🟥" : "🟨", c.kind, c.minute]);
   }
   for (const sub of details?.substitutions ?? []) {
@@ -129,7 +139,7 @@ function Half({ squad, away, details, select, selected }) {
             const marks = incidents(player, squad.team, details);
             const active = selected?.player.athlete.id === athlete.id;
             return (
-              <button
+              <Action
                 type="button"
                 key={athlete.id}
                 aria-expanded={active}
@@ -166,7 +176,7 @@ function Half({ squad, away, details, select, selected }) {
                 <span className="sr-only">
                   {athlete.displayName} {marks.map((m) => tr(m[1])).join(", ")}
                 </span>
-              </button>
+              </Action>
             );
           })}
         </div>
@@ -175,10 +185,22 @@ function Half({ squad, away, details, select, selected }) {
   );
 }
 function PlayerName({ athlete, available }) {
-  return available.has(String(athlete.id)) ? (
-    <a href={"./stats/?player=" + athlete.id}>{athlete.displayName}</a>
-  ) : (
-    athlete.displayName
+  if (athlete.nation)
+    return (
+      <>
+        <CountryFlag code={athlete.nation} size={17} />{" "}
+        <a href={athlete.profile}>{athlete.displayName}</a>
+      </>
+    );
+  return (
+    <>
+      <PlayerFlag id={athlete.id} />{" "}
+      {available.has(String(athlete.id)) ? (
+        <a href={"./stats/?player=" + athlete.id}>{athlete.displayName}</a>
+      ) : (
+        athlete.displayName
+      )}
+    </>
   );
 }
 
@@ -186,9 +208,9 @@ function PlayerCard({ selected, close, available }) {
   const { player, marks, style } = selected;
   return (
     <div className="player-card" style={style} role="status">
-      <button aria-label={tr("Close")} onClick={close}>
+      <Action aria-label={tr("Close")} onClick={close}>
         ×
-      </button>
+      </Action>
       <strong>
         <PlayerName athlete={player.athlete} available={available} />
       </strong>
@@ -235,7 +257,9 @@ function Roster({ squad, players, details, title, available }) {
 }
 
 export function Lineups({ squads: entries, managers, date, details }) {
-  const { entries: leaders } = usePlayerFeeds(leagues);
+  const { entries: leaders } = usePlayerFeeds(
+    entries[0]?.team.nation ? [] : leagues,
+  );
   const available = new Set(leaders.map((p) => p.id));
   const [selected, select] = useState(null);
   const [index, choose] = useState(0);
@@ -250,7 +274,9 @@ export function Lineups({ squads: entries, managers, date, details }) {
         )?.[2],
     };
   });
-  const pitch = squads.length === 2 && squads.every((s) => s.rows);
+  const pitch =
+    (squads.length === 2 || squads[0]?.team.nation) &&
+    squads.every((s) => s.rows);
   const current = squads[index] ?? squads[0];
   return (
     <section className="squad-list" aria-label={tr("Lineups")}>
@@ -259,6 +285,7 @@ export function Lineups({ squads: entries, managers, date, details }) {
           <Club squad={squads[0]} />
           <div
             className="lineup-pitch"
+            data-single={squads.length === 1}
             role="group"
             aria-label={tr("Starting lineup")}
           >
@@ -278,7 +305,7 @@ export function Lineups({ squads: entries, managers, date, details }) {
               />
             )}
           </div>
-          <Club squad={squads[1]} />
+          {squads[1] && <Club squad={squads[1]} />}
         </div>
       )}
       <div className="bench-column">

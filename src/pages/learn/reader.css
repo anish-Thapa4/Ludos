@@ -71,7 +71,7 @@
   .learn-row[aria-current],
   .learn-row:hover,
   .lesson-key {
-    background: color-mix(in srgb, var(--accent) 14%, var(--card));
+    background: var(--soft);
   }
   .learn-row[aria-current] .n,
   .learn-row.is-done .n {

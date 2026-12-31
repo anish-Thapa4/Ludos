@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useStored } from "../utils/useStored.js";
 import { Action } from "@anish-thapa4/forma";
 import { Star } from "lucide-react";
@@ -10,7 +11,21 @@ import { resolveFixture } from "../utils/season/predictions.mjs";
 // Share the 50-match limit and eviction policy across Planner and My Clubs.
 export function useStars(data) {
   const [stars, setStars] = useStored("starredFixtures", []);
+  const [feeds, setFeeds] = useState([]);
+  const required = stars.some((item) => !codes.includes(item.code));
+  const language = document.documentElement.lang;
+  useEffect(() => {
+    if (required)
+      import("../pages/international/schedule.js")
+        .then((m) => setFeeds(m.nationalFeeds()))
+        .catch(() => setFeeds([]));
+  }, [required, language]);
   function resolve(item) {
+    if (!codes.includes(item.code))
+      return resolveFixture(
+        feeds.find((f) => f.code === item.code),
+        item,
+      );
     const i = codes.indexOf(item.code);
     const game = resolveFixture(data[i], item);
     return (

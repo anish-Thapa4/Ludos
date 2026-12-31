@@ -27,7 +27,17 @@ export function Dialog({ close, ...props }) {
   useLayoutEffect(() => {
     const id = ++sequence;
     const base = new URL(location.href);
-    for (const key of ["match", "player", "against", "in", "track"])
+    for (const key of [
+      "match",
+      "player",
+      "against",
+      "in",
+      "track",
+      "insights",
+      "team",
+      "game",
+      "person",
+    ])
       base.searchParams.delete(key);
     if (base.searchParams.get("view") === "predictions")
       base.searchParams.delete("view");

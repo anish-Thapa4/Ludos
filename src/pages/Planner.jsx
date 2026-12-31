@@ -1,3 +1,5 @@
+import { nationalFeeds } from "./international/schedule.js";
+import { useNations } from "./international/useNations.js";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Action, EmptyState, Loading } from "@anish-thapa4/forma";
 import {
@@ -42,6 +44,8 @@ const states = {
 const Watchlist = lazy(() => import("./planner/Watchlist.jsx"));
 const competitions = [
   { id: -1, name: "All competitions" },
+  { id: -3, name: "Nations League" },
+  { id: -4, name: "EURO 2028" },
   ...[
     ...leagues,
     ...codes.map((_, i) => i).filter((i) => !leagues.includes(i)),
@@ -49,15 +53,18 @@ const competitions = [
 ];
 
 export default function Planner({ data, saved, wide, hour12, now }) {
+  const { followed } = useNations();
+  const savedTeams = useMemo(() => [...saved, ...followed], [saved, followed]);
+  const feeds = useMemo(nationalFeeds, [document.documentElement.lang]);
   const [link] = useState(() => readPlan(location.search, current));
   const [requestedScope, setScope] = useState(
-    link.starred ? "Starred" : "All matches",
+    link.starred ? "Starred" : link.mine ? "My Clubs" : "All matches",
   );
   const [selectedLeague, setCompetition] = useState(link.competition);
   const [rawPinned] = useStored("favouriteCompetitions");
   const pins = useMemo(() => favourites(rawPinned), [rawPinned]);
   const scope =
-    requestedScope === "My Clubs" && !saved.length
+    requestedScope === "My Clubs" && !savedTeams.length
       ? "All matches"
       : requestedScope;
   const competition =
@@ -76,20 +83,31 @@ export default function Planner({ data, saved, wide, hour12, now }) {
     const params = url.searchParams;
     if (selected) params.set("day", selected);
     else params.delete("day");
-    if (competition >= 0) params.set("competition", codes[competition]);
+    if (competition >= 0 || competition <= -3)
+      params.set(
+        "competition",
+        codes[competition] ?? feeds[-competition - 3].code,
+      );
     else params.delete("competition");
     if (status) params.set("status", status);
     else params.delete("status");
     if (scope === "Starred") params.set("view", "starred");
+    else if (scope === "My Clubs") params.set("view", "mine");
     else params.delete("view");
     if (url.href !== location.href)
       history.replaceState(history.state, "", url);
-  }, [selected, competition, scope, status]);
+  }, [selected, competition, scope, status, feeds]);
   const [hidden, mask] = useStored("view.hidePlannerScores", false);
   const hide = hidden === true;
   const stars = useStars(data);
   const today = dayKey(now);
-  const games = useMemo(() => scheduleFor(data, null, true), [data]);
+  const games = useMemo(
+    () =>
+      [...scheduleFor(data, null, true), ...feeds.flatMap((f) => f.games)].sort(
+        (a, b) => Date.parse(a.date) - Date.parse(b.date),
+      ),
+    [data, feeds],
+  );
   const byDay = useMemo(
     () =>
       Object.groupBy(
@@ -106,12 +124,12 @@ export default function Planner({ data, saved, wide, hour12, now }) {
                   (status !== "live" || inWindow(g, now)) &&
                   (status !== "scheduled" || Date.parse(g.date) > now))) &&
             (scope !== "My Clubs" ||
-              g.teams.some((t) => saved.includes(t.id))) &&
+              g.teams.some((t) => savedTeams.includes(t.id))) &&
             (!query.trim() || g.teams.some((t) => matchesSearch(t, query))),
         ),
         (g) => dayKey(g.date),
       ),
-    [competition, scope, saved, query, games, status, pins, now],
+    [competition, scope, savedTeams, query, games, status, pins, now],
   );
   const days = Object.keys(byDay).sort();
   const day = selected ?? closestDay(days, today);
@@ -124,7 +142,10 @@ export default function Planner({ data, saved, wide, hour12, now }) {
   const path =
     "planner/?day=" +
     day +
-    (competition < 0 ? "" : "&competition=" + codes[competition]) +
+    (competition === -1 || competition === -2
+      ? ""
+      : "&competition=" +
+        (codes[competition] ?? feeds[-competition - 3].code)) +
     (status ? "&status=" + status : "");
   function renderGame(game) {
     const key = gameKey(game);
@@ -134,8 +155,14 @@ export default function Planner({ data, saved, wide, hour12, now }) {
     const item =
       savedItem ??
       (!game.done &&
+        (!game.national || game.teams.every((t) => /^[A-Z]{3}$/.test(t.id))) &&
         Date.parse(game.date) > now &&
-        fixtureMeta(data[game.competitionIndex], game));
+        fixtureMeta(
+          game.national
+            ? feeds[-game.competitionIndex - 3]
+            : data[game.competitionIndex],
+          game,
+        ));
     return (
       <Fixture
         key={key + hide}
@@ -176,7 +203,7 @@ export default function Planner({ data, saved, wide, hour12, now }) {
         shortTooltip
         values={[
           "All matches",
-          ...(saved.length ? ["My Clubs"] : []),
+          ...(savedTeams.length ? ["My Clubs"] : []),
           "Starred",
         ]}
         value={scope}
@@ -192,6 +219,11 @@ export default function Planner({ data, saved, wide, hour12, now }) {
       ) : (
         <div className="plan-columns">
           <div className="plan-filters">
+            {followed.length > 0 && (
+              <a className="pill" href="./my-clubs/?view=nations">
+                {tr("National teams")} · {followed.length}
+              </a>
+            )}
             <MatchCalendar {...{ day, today, select, days, byDay, wide }} />
             <div className="plan-search">
               <Dropdown
@@ -265,60 +297,68 @@ export default function Planner({ data, saved, wide, hour12, now }) {
                 <ChevronRight size={18} />
               </Action>
             </div>
-            {!!visible.length && (
-              <Action
-                className={"pill min-h-11" + (brief ? " on" : "")}
-                aria-expanded={brief}
-                onClick={() => showBrief(!brief)}
-              >
-                {tr("Matchday briefing")}
-              </Action>
-            )}
-            {brief && !!visible.length && (
-              <Suspense fallback={<Loading label={tr("Loading…")} />}>
-                <Brief
-                  key={day}
-                  games={visible}
-                  schedule={games}
-                  {...{ now, hour12, hide }}
-                />
-              </Suspense>
-            )}
-            {Object.entries(groups).map(([name, matches]) => (
-              <section key={name} className="card plan-group">
-                <h3>
-                  {name}
-                  <small>{matches.length}</small>
-                </h3>
-                {matches.map(renderGame)}
-              </section>
-            ))}
-            {!visible.length && (
-              <section className="card p-5">
-                <EmptyState
-                  icon={<CalendarDays size={25} />}
-                  title={tr(
-                    days.length
-                      ? "No matches on this day"
-                      : "No matching fixtures",
-                  )}
-                  action={
-                    days.length ? (
-                      <Action
-                        className="pill"
-                        onClick={() => select(after ?? before)}
-                      >
-                        {date(noon(after ?? before))}
-                      </Action>
-                    ) : (
-                      <Action className="pill" onClick={reset}>
-                        {tr("Clear filters")}
-                      </Action>
-                    )
-                  }
-                />
-              </section>
-            )}
+            <div
+              className="plan-scroll"
+              key={day}
+              role="region"
+              aria-label={tr("Matches")}
+              tabIndex={wide ? 0 : undefined}
+            >
+              {!!visible.length && (
+                <Action
+                  className={"pill min-h-11" + (brief ? " on" : "")}
+                  aria-expanded={brief}
+                  onClick={() => showBrief(!brief)}
+                >
+                  {tr("Matchday briefing")}
+                </Action>
+              )}
+              {brief && !!visible.length && (
+                <Suspense fallback={<Loading label={tr("Loading…")} />}>
+                  <Brief
+                    key={day}
+                    games={visible}
+                    schedule={games}
+                    {...{ now, hour12, hide }}
+                  />
+                </Suspense>
+              )}
+              {Object.entries(groups).map(([name, matches]) => (
+                <section key={name} className="card plan-group">
+                  <h3>
+                    {name}
+                    <small>{matches.length}</small>
+                  </h3>
+                  {matches.map(renderGame)}
+                </section>
+              ))}
+              {!visible.length && (
+                <section className="card p-5">
+                  <EmptyState
+                    icon={<CalendarDays size={25} />}
+                    title={tr(
+                      days.length
+                        ? "No matches on this day"
+                        : "No matching fixtures",
+                    )}
+                    action={
+                      days.length ? (
+                        <Action
+                          className="pill"
+                          onClick={() => select(after ?? before)}
+                        >
+                          {date(noon(after ?? before))}
+                        </Action>
+                      ) : (
+                        <Action className="pill" onClick={reset}>
+                          {tr("Clear filters")}
+                        </Action>
+                      )
+                    }
+                  />
+                </section>
+              )}
+            </div>
             {visible.length > 0 && (
               <Share key={path} path={path} label="Share matchday" />
             )}

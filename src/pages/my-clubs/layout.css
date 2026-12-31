@@ -50,7 +50,7 @@
     @apply p-4;
   }
   .favorite[data-primary="true"] {
-    border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+    border-color: var(--line);
   }
   .favorite h2 {
     @apply text-lg leading-tight;
@@ -172,6 +172,9 @@
     .club-browse > h2 {
       @apply flex items-center min-h-[50px];
     }
+    .club-calendar .match-tools {
+      min-height: 48px;
+    }
     .clubs-header h1 {
       @apply text-[30px] leading-tight;
     }
@@ -244,5 +247,19 @@
   .club-pick-actions .prediction-launch {
     border-radius: var(--pill);
     line-height: 1.1;
+  }
+}
+
+@layer components {
+  .clubs-switch {
+    @apply mb-4;
+  }
+  .clubs-switch .segments {
+    @apply border border-line bg-surface p-1;
+    width: min(100%, 420px);
+  }
+  .clubs-switch .segments button {
+    @apply flex-1 min-h-10;
+    white-space: normal;
   }
 }

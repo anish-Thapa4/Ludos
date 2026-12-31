@@ -1,3 +1,4 @@
+import { nationalTeams } from "../data/nationalTeams.mjs";
 // Portable data has an explicit schema separate from the forward-compatible
 // browser record. Never import caches, analytics, install or navigation state.
 import { migrate } from "../data/migrate.mjs";
@@ -16,6 +17,7 @@ const blank = {
   },
   following: {
     trackedClubs: [],
+    trackedNations: [],
     primaryClub: null,
     trackedPlayers: [],
     favouriteCompetitions: [],
@@ -28,7 +30,7 @@ const blank = {
 };
 export const sections = {
   settings: "Settings and layout",
-  following: "Clubs, players and competitions",
+  following: "Clubs, national teams, players and competitions",
   fixtures: "Stars and reminders",
   predictions: "Season predictions",
   simulations: "Simulations",
@@ -97,8 +99,13 @@ function clean(input) {
     items
       .filter(
         (r) =>
-          isId(r.homeId) &&
-          isId(r.awayId) &&
+          [r.homeId, r.awayId].every(
+            (id) =>
+              isId(id) ||
+              (!prediction &&
+                ["nations-2027", "euro-2028"].includes(r.code) &&
+                nationalTeams.has(id)),
+          ) &&
           r.home.length <= 200 &&
           r.away.length <= 200 &&
           r.season >= 1900 &&
@@ -121,6 +128,7 @@ function clean(input) {
     },
     following: {
       trackedClubs,
+      trackedNations: value.trackedNations ?? [],
       primaryClub: trackedClubs.includes(value.primaryClub)
         ? value.primaryClub
         : null,
@@ -193,6 +201,11 @@ export function parseBackup(text) {
     keys.some((key) => !Object.hasOwn(blank, key) || !object(file.groups[key]))
   )
     throw Error("Section");
+  if (
+    file.groups.following &&
+    !Object.hasOwn(file.groups.following, "trackedNations")
+  )
+    file.groups.following.trackedNations = [];
   const groups = fields(
     clean(
       Object.fromEntries(Object.values(file.groups).flatMap(Object.entries)),

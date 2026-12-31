@@ -6,7 +6,8 @@ import { Fragment, useEffect, useState } from "react";
 import { openMatchDialog } from "./Dialog.jsx";
 import { SearchBox } from "./SearchBox.jsx";
 import { PickerOption } from "./PickerOption.jsx";
-import { clubGroups, coverage, matchingClubs } from "../utils/clubs.js";
+import { clubLabel, countryCode, countryName } from "../utils/clubOrigin.js";
+import { clubGroups, matchingClubs } from "../utils/clubs.js";
 import { codes, competitionNames, leagues } from "../data/competitions.mjs";
 import { competitionPath } from "../data/routes.mjs";
 import { current } from "../data/season.js";
@@ -49,8 +50,17 @@ export default function Search({
   const competitions = codes
     .map((_, i) => i)
     .filter((i) => competitionNames[i].toLowerCase().includes(query));
+  const countryMatches = terms
+    ? Object.entries(clubs).filter(
+        ([, [team]]) => simplify(countryName(countryCode(team))) === terms,
+      )
+    : [];
+  const directory = countryMatches.length
+    ? Object.fromEntries(countryMatches)
+    : clubs;
+  const filter = countryMatches.length ? "" : query;
   const ids =
-    global && query ? matchingClubs(clubs, query).map((t) => t.id) : [];
+    global && query ? matchingClubs(directory, filter).map((t) => t.id) : [];
   const [requested, setRequested] = useState([]);
   const key = ids.join(",");
   useEffect(() => {
@@ -73,7 +83,7 @@ export default function Search({
         label={tr("Find a club")}
       />
       <div className="club-results" key={clubSearch}>
-        {clubGroups(clubs, clubSearch, preferences.clubSearchOrder).map(
+        {clubGroups(directory, filter, preferences.clubSearchOrder).map(
           ([label, teams]) => (
             <Fragment key={label}>
               <h4 aria-level={3}>{label}</h4>
@@ -82,7 +92,7 @@ export default function Search({
                   key={team.id}
                   team={team}
                   title={team.name}
-                  sub={coverage(team)}
+                  sub={clubLabel(team)}
                   tracking={modal === "Track a club"}
                   selected={
                     modal === "Track a club" && trackedIds.includes(team.id)

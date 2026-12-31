@@ -89,36 +89,41 @@
   }
   @media (min-width: 1180px) {
     .league-layout {
-      @apply grid gap-6 items-start;
+      @apply grid gap-5 items-start;
       grid-template-columns: minmax(0, 1fr) 34%;
     }
+    /* Match both game panels to the measured standings height. Group
+       archives can contain many tables, so keep their fixtures sticky. */
     .league-layout .games {
-      @apply grid m-0 gap-[17px];
-      grid-template-columns: 1fr;
+      @apply grid m-0 gap-5 self-stretch;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: 1fr;
+    }
+    .league-layout .games > div > section {
+      @apply flex flex-col h-full;
+    }
+    .league-layout .match-tools {
+      @apply mb-1.5;
     }
     .league-layout .match-panel {
-      @apply h-[358px];
+      contain: size;
+      @apply h-auto flex-1 min-h-[210px];
     }
     .league-layout .day-strip button {
       @apply text-label py-[5px] px-2.5;
-    }
-    .league-layout .match {
-      @apply py-[11px] px-2.5;
     }
     .league-layout .match-panel .match:only-child .side {
       @apply text-label;
     }
     .league-layout.past-season .match-panel {
-      @apply h-[632px];
+      @apply min-h-[360px];
     }
     .league-layout .match-panel .match {
       flex: 0 0 auto;
     }
-    .league-layout .match-panel .match:only-child {
-      @apply flex-1;
-    }
-    .league-layout.past-season .games {
-      @apply sticky top-20;
+    .league-layout.past-season:has(.group-label) .games {
+      @apply sticky top-20 self-start;
+      height: clamp(460px, 76dvh, 780px);
     }
   }
   @media (max-width: 799px) {

@@ -63,7 +63,7 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
     // The season start date stays fixed when a match moves across days.
     const key =
       [
-        codes[g.competitionIndex],
+        g.national?.edition ?? codes[g.competitionIndex],
         year + "0701",
         g.round,
         ...g.teams.map((t) => t.id),
@@ -91,8 +91,14 @@ export function calendar(games, clubs, year, base, now = Date.now()) {
     seen.add(uid);
     const end = Date.parse(g.endDate);
     const summary = escape(g.teams.map((t) => t.name).join(" vs "));
-    const url = new URL(team ? clubPath(team) : "planner/", base);
-    if (!team && g.eventId)
+    const url = new URL(
+      g.national ? "international/" : team ? clubPath(team) : "planner/",
+      base,
+    );
+    if (g.national) {
+      url.searchParams.set("edition", g.national.edition);
+      url.searchParams.set("game", g.eventId);
+    } else if (!team && g.eventId)
       url.searchParams.set(
         "match",
         codes[g.competitionIndex] + ":" + g.eventId,

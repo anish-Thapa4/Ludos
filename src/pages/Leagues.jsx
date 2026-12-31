@@ -81,7 +81,21 @@ export function Leagues({
     [filtered],
   );
   const title = competitionNames[league];
-  const [insights, setInsights] = useState(false);
+  const [insights, setInsights] = useState(
+    () =>
+      domestic.includes(league) &&
+      ["trends", "table"].includes(
+        new URLSearchParams(location.search).get("insights"),
+      ),
+  );
+  function closeInsights() {
+    setInsights(false);
+    const url = new URL(location.href);
+    if (url.searchParams.has("insights")) {
+      url.searchParams.delete("insights");
+      history.replaceState(history.state, "", url);
+    }
+  }
   const explore = domestic.includes(league) && (
     <Action
       className={"pill text-label shrink-0 " + (wide ? "min-h-9" : "min-h-11")}
@@ -186,7 +200,7 @@ export function Leagues({
             competition={competition}
             title={title}
             trackedIds={trackedIds}
-            close={() => setInsights(false)}
+            close={closeInsights}
           />
         </Suspense>
       )}

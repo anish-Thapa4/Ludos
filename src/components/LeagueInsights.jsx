@@ -1,5 +1,6 @@
 import { useMemo, useState, useRef } from "react";
-import { Action, EmptyState } from "@anish-thapa4/forma";
+import "virtual:forma-reader.css";
+import { Accordion, Action, EmptyState, Slider } from "@anish-thapa4/forma";
 import { ChevronDown, Download } from "lucide-react";
 import { openMatchDialog } from "./Dialog.jsx";
 import { Sheet } from "./Sheet.jsx";
@@ -7,7 +8,7 @@ import { Tabs } from "./Tabs.jsx";
 import { Dropdown } from "./Dropdown.jsx";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { Disclosure } from "./Disclosure.jsx";
-import { LeagueTrends } from "./LeagueTrends.jsx";
+import { LeagueTrends, MetricHint } from "./LeagueTrends.jsx";
 import { LeagueRace } from "./LeagueRace.jsx";
 import { tr } from "../utils/i18n.js";
 import { date } from "../utils/football.js";
@@ -53,7 +54,9 @@ export default function LeagueInsights({
 }) {
   const data = useMemo(() => leagueResults(competition), [competition]);
   const { days, incomplete } = data;
-  const [view, setView] = useState(0);
+  const [view, setView] = useState(() =>
+    new URLSearchParams(location.search).get("insights") === "trends" ? 1 : 0,
+  );
   const [club, setClub] = useState(
     () =>
       competition.table.find((t) => trackedIds.includes(t.id))?.id ??
@@ -151,24 +154,17 @@ export default function LeagueInsights({
             />
             {(isTable || isRecords) && (
               <>
-                <label className="insight-date">
-                  <span>
-                    {tr("Through")} <b>{label}</b>
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={last}
-                    value={selected}
-                    disabled={!last}
-                    aria-label={tr("Through")}
-                    aria-valuetext={label}
-                    onChange={(e) => {
-                      const index = e.target.valueAsNumber;
-                      setCutoff(index === last ? null : days[index]);
-                    }}
-                  />
-                </label>
+                <Slider
+                  label={tr("Through")}
+                  min={0}
+                  max={last}
+                  value={selected}
+                  disabled={!last}
+                  format={() => label}
+                  onChange={(index) =>
+                    setCutoff(index === last ? null : days[index])
+                  }
+                />
                 {isTable ? (
                   <>
                     <Tabs
@@ -326,7 +322,60 @@ function Rankings({
           options={options}
         />
       )}
+      {!record && <MetricHint metric={metric} />}
       {caption && <small className="insight-note">{tr(caption)}</small>}
+      <div className="insight-guide">
+        <Accordion
+          items={[
+            {
+              title: tr("How to read this"),
+              content: (
+                <>
+                  {record ? (
+                    <p>
+                      {tr(
+                        change
+                          ? "A move from 6 to 10 means four more points in the latest five games. Clubs need ten results."
+                          : margin
+                            ? "A 4–1 score and a 3–0 score both have a margin of three goals."
+                            : "An unbeaten run includes wins and draws. A clean sheet means conceding no goals, even in a draw.",
+                      )}
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        {tr(
+                          "Choose a date to rewind the table. Each club’s last matches are counted after filtering by venue and opponents.",
+                        )}
+                      </p>
+                      <dl>
+                        {[
+                          ["P", "Matches played"],
+                          [
+                            ["W", "D", "L"].map(tr).join(" · "),
+                            "Wins · Draws · Losses",
+                          ],
+                          ["GD", "Goal difference"],
+                          ...metrics.map(({ label, name }) => [label, name]),
+                        ].map(([key, name]) => (
+                          <div key={key}>
+                            <dt>{tr(key)}</dt>
+                            <dd>{tr(name)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )}
+                  <p>{tr("Select a club to see which results count.")}</p>
+                  <a href="./learn/#table">
+                    {tr("Learn")} · {tr("Table")}
+                  </a>
+                </>
+              ),
+            },
+          ]}
+        />
+      </div>
       {!held &&
         (!rows.length ? (
           <EmptyState title={tr("No matching results.")} />
@@ -353,7 +402,7 @@ function Rankings({
                     key={team.id}
                     data-followed={trackedIds.includes(team.id)}
                   >
-                    <button
+                    <Action
                       className={
                         "insight-line" + (record ? " record-line" : "")
                       }
@@ -413,7 +462,7 @@ function Rankings({
                         </>
                       )}
                       <ChevronDown size={14} />
-                    </button>
+                    </Action>
                     <Disclosure open={open}>
                       <ClubResults row={row} {...actions} />
                     </Disclosure>
@@ -524,7 +573,7 @@ function ClubResults({ row, compare, showStats, openGame }) {
         const score = game.teams[side].score;
         const outcome = ["L", "D", "W"][Math.sign(score - opponent.score) + 1];
         return (
-          <button
+          <Action
             key={game.eventId ?? game.date}
             aria-haspopup="dialog"
             onClick={() => openGame(game)}
@@ -539,7 +588,7 @@ function ClubResults({ row, compare, showStats, openGame }) {
               {score}–{opponent.score}
             </b>
             <span className={outcome}>{tr(outcome)}</span>
-          </button>
+          </Action>
         );
       })}
     </div>

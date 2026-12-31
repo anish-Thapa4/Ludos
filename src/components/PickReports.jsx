@@ -218,6 +218,7 @@ export default function PickReports({ history, feedFor, renderPick }) {
   const scored = history.filter((p) => p.points != null);
   return (
     <section className="pick-reports">
+      <a href="./learn/#predictions">{tr("Scoring your predictions")} →</a>
       <Dropdown
         label="Reports"
         options={reports.map((id) => ({ id, name: id }))}

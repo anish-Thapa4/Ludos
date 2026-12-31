@@ -83,25 +83,37 @@ function Feature({ game, now, hour12 }) {
  * @param props
  */
 function ClubSummary({ team, result }) {
+  const country = team.nation;
+  const groupPath = country
+    ? "./international/?edition=nations-2027&league=" + team.group[0]
+    : "";
   const other = result?.teams.find((t) => t.id !== team.id);
   const own = result?.teams.find((t) => t.id === team.id);
   const outcome = own?.win ? "W" : other?.win ? "L" : "D";
   return (
     <div ref={revealOnEntry} className="club-summary">
-      <a href={clubPath(team)}>
+      <a href={country ? groupPath + "&team=" + country : clubPath(team)}>
         <ClubCrest team={team} size={26} />
         {team.name}
         <ChevronRight size={15} />
       </a>
-      {coverage(team) === europeOnly && <small>{europeOnly}</small>}
+      {!country && coverage(team) === europeOnly && <small>{europeOnly}</small>}
       <a
         className="home-rank"
-        href={competitionPath(team.leagueIndex, current)}
+        href={country ? groupPath : competitionPath(team.leagueIndex, current)}
       >
         <span>
-          <small>{competitionNames[team.leagueIndex]}</small>
-          <span className="rank-place" style={{ "--zone": color(team.zone) }}>
-            {formatPosition(standing.rank(team))} · {standing.points(team)} pts
+          <small>
+            {country
+              ? "Nations League · " + tr("Group") + " " + team.group
+              : competitionNames[team.leagueIndex]}
+          </small>
+          <span
+            className="rank-place"
+            style={{ "--zone": country ? "var(--line)" : color(team.zone) }}
+          >
+            {formatPosition(country ? team.rank : standing.rank(team))} ·{" "}
+            {country ? team.points : standing.points(team)} {tr("Pts")}
           </span>
         </span>
         <FormGuide team={team} />
@@ -133,10 +145,11 @@ function ClubSummary({ team, result }) {
 }
 
 /**
- * Personalized Home matchday panel prioritizing the primary club and deduplicating shared upcoming fixtures.
+ * Show the next shared matchday when following nations and retain the primary club preference for club-only dashboards.
  * @param props
  */
 export function YourMatchday({
+  nations = [],
   starred,
   data,
   clubs,
@@ -146,7 +159,6 @@ export function YourMatchday({
   now,
   hour12,
 }) {
-  const [primary] = trackedIds;
   const summaries = trackedIds.map((id) => {
     const matches = games.filter((g) => involves(g, id));
     return {
@@ -155,12 +167,19 @@ export function YourMatchday({
       result: matches.findLast((g) => g.done),
     };
   });
+  summaries.push(...nations);
   const upcoming = [
     ...new Set(summaries.map((s) => s.next).filter(Boolean)),
   ].sort((a, b) => a.date.localeCompare(b.date));
-  const featured = summaries[0].next ?? upcoming[0];
+  const featured = nations.length
+    ? nextGame(upcoming, now)
+    : (summaries[0].next ?? upcoming[0]);
+  const focus = summaries.find((row) => row.next === featured) ?? summaries[0];
+  const primary = focus.team.id;
   const line =
-    featured && stakes(data[featured.competitionIndex]?.table, featured);
+    featured &&
+    !featured.national &&
+    stakes(data[featured.competitionIndex]?.table, featured);
   const other = upcoming.filter((g) => g !== featured);
   return (
     <>
@@ -174,8 +193,13 @@ export function YourMatchday({
             <h1>{tr("Your matchday")}</h1>
           </div>
           <div className="day-actions">
-            <ClubFeedLink inline />
-            <a className="pill club-feed" href="./my-clubs/">
+            {trackedIds.length > 0 && <ClubFeedLink inline />}
+            <a
+              className="pill club-feed"
+              href={
+                focus.team.nation ? "./my-clubs/?view=nations" : "./my-clubs/"
+              }
+            >
               {tr("My Clubs")} <ArrowRight size={15} />
             </a>
           </div>
@@ -191,13 +215,13 @@ export function YourMatchday({
             title={tr("No upcoming fixtures scheduled.")}
           />
         )}
-        <ClubSummary {...summaries[0]} />
+        <ClubSummary {...focus} />
       </section>
       <div className="day-following">
         <VisitChanges changes={changes} />
         {(other.length > 0 || summaries.length > 1) && (
           <OtherClubs
-            summaries={summaries.slice(1)}
+            summaries={summaries.filter((item) => item !== focus)}
             games={other}
             hour12={hour12}
             now={now}
@@ -210,13 +234,15 @@ export function YourMatchday({
 }
 
 function OtherClubs({ summaries, games, hour12, now }) {
+  const mixed = summaries.some((item) => item.team.nation);
+  const heading = tr(mixed ? "Other teams" : "Other Clubs");
   return (
     <section className="card p-4 other-clubs">
-      <h2>{tr("Other Clubs")}</h2>
+      <h2>{heading}</h2>
       <div
         className="club-scroll"
         role="region"
-        aria-label={tr("Other Clubs")}
+        aria-label={heading}
         tabIndex={0}
       >
         {games.length > 0 && (
@@ -228,7 +254,7 @@ function OtherClubs({ summaries, games, hour12, now }) {
         {summaries.length > 0 && (
           <div className="more-summaries">
             <h3 className="text-label text-muted">
-              {tr("Other club results")}
+              {tr(mixed ? "Latest results" : "Other club results")}
             </h3>
             {summaries.map((item) => (
               <ClubSummary key={item.team.id} {...item} />

@@ -236,6 +236,7 @@ export function App() {
               {page === Page.about ||
               page === Page.learn ||
               page === Page.feed ||
+              page === Page.international ||
               page === Page.sources ? (
                 <span className="grow border-b border-line" />
               ) : (
@@ -248,7 +249,20 @@ export function App() {
                   archive={historical ? year : null}
                 />
               )}
-              {page === Page.planner ? (
+              {(isCompetition(page) || page === Page.planner) && (
+                <ClubFeedLink
+                  inline
+                  href="./international/"
+                  label="International"
+                />
+              )}
+              {page === Page.international ? (
+                <ClubFeedLink
+                  inline
+                  href="./learn/#international"
+                  label="Learn"
+                />
+              ) : page === Page.planner ? (
                 <ClubFeedLink inline href="./my-clubs/" label="My Clubs" />
               ) : page === Page.myClubs ? (
                 <ClubFeedLink inline />
@@ -299,7 +313,7 @@ export function App() {
           navigate={navigate}
           setCompact={setCompact}
           setModal={setModal}
-          updated={historical ? null : updated}
+          updated={historical || page === Page.international ? null : updated}
           hour12={hour12}
         />
         {showTop && (

@@ -130,7 +130,15 @@ export function Learn({ data }) {
   }
 
   const searching = query.trim().length >= 2;
-  const results = searching ? searchLearn(query, entries) : [];
+  const results = searching
+    ? searchLearn(
+        query,
+        entries.map((item) => ({
+          ...item,
+          text: item.text + " " + tr(item.title),
+        })),
+      )
+    : [];
 
   function selectSearch(item) {
     if (item.kind === "faq") {
@@ -161,7 +169,7 @@ export function Learn({ data }) {
         </div>
         <Button variant="primary" onClick={() => open(next?.id || "match")}>
           {next
-            ? (learn.done.length ? "Continue: " : "Start: ") + next.title
+            ? (learn.done.length ? "Continue: " : "Start: ") + tr(next.title)
             : "Review lessons"}{" "}
           <ArrowRight size={16} />
         </Button>
@@ -181,11 +189,11 @@ export function Learn({ data }) {
                   <Action
                     key={item.kind + "-" + item.id + "-" + item.title}
                     className="learn-row"
-                    aria-label={item.title}
+                    aria-label={tr(item.title)}
                     onClick={() => selectSearch(item)}
                   >
                     <span>
-                      <b>{item.title}</b>
+                      <b>{tr(item.title)}</b>
                       <small>
                         {item.kind === "lesson"
                           ? "Lesson"
@@ -231,7 +239,7 @@ export function Learn({ data }) {
                     aria-hidden="true"
                     data-step={learn.done.includes(l.id) ? "✓" : i + 1}
                   />
-                  <span className="t">{l.title}</span>
+                  <span className="t">{tr(l.title)}</span>
                 </Action>
                 <small className="learn-row-minutes" aria-hidden="true">
                   {l.minutes} min

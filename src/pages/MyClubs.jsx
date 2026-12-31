@@ -20,6 +20,7 @@ import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
 import { VisitChanges } from "../components/VisitChanges.jsx";
 
+const NationalTeams = lazy(() => import("./international/NationalTeams.jsx"));
 const PredictionHub = lazy(() => import("../components/PredictionHub.jsx"));
 const Players = lazy(() => import("../components/Players.jsx"));
 const Compare = lazy(() => import("../components/Compare.jsx"));
@@ -46,6 +47,9 @@ export function MyClubs({
   openPicker,
   onLeagueSelect,
 }) {
+  const [national, setNational] = useState(
+    () => new URLSearchParams(location.search).get("view") === "nations",
+  );
   const [panel, setPanel] = useState(
     shared?.length === 2 ? "Compare" : "Clubs",
   );
@@ -135,16 +139,18 @@ export function MyClubs({
           <h1>{tr("My Clubs")}</h1>
 
           <small>
-            {saved.length
-              ? saved.length +
-                " " +
-                (saved.length === 1 ? tr("club") : tr("clubs")) +
-                " · " +
-                tr("Saved on this device")
-              : tr("Your personal football calendar")}
+            {national
+              ? tr("Saved on this device")
+              : saved.length
+                ? saved.length +
+                  " " +
+                  (saved.length === 1 ? tr("club") : tr("clubs")) +
+                  " · " +
+                  tr("Saved on this device")
+                : tr("Your personal football calendar")}
           </small>
         </div>
-        {saved.length > 0 && (
+        {!national && saved.length > 0 && (
           <div className="club-actions">
             {wide && (
               <>
@@ -156,121 +162,148 @@ export function MyClubs({
           </div>
         )}
       </div>
-      {predicting && (
+      <div className="clubs-switch">
+        <Segments
+          shortTooltip
+          label={tr("My Clubs")}
+          values={["Club football", "National teams"]}
+          value={national ? "National teams" : "Club football"}
+          onChange={(value) => {
+            const next = value === "National teams";
+            const url = new URL(location.href);
+            if (next) url.searchParams.set("view", "nations");
+            else url.searchParams.delete("view");
+            history.replaceState(history.state, "", url);
+            setNational(next);
+          }}
+        />
+      </div>
+      {national ? (
         <Suspense fallback={<Loading label={tr("Loading…")} />}>
-          <PredictionHub
-            data={data}
-            primary={saved[0]}
-            close={() => setPredicting(false)}
-          />
+          <NationalTeams hour12={hour12} />
         </Suspense>
-      )}
-      {exporting && (
-        <Suspense fallback={<Loading label={tr("Loading…")} />}>
-          <CalendarExport
-            teams={saved.map((id) => clubs[id][0])}
-            schedule={schedule}
-            close={() => setExporting(false)}
-          />
-        </Suspense>
-      )}
-      {!saved.length ? (
-        <>
-          <ClubPicker
-            personal
-            clubs={clubs}
-            trackedIds={saved}
-            {...{ track, openPicker, clubSearchOrder }}
-          />
-          {predictions}
-          {players}
-          {summary}
-        </>
       ) : (
-        <div className="club-layout" data-panel={activePanel}>
-          <div className="club-browse">
-            {wide && saved.length === 1 ? (
-              <h2>{tr("Tracked clubs")}</h2>
-            ) : (
-              <Segments
-                shortTooltip
-                label={tr("My Clubs")}
-                values={[
-                  "Clubs",
-                  ...(!wide ? ["Schedule"] : []),
-                  ...(saved.length >= 2 ? ["Compare"] : []),
-                ]}
-                value={activePanel}
-                onChange={setPanel}
+        <>
+          {predicting && (
+            <Suspense fallback={<Loading label={tr("Loading…")} />}>
+              <PredictionHub
+                data={data}
+                primary={saved[0]}
+                close={() => setPredicting(false)}
               />
-            )}
-            {comparing && (
-              <Suspense fallback={<Loading label={tr("Loading…")} />}>
-                <Compare {...{ data, clubs, saved, shared }} />
-              </Suspense>
-            )}
-            <div
-              className="tracked-list"
-              role="region"
-              aria-label={tr("Tracked clubs")}
-            >
-              {!wide && (
-                <div className="club-pick-actions">
-                  {predictions}
-                  {share}
-                </div>
-              )}
-              <VisitChanges changes={changes} />
-              {saved.map((id) => (
-                <TrackedClub
-                  data={data}
-                  key={id}
-                  teams={clubs[id]}
-                  primary={id === saved[0]}
-                  makePrimary={() => {
-                    trackEvent("primary_changed");
-                    choosePrimary(id);
-                  }}
-                  showSchedule={() => showSchedule(id)}
-                  next={nextGame(
-                    schedule.filter((game) => involves(game, id)),
-                    Date.now(),
-                  )}
-                  hour12={hour12}
-                  remove={() => track(id)}
-                  onLeagueSelect={onLeagueSelect}
-                />
-              ))}
+            </Suspense>
+          )}
+          {exporting && (
+            <Suspense fallback={<Loading label={tr("Loading…")} />}>
+              <CalendarExport
+                teams={saved.map((id) => clubs[id][0])}
+                schedule={schedule}
+                close={() => setExporting(false)}
+              />
+            </Suspense>
+          )}
+          {!saved.length ? (
+            <>
+              <ClubPicker
+                personal
+                clubs={clubs}
+                trackedIds={saved}
+                {...{ track, openPicker, clubSearchOrder }}
+              />
+              {predictions}
               {players}
+              {summary}
+            </>
+          ) : (
+            <div className="club-layout" data-panel={activePanel}>
+              <div className="club-browse">
+                {wide && saved.length === 1 ? (
+                  <h2>{tr("Tracked clubs")}</h2>
+                ) : (
+                  <Segments
+                    shortTooltip
+                    label={tr("My Clubs")}
+                    values={[
+                      "Clubs",
+                      ...(!wide ? ["Schedule"] : []),
+                      ...(saved.length >= 2 ? ["Compare"] : []),
+                    ]}
+                    value={activePanel}
+                    onChange={setPanel}
+                  />
+                )}
+                {wide && predictions}
+                {comparing && (
+                  <Suspense fallback={<Loading label={tr("Loading…")} />}>
+                    <Compare {...{ data, clubs, saved, shared }} />
+                  </Suspense>
+                )}
+                <div
+                  className="tracked-list"
+                  role="region"
+                  aria-label={tr("Tracked clubs")}
+                >
+                  {!wide && (
+                    <div className="club-pick-actions">
+                      {predictions}
+                      {share}
+                    </div>
+                  )}
+                  <VisitChanges changes={changes} />
+                  {saved.map((id) => (
+                    <TrackedClub
+                      data={data}
+                      key={id}
+                      teams={clubs[id]}
+                      primary={id === saved[0]}
+                      makePrimary={() => {
+                        trackEvent("primary_changed");
+                        choosePrimary(id);
+                      }}
+                      showSchedule={() => showSchedule(id)}
+                      next={nextGame(
+                        schedule.filter((game) => involves(game, id)),
+                        Date.now(),
+                      )}
+                      hour12={hour12}
+                      remove={() => track(id)}
+                      onLeagueSelect={onLeagueSelect}
+                    />
+                  ))}
+                  {players}
+                </div>
+              </div>
+              <div ref={calendar} tabIndex={-1} className="club-calendar">
+                <Segments
+                  shortTooltip
+                  label={tr("Club schedule")}
+                  values={["Up next", "Past games"]}
+                  value={view}
+                  onChange={(next) => {
+                    if (next !== view && next === "Past games")
+                      trackEvent("past_games");
+                    setView(next);
+                  }}
+                />
+                {!wide && predictions}
+                <MatchList
+                  onGame={(game) =>
+                    onGame({ game, index: game.competitionIndex })
+                  }
+                  renderActions={renderActions}
+                  games={schedule}
+                  filter={filter}
+                  setFilter={filterSchedule}
+                  clubs={saved.map((id) => clubs[id][0])}
+                  future={view === "Up next"}
+                  hour12={hour12}
+                />
+                {!wide && download}
+                {summary}
+              </div>
             </div>
-          </div>
-          <div ref={calendar} tabIndex={-1} className="club-calendar">
-            <Segments
-              shortTooltip
-              label={tr("Club schedule")}
-              values={["Up next", "Past games"]}
-              value={view}
-              onChange={(next) => {
-                if (next !== view && next === "Past games")
-                  trackEvent("past_games");
-                setView(next);
-              }}
-            />
-            {predictions}
-            <MatchList
-              onGame={(game) => onGame({ game, index: game.competitionIndex })}
-              renderActions={renderActions}
-              games={schedule}
-              filter={filter}
-              setFilter={filterSchedule}
-              clubs={saved.map((id) => clubs[id][0])}
-              future={view === "Up next"}
-              hour12={hour12}
-            />
-            {!wide && download}
-            {summary}
-          </div>
-        </div>
+          )}
+        </>
       )}
     </section>
   );

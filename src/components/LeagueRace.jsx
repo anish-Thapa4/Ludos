@@ -65,6 +65,15 @@ export function LeagueRace({
             <dd>{status(focus)}</dd>
           </div>
         </dl>
+        <p className="insight-hint">
+          <b>
+            {tr("Maximum")} · {focus.points} + 3 × {focus.left} ={" "}
+            {focus.maximum} {tr("pts")}
+          </b>
+          {tr(
+            "This is the points total if the club wins every game left. The range shows the best and worst places allowed by the points limits.",
+          )}
+        </p>
         <div className="insight-links">
           <Action className="pill" onClick={() => compare(focus.team.id)}>
             {tr("Trends")}
@@ -86,6 +95,9 @@ export function LeagueRace({
           "Each rival is considered separately. Bounds can be wide. Unsettled means these limits cannot decide the race.",
         )}
       </small>
+      <a className="insight-lesson" href="./learn/#table">
+        {tr("Learn")} · {tr("Table")}
+      </a>
       <table>
         <thead>
           <tr>

@@ -1,8 +1,10 @@
+import { CountryFlag } from "../components/CountryFlag.jsx";
+import { countryCode as originCode } from "../utils/clubCountry.js";
 import { trackEvent } from "../utils/appEvents.js";
 // Keep the club selection and filters mounted when switching to the player board.
 import { tr } from "../utils/i18n.js";
 import "../styles/clubs.css";
-import { domesticLeague } from "./stats/domesticLeague.js";
+import { clubLabel } from "../utils/clubOrigin.js";
 import { clubPath } from "../data/routes.mjs";
 import {
   ChartColumn as EmptyIcon,
@@ -168,6 +170,7 @@ export function Stats({
                 key={JSON.stringify([
                   query,
                   league,
+                  filters.country,
                   sort,
                   descending,
                   savedOnly,
@@ -218,7 +221,10 @@ export function Stats({
                         <ClubCrest team={team} size={24} />
                         <span>
                           {team.name}
-                          <small>{domesticLeague(team)}</small>
+                          <small>
+                            <CountryFlag code={originCode(team)} size={16} />{" "}
+                            {clubLabel(team)}
+                          </small>
                         </span>
                       </a>
                     </div>

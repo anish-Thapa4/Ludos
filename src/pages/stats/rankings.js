@@ -1,7 +1,15 @@
 // Search across a club’s competitions, then rank each club only once.
-import { domesticLeague } from "./domesticLeague.js";
+import {
+  domesticLeague,
+  countryCode,
+  countryName,
+} from "../../utils/clubOrigin.js";
 import trophyRecords from "../../data/records.json";
-import { competitionNames, matchesSearch } from "../../utils/football.js";
+import {
+  competitionNames,
+  matchesSearch,
+  simplify,
+} from "../../utils/football.js";
 
 export const records = Object.fromEntries(
   trophyRecords.map((record) => [record.espnId, record]),
@@ -15,11 +23,7 @@ export const metrics = [
   { id: 4, name: "Europa League", field: "europaLeague" },
 ];
 const competitionAliases = {
-  0: "epl pl england",
-  1: "germany",
-  2: "spain",
-  3: "italy",
-  15: "france",
+  0: "epl pl",
   4: "ucl",
   16: "uel",
   17: "uecl",
@@ -34,6 +38,8 @@ function matchesQuery(entries, query) {
   const [team] = entries;
   const league = domesticLeague(team).toLowerCase();
   if (matchesSearch(team, term) || league === term) return true;
+  const nation = simplify(countryName(countryCode(team)));
+  if (nation && nation === simplify(term)) return true;
   if (
     entries.some(
       ({ leagueIndex }) => competitionNames[leagueIndex].toLowerCase() === term,
@@ -45,6 +51,7 @@ function matchesQuery(entries, query) {
     .every(
       (word) =>
         matchesSearch(team, word) ||
+        (nation && nation === simplify(word)) ||
         (word.length >= 3 && league.includes(word)) ||
         entries.some(
           ({ leagueIndex: i }) =>
@@ -77,13 +84,14 @@ export function trophyCount(record, field) {
 export function rankClubs(
   clubs,
   trackedIds,
-  { league, savedOnly, query, metric, minimum, descending },
+  { league, country, savedOnly, query, metric, minimum, descending },
 ) {
   return Object.values(clubs)
     .filter(
       (entries) =>
         league === "all" || entries.some((team) => team.leagueIndex === league),
     )
+    .filter(([team]) => !country || countryCode(team) === country)
     .filter((entries) => !savedOnly || trackedIds.includes(entries[0].id))
     .filter((entries) => matchesQuery(entries, query))
     .map(([team]) => ({

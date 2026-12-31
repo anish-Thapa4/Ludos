@@ -38,12 +38,50 @@
   .league-insights .picker-trigger.field {
     @apply min-h-11 text-body px-3;
   }
-  .insight-date {
-    @apply grid items-center gap-x-2 my-1 text-label;
-    grid-template-columns: min(160px, 54%) 1fr;
+  .league-insights .forma-slider {
+    @apply mt-3 text-label;
   }
-  .insight-date input {
-    @apply min-w-0 w-full h-11 accent-accent cursor-pointer;
+  .league-insights .forma-slider-value {
+    @apply text-ink;
+  }
+  .league-insights .insight-hint {
+    @apply block rounded-xl bg-surface p-3 my-2 text-label text-ink leading-relaxed;
+    border-inline-start: 3px solid var(--accent);
+  }
+  .insight-hint b {
+    @apply block mb-1;
+  }
+  .insight-guide {
+    @apply text-label rounded-2xl bg-surface px-3;
+  }
+  .insight-guide dl {
+    @apply my-2;
+  }
+  .insight-guide dl div {
+    @apply flex justify-between gap-2 py-1 border-t border-line;
+  }
+  .insight-guide dt {
+    @apply font-semibold;
+  }
+  .insight-guide dd {
+    @apply text-right;
+  }
+  .insight-guide p {
+    @apply leading-relaxed;
+  }
+  .insight-guide a,
+  .insight-lesson {
+    @apply inline-flex items-center text-label text-ink font-semibold underline underline-offset-4 min-h-11;
+  }
+  .insight-guide table {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+  .insight-guide table button {
+    @apply size-10 rounded-full font-semibold;
+  }
+  .insight-guide table button[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
   }
   .insight-table {
     @apply bg-surface rounded-2xl mt-3 text-ink;
@@ -74,7 +112,7 @@
   }
   .insight-table li[data-followed="true"] button.insight-line,
   .league-race tr[data-followed="true"] {
-    background: color-mix(in srgb, var(--accent) 9%, var(--card));
+    background: var(--soft);
   }
   .insight-table button.insight-line:is(:hover, [aria-expanded="true"]) {
     @apply bg-soft;
@@ -177,11 +215,16 @@
     border-top: 2px dashed currentColor;
   }
   .insight-legend strong {
-    @apply ml-auto;
+    @apply ml-auto text-xl font-display;
   }
   .insight-chart {
-    @apply relative my-4 ml-8 mr-1;
+    @apply relative mt-5 mb-8 ml-8 mr-2 cursor-crosshair select-none;
+    touch-action: pan-y pinch-zoom;
     height: clamp(110px, 19dvh, 180px);
+  }
+  .insight-chart b {
+    @apply absolute top-full mt-1 text-caption font-semibold text-muted;
+    transform: translateX(-50%);
   }
   .insight-chart svg {
     @apply w-full h-full overflow-visible;

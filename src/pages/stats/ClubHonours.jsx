@@ -1,9 +1,10 @@
+import { CountryFlag } from "../../components/CountryFlag.jsx";
+import { countryCode as originCode } from "../../utils/clubCountry.js";
 // The current club profile and the sources for its historical totals.
 import { tr } from "../../utils/i18n.js";
 import * as standing from "../../data/stats.mjs";
-import { ClubCups } from "../../components/ClubCups.jsx";
-import { scheduleFor } from "../../utils/matchday.mjs";
-import { domesticLeague } from "./domesticLeague.js";
+import { lazy, Suspense } from "react";
+import { clubLabel } from "../../utils/clubOrigin.js";
 import {
   Star,
   Trophy,
@@ -14,10 +15,12 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Loading, Action as FormaAction, Accordion } from "@anish-thapa4/forma";
-import { ClubMatches } from "../../components/ClubMatches.jsx";
+
 import { competitionNames, formatPosition } from "../../utils/football.js";
 import { ClubCrest } from "../../components/ClubCrest.jsx";
 import { records, trophyCount } from "./rankings.js";
+
+const ClubSeason = lazy(() => import("./ClubSeason.jsx"));
 
 const sources = [
   "SK_Slavia_Prague",
@@ -75,7 +78,6 @@ export function ClubHonours({
 }) {
   const team = teams[0];
   const record = records[team.id];
-  const matches = scheduleFor(data, [team.id]);
   const wiki = record?.wiki
     ? "https://en.wikipedia.org/wiki/" +
       encodeURIComponent(record.wiki.replaceAll(" ", "_"))
@@ -94,7 +96,9 @@ export function ClubHonours({
         <ClubCrest team={team} size={46} />
         <div className="grow min-w-0">
           <h1>{team.name}</h1>
-          <small>{domesticLeague(team)}</small>
+          <small>
+            <CountryFlag code={originCode(team)} size={16} /> {clubLabel(team)}
+          </small>
         </div>
         <div className="text-right">
           <strong>{record ? total : "—"}</strong>
@@ -168,10 +172,9 @@ export function ClubHonours({
       {loading ? (
         <Loading label={tr("Loading matches…")} />
       ) : (
-        <>
-          <ClubCups team={team} />
-          <ClubMatches team={team} games={matches} hour12={hour12} />
-        </>
+        <Suspense fallback={<Loading label={tr("Loading matches…")} />}>
+          <ClubSeason {...{ team, data, hour12 }} />
+        </Suspense>
       )}
     </aside>
   );

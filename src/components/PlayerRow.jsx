@@ -1,3 +1,4 @@
+import { PlayerFlag } from "./PlayerFlag.jsx";
 // Use one row and star action in the leaderboard and the saved roster.
 import { revealOnEntry } from "../utils/motion.js";
 import { tr } from "../utils/i18n.js";
@@ -105,7 +106,7 @@ export function PlayerRow({
           style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
           onClick={() => open(player.id)}
         >
-          {player.name}
+          <PlayerFlag id={player.id} /> {player.name}
         </Action>
         <small className="block">
           {clubs[player.teamId]?.[0]?.name ?? player.team}

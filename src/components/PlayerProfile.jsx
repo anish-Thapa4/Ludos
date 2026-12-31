@@ -1,3 +1,5 @@
+import { InternationalStats } from "./InternationalStats.jsx";
+import { PlayerFlag } from "./PlayerFlag.jsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Action, Loading, EmptyState } from "@anish-thapa4/forma";
 import { codes, competitionNames } from "../data/competitions.mjs";
@@ -232,6 +234,7 @@ function ProfileBody({
       <div className="player-line player-club">
         <ClubCrest size={32} team={team ?? { name: player.team }} />
         <strong>
+          <PlayerFlag id={player.id} /> {player.name} ·{" "}
           {team ? (
             <a href={clubPath(team) + "#club"}>{team.name}</a>
           ) : (
@@ -299,6 +302,7 @@ function ProfileBody({
       ) : (
         <>
           <PlayerBreakdown list={rows} ready />
+          <InternationalStats id={player.id} />
           {team && rows.length > 0 && (
             <ClubShares {...{ entries, team, open }} current={player.id} />
           )}
