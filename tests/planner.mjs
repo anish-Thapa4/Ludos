@@ -52,14 +52,23 @@ test("links accept real in-season days and known competition codes", () => {
   assert.deepEqual(readPlan("?day=2026-07-01&competition=eng.fa", 2026), {
     day: "2026-07-01",
     competition: 5,
+    mine: false,
     starred: false,
   });
-  for (const day of ["2027-02-29", "2026-04-02", "2027-07-01", "bad"]) {
+  for (const day of ["2027-02-29", "2023-08-31", "2028-01-01", "bad"]) {
     assert.deepEqual(
       readPlan("?day=" + day + "&competition=other&view=starred", 2026),
-      { day: null, competition: -1, starred: true },
+      { day: null, competition: -1, mine: false, starred: true },
     );
   }
+  assert.deepEqual(
+    readPlan("?day=2023-09-07&competition=qualifiers-2026&view=mine", 2026),
+    { day: "2023-09-07", competition: -6, mine: true, starred: false },
+  );
+  assert.equal(
+    readPlan("?day=2026-06-11&competition=world-2026", 2026).competition,
+    -5,
+  );
   const days = ["2027-01-02", "2027-01-09"];
   assert.equal(closestDay(days, "2027-01-03"), days[1]);
   assert.equal(closestDay(days, "2027-01-02"), days[0]);

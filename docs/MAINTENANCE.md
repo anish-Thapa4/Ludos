@@ -62,7 +62,7 @@ Run `npm run test:full` separately for keyboard navigation, storage, live states
 
 ## GitHub Pages
 
-[Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to main, manual dispatches and a daily 23:00 schedule in `America/New_York`. The schedule follows daylight saving time. GitHub uses the workflow on the default branch and can queue a run later than its scheduled time.
+[Deploy Ludos](../.github/workflows/pages.yml) runs for pull requests, pushes to dev and main, manual dispatches and a daily 23:00 schedule in `America/New_York`. The schedule follows daylight saving time. GitHub uses the workflow on the default branch and can queue a run later than its scheduled time.
 
 Pull requests and manual runs on other branches use the read-only **verify** job. It runs `npm run check` (ESLint and TypeScript) and npm test without Chrome.
 

@@ -7,6 +7,8 @@ import {
   codes,
   leagues,
   european,
+  mls,
+  northAmerica,
   cups,
   seasonYears,
 } from "../src/data/competitions.mjs";
@@ -75,6 +77,7 @@ assert.equal(images.size, fs.readdirSync("dist/cards").length);
 let count = 0;
 for (const [id, code] of codes.entries()) {
   for (const year of seasonYears(current)) {
+    if (northAmerica.includes(id) && year < 2026) continue;
     if (code === "friendly.emirates_cup" && year === 2021) continue;
     const feed =
       year === current
@@ -95,6 +98,7 @@ for (const [id, code] of codes.entries()) {
             g.done &&
             g.teams.some((t) => t.id === team.id) &&
             g.round !== "relegation-playoff" &&
+            (id !== mls || g.round === "regular-season") &&
             (!european.includes(id) ||
               ["league-phase", "group-stage"].includes(g.round)),
         );

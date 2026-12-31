@@ -30,7 +30,7 @@ export const pages = [
     "Leagues",
     "leagues/",
     "League standings, fixtures & results",
-    "Browse MLS, five European domestic leagues and three European competitions, with six seasons of tables and match results.",
+    "Browse Major League Soccer, five European domestic leagues and three European competitions, with six seasons of tables and match results.",
   ],
   [
     "Cups",
