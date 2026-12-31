@@ -55,7 +55,7 @@ export default defineConfig({
             {
               name: "shared",
               // Feature-only helpers stay with the pages that use them.
-              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider|matchDetails)\.mjs)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|ClubCups|Tabs|FormGuide)\.jsx/,
+              test: /node_modules\/(react|react-dom|lucide-react|@anish-thapa4)|src\/(data|utils)\/(?!season\/|(calendar|provider|matchDetails|rounds|feedLibrary|clubNews|clubOrigin|playerCountries|internationalProfiles|worldProfiles|playerAnalysis|playerFeeds|backup)\.)|src\/components\/(ClubCrest|SearchBox|Dropdown|Season|Tabs|FormGuide|Reminder|MatchStatus|MatchButton|Skeleton|UpdateStatus|ClubFeedLink)\.jsx/,
               minShareCount: 2,
             },
           ],

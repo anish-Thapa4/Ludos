@@ -1,3 +1,4 @@
+import { nationalTeams } from "./nationalTeams.mjs";
 // Validate each part of a saved record independently. Preserve unrecognised
 // keys so an older build can still open a save from a newer one.
 import { validLearn } from "./learnProgress.mjs";
@@ -21,7 +22,10 @@ const primitive = (v) =>
 function validFixture(item) {
   if (
     !record(item) ||
-    !codes.includes(item.code) ||
+    (!codes.includes(item.code) &&
+      !["nations-2027", "euro-2028", "world-2026", "qualifiers-2026"].includes(
+        item.code,
+      )) ||
     !Number.isInteger(item.season) ||
     ![item.homeId, item.awayId, item.home, item.away, item.date, item.id].every(
       (v) => typeof v === "string" && v.length,
@@ -43,6 +47,7 @@ function validFixture(item) {
 function validPrediction(p) {
   return (
     validFixture(p) &&
+    codes.includes(p.code) &&
     [p.pickHome, p.pickAway].every(
       (n) => Number.isInteger(n) && n >= 0 && n <= 20,
     )
@@ -121,6 +126,15 @@ function migrateFavourites(state) {
     !state.predictions.every(validPrediction)
   )
     delete state.predictions;
+  else
+    state.predictions = state.predictions.map((p) => {
+      if (!("confidence" in p) || [1, 2, 3].includes(p.confidence)) return p;
+      const clean = { ...p };
+      delete clean.confidence;
+      return clean;
+    });
+  if ("trackedNations" in state)
+    state.trackedNations = nationCodes(state.trackedNations);
   state.trackedClubs = Array.isArray(state.trackedClubs)
     ? [
         ...new Set(
@@ -154,6 +168,7 @@ function migratePreferences(value) {
   for (const key of [
     "still",
     "dense",
+    "contrast",
     "autoRefresh",
     "headlines",
     "showZones",
@@ -264,4 +279,10 @@ export function migrate(value) {
   validateCaches(state);
   state.schemaVersion = schemaVersion;
   return state;
+}
+
+export function nationCodes(value) {
+  return Array.isArray(value)
+    ? [...new Set(value.filter((code) => nationalTeams.has(code)))]
+    : [];
 }

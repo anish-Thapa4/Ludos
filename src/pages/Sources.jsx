@@ -3,6 +3,33 @@ import "./reading.css";
 const espn = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/";
 const sources = [
   [
+    "World Cup 2026",
+    "ESPN supplies finals and qualifying fixtures, match reports and player IDs. For rounds without published standings, Ludos calculates tables from results using points, goal difference and goals scored. Official tie-breaks and sanctions can change the order. Lineups and player totals reflect available match sheets.",
+    [
+      ["World Cup", "https://www.espn.com/soccer/league/_/name/fifa.world"],
+      [
+        "Qualifiers",
+        "https://www.espn.com/soccer/league/_/name/fifa.worldq.uefa",
+      ],
+    ],
+  ],
+  [
+    "International football",
+    "UEFA supplies national team names, fixtures, results, match events, lineups and official group rankings. Ludos estimates formations from starting positions and links player records by matching names and birth dates. ESPN club rosters supply player citizenship where available. International pages show dated snapshots. Unresolved EURO qualifying places follow UEFA’s draw.",
+    [
+      [
+        "UEFA Nations League",
+        "https://www.uefa.com/uefanationsleague/fixtures-results/2027/",
+      ],
+      [
+        "Country flags · flag-icons (MIT)",
+        "https://github.com/lipis/flag-icons",
+      ],
+      ["EURO 2024", "https://www.uefa.com/euro2024/"],
+      ["European Qualifiers", "https://www.uefa.com/euro2028/draws/"],
+    ],
+  ],
+  [
     "Scores and standings",
     "ESPN supplies league tables, fixtures, results and live scores. Ludos keeps dated snapshots and season archives. A retained snapshot can lag behind live play. League weeks are estimates from games played and today’s fixtures.",
     [

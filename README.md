@@ -4,6 +4,27 @@ Ludos is a mobile-first football dashboard for league standings, fixtures, resul
 
 The site runs as a static React app. Committed football snapshots let you develop locally without an API key or a database. Live scores, crests and match details use ESPN. Historical honours have separate sources listed on Stats.
 
+## New in 1.8.2
+
+[Explore all 37 additions](CHANGELOG.md). On Home, use **Seven days → Add competition** to mix league and cup fixtures with followed clubs, then open a date in **Match planner → Matchday briefing**. Use **Edit Home** to change the order or review alerts. Other Clubs scrolls within its own card.
+
+Compare club trajectories and records in **Leagues → League insights**. Try **Stats → Player → All competitions** to find comparable players. Review predictions under **My Clubs → Season predictions → Reports**, then compare your score picks with named scenarios in **Leagues → Simulate next round → Season**.
+
+Organise stories under **Club Feed → Saved**. **Settings → Data** exports or restores selected local data. Keep downloaded files private. Browser alerts require Ludos to stay open. Calendar files are one-time exports.
+
+## Previously in 1.8
+
+| Where | What you can do |
+| --- | --- |
+| Home → **Match planner** | Browse all 20 competitions by local date. Tap the month on a phone to expand the week. Dots show the number of fixtures, up to three. Narrow the calendar by competition, club name or **My Clubs**. The arrows by the date skip empty days. Focus the calendar and use the arrow keys to move by day or week. |
+| **Match planner** → **Hide scores** | Keep results hidden in the planner between visits. Tap a match to reveal just that score, then tap again for the match sheet. Other pages still show scores. |
+| **Match planner** → **Starred** | Star matches even if you follow neither club. Check for clashes across competitions and download confirmed kickoffs together as an iCalendar file. An overlap assumes two hours unless the provider supplies an end time. |
+| **Match planner** → **Share matchday** | Send a link for the local calendar day and selected competition. Your search, stars and clubs stay private. A recipient in a different time zone may see a different set of fixtures. |
+| **Leagues** → **Insights** | Rewind the five domestic leagues to an earlier date. Compare home and away records over the last five, last ten or all games. Rank by points, points per match, goals scored, goals conceded or clean sheets. Expand any club to see which results counted. These calculations exclude official tie-breaks and point deductions. |
+| **My Clubs** → **Season predictions** | See round progress and jump to the next unpicked game. Filter your history by competition and result, check recent form and best streak, edit or remove picks before kickoff, and share or export the filtered list as CSV. |
+| **Club Feed** | Browse all stories without following a club, search headlines and categories, keep an unread queue, save stories for later and share individual links. Bookmarks preserve headlines and links when the edition changes. Articles open on ESPN. |
+| Toolbar and **Settings** | Open global search from the magnifying glass on any screen. Choose **Match planner** as your start page under **General**. |
+
 ## Start developing
 
 Use Node.js 22.16 or later and npm. Run these commands in the directory containing `package.json`.
@@ -19,7 +40,7 @@ Open the local URL Vite prints. Start with [App.jsx](src/App.jsx) for shared sta
 
 For everyday changes, run `npm run check`. It runs ESLint and TypeScript without building the site or opening Chrome. npm may fetch the pinned compiler on first use. Open the folder containing `package.json` in VS Code with the Prettier extension installed to format JS, JSX, TypeScript and CSS on save.
 
-Run `npm test` for quick game, storage, sharing, privacy, learning and season checks. Run `npm run test:full` when you want the full snapshot, build, Node and browser suite. Google Chrome is required even for `npm run build` because it generates share images. Run `npm run budget` after a build to check bundle sizes.
+Run `npm test` for fast tests including the planner, feed library, rankings and predictions. Run `npm run test:full` for the full snapshot, build, Node and browser suite. Google Chrome is required even for `npm run build` because it generates share images. Run `npm run budget` after a build to check bundle sizes.
 
 For a one-off check on GitHub, choose **Actions → Full tests → Run workflow**. This also checks formatting and bundle sizes. It uses committed data and never deploys. See [GitHub Pages](docs/MAINTENANCE.md#github-pages) for automatic checks.
 
@@ -36,7 +57,7 @@ To inspect production links, subscriptions and offline behavior, run `npm run pr
 
 ## Saved data and privacy
 
-Clubs, reminders, predictions, learning progress and preferences stay in this browser. Clearing site data removes them. Sharing club links or calendar subscriptions reveals that selection to the recipient. GoatCounter receives fixed event counts without page paths, search terms or club IDs. Do Not Track and Global Privacy Control disable counting. See [analytics.mjs](src/utils/analytics.mjs) for the allowed events.
+Clubs, reminders, predictions, learning progress, preferences, up to 50 starred fixtures, 50 bookmarked stories and 200 read links stay in this browser. Clearing site data removes them. Sharing club links or calendar subscriptions reveals that selection to the recipient. GoatCounter receives fixed event counts without page paths, search terms or club IDs. Do Not Track and Global Privacy Control disable counting. See [analytics.mjs](src/utils/analytics.mjs) for the allowed events.
 
 ## Using Ludos
 
@@ -69,6 +90,6 @@ On phones, drag a match sheet up to expand it. Pull down from the top to dismiss
 **Simulate** saves outcomes by fixture on this device. Changing weeks keeps your picks. The five domestic leagues also show estimated match chances from a Poisson model. Run `node scripts/backtest.mjs` to compare it with prior-season outcome rates on the archives.
 
 Open **About → Sources** for attribution. A standalone 404 page uses the Pages deployment root for recovery.
-Open **Club feed** from Home, About or My Clubs. Stories match the selected club by ESPN team tag or headline mention. The default is your primary club.
+Open **Club Feed** from Home, About or My Clubs. Stories match the selected club by ESPN team tag or headline mention. The default combines all followed clubs. With no clubs selected, it shows the full edition.
 
 Search Settings by label, explanatory text or choice across all four sections. Clear the search to return to the selected section. Domestic league weeks are estimates based on matches played and current fixtures. The snapshots do not carry official week numbers.

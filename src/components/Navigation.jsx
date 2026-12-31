@@ -5,6 +5,7 @@ import {
 } from "@anish-thapa4/forma";
 import {
   House,
+  Search,
   ArrowUpRight,
   Info,
   ListOrdered,
@@ -66,6 +67,13 @@ export function Navigation({
           </a>
         </div>
         <div className="tools" role="group" aria-label={tr("Tools")}>
+          <FormaAction
+            aria-label={tr("Search clubs")}
+            aria-keyshortcuts="Meta+k Control+k"
+            onClick={() => setModal("Search clubs")}
+          >
+            <Search size={17} />
+          </FormaAction>
           <FormaAction
             aria-label={tr("Settings")}
             onClick={() => setModal("Settings")}

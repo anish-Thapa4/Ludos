@@ -1,0 +1,289 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .planner {
+    @apply mt-5;
+  }
+  .plan-head,
+  .plan-line,
+  .plan-month,
+  .plan-group h3,
+  .plan-tools,
+  .plan-row,
+  .plan-side,
+  .plan-conflict {
+    @apply flex items-center;
+  }
+  .plan-head {
+    @apply flex-wrap justify-between gap-2 mb-5;
+  }
+  .plan-head .pill[aria-pressed="true"],
+  .plan-tools button[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
+  }
+  .planner > .segments {
+    @apply max-w-[460px] bg-surface border border-line p-1;
+  }
+  .planner > .segments button {
+    @apply flex-1 text-body min-h-10;
+  }
+  .plan-columns {
+    @apply grid gap-5 mt-5;
+    grid-template-columns: minmax(315px, 34%) minmax(0, 1fr);
+  }
+  .plan-filters,
+  .plan-list,
+  .plan-scroll,
+  .plan-export,
+  .plan-search {
+    @apply grid min-w-0 gap-3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planner .plan-export {
+    @apply p-5 gap-4;
+  }
+  .plan-search .picker-trigger.field,
+  .plan-search .search {
+    @apply w-full h-12;
+  }
+  .planner .plan-calendar {
+    @apply p-4;
+  }
+  .plan-line > :first-child {
+    @apply mr-auto;
+  }
+  .plan-line button {
+    @apply grid shrink-0 place-items-center min-h-11 min-w-10 rounded-full p-0;
+  }
+  .plan-line button:disabled,
+  .plan-dates button:disabled {
+    @apply opacity-40 cursor-default;
+  }
+  .plan-line button.plan-month {
+    @apply flex gap-1 text-left font-display font-bold leading-tight;
+  }
+  .plan-month[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .plan-line button.plan-today {
+    @apply px-2 text-label font-semibold;
+  }
+  .plan-dates {
+    @apply grid grid-cols-7 gap-y-1 mt-1 text-center;
+  }
+  .plan-dates small {
+    @apply text-caption font-semibold py-1;
+  }
+  .plan-dates button {
+    @apply grid justify-items-center content-center rounded-2xl min-h-11 gap-1 font-semibold;
+  }
+  .plan-dots {
+    @apply flex gap-0.5 h-1;
+  }
+  .plan-dots i {
+    @apply size-1 rounded-full bg-current;
+  }
+  .plan-dates [data-outside="true"] {
+    @apply text-muted font-normal;
+  }
+  .plan-dates [aria-current] {
+    @apply border-2 border-ink;
+  }
+  .plan-dates [aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
+  }
+  .plan-heading {
+    @apply gap-1.5;
+  }
+  .plan-heading h2 {
+    @apply text-2xl font-bold;
+  }
+  .plan-heading .circle {
+    @apply bg-surface border border-line size-11 text-ink;
+  }
+  .plan-group h3,
+  .plan-group h2 {
+    @apply px-5 py-3 text-[17px] justify-between;
+    background: color-mix(in srgb, var(--soft) 60%, var(--card));
+  }
+  .plan-row,
+  .plan-entry + .plan-entry {
+    @apply border-t border-line;
+  }
+  .plan-row {
+    @apply flex-wrap gap-x-1 px-3;
+  }
+  .plan-fixture {
+    @apply grid items-center text-left flex-1 min-w-0 gap-3 py-3;
+    grid-template-columns: minmax(72px, 17%) minmax(0, 1fr);
+  }
+  .plan-time {
+    @apply grid justify-items-center text-center text-body font-bold leading-tight wrap-anywhere;
+  }
+  .plan-teams {
+    @apply grid gap-2 border-l border-line pl-4;
+  }
+  .plan-side {
+    @apply gap-2 leading-tight font-semibold wrap-anywhere;
+  }
+  .plan-side b {
+    @apply flex items-center gap-1 ml-auto;
+  }
+  .plan-tools {
+    @apply flex-wrap gap-1 justify-end max-w-[34%];
+  }
+  .plan-tools .reminder-action,
+  .plan-tools .circle {
+    @apply size-11 m-0 p-0 justify-center bg-transparent;
+  }
+  .plan-tools .reminder-action span {
+    @apply hidden;
+  }
+  .plan-tools .reminder-action svg {
+    @apply size-[17px];
+  }
+  .plan-conflict {
+    @apply w-full gap-1 text-caption font-semibold pb-3;
+  }
+  .plan-entry > small {
+    @apply px-5 pt-3 text-caption;
+  }
+  .plan-entry .plan-row {
+    @apply border-0;
+  }
+  .plan-list .share-link {
+    @apply justify-self-center;
+  }
+  @media (hover: hover) {
+    .plan-row:hover,
+    .plan-dates button:not(:disabled, [aria-pressed="true"]):hover,
+    .plan-line button:enabled:hover,
+    .plan-tools button:not([aria-pressed="true"]):enabled:hover {
+      @apply bg-soft;
+    }
+  }
+  @media (min-width: 800px) {
+    /* Both panes share one grid row. Long fixture lists scroll in their
+       own region, leaving the month, navigation and share action in view. */
+    .plan-filters,
+    .plan-list {
+      @apply bg-surface rounded-3xl border border-line shadow-panel p-4;
+    }
+    .plan-filters {
+      @apply content-between gap-4;
+    }
+    .plan-columns .plan-calendar {
+      @apply border-0 shadow-none p-0 rounded-none;
+    }
+    .plan-search {
+      @apply pt-4 border-t border-line;
+    }
+    .plan-heading h2,
+    .plan-calendar h2 {
+      @apply text-xl;
+    }
+    .plan-list {
+      contain: size;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 380px;
+    }
+    .plan-scroll {
+      @apply min-h-0 overflow-y-auto content-start;
+      grid-auto-rows: max-content;
+      scrollbar-width: thin;
+      scroll-padding-block: 12px;
+    }
+    .plan-scroll .card {
+      @apply shadow-none rounded-2xl;
+    }
+    .plan-scroll .plan-row {
+      @apply px-2;
+    }
+    .plan-scroll .plan-fixture {
+      @apply gap-2;
+    }
+    .plan-list.plan-scroll {
+      grid-template-rows: none;
+    }
+    .planner .plan-export {
+      @apply content-start;
+    }
+    .plan-export > .pill {
+      height: auto;
+      min-height: 44px;
+      white-space: normal;
+    }
+  }
+  @media (max-width: 799px) {
+    .planner {
+      @apply max-w-[600px] mx-auto mt-2;
+    }
+    .planner > .segments {
+      @apply max-w-none;
+    }
+    .planner > .segments button {
+      @apply text-label;
+    }
+    .plan-head {
+      @apply mb-3;
+    }
+    .plan-head .pill {
+      @apply text-label px-2.5;
+    }
+    .plan-columns {
+      @apply mt-3 grid-cols-1 gap-3;
+    }
+    .planner .plan-calendar {
+      @apply px-2 py-2;
+    }
+    .plan-calendar .plan-line {
+      @apply pl-2;
+    }
+    .plan-dates {
+      @apply mt-0;
+    }
+    .plan-search {
+      @apply gap-2;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    }
+    .plan-search .search {
+      grid-column: 1/-1;
+    }
+    .plan-search .picker-trigger.field {
+      @apply px-2.5 gap-1 h-auto min-h-12 text-label;
+    }
+    .plan-search .picker-trigger.field span {
+      @apply whitespace-normal leading-tight text-left wrap-anywhere;
+    }
+    .plan-search .search {
+      @apply gap-1 px-2.5;
+    }
+    .plan-heading h2 {
+      @apply text-xl;
+    }
+    .plan-row {
+      @apply px-2;
+    }
+    .plan-fixture {
+      @apply gap-2;
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+    .plan-side {
+      @apply gap-1.5 text-body;
+    }
+    .plan-teams {
+      @apply pl-2;
+    }
+    .plan-time {
+      @apply text-label;
+    }
+  }
+  @media (max-width: 420px) {
+    .plan-tools {
+      @apply flex-col gap-0;
+    }
+    .plan-head {
+      @apply gap-0;
+    }
+  }
+}

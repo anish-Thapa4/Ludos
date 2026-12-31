@@ -1,4 +1,9 @@
-import { competitionNames, domestic, leagues } from "../data/competitions.mjs";
+import {
+  competitionNames,
+  domestic,
+  leagues,
+  mls,
+} from "../data/competitions.mjs";
 import { matchesSearch } from "./football.js";
 
 // Stable ESPN IDs, with one representative from each country in the first six.
@@ -23,7 +28,7 @@ export const europeOnly = "European competitions only";
  * @returns {string}
  */
 export function coverage(team) {
-  return domestic.includes(team.leagueIndex)
+  return team.leagueIndex === mls || domestic.includes(team.leagueIndex)
     ? competitionNames[team.leagueIndex]
     : europeOnly;
 }
@@ -74,7 +79,10 @@ export function clubGroups(clubs, query, order) {
     teams.filter((team) => !featured.includes(team)),
     coverage,
   );
-  const sections = [...domestic.map((i) => competitionNames[i]), europeOnly]
+  const sections = [
+    ...[...domestic, mls].map((i) => competitionNames[i]),
+    europeOnly,
+  ]
     .filter((label) => groups[label])
     .map((label) => [label, groups[label]]);
   if (featured.length) sections.unshift(["Popular clubs", featured]);

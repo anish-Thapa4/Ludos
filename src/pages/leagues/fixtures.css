@@ -100,3 +100,23 @@
     @apply min-h-[110px];
   }
 }
+@layer components {
+  .league-tabs .other-menu {
+    width: auto;
+    min-width: 132px;
+  }
+  .mls-links {
+    @apply flex flex-wrap items-center gap-2 mb-4;
+  }
+  .mls-links a {
+    @apply text-label min-h-10;
+  }
+  @media (width<1080px) {
+    .league-tabs:has(.other-menu) {
+      flex-wrap: wrap;
+    }
+    .league-tabs:has(.other-menu) > .segments {
+      flex-basis: 100%;
+    }
+  }
+}

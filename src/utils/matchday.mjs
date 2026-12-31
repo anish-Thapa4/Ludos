@@ -97,13 +97,14 @@ export function countdown(game, now) {
  * Scans each competition once even when both teams in a fixture are followed.
  * @param {Array<object>} data
  * @param {string[]} [ids] Club IDs to filter by; when omitted, includes all league fixtures.
+ * @param {boolean} [includeCups] Include domestic cups even without a club filter.
  * @returns {Array<object>}
  */
-export function scheduleFor(data, ids) {
+export function scheduleFor(data, ids, includeCups = false) {
   const unique = new Map();
   const filter = ids && new Set(ids);
   data.forEach(({ games }, i) => {
-    if (!filter && !leagues.includes(i)) return;
+    if (!includeCups && !filter && !leagues.includes(i)) return;
     for (const game of games) {
       if (filter && !game.teams.some((t) => filter.has(t.id))) continue;
       const entry = {

@@ -33,6 +33,7 @@ export function GeneralSettings({ preferences, change }) {
             { id: "recent", name: "Last" },
             { id: Page.leagues, name: "Leagues" },
             { id: Page.myClubs, name: "My Clubs" },
+            { id: Page.planner, name: "Match planner" },
           ]}
         />
         <MenuRow

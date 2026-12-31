@@ -1,38 +1,5 @@
 @reference "./global.css";
 @layer components {
-  .prediction-launch {
-    @apply flex w-full min-w-0 items-center gap-2 rounded-2xl text-label font-semibold text-ink text-left;
-    background: var(--card);
-    border: 1px solid var(--line);
-    padding: 10px 12px;
-    min-height: 48px;
-  }
-  .prediction-launch svg {
-    flex: none;
-  }
-  .prediction-launch span {
-    flex: 1;
-  }
-  .prediction-launch:hover {
-    border-color: var(--accent);
-  }
-  .club-pick-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .club-pick-actions > .pill {
-    flex: none;
-    max-width: 46%;
-    min-height: 44px;
-    white-space: normal;
-    line-height: 1.15;
-    font-size: 13px;
-  }
-  .club-pick-actions .prediction-launch {
-    border-radius: var(--pill);
-    line-height: 1.1;
-  }
   .prediction-hub,
   .pick-sheet {
     @apply grid gap-3 text-center text-body;
@@ -160,5 +127,17 @@
   }
   .estimate b {
     @apply block mt-1 text-body tabular-nums;
+  }
+}
+
+@layer components {
+  .pick-confidence {
+    @apply flex flex-wrap gap-1 border-none min-w-0 p-0 mt-1;
+  }
+  .pick-confidence legend {
+    @apply text-caption text-muted mb-1;
+  }
+  .pick-confidence button.pill {
+    @apply min-h-11 grow justify-center px-2 text-label whitespace-normal wrap-anywhere;
   }
 }

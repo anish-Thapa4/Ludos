@@ -22,7 +22,7 @@ Ludos has two entry points. The browser runs React from [main.jsx](../src/main.j
 2. [routes.mjs](../src/data/routes.mjs) defines page numbers, paths and titles. [useRouter.js](../src/utils/useRouter.js) reads the URL and handles history. An explicit link wins over remembered choices. The primary club can supply a default league and cup.
 3. [useNavigation.js](../src/app/useNavigation.js) coordinates the route, dialogs, scrolling and keyboard shortcuts. [useTrackedClubs.js](../src/app/useTrackedClubs.js) owns follow, unfollow, primary club and shared list actions.
 4. `App` selects the feeds needed for the page and connects providers. [PageView.jsx](../src/app/PageView.jsx) passes the relevant data and callbacks to one page. [AppDialogs.jsx](../src/app/AppDialogs.jsx) handles overlays such as search, settings and match details.
-5. Changing the displayed season affects the competition view. My Clubs, reminders and predictions still use current fixtures. An unfollowed club can still have a saved fixture or prediction, so `clubsForPage` includes those teams.
+5. Changing the displayed season affects the competition view. My Clubs, reminders and predictions still use current fixtures. On Home and My Clubs, `savedSchedules` loads the competitions for saved fixtures and picks even if neither side is followed or in a league table.
 
 ## From ESPN to a match row
 
@@ -59,6 +59,38 @@ Two different browser stores are involved.
 
 ## Contextual pages and recovery
 
+[Match planner](../src/pages/Planner.jsx) requests all current schedules through `useCurrent`. [Calendar helpers](../src/pages/planner/schedule.mjs) group kickoffs by local date. Day links carry the day and optional competition code. [Fixture stars](../src/components/useStars.jsx) use the existing `starredFixtures` record across Planner, Home and My Clubs. [Calendar export](../src/utils/calendar.mjs) accepts a preselected watchlist with `clubs = null` and links to the match when an event ID is available.
+
+[Feed library](../src/utils/feedLibrary.mjs) validates the `feedLibrary` entry at read and write time. It keeps up to 50 ESPN story references with display metadata and the 200 most recent read URLs. No article bodies are cached.
+
 [Sources](../src/pages/Sources.jsx) and [Feed](../src/pages/Feed.jsx) are lazy routes outside primary navigation. Feed is excluded from the sitemap. [headlines.mjs](../scripts/headlines.mjs) saves a limited set of ESPN stories and available team tags. [clubNews.mjs](../src/data/clubNews.mjs) matches those tags or whole names in headlines, filters unsafe URLs and future stories, and removes duplicates on device. Coverage is partial.
 
 The build emits [a standalone 404](../scripts/not-found.html) with the deployment root as its recovery link. [Recovery.jsx](../src/Recovery.jsx) catches React errors. Before React mounts, [feeds.js](../src/data/feeds.js) exposes a reload action if neither a live nor cached directory is usable.
+
+## 1.8.2 shared state and portable data
+
+The browser key remains `ludos` with schema version 1. [useStored](../src/utils/useStored.js) subscribes to individual fields with React's external store API. [storage](../src/utils/storage.js) notifies local subscribers after writes and reloads migrated state on a storage event from another tab. Unchanged personal fields retain their identity. The record is last-writer-wins across tabs. Clear and import build one patch and require a durable write before reporting success.
+
+| Field in the record | Structure and consumer |
+| --- | --- |
+| `dashboard` | Ordered, nonempty subset of `day`, `week`, `links`, defaulting to all three. The pre-release `pinned` item maps to `week`. Edit Home saves changes immediately. |
+| `favouriteCompetitions` | Unique competition codes. Home requests those schedules alongside the tracked clubs. Seven days combines both sets by fixture key, using the preview league only when neither has a selection. |
+| `preferences.contrast` | Boolean, initially false. The root data attribute drives the shared CSS. |
+| `predictions[].confidence` | Optional 1, 2 or 3 for low, medium or high. Missing or invalid confidence leaves the original score unrated. |
+| `sim.YEAR.CODE` | Existing event-to-outcome map. Event IDs fall back to date and team IDs. H, D and A represent a home win, draw or away win. |
+| `scenarios.YEAR.CODE` | Up to five independent objects with a unique trimmed name of up to 32 characters and an outcomes map. Only known, eligible games contribute to the projection. |
+| `feedLibrary.saved[].folder` | Optional trimmed collection name of up to 32 characters. The existing limits are 50 saved links and 200 unique read URLs. History resolves URLs against the current edition and bookmarks. |
+
+[backup.mjs](../src/utils/backup.mjs) serialises a separate `ludos-1` JSON envelope with a creation timestamp and selected groups. The seven groups are settings, following, fixtures, predictions, simulations, news and learning. The device panel checks the 4 MiB file limit. Parsing compares the input with an allowlisted, normalised copy and rejects malformed sections before applying any change. Restoring a section replaces it. Omitted sections, analytics consent and schedule caches stay local. Files are plain JSON and can contain personal information.
+
+## Calculation boundaries
+
+- **Calendar** uses local dates advanced at noon across daylight saving changes. The tracker shows today and six more days or the seven preceding dates. Planner uses earliest finishing confirmed fixtures with the selected break, reserving an optional priority match first. When an end time is missing it assumes two hours. Turnarounds measure kickoff to kickoff. Recaps exclude shootout kicks.
+- **League insights** uses scored regular-season results, one per ordered home and away pairing. Position curves include the full local match date. The top and bottom groups use the table at the cutoff. Form change subtracts the preceding five games' points from the latest five. Race starts with official points and assumes two games per opponent. Rivals can independently reach their ceilings and win ties, so bounds are conservative. These are sufficient thresholds, not official qualification rules.
+- **Player analysis** joins valid published lists by athlete ID. Divide summed totals by summed appearances for rates. Club shares use only listed teammates. Similarity ranks Euclidean distance between goals and assists per appearance, requiring three appearances each. Missing lists reduce coverage. [playerFeeds](../src/data/playerFeeds.mjs) shares successful requests across search, profiles and lineups and releases failures for retry.
+- **Reports** uses settled picks, grouped by local kickoff month or the selected dimension. Each club receives its own row for a shared game. Bias is predicted minus actual. The personal league table reruns the results-based ranking on matched samples.
+- **Scenarios** project known, unlocked domestic fixtures onto the current standings. Outcome-only choices use 1–0, 0–0 or 0–1. Personal predictions retain exact scores. Points, goal difference, goals scored and original rank break ties in that order. Estimate filling uses the existing independent Poisson preview model with previous-season support, skips missing estimates and preserves manual choices.
+
+## Navigation and sharing
+
+Use `openMatchDialog` to hand a dialog's history entry to a lazy match sheet. The current match key is still `CODE:eventId`. On an archived league route the key `CODE:past-epochMillis-homeId-awayId` resolves only in the selected archive. Player pair links use `stats/?player=ID&against=ID&in=CODE`. The optional competition limits the pair. Planner shares day, competition and status. News channels accept a club ID or competition code. Reading history, saved collections and personal search terms stay out of these links.

@@ -10,11 +10,11 @@
     letter-spacing: inherit;
   }
   .row:has(.standing-toggle[aria-expanded="true"]) {
-    background: color-mix(in srgb, var(--accent) 9%, var(--card));
+    background: var(--soft);
   }
   .row .expanded {
     @apply border-t border-line text-label font-medium;
-    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+    background: var(--card);
     padding: 14px 18px 16px;
   }
   .record-summary,

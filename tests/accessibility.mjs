@@ -1,5 +1,6 @@
 // The regular suite checks accessibility. Visual mode reuses the same
 // routes and browser state against any previously built dist directory.
+import { dismissDialog } from "./browser/assertions.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -100,6 +101,7 @@ async function audit(width, design, theme) {
     if (
       [
         "home",
+        "planner",
         "tracked",
         "league",
         "bracket",
@@ -133,6 +135,8 @@ async function audit(width, design, theme) {
   await scan("home");
   await visit("", ".personal-day .feature, .personal-day .club-summary");
   await scan("tracked");
+  await visit("planner/", ".plan-fixture");
+  await scan("planner");
   await visit(competitionPath(0, feed.year), ".standings-card .row");
   await scan("league");
   await visit(competitionPath(5, feed.year - 1, true), ".bracket,.round-games");
@@ -157,8 +161,7 @@ async function audit(width, design, theme) {
   await search.fill("zzzzz");
   await page.getByText("No matching settings").waitFor();
   await search.fill("");
-  await page.keyboard.press("Escape");
-  await page.locator("dialog").waitFor({ state: "detached" });
+  await dismissDialog(page);
   await visit("sources/", ".reading h1");
   await scan("sources");
   await visit("feed/", ".reading h1");

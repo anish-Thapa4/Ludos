@@ -21,7 +21,7 @@ import { Reminder } from "../../components/Reminder.jsx";
  * Renders one matchday row with club crests, live/final scores, and a reminder button for upcoming games.
  * @param props
  */
-function MatchRow({ game, hour12, now }) {
+export function MatchRow({ game, hour12, now }) {
   return (
     <div ref={revealOnEntry} className="day-row">
       <MatchButton game={game} className="text-left grow min-w-0">

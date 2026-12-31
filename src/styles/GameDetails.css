@@ -358,7 +358,7 @@
       max-width: 96vw;
     }
     .preview-layout:has(.match-pick):has(.preview-stats),
-    .squad-list:has(.pitch-column) {
+    .game-details .squad-list:has(.pitch-column) {
       @apply grid grid-cols-2 gap-4 items-start;
     }
     .squad-list:not(:has(.pitch-column)) {
@@ -421,5 +421,32 @@
   }
   .squad-list .segments {
     width: 100%;
+  }
+}
+
+@layer components {
+  .international-lineups {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .international-lineups .pitch-row button {
+    color: white;
+  }
+  .international-lineups .lineup-pitch[data-single="true"] {
+    grid-template-rows: auto;
+  }
+  .international-lineups .squad-list {
+    margin-bottom: 12px;
+  }
+  @container (min-width: 690px) {
+    .international-lineups .squad-list:has(.pitch-column) {
+      @apply grid grid-cols-2 gap-4 items-start;
+    }
+  }
+  @media (min-width: 800px) {
+    :root dialog.club-dialog[open]:has(.international-lineups) {
+      width: min(960px, 96vw);
+      max-width: 96vw;
+    }
   }
 }

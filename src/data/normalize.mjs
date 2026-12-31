@@ -60,6 +60,7 @@ function seasonGames(code, year, firstYear, secondYear, archive) {
     .filter(
       (event) =>
         event.season.year === year &&
+        (code !== "usa.1" || !event.name?.includes("All-Stars")) &&
         // Paris FC and Lyon were both disqualified after the abandoned tie.
         !(
           code === "fra.coupe_de_france" && event.date === "2021-12-17T20:00Z"
@@ -184,6 +185,7 @@ function standingsTable(code, year, standings, games, archive) {
             .filter(
               (game) =>
                 game.done &&
+                (code !== "usa.1" || game.round === "regular-season") &&
                 (!code.startsWith("uefa.") ||
                   ["league-phase", "group-stage"].includes(game.round)) &&
                 game.round !== "relegation-playoff",
@@ -223,7 +225,7 @@ export function normalize(
   return {
     updated: Date.now(),
     year,
-    season: seasonLabel(year),
+    season: seasonLabel(year, codes.indexOf(code)),
     table,
     games,
   };

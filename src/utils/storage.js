@@ -48,29 +48,54 @@ function load() {
   }
 }
 let state = load();
+
+const listeners = new Set();
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function replace(next) {
+  state = next;
+  listeners.forEach((listener) => listener());
+}
+
 window.addEventListener("storage", (event) => {
-  if (event.key === key || event.key === null) state = load();
+  if (event.key !== key && event.key !== null) return;
+  const next = load();
+  // A different tab refreshing scores must not reset open forms or timers.
+  for (const field of Object.keys(next)) {
+    if (
+      !/^snapshot|^directory/.test(field) &&
+      JSON.stringify(state[field]) === JSON.stringify(next[field])
+    )
+      next[field] = state[field];
+  }
+  replace(next);
 });
 export const read = (name) => state[name];
-/**
- * Persists a single field into the versioned `ludos` storage record.
- * Drops replaceable feed snapshots on quota errors before giving up on user preferences.
- * @param {string} name
- * @param {unknown} value
- */
-export function save(name, value) {
-  if (state[name] === value && typeof value !== "object") return;
-  state[name] = value;
+export const snapshot = () => state;
+
+// Make multi-field restores atomic. On ordinary writes retain session-only
+// changes after quota failure. Never acknowledge a failed import as durable.
+export function persist(changes, durable = false) {
+  const next = { ...state, ...changes };
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(next));
   } catch {
-    // Discard replaceable feed caches before losing preferences.
-    for (const field of Object.keys(state))
-      if (/^snapshot\d+$/.test(field)) delete state[field];
+    for (const field of Object.keys(next))
+      if (/^snapshot\d+$/.test(field)) delete next[field];
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      localStorage.setItem(key, JSON.stringify(next));
     } catch {
-      /* Session only */
+      if (durable) return false;
     }
   }
+  replace(next);
+  return true;
+}
+
+export function save(name, value) {
+  if (typeof value === "object" || !Object.is(state[name], value))
+    persist({ [name]: value });
 }

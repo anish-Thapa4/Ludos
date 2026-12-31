@@ -50,7 +50,7 @@
     @apply p-4;
   }
   .favorite[data-primary="true"] {
-    border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+    border-color: var(--line);
   }
   .favorite h2 {
     @apply text-lg leading-tight;
@@ -172,6 +172,9 @@
     .club-browse > h2 {
       @apply flex items-center min-h-[50px];
     }
+    .club-calendar .match-tools {
+      min-height: 48px;
+    }
     .clubs-header h1 {
       @apply text-[30px] leading-tight;
     }
@@ -208,5 +211,55 @@
     .club-calendar .match-tools h3 {
       @apply text-body;
     }
+  }
+}
+
+@layer components {
+  .prediction-launch {
+    @apply flex w-full min-w-0 items-center gap-2 rounded-2xl text-label font-semibold text-ink text-left;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    min-height: 48px;
+  }
+  .prediction-launch svg {
+    flex: none;
+  }
+  .prediction-launch span {
+    flex: 1;
+  }
+  .prediction-launch:hover {
+    border-color: var(--accent);
+  }
+  .club-pick-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .club-pick-actions > .pill {
+    flex: none;
+    max-width: 46%;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 13px;
+  }
+  .club-pick-actions .prediction-launch {
+    border-radius: var(--pill);
+    line-height: 1.1;
+  }
+}
+
+@layer components {
+  .clubs-switch {
+    @apply mb-4;
+  }
+  .clubs-switch .segments {
+    @apply border border-line bg-surface p-1;
+    width: min(100%, 420px);
+  }
+  .clubs-switch .segments button {
+    @apply flex-1 min-h-10;
+    white-space: normal;
   }
 }

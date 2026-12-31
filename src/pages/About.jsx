@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Star,
   Newspaper,
+  CalendarDays,
   BookOpen,
   ChartColumn,
 } from "lucide-react";
@@ -61,6 +62,7 @@ export function About() {
           <div className="about-links">
             {[
               ["Sources", "sources", Info],
+              ["Match planner", "planner", CalendarDays],
               ["My Clubs", "my-clubs", Star],
               ["Feed", "feed", Newspaper],
               ["Stats", "stats", ChartColumn],

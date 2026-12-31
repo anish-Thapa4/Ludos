@@ -91,7 +91,7 @@ export default function CalendarExport({ teams, schedule, close }) {
  * @param text
  * @param name
  */
-function downloadFile(text, name) {
+export function downloadFile(text, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([text], { type: "text/calendar;charset=utf-8" }),

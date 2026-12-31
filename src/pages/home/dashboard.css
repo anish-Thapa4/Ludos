@@ -1,0 +1,156 @@
+@reference "../../styles/global.css";
+@layer components {
+  .ludos-home .dashboard-widget {
+    @apply p-4 mb-5 grid gap-3 wrap-anywhere;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-setting,
+  .dashboard-widget h3,
+  .home-setting label {
+    @apply flex items-center gap-2;
+  }
+  .home-setting {
+    @apply border-b border-line pb-2;
+  }
+  .home-setting label {
+    @apply grow min-h-11 font-semibold cursor-pointer;
+  }
+  .home-setting input {
+    @apply size-5 shrink-0;
+    accent-color: var(--active);
+  }
+  .dashboard-widget .circle {
+    @apply size-11;
+  }
+  .dashboard-widget button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .dashboard-widget .pill {
+    @apply w-fit min-h-11 h-auto whitespace-normal;
+  }
+  .dashboard-widget a {
+    @apply min-h-10;
+  }
+  .dashboard-widget a small {
+    @apply font-medium;
+  }
+
+  .ludos-home .week-tracker {
+    padding: clamp(14px, 2vw, 26px);
+    margin-top: 20px;
+    gap: 16px;
+  }
+  .week-tracker header,
+  .week-date,
+  .week-sources,
+  .week-source {
+    @apply flex items-center gap-2 flex-wrap;
+  }
+  .week-tracker header,
+  .week-date {
+    justify-content: space-between;
+  }
+  .week-tracker h2 {
+    font-size: clamp(24px, 2vw, 30px);
+    margin-top: 3px;
+  }
+  .week-tracker .ludos-segments {
+    width: min(100%, 320px);
+  }
+  .week-tracker .segments button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .week-sources .ludos-picker {
+    width: min(100%, 230px);
+    margin-left: auto;
+  }
+  .week-sources .week-source {
+    @apply bg-tint text-label rounded-full pl-4 min-h-11 max-w-full flex-nowrap;
+  }
+  .week-source a:only-child,
+  a.week-source {
+    padding-right: 16px;
+  }
+  .week-source button {
+    flex-shrink: 0;
+  }
+  .week-source button:hover {
+    background: var(--wash);
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(3px, 0.7vw, 10px);
+  }
+  .week-grid button {
+    @apply grid justify-items-center content-start text-label font-semibold text-muted rounded-2xl bg-canvas gap-1 py-3 px-0;
+  }
+  .week-grid button:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
+  .week-grid strong {
+    @apply text-ink font-display text-2xl;
+  }
+  .week-grid small {
+    @apply grid place-items-center bg-surface text-ink rounded-full text-caption min-w-6 h-6 tabular-nums;
+  }
+  .week-grid [aria-current] strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .week-grid button[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
+  }
+  .week-grid [aria-pressed="true"] strong {
+    color: inherit;
+  }
+  .week-date {
+    @apply mb-2 text-body;
+  }
+  .week-date a {
+    @apply text-label;
+  }
+  .week-matches {
+    @apply grid gap-x-6 max-h-80 overflow-auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    scrollbar-width: thin;
+  }
+  .week-matches .day-row:only-child {
+    grid-column: 1/-1;
+  }
+  .week-matches .day-row {
+    font-size: 14px;
+  }
+  @media (width<=850px) {
+    .week-matches {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .week-sources .ludos-picker,
+    .week-tracker .ludos-segments {
+      width: 100%;
+    }
+    .week-sources .week-source {
+      font-size: 12px;
+      padding-left: 9px;
+      gap: 3px;
+    }
+    .week-sources a.week-source {
+      padding-right: 9px;
+    }
+    .week-grid button {
+      font-size: clamp(10px, 3vw, 13px);
+      border-radius: 12px;
+      padding-block: 9px;
+    }
+    .week-grid strong {
+      font-size: 19px;
+    }
+    .week-date {
+      font-size: 13px;
+      gap: 4px;
+    }
+  }
+}

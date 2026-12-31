@@ -7,7 +7,9 @@ import { current } from "../data/season.js";
 import { SeasonPicker } from "../components/Season.jsx";
 import { tr } from "../utils/i18n.js";
 import { Skeleton } from "../components/Skeleton.jsx";
+const International = lazy(() => import("../pages/International.jsx"));
 const Feed = lazy(() => import("../pages/Feed.jsx"));
+const Planner = lazy(() => import("../pages/Planner.jsx"));
 const Sources = lazy(() => import("../pages/Sources.jsx"));
 const MyClubs = lazy(() =>
   import("../pages/MyClubs.jsx").then((m) => ({ default: m.MyClubs })),
@@ -58,7 +60,10 @@ export function PageView(props) {
             </button>
           </div>
         )}
-        {needs.loading && page !== Page.home && page !== Page.stats ? (
+        {needs.loading &&
+        page !== Page.home &&
+        page !== Page.myClubs &&
+        page !== Page.stats ? (
           <Skeleton page={page} label={tr("Loading matches…")} />
         ) : (
           <SelectedPage {...props} />
@@ -111,6 +116,7 @@ function SelectedPage({
   const { page, league, cup, year, navigate } = route;
   const { trackedIds, saved, clubs, choosePrimary, dismiss } = tracking;
   const { active, refreshing, notice } = live;
+  if (page === Page.international) return <International hour12={hour12} />;
   if (page === Page.home)
     return (
       <Home
@@ -137,8 +143,23 @@ function SelectedPage({
         }}
       />
     );
+  if (page === Page.planner)
+    return (
+      <Planner
+        data={data}
+        saved={saved}
+        hour12={hour12}
+        wide={wide}
+        now={live.now}
+      />
+    );
   if (page === Page.feed)
-    return <Feed teams={saved.map((id) => clubs[id]?.[0]).filter(Boolean)} />;
+    return (
+      <Feed
+        clubs={clubs}
+        teams={saved.map((id) => clubs[id]?.[0]).filter(Boolean)}
+      />
+    );
   if (page === Page.missing)
     return (
       <section className="card p-5 text-center">

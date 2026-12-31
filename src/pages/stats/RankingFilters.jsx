@@ -1,5 +1,6 @@
 // Search shortcuts, filters and sort controls for the trophy table.
 import { tr } from "../../utils/i18n.js";
+import { countryCode, countryName } from "../../utils/clubOrigin.js";
 import { popularClubs } from "../../utils/clubs.js";
 import { Dropdown } from "../../components/Dropdown.jsx";
 import {
@@ -25,6 +26,7 @@ export function useRankingFilters() {
   const [expanded, expand] = useState(false);
   const [savedOnly, showSaved] = useState(false);
   const [minimum, setMinimum] = useState(0);
+  const [country, setCountry] = useState("");
   const [league, setLeague] = useState("all");
   const [descending, setDescending] = useState(true);
   const [browsing, browse] = useState(false);
@@ -32,9 +34,11 @@ export function useRankingFilters() {
     metrics.some((m) => m.id === value),
   );
   const metric = metrics.find((m) => m.id === sort);
-  const activeFilters = savedOnly || minimum > 0 || league !== "all";
+  const activeFilters =
+    savedOnly || minimum > 0 || league !== "all" || !!country;
   function clearFilters() {
     setLeague("all");
+    setCountry("");
     showSaved(false);
     setMinimum(0);
     browse(true);
@@ -57,6 +61,8 @@ export function useRankingFilters() {
     setMinimum,
     league,
     setLeague,
+    country,
+    setCountry,
     descending,
     setDescending,
     browsing,
@@ -91,6 +97,8 @@ export function RankingFilters({
 
     league,
     setLeague,
+    country,
+    setCountry,
 
     savedOnly,
     showSaved,
@@ -161,6 +169,7 @@ export function RankingFilters({
             value={Number(savedOnly)}
             onChange={(i) => showSaved(!!i)}
           />
+          {expanded && <CountryFilter {...{ clubs, country, setCountry }} />}
           <LeagueFilter league={league} setLeague={setLeague} />
           <Dropdown
             label={tr("Minimum trophy wins")}
@@ -181,8 +190,9 @@ export function RankingFilters({
           <span>
             {[
               league !== "all" && competitionNames[league],
-              savedOnly && "My Clubs",
-              minimum > 0 && minimum + "+ wins",
+              countryName(country),
+              savedOnly && tr("My Clubs"),
+              minimum > 0 && minimum + "+ " + tr("wins"),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -218,5 +228,27 @@ export function RankingFilters({
         </FormaAction>
       </div>
     </>
+  );
+}
+
+function CountryFilter({ clubs, country, setCountry }) {
+  const regions = new Set(
+    Object.values(clubs)
+      .map(([team]) => countryCode(team))
+      .filter(Boolean),
+  );
+  const countries = [...regions]
+    .map((id) => ({ id, name: countryName(id) }))
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, document.documentElement.lang || "en"),
+    );
+  return (
+    <Dropdown
+      label="Country"
+      className="country-filter"
+      value={country}
+      options={[{ id: "", name: "All countries" }, ...countries]}
+      onChange={setCountry}
+    />
   );
 }

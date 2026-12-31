@@ -34,7 +34,7 @@ export default function SeasonLinks({ id, year, knockout }) {
               aria-current={year === y ? "page" : undefined}
               href={"./" + competitionPath(id, y, knockout)}
             >
-              {seasonLabel(y)}
+              {seasonLabel(y, id)}
             </a>
           ))}
         </div>

@@ -26,7 +26,7 @@
     grid-template-columns: 28px auto minmax(0, 1fr) 186px auto;
   }
   .leader-columns article[data-followed="true"] {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: var(--soft);
   }
   .leader-columns .forma-badge {
     @apply justify-self-center;

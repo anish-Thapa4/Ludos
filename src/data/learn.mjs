@@ -49,6 +49,40 @@ export const LESSONS = [
     minutes: 2,
     words: ["league phase", "aggregate", "knockout"],
   },
+  {
+    id: "reading-trends",
+    title: "Reading the charts",
+    outcome: "Tell a winning run from a rise in the table",
+    minutes: 3,
+    words: ["points per match", "clean sheet", "trend", "PPG", "form change"],
+  },
+  {
+    id: "international",
+    title: "Nations League & EURO",
+    outcome: "Follow a national team from the group draw to a knockout tie",
+    minutes: 3,
+    words: [
+      "national team",
+      "group stage",
+      "promotion",
+      "qualifiers",
+      "penalty shootout",
+    ],
+  },
+  {
+    id: "comparing-players",
+    title: "Comparing players",
+    outcome: "Compare scoring rates with different appearances",
+    minutes: 2,
+    words: ["goal involvement", "assist", "G+A", "sample size"],
+  },
+  {
+    id: "predictions",
+    title: "Scoring your predictions",
+    outcome: "Understand exact scores, outcomes and your reports",
+    minutes: 2,
+    words: ["confidence", "accuracy", "prediction bias", "simulation"],
+  },
 ];
 export { validLearn } from "./learnProgress.mjs";
 export const nextLesson = (done = []) =>
@@ -112,3 +146,22 @@ export function searchLearn(query, entries) {
     .sort((a, b) => a.score - b.score || a.title.localeCompare(b.title))
     .slice(0, 8);
 }
+
+export const questions = [
+  [
+    "Why does the clock go past 90?",
+    "Each half lasts 45 minutes. The referee adds time for delays such as injuries and substitutions. A goal at 90+3′ came three minutes into second-half stoppage time.",
+  ],
+  [
+    "What do yellow and red cards mean?",
+    "Yellow is a caution. A second yellow in the same match or a straight red sends a player off. A team that loses a player on the pitch this way plays short.",
+  ],
+  [
+    "Why is a win worth 3 points, not 2?",
+    "To reward attacking. With 3 for a win and 1 for a draw, chasing a late winner is worth the risk — two draws earn less than a win and a loss.",
+  ],
+  [
+    "Where do I go deeper?",
+    "Each lesson above covers one idea. For the full rulebook, the official Laws of the Game are linked below — start with Law 11 (offside) and Law 12 (fouls).",
+  ],
+];

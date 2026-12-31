@@ -1,9 +1,9 @@
 // Merge validated local choices with defaults, then apply Forma and Ludos appearance settings.
 import { useLanguage } from "./i18n.js";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import { apply } from "@anish-thapa4/forma";
 import { accents, fonts } from "./appearance.js";
-import { read, save } from "./storage.js";
+import { useStored } from "./useStored.js";
 import { Page } from "../data/routes.mjs";
 import { loadFonts } from "./fonts.js";
 /** @type {import("../data/types").Preferences} */
@@ -13,6 +13,7 @@ export const defaults = {
   hour12: "auto",
   language: "en",
   dense: false,
+  contrast: false,
   still: false,
   startLeague: "last",
   clubSearchOrder: "popular",
@@ -35,9 +36,10 @@ export const defaults = {
  * @returns {object}
  */
 export function usePreferences() {
-  const [theme, setTheme] = useState(() => Number(read("theme")) || 0);
-  const [preferences, setPreferences] = useState(() => {
-    const saved = read("preferences") || {};
+  const [modeId, setTheme] = useStored("theme", 0);
+  const theme = Number(modeId);
+  const [saved, setPreferences] = useStored("preferences", defaults);
+  const preferences = useMemo(() => {
     return {
       ...defaults,
       ...saved,
@@ -52,7 +54,7 @@ export function usePreferences() {
         ? saved.bodyFont
         : defaults.bodyFont,
     };
-  });
+  }, [saved]);
   useLanguage(preferences.language);
   /**
    * Updates one preference key.
@@ -69,6 +71,7 @@ export function usePreferences() {
     const mode = ["system", "light", "dark"][theme];
     const root = document.documentElement;
     root.dataset.theme = mode;
+    root.dataset.contrast = preferences.contrast;
     root.dataset.dense = preferences.dense;
     root.dataset.form = preferences.showForm;
     root.dataset.zones = preferences.showZones;
@@ -89,7 +92,6 @@ export function usePreferences() {
     system.addEventListener("change", sync);
     return () => system.removeEventListener("change", sync);
   }, [theme, preferences]);
-  useEffect(() => save("preferences", preferences), [preferences]);
-  useEffect(() => save("theme", theme), [theme]);
+
   return { theme, setTheme, preferences, setPreferences, changePreference };
 }

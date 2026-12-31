@@ -26,10 +26,11 @@ export function startingFeeds() {
  * Leaves live-updated feeds untouched and falls back to season-matching cache entries if a new file fails to load.
  * @param data Current competition feeds.
  * @param setData State setter for feeds.
- * @param selected Explicitly requested competition index, if any.
+ * @param selected Explicitly requested competition index, or "all" for Planner.
  * @param clubs Club IDs whose competitions must be loaded.
+ * @param saved Competition codes needed for stars and picks.
  */
-export function useCurrent(data, setData, selected, clubs) {
+export function useCurrent(data, setData, selected, clubs, saved = []) {
   const inflight = useRef(new Set());
   const [failed, setFailed] = useState([]);
   const ensure = useCallback(
@@ -69,7 +70,12 @@ export function useCurrent(data, setData, selected, clubs) {
   const required = [];
   for (const [index, entry] of initial.entries()) {
     if (!data[index].file) continue;
-    if (index === selected || clubs.some((id) => entry.members.includes(id)))
+    if (
+      selected === "all" ||
+      index === selected ||
+      saved.includes(codes[index]) ||
+      clubs.some((id) => entry.members.includes(id))
+    )
       required.push(index);
   }
   const key = required.join(",");

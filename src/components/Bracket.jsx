@@ -17,8 +17,9 @@ import { CupTie } from "./CupTie.jsx";
  * @param games
  */
 function roundDates(games) {
-  const a = new Date(games[0].date),
-    b = new Date(games.at(-1).date);
+  const dates = games.map((game) => Date.parse(game.date));
+  const a = new Date(Math.min(...dates)),
+    b = new Date(Math.max(...dates));
   const first = date(a, { month: "short", day: "numeric" });
   return a.toDateString() === b.toDateString()
     ? first
@@ -32,15 +33,40 @@ function roundDates(games) {
  * Renders a cup competition's knockout bracket or round-by-round list, remembering the selected view per cup.
  * @param props
  */
-export function Bracket({ competition, cup = 4, isEuropean }) {
+export function Bracket({ competition, cup = 4, isEuropean, tournament }) {
   const grouped = !!competition.table?.[0]?.group;
-  const gamesByRound = rounds(competition);
+  const gamesByRound = tournament?.rounds ?? rounds(competition);
   const keys = Object.keys(gamesByRound);
-  const columns = bracketColumns(keys, isEuropean, grouped);
+  const columns =
+    tournament?.columns ??
+    (cup === 20
+      ? [
+          "Wild card",
+          "Round one",
+          "Conference semi-finals",
+          "Conference finals",
+          "Final",
+        ].filter((stage) => keys.includes(stage))
+      : cup === 22
+        ? ["Quarter-finals", "Semi-finals", "Final"]
+        : cup === 23
+          ? [
+              "Round One",
+              "Round of 16",
+              "Quarter-finals",
+              "Semi-finals",
+              "Final",
+            ]
+          : bracketColumns(keys, isEuropean, grouped));
   // All three European competitions play two-legged ties before the
   // single-match final, and all three have saved match details.
-  const twoLegged = (round) =>
-    isEuropean && columns.includes(round) && round !== "Final";
+  const title = tournament?.title ?? ((stage) => stage);
+  const twoLegged =
+    tournament?.twoLegged ??
+    ((round) =>
+      (isEuropean || cup === 23) &&
+      columns.includes(round) &&
+      round !== "Final");
   function cards(round) {
     const count = 2 ** (columns.length - columns.indexOf(round) - 1);
     const games = gamesByRound[round];
@@ -49,17 +75,29 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
         ? twoLegTies(games)
         : Array.from({ length: count }, () => []);
       return ties.map((legs, i) => (
-        <CupTie key={round + i} legs={legs} code={codes[cup]} />
+        <CupTie
+          key={round + i}
+          legs={legs}
+          code={codes[cup]}
+          openTie={tournament?.open}
+        />
       ));
     }
     return (games || Array.from({ length: count })).map((match, i) => (
-      <CupTie key={round + i} match={match} code={codes[cup]} />
+      <CupTie
+        key={round + i}
+        match={match}
+        code={codes[cup]}
+        openTie={tournament?.open}
+      />
     ));
   }
   const finalWinner = gamesByRound.Final?.find((game) => game.done)?.teams.find(
     (team) => team.win,
   );
-  const all = [...new Set([...keys, ...columns])];
+  const all = [
+    ...new Set(tournament ? [...columns, ...keys] : [...keys, ...columns]),
+  ];
   const [tab, setTab] = useRemembered(
     "bracket." + cup,
     !isEuropean && keys.length && !columns.some((c) => keys.includes(c))
@@ -69,7 +107,8 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
   );
   const [selectedRound, setRound] = useRemembered(
     "round." + cup + "." + competition.year,
-    keys.at(-1) || all[0],
+    (tournament ? columns.find((stage) => gamesByRound[stage]) : keys.at(-1)) ||
+      all[0],
     (value) => all.includes(value),
   );
   const [focus, setFocus] = useState(0);
@@ -89,7 +128,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
           <h2>{tr("Final")}</h2>
           {winner && <Badge>Winners: {winner.name}</Badge>}
         </div>
-        <CupTie match={match} code={codes[cup]} />
+        <CupTie match={match} code={codes[cup]} openTie={tournament?.open} />
       </section>
     );
   }
@@ -103,7 +142,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
         onChange={setTab}
       />
       {isEuropean && !grouped && <KnockoutGuide />}
-      {finalWinner && (
+      {!tournament && finalWinner && (
         <h3 aria-level={2}>
           <Badge>{"Winners: " + finalWinner.name}</Badge>
         </h3>
@@ -114,11 +153,11 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
             className="select card"
             label={tr("Choose a round")}
             value={selectedRound}
-            options={all.map((name) => ({ id: name, name }))}
+            options={all.map((name) => ({ id: name, name: title(name) }))}
             onChange={setRound}
             sub={
               gamesByRound[selectedRound]
-                ? date(gamesByRound[selectedRound][0].date)
+                ? roundDates(gamesByRound[selectedRound])
                 : "Not drawn yet"
             }
           />
@@ -141,7 +180,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
       ) : (
         <>
           <Tabs
-            items={columns}
+            items={columns.map(title)}
             value={focus}
             className="chips cup-stages"
             onChange={(i) => {
@@ -173,7 +212,7 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
               <section id={"round" + i} key={s}>
                 <header className={i === focus ? "current-stage" : ""}>
                   <b>
-                    {s}
+                    {title(s)}
                     {i < columns.length - 1 && (
                       <ChevronRight size={15} aria-hidden="true" />
                     )}
@@ -190,6 +229,15 @@ export function Bracket({ competition, cup = 4, isEuropean }) {
               </section>
             ))}
           </div>
+          {(tournament || cup === 22) &&
+            keys
+              .filter((stage) => !columns.includes(stage))
+              .map((stage) => (
+                <section key={stage}>
+                  <h2>{title(stage)}</h2>
+                  <div className="round-games">{cards(stage)}</div>
+                </section>
+              ))}
         </>
       )}
     </>

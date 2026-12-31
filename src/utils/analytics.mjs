@@ -143,14 +143,20 @@ export function initAnalytics(code) {
   script.referrerPolicy = "no-referrer";
   script.src = "https://gc.zgo.at/count.js";
   script.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
+  function disableTransport() {
+    queue = [];
+    transport = () => {};
+  }
   script.onload = () => {
+    // Content blockers may return an empty script with a successful status.
+    if (typeof window.goatcounter?.count !== "function") {
+      disableTransport();
+      return;
+    }
     transport = (payload) => window.goatcounter.count(payload);
     queue.splice(0).forEach(transport);
   };
-  script.onerror = () => {
-    queue = [];
-    transport = () => {};
-  };
+  script.onerror = disableTransport;
   document.head.append(script);
   return true;
 }

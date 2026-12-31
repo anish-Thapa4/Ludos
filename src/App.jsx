@@ -7,12 +7,12 @@ import { useTrackedClubs } from "./app/useTrackedClubs.js";
 import { PageView } from "./app/PageView.jsx";
 
 import { usePreferences } from "./utils/usePreferences.js";
-import { read } from "./utils/storage.js";
+import { useStored } from "./utils/useStored.js";
 import { Badge, Action as FormaAction } from "@anish-thapa4/forma";
 import { Share } from "./components/Season.jsx";
 import { current, useArchive } from "./data/season.js";
 import { tr } from "./utils/i18n.js";
-import { CupProvider } from "./components/ClubCups.jsx";
+
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
 import { ClubFeedLink } from "./components/ClubFeedLink.jsx";
 import { LudosFooter } from "./components/LudosFooter.jsx";
@@ -30,29 +30,19 @@ const AppDialogs = lazy(() => import("./app/AppDialogs.jsx"));
 const SeasonLinks = lazy(() => import("./components/SeasonLinks.jsx"));
 const Install = lazy(() => import("./components/Install.jsx"));
 
-/**
- * Collects club IDs whose current-season competition schedules must be loaded for the active page.
- * Includes sides from starred fixtures and predictions on My Clubs so they still load after an unfollow.
- * @param {number} page
- * @param {string} statsId
- * @param {{ saved: string[], clubs: object }} tracking
- * @param {string[]} sharedPair
- * @returns {string[]}
- */
-function clubsForPage(page, statsId, { saved, clubs }, sharedPair) {
-  if (page === Page.stats) return [statsId];
+// A starred cup tie can involve two clubs outside the standings directory.
+// Fetch its competition directly, even after a club is unfollowed.
+function useSavedSchedules(page) {
+  const [stars] = useStored("starredFixtures", []);
+  const [predictions] = useStored("predictions", []);
+  const [pinned] = useStored("favouriteCompetitions", []);
   if (page !== Page.home && page !== Page.myClubs) return [];
-  // Fixture stars and predictions outlive an unfollow. Either known side
-  // identifies the competition whose schedule we need.
-  const ids = [...saved];
-  if (saved.length >= 2) ids.push(...sharedPair);
-  for (const key of ["starredFixtures", "predictions"]) {
-    for (const item of read(key) ?? []) {
-      if (item.season === current)
-        ids.push(clubs[item.homeId] ? item.homeId : item.awayId);
-    }
-  }
-  return ids;
+  return [
+    ...(page === Page.home && Array.isArray(pinned) ? pinned : []),
+    ...[stars, predictions].flatMap((items) =>
+      items.filter((item) => item.season === current).map((item) => item.code),
+    ),
+  ];
 }
 
 /**
@@ -155,22 +145,36 @@ export function App() {
   const competitionIndex = page === Page.cups ? cup : league;
   const historical = year !== current;
   const archive = useArchive(competitionIndex, year);
+  const pastMatch =
+    historical &&
+    (typeof match === "string"
+      ? match.startsWith(codes[competitionIndex] + ":past-")
+      : !!match && archive.feed?.games.includes(match.game));
   let requested = null;
-  if (typeof match === "string") requested = codes.indexOf(match.split(":")[0]);
+  if (pastMatch) requested = null;
+  else if (typeof match === "string")
+    requested = codes.indexOf(match.split(":")[0]);
   else if (match?.index != null) requested = match.index;
   else if (page === Page.home) requested = preview ?? league;
   else if (isCompetition(page) && !historical) requested = competitionIndex;
   const needs = useCurrent(
     data,
     setData,
-    requested,
-    clubsForPage(page, statsId, tracking, sharedPair),
+    page === Page.planner ? "all" : requested,
+    page === Page.stats
+      ? [statsId]
+      : page === Page.myClubs && saved.length >= 2
+        ? [...saved, ...sharedPair]
+        : page === Page.home || page === Page.myClubs
+          ? saved
+          : [],
+    useSavedSchedules(page),
   );
   const { updated, stale } = freshness(
     data,
     active,
     now,
-    [Page.stats, Page.myClubs, Page.home].includes(page)
+    [Page.stats, Page.myClubs, Page.home, Page.planner].includes(page)
       ? codes.map((_, i) => i)
       : [competitionIndex],
   );
@@ -232,6 +236,7 @@ export function App() {
               {page === Page.about ||
               page === Page.learn ||
               page === Page.feed ||
+              page === Page.international ||
               page === Page.sources ? (
                 <span className="grow border-b border-line" />
               ) : (
@@ -244,7 +249,22 @@ export function App() {
                   archive={historical ? year : null}
                 />
               )}
-              {page === Page.myClubs ? (
+              {(isCompetition(page) || page === Page.planner) && (
+                <ClubFeedLink
+                  inline
+                  href="./international/"
+                  label="International"
+                />
+              )}
+              {page === Page.international ? (
+                <ClubFeedLink
+                  inline
+                  href="./learn/#international"
+                  label="Learn"
+                />
+              ) : page === Page.planner ? (
+                <ClubFeedLink inline href="./my-clubs/" label="My Clubs" />
+              ) : page === Page.myClubs ? (
                 <ClubFeedLink inline />
               ) : (
                 <Share
@@ -258,27 +278,27 @@ export function App() {
             {tr(pages[page][0])}{" "}
             {isCompetition(page) ? competitionNames[competitionIndex] : ""}
           </span>
-          <CupProvider data={data}>
-            <PageView
-              {...{
-                navigation,
-                tracking,
-                live,
-                needs,
-                preferences,
-                hour12,
-                data,
-                track,
-                changes,
-                onGame,
-                sharedPair,
-                statsId,
-                setPlayerOpen,
-                competitionIndex,
-                archive,
-              }}
-            />
-          </CupProvider>
+
+          <PageView
+            {...{
+              navigation,
+              tracking,
+              live,
+              needs,
+              preferences,
+              hour12,
+              data,
+              track,
+              changes,
+              onGame,
+              sharedPair,
+              statsId,
+              setPlayerOpen,
+              competitionIndex,
+              archive,
+            }}
+          />
+
           {isCompetition(page) && (
             <Suspense fallback={null}>
               <SeasonLinks
@@ -293,7 +313,7 @@ export function App() {
           navigate={navigate}
           setCompact={setCompact}
           setModal={setModal}
-          updated={historical ? null : updated}
+          updated={historical || page === Page.international ? null : updated}
           hour12={hour12}
         />
         {showTop && (
@@ -326,7 +346,11 @@ export function App() {
                 hour12,
                 playerOpen,
               }}
-              loading={typeof match === "string" && needs.loading}
+              archive={pastMatch ? archive.feed : null}
+              loading={
+                typeof match === "string" &&
+                (pastMatch ? !archive.feed && !archive.error : needs.loading)
+              }
             />
           </Suspense>
         )}

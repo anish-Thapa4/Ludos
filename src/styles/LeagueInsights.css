@@ -1,0 +1,310 @@
+@reference "./global.css";
+
+@layer components {
+  /* Rewinding to the opening day can leave only one eligible team at
+     home. Keep the scrubber still under the pointer when rows disappear. */
+  :root dialog.club-dialog[open]:has(.league-insights) {
+    height: 94dvh;
+  }
+  @media (width >= 800px) {
+    :root dialog.club-dialog[open]:has(.league-insights) {
+      width: min(580px, 100% - 20px);
+    }
+  }
+  .league-insights {
+    @apply min-w-0 text-body tabular-nums;
+    container-type: inline-size;
+  }
+  .league-insights header {
+    min-height: 40px;
+    @apply flex gap-2 items-center justify-between;
+  }
+  .league-insights header button {
+    @apply font-semibold min-h-10 px-2 underline underline-offset-4;
+  }
+  .league-insights header button:disabled {
+    @apply no-underline opacity-50 cursor-default;
+  }
+  .league-insights .ludos-segments {
+    @apply mt-1 mb-2;
+  }
+  .league-insights .segments button {
+    @apply min-h-10;
+  }
+  .insight-filters {
+    @apply grid gap-2;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .league-insights .picker-trigger.field {
+    @apply min-h-11 text-body px-3;
+  }
+  .league-insights .forma-slider {
+    @apply mt-3 text-label;
+  }
+  .league-insights .forma-slider-value {
+    @apply text-ink;
+  }
+  .league-insights .insight-hint {
+    @apply block rounded-xl bg-surface p-3 my-2 text-label text-ink leading-relaxed;
+    border-inline-start: 3px solid var(--accent);
+  }
+  .insight-hint b {
+    @apply block mb-1;
+  }
+  .insight-guide {
+    @apply text-label rounded-2xl bg-surface px-3;
+  }
+  .insight-guide dl {
+    @apply my-2;
+  }
+  .insight-guide dl div {
+    @apply flex justify-between gap-2 py-1 border-t border-line;
+  }
+  .insight-guide dt {
+    @apply font-semibold;
+  }
+  .insight-guide dd {
+    @apply text-right;
+  }
+  .insight-guide p {
+    @apply leading-relaxed;
+  }
+  .insight-guide a,
+  .insight-lesson {
+    @apply inline-flex items-center text-label text-ink font-semibold underline underline-offset-4 min-h-11;
+  }
+  .insight-guide table {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+  .insight-guide table button {
+    @apply size-10 rounded-full font-semibold;
+  }
+  .insight-guide table button[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink;
+  }
+  .insight-table {
+    @apply bg-surface rounded-2xl mt-3 text-ink;
+  }
+  .insight-line {
+    @apply grid items-center w-full gap-1 px-2 text-center font-medium;
+    grid-template-columns: 22px minmax(0, 1fr) repeat(4, 26px) 32px 44px 16px;
+  }
+  .insight-table > .insight-line {
+    @apply sticky top-0 z-1 rounded-t-2xl bg-surface min-h-9 text-caption font-semibold;
+    color: color-mix(in srgb, var(--ink) 75%, var(--card));
+  }
+  .insight-line > :nth-child(2) {
+    @apply text-left;
+  }
+  .insight-table li {
+    border-top: 1px solid color-mix(in srgb, var(--ink) 12%, var(--card));
+  }
+  .insight-table button.insight-line {
+    @apply min-h-12 py-2;
+    outline-offset: -3px;
+  }
+  .insight-line b {
+    @apply text-[15px] font-bold;
+  }
+  .insight-club {
+    @apply flex items-center gap-2 font-semibold leading-tight wrap-anywhere;
+  }
+  .insight-table li[data-followed="true"] button.insight-line,
+  .league-race tr[data-followed="true"] {
+    background: var(--soft);
+  }
+  .insight-table button.insight-line:is(:hover, [aria-expanded="true"]) {
+    @apply bg-soft;
+  }
+  .insight-line[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  .insight-results {
+    @apply p-3 text-label bg-canvas;
+  }
+  .insight-results small {
+    @apply text-caption text-ink font-medium mb-2;
+  }
+  .insight-results > button {
+    @apply grid w-full text-left min-h-11 items-center gap-2 py-1;
+    grid-template-columns: 54px minmax(0, 1fr) auto auto;
+  }
+  .insight-results > button > span:last-child {
+    @apply size-5 inline-grid place-items-center text-white text-fine rounded-full font-bold;
+  }
+  @container (width < 425px) {
+    .insight-line {
+      @apply text-label;
+      grid-template-columns: 18px minmax(0, 1fr) repeat(3, 20px) 32px 40px 14px;
+    }
+    .insight-played {
+      @apply hidden;
+    }
+  }
+  @container (width < 340px) {
+    .insight-line {
+      @apply gap-0.5 px-1.5;
+      grid-template-columns: 16px minmax(0, 1fr) repeat(3, 18px) 36px 14px;
+    }
+    .insight-gd {
+      @apply hidden;
+    }
+    .insight-club {
+      @apply gap-1;
+    }
+    .league-insights .picker-trigger.field {
+      @apply text-label px-2;
+    }
+  }
+}
+
+@layer components {
+  .league-insights .insight-views .segments button {
+    @apply px-1 text-label whitespace-normal wrap-anywhere;
+  }
+  .league-insights .insight-note {
+    @apply my-2;
+  }
+  .insight-table .record-line {
+    grid-template-columns: 22px minmax(0, 1fr) auto auto 16px;
+    @apply gap-2;
+  }
+  .insight-table .record-line b {
+    grid-column: 4;
+  }
+  .insight-table > .pill {
+    @apply mx-auto mt-3 min-h-11;
+  }
+  .insight-links {
+    @apply flex flex-wrap gap-2 my-2;
+  }
+  .insight-links .pill {
+    @apply text-label min-h-11 whitespace-normal;
+  }
+  .insight-results > button:hover,
+  .insight-game button:hover,
+  .league-race .insight-club:is(:hover, [aria-pressed="true"]) {
+    @apply underline underline-offset-2;
+  }
+  .league-race,
+  .league-trends {
+    @apply grid gap-2 min-w-0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .insight-pair {
+    @apply grid grid-cols-2 gap-2;
+  }
+  .league-trends {
+    --series: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  }
+  .insight-card {
+    @apply min-w-0 bg-canvas p-3 rounded-2xl;
+  }
+  .insight-legend {
+    @apply grid grid-cols-2 gap-3;
+  }
+  .insight-legend > div {
+    @apply flex items-center gap-2 font-semibold text-label wrap-anywhere;
+  }
+  .insight-legend i {
+    @apply w-4 shrink-0;
+    border-top: 3px solid var(--series);
+  }
+  .insight-legend div + div i {
+    border-top: 2px dashed currentColor;
+  }
+  .insight-legend strong {
+    @apply ml-auto text-xl font-display;
+  }
+  .insight-chart {
+    @apply relative mt-5 mb-8 ml-8 mr-2 cursor-crosshair select-none;
+    touch-action: pan-y pinch-zoom;
+    height: clamp(110px, 19dvh, 180px);
+  }
+  .insight-chart b {
+    @apply absolute top-full mt-1 text-caption font-semibold text-muted;
+    transform: translateX(-50%);
+  }
+  .insight-chart svg {
+    @apply w-full h-full overflow-visible;
+  }
+  .insight-chart span {
+    @apply absolute text-caption text-muted right-full mr-2 inset-y-0 -translate-y-2;
+  }
+  .insight-chart span + span {
+    top: 100%;
+  }
+  .insight-chart i {
+    @apply absolute rounded-full size-3;
+    background: var(--series);
+    transform: translate(-50%, -50%);
+  }
+  .insight-chart i + i {
+    @apply size-2 bg-ink border border-surface;
+  }
+  .insight-game {
+    @apply flex items-center gap-2 mt-3 pt-2 border-t border-line text-label;
+  }
+  .insight-game > :nth-child(2) {
+    @apply min-w-0 flex-1 text-left wrap-anywhere;
+  }
+  .insight-game button {
+    @apply min-h-11;
+  }
+  .insight-game > :nth-child(3) {
+    @apply max-w-[30%] whitespace-normal text-caption font-semibold;
+  }
+  .league-insights table:not(.sr-only) {
+    @apply w-full my-2 text-label;
+  }
+  .league-insights table :is(th, td) {
+    @apply px-1 py-2 text-right;
+  }
+  .league-insights table tr + tr {
+    @apply border-t border-line;
+  }
+  .league-insights table tr th:first-child {
+    @apply text-left;
+  }
+  .league-insights table tbody th {
+    @apply font-normal;
+  }
+  .league-race table button {
+    @apply text-left min-h-11;
+  }
+  .league-race table tbody th {
+    @apply py-0;
+  }
+  .league-race dl {
+    @apply my-3 grid grid-cols-3 gap-2 text-label text-muted wrap-anywhere;
+  }
+  .league-race dd {
+    @apply mt-1 text-body font-bold text-ink;
+  }
+  .league-race .insight-links {
+    @apply mb-0;
+  }
+  @container (width < 390px) {
+    .insight-pair {
+      @apply grid-cols-1;
+    }
+    .league-insights table:not(.sr-only) {
+      @apply text-caption;
+    }
+    .league-insights .insight-views .segments button {
+      @apply px-0 text-caption;
+    }
+    .insight-legend > div {
+      @apply grid items-center gap-1;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .insight-legend strong {
+      grid-column: 2;
+      @apply w-full;
+    }
+    .league-race table .insight-club :is(img, .crest-fallback) {
+      display: none;
+    }
+  }
+}

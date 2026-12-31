@@ -1,0 +1,6 @@
+# Compact machine-generated football snapshots
+src/data/internationalProfiles.json
+src/data/playerCountries.json
+src/data/worldCodes.json
+src/data/worldProfiles.json
+src/pages/international/**/*.json

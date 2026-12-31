@@ -1,3 +1,5 @@
+import { CountryFlag } from "./CountryFlag.jsx";
+import { countryCode as originCode } from "../utils/clubCountry.js";
 import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
 import { trackEvent } from "../utils/appEvents.js";
 import { lazy, Suspense, useState, useRef } from "react";
@@ -9,6 +11,7 @@ import { clubPath } from "../data/routes.mjs";
 import { score, scored } from "../utils/matchday.mjs";
 import { competitionNames, formatPosition, date } from "../utils/football.js";
 import { rank, points } from "../data/stats.mjs";
+import { clubLabel } from "../utils/clubOrigin.js";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 import { Disclosure } from "./Disclosure.jsx";
@@ -48,7 +51,8 @@ export function TrackedClub({
           </h2>
           <div className="club-position">
             <small>
-              {competitionNames[team.leagueIndex]} ·{" "}
+              <CountryFlag code={originCode(team)} size={16} />{" "}
+              {clubLabel(team, competitionNames[team.leagueIndex])} ·{" "}
               {formatPosition(rank(team))} · {points(team)} pts
             </small>
             <FormGuide team={team} />

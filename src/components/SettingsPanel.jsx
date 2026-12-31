@@ -3,13 +3,14 @@ import { tr } from "../utils/i18n.js";
 import "../styles/SettingsPanel.css";
 import { EmptyState, Action as FormaAction } from "@anish-thapa4/forma";
 import { accents, fonts } from "../utils/appearance.js";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Settings as EmptyIcon, Check, RotateCcw } from "lucide-react";
 import { SearchBox } from "./SearchBox.jsx";
 import { SettingsQuery, Group, MenuRow, SwitchRow } from "./SettingsRows.jsx";
 import { Tabs } from "./Tabs.jsx";
 import { GeneralSettings } from "./GeneralSettings.jsx";
 
+const DeviceData = lazy(() => import("./DeviceData.jsx"));
 const intervals = [5, 15, 30, 60];
 const days = [1, 3, 5, 7];
 
@@ -59,7 +60,7 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
       {!query && (
         <Tabs
           className="settings-sections"
-          items={["General", "Matches", "Design"]}
+          items={["General", "Matches", "Design", "Data"]}
           value={section}
           onChange={setSection}
         />
@@ -161,6 +162,14 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                     </p>
                   </div>
                 )}
+                <Group title="Contrast">
+                  <SwitchRow
+                    label="High contrast"
+                    hint="Stronger borders, clearer text and solid controls."
+                    value={preferences.contrast}
+                    onChange={(v) => change("contrast", v)}
+                  />
+                </Group>
                 <Group title="Fonts">
                   {["headingFont", "bodyFont"].map((key) => (
                     <MenuRow
@@ -176,13 +185,35 @@ export function SettingsPanel({ theme, setTheme, preferences, change, reset }) {
                 </Group>
               </>
             )}
+            {(query || section === 3) && (
+              <Group
+                title="Browser storage"
+                keywords={[
+                  "Data",
+                  "Download backup",
+                  "Open backup",
+                  "Clear selected",
+                  "Cached schedules",
+                  "Data to include",
+                  "Select all",
+                  "Stars and reminders",
+                  "Settings and layout",
+                  "Clubs, national teams, players and competitions",
+                  "Restore selected",
+                ]}
+              >
+                <Suspense fallback={<small>{tr("Loading…")}</small>}>
+                  <DeviceData />
+                </Suspense>
+              </Group>
+            )}
             {query &&
               !tr("Restore Defaults").toLocaleLowerCase().includes(query) && (
                 <EmptyState
                   icon={<EmptyIcon size={24} />}
-                  title="No matching settings"
+                  title={tr("No matching settings")}
                 >
-                  Try a different search.
+                  {tr("Try a different search.")}
                 </EmptyState>
               )}
           </div>

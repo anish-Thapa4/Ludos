@@ -1,0 +1,450 @@
+@reference "../../styles/global.css";
+@layer components {
+  .national {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    --tint: var(--soft);
+  }
+  .national-head,
+  .national-select,
+  .national-row,
+  .national-row span,
+  .national-row a,
+  .national-divisions,
+  .national-card h2,
+  .national-card th button,
+  .national-draw button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .national .national-head.card {
+    padding: clamp(16px, 2.3vw, 26px);
+    background: var(--card);
+  }
+  .national-head,
+  .national-row,
+  .national-card h2,
+  .national-draw button {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .national-select {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .national-head h1 {
+    font-size: clamp(26px, 3vw, 36px);
+    margin: 5px 0 0;
+  }
+  .national .segments button {
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.2;
+    flex: 1;
+  }
+  .national .ludos-picker {
+    width: 218px;
+  }
+  .national-select .ludos-picker {
+    width: 224px;
+  }
+  .national .ludos-segments {
+    width: 350px;
+    max-width: 100%;
+  }
+  .national .national-select .ludos-segments {
+    width: 370px;
+  }
+  .national-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+  .national .national-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .national-card h2 {
+    font-size: 20px;
+  }
+  .national-card table {
+    font-size: 14px;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+  }
+  .national-card :is(td, th) {
+    text-align: center;
+    padding: 0 3px;
+    min-width: 28px;
+  }
+  .national-card th:first-child {
+    text-align: left;
+    width: 100%;
+  }
+  .national-card thead {
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .national-card thead th {
+    height: 30px;
+  }
+  .national-card tbody tr,
+  .national-round,
+  .national-draw > *,
+  .national-game {
+    border-top: 1px solid var(--line);
+  }
+  .national-card td:last-child {
+    font-weight: 750;
+    background: var(--tint);
+  }
+  .national-card th button,
+  .national-draw > * {
+    text-align: left;
+    width: 100%;
+    font-weight: 650;
+    min-height: 46px;
+  }
+  .national-card th button small {
+    min-width: 16px;
+  }
+  .national-card button:hover {
+    text-decoration: underline;
+  }
+  .national-round {
+    margin-top: auto;
+  }
+  .national-draw span {
+    display: flex;
+    align-items: center;
+    color: var(--sub);
+    font-size: 14px;
+  }
+  .national-note,
+  .national footer {
+    font-size: 14px;
+  }
+  .national-note span {
+    flex: 1;
+    min-width: 150px;
+  }
+  .national svg {
+    flex: none;
+  }
+  .national-game {
+    padding: 12px 0;
+    display: grid;
+    gap: 6px;
+    text-align: center;
+  }
+  .national-game .intl-score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 10px;
+  }
+  .intl-score span:first-child {
+    text-align: right;
+  }
+  .intl-score span:nth-child(3) {
+    text-align: left;
+  }
+  .intl-score b {
+    padding: 4px 10px;
+    border-radius: 30px;
+    background: var(--tint);
+    font-variant-numeric: tabular-nums;
+  }
+  .national-divisions .pill {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  @media (width<900px) {
+    .national-select,
+    .national-row:not(.national-note) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+    }
+    .national :is(.ludos-picker, .ludos-segments),
+    .national .national-select .ludos-segments {
+      width: 100%;
+    }
+    .national-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .national .national-card {
+      padding: 14px;
+    }
+  }
+  @media (width<480px) {
+    .national-card table {
+      font-size: 13px;
+    }
+    .national-card :is(th, td) {
+      padding: 0 2px;
+      min-width: 21px;
+    }
+    .national-card th button {
+      gap: 3px;
+    }
+    .national .segments button {
+      padding-inline: 4px;
+      font-size: 13px;
+    }
+    .national-divisions {
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .national-game .intl-score {
+      gap: 6px;
+      font-size: 13px;
+    }
+  }
+}
+@layer components {
+  .nation-dashboard :is(.ludos-picker, .ludos-segments) {
+    width: 100%;
+  }
+  .nation-dashboard .nation-scroll {
+    overflow: auto;
+    scrollbar-width: thin;
+    min-height: 0;
+    flex: 1;
+  }
+  .nation-dashboard .national-card {
+    max-height: clamp(470px, 68dvh, 720px);
+  }
+  .nation-dashboard .national-card > :not(.nation-scroll) {
+    flex-shrink: 0;
+  }
+  .nation-saved,
+  .nation-saved a,
+  .nation-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
+  .nation-saved,
+  .nation-link {
+    border-top: 1px solid var(--line);
+    padding-block: 8px;
+  }
+  .nation-saved a {
+    flex: 1;
+    justify-content: space-between;
+    text-decoration: none;
+  }
+  .nation-saved small {
+    display: block;
+    margin-top: 3px;
+  }
+  .nation-link svg:last-child {
+    margin-inline-start: auto;
+  }
+  .national-game .reminder-action {
+    justify-self: center;
+  }
+  .national-team .pill {
+    min-height: 42px;
+    gap: 8px;
+  }
+}
+
+@layer components {
+  .national .cup-stages.ludos-segments {
+    width: 100%;
+  }
+  .national .cup-stages .segments {
+    width: 100%;
+  }
+  .national .bracket {
+    min-width: 0;
+  }
+  .national .round-games {
+    align-items: stretch;
+  }
+  @media (width >= 900px) {
+    .national .bracket section {
+      flex-grow: 1;
+    }
+    .national .cup-mode {
+      justify-self: center;
+    }
+  }
+}
+
+@layer components {
+  .national-game .intl-score {
+    position: relative;
+    min-height: 44px;
+    width: 100%;
+    padding-inline: 16px;
+    border-radius: 12px;
+  }
+  .intl-score[aria-disabled="true"] {
+    opacity: 1;
+    cursor: default;
+  }
+  .intl-score[aria-expanded="true"],
+  .intl-score:hover {
+    background: var(--tint);
+  }
+  .intl-score .lucide {
+    position: absolute;
+    right: 2px;
+  }
+  .intl-score[aria-expanded="true"] .lucide {
+    transform: rotate(180deg);
+  }
+  .intl-score span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .intl-score span:first-child {
+    justify-content: flex-end;
+  }
+  .intl-report {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 12px 0;
+    text-align: left;
+  }
+  .intl-person {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    min-height: 42px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-size: 14px;
+  }
+  .intl-person span:not(:first-child) {
+    flex: 1;
+  }
+  .intl-person small {
+    margin-left: auto;
+    text-align: right;
+  }
+  .national .intl-report .ludos-segments {
+    width: 100%;
+  }
+  @media (width<480px) {
+    .national-game .intl-score {
+      padding-inline: 3px 14px;
+    }
+    .intl-score span {
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+    }
+    .intl-score span:first-child {
+      flex-direction: column-reverse;
+    }
+  }
+}
+
+@layer components {
+  .national a.intl-outcome {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 9px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--tint);
+  }
+  .national .intl-outcome[data-result="1"] {
+    background: color-mix(in srgb, #28b37d 24%, var(--card));
+  }
+  .national .intl-outcome[data-result="-1"] {
+    background: color-mix(in srgb, #dc5262 22%, var(--card));
+  }
+  .national .intl-person:has(.intl-outcome) {
+    gap: 5px;
+  }
+  .national .intl-outcome:hover {
+    outline: 2px solid var(--accent);
+  }
+}
+@layer components {
+  .national .national-group {
+    height: 364px;
+  }
+  .national .world-games .national-games {
+    overflow-y: auto;
+    max-height: clamp(360px, 60dvh, 620px);
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  .national-group .group-table {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .national-group .national-round {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .national-group h2 {
+    margin: 0;
+  }
+}
+
+@layer components {
+  .national.game-details .intl-score {
+    width: min(100%, 550px);
+    margin: auto;
+    padding: 12px 6px;
+    background: var(--card);
+  }
+  .national.game-details .intl-score span {
+    flex-direction: column;
+    font-weight: 700;
+    font-size: 16px;
+    text-align: center;
+  }
+  .national.game-details .intl-score span:first-child {
+    flex-direction: column-reverse;
+  }
+
+  .national.game-details .intl-score b {
+    font-size: clamp(18px, 3vw, 26px);
+    white-space: nowrap;
+  }
+  .national.game-details .intl-report > .ludos-segments {
+    max-width: 540px;
+    margin: auto;
+  }
+  .national .national-games,
+  .national .national-game {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .national .international-lineups .squad-list .segments button {
+    min-width: 0;
+  }
+}

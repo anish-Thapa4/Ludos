@@ -11,6 +11,7 @@ import { cardsFor, renderCards } from "./cards.mjs";
 import { calendar, calendarPath } from "../src/utils/calendar.mjs";
 import { scheduleFor } from "../src/utils/matchday.mjs";
 import * as standing from "../src/data/stats.mjs";
+import { questions } from "../src/data/learn.mjs";
 import * as content from "../src/data/content.mjs";
 // Static entry points also work on a project subpath, without server rewrites.
 import {
@@ -92,7 +93,7 @@ function pageContent(page) {
   if (page === Page.feed) return link("my-clubs/", "My Clubs");
   if (page === Page.sources) return link("about/", "About Ludos");
   if (page === Page.learn)
-    return content.questions
+    return questions
       .map(([q, a]) => "<h2>" + escape(q) + "</h2><p>" + escape(a) + "</p>")
       .join("");
   if (page === Page.about)
@@ -194,14 +195,16 @@ for (const [knockout, ids] of [
           : unpack(read("public/archive/" + y + "/" + code + ".json"));
       if (feed.year !== y) throw Error("Inconsistent season for " + code);
       const games = feed.games.filter(
-        (g) => !knockout || !["group-stage", "league-phase"].includes(g.round),
+        (g) =>
+          !knockout ||
+          !["group-stage", "league-phase", "regular-season"].includes(g.round),
       );
       const recent = games
         .filter((g) => g.done)
         .slice(-10)
         .reverse();
       const upcoming = games.filter((g) => !g.done).slice(0, 10);
-      const name = competitionNames[id] + " " + seasonLabel(y);
+      const name = competitionNames[id] + " " + seasonLabel(y, id);
       const heading = name + (knockout ? " knockout bracket" : " standings");
       const title = titleFor(id, y, current, knockout);
       const final = recent.find((g) => /^(finals?|20)/.test(g.round));
@@ -231,7 +234,7 @@ for (const [knockout, ids] of [
         "<h2>Seasons</h2>" +
         years
           .map((year) =>
-            link(competitionPath(id, year, knockout), seasonLabel(year)),
+            link(competitionPath(id, year, knockout), seasonLabel(year, id)),
           )
           .join(" · ") +
         directory;

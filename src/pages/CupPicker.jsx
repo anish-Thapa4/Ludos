@@ -3,10 +3,12 @@ import { Dialog } from "../components/Dialog.jsx";
 import { Action, EmptyState } from "@anish-thapa4/forma";
 import { Trophy as EmptyIcon, Check, ChevronDown } from "lucide-react";
 import { SearchBox } from "../components/SearchBox.jsx";
-import { competitionNames } from "../data/competitions.mjs";
+import { competitionNames, northAmerica } from "../data/competitions.mjs";
 import { tr } from "../utils/i18n.js";
 
+const cupName = (id) => (id === 20 ? "MLS Cup Playoffs" : competitionNames[id]);
 const groups = [
+  ["North America", northAmerica],
   ["European", [4, 16, 17]],
   ["Domestic", [5, 6, 9, 11, 13, 18]],
   ["Super cups", [8, 10, 12, 14, 19]],
@@ -22,9 +24,7 @@ export function CupPicker({ cup, select }) {
     .map(([group, ids]) => [
       group,
       ids.filter((id) =>
-        normalize(group + " " + competitionNames[id]).includes(
-          normalize(query.trim()),
-        ),
+        normalize(group + " " + cupName(id)).includes(normalize(query.trim())),
       ),
     ])
     .filter(([, ids]) => ids.length);
@@ -34,13 +34,13 @@ export function CupPicker({ cup, select }) {
         className="picker-trigger field"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={label + ", " + competitionNames[cup]}
+        aria-label={label + ", " + cupName(cup)}
         onClick={() => {
           setQuery("");
           setOpen(true);
         }}
       >
-        <span>{competitionNames[cup]}</span>
+        <span>{cupName(cup)}</span>
         <ChevronDown size={16} />
       </Action>
       {open && (
@@ -81,7 +81,7 @@ export function CupPicker({ cup, select }) {
                           dismiss();
                         }}
                       >
-                        {competitionNames[id]}
+                        {cupName(id)}
                         {id === cup && <Check size={17} />}
                       </Action>
                     ))}

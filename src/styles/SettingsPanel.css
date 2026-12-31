@@ -252,3 +252,54 @@
     background: color-mix(in srgb, var(--accent) 15%, var(--card));
   }
 }
+@layer components {
+  .device-data {
+    @apply grid gap-3 py-4 text-body wrap-anywhere;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .storage-heading,
+  .storage-cache > div {
+    @apply flex items-center gap-2 flex-wrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .storage-heading > :last-child {
+    margin-inline-start: auto;
+  }
+  .storage-cache {
+    max-height: 210px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .storage-cache > div {
+    @apply justify-between border-t border-line py-2;
+  }
+  .device-data small {
+    display: block;
+    color: var(--sub);
+    line-height: 1.5;
+  }
+  .storage-options,
+  .storage-confirm {
+    @apply rounded-2xl border border-line px-3;
+  }
+  .storage-confirm {
+    @apply py-3;
+  }
+  .storage-confirm svg {
+    display: inline;
+    margin-inline-end: 8px;
+  }
+  .device-data .pill {
+    @apply h-auto min-h-11 whitespace-normal gap-2;
+  }
+  .device-data .storage-clear {
+    margin-inline-start: auto;
+  }
+  .device-data button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .device-data small:empty {
+    display: none;
+  }
+}

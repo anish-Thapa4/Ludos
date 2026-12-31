@@ -156,3 +156,11 @@ export async function checkAccordion(page) {
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
 }
+
+// Closing the popup queues history.back() after unmount. Starting a new
+// navigation before that traversal finishes can abort the new request.
+export async function dismissDialog(page) {
+  await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({ state: "detached" });
+  await page.waitForFunction(() => !history.state?.popup);
+}

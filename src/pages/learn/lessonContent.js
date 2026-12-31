@@ -23,7 +23,7 @@ export const KEY_POINTS = {
   ],
   table: [
     "Win = 3 points, draw = 1, loss = 0.",
-    "Goal difference (GD) splits teams level on points.",
+    "Goal difference (GD) is goals scored minus goals conceded. Tie-breaks vary by competition.",
     "Form reads left to right — latest result on the right.",
   ],
   finishes: [
@@ -35,6 +35,26 @@ export const KEY_POINTS = {
     "36 clubs, one league-phase table, then knockouts.",
     "Top 8 go straight through; 9th–24th play off for the rest.",
     "Two-leg ties are decided on aggregate — add both scores.",
+  ],
+  "reading-trends": [
+    "Read the chart from left to right. Each step adds one game for each club.",
+    "A win adds three points, a draw adds one and a loss leaves the line flat.",
+    "On a position chart, first place is at the top. Results elsewhere can move your team.",
+  ],
+  international: [
+    "Clubs play in domestic leagues. National teams represent football associations, so club teammates can face each other.",
+    "In the 2026–27 Nations League, teams play home and away in groups within four leagues.",
+    "EURO qualifying decides places at the finals. A qualifying group is separate from a finals group.",
+  ],
+  "comparing-players": [
+    "G+A adds goals and assists. It counts direct contributions to goals.",
+    "Divide that total by appearances to compare players with different game counts.",
+    "A substitute appearance counts as a game. The rate does not adjust for minutes played.",
+  ],
+  predictions: [
+    "A correct score earns three points. A correct outcome with a different score earns one.",
+    "Picks lock at kickoff. Only games with confirmed scores count in Reports.",
+    "Confidence helps you review how well you judged a game. It never changes your score.",
   ],
 };
 
@@ -166,6 +186,74 @@ export const CHECKS = {
       answer: 0,
       explanation:
         "Add both scores from your club's perspective: 2 scored, 1 conceded.",
+    },
+  ],
+  "reading-trends": [
+    {
+      question: "A club has 10 points after 5 matches. What is its PPG?",
+      choices: ["0.5", "2", "5"],
+      answer: 1,
+      explanation: "Points per game is 10 divided by 5.",
+    },
+    {
+      question: "A club draws 0–0. What changes?",
+      choices: [
+        "One point and one clean sheet",
+        "Only goal difference",
+        "Three points",
+      ],
+      answer: 0,
+      explanation: "The draw earns one point and neither team conceded a goal.",
+    },
+  ],
+  international: [
+    {
+      question:
+        "How many group games does each team play in a four-team Nations League group?",
+      choices: ["Three", "Four", "Six"],
+      answer: 2,
+      explanation: "Three opponents, each played at home and away.",
+    },
+    {
+      question:
+        "In the EURO 2024 finals, could a third-place group team advance?",
+      choices: ["Yes", "No"],
+      answer: 0,
+      explanation:
+        "The four best third-place teams joined the twelve first and second-place teams.",
+    },
+  ],
+  "comparing-players": [
+    {
+      question: "Six goals and four assists in 20 games. What is G+A per game?",
+      choices: ["0.3", "0.5", "2"],
+      answer: 1,
+      explanation: "Ten contributions divided by 20 appearances gives 0.5.",
+    },
+    {
+      question: "Why set a minimum appearance count?",
+      choices: [
+        "To reduce the influence of one exceptional game",
+        "To remove all substitutes",
+      ],
+      answer: 0,
+      explanation:
+        "A single great match can dominate a rate over very few appearances.",
+    },
+  ],
+  predictions: [
+    {
+      question: "You pick 2–1 and the game ends 3–1. How many points?",
+      choices: ["0", "1", "3"],
+      answer: 1,
+      explanation: "You picked the winning team but missed the score.",
+    },
+    {
+      question:
+        "You predicted four draws and saw one in those matches. What is the draw bias?",
+      choices: ["−3", "+3", "0"],
+      answer: 1,
+      explanation: "Four predicted draws minus one actual draw gives +3.",
     },
   ],
 };

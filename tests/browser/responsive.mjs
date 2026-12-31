@@ -39,7 +39,12 @@ export async function checkResponsive(p, checkLayout) {
   );
 
   const footer = p.locator("footer.forma-footer");
-  assert.equal(await footer.locator("nav a").count(), 3);
+  assert.deepEqual(await footer.locator("nav a").allInnerTexts(), [
+    "Planner",
+    "About",
+    "Learn",
+    "Preferences",
+  ]);
   assert(
     await footer.evaluate(
       (el) =>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { Sheet } from "./Sheet.jsx";
@@ -9,34 +9,28 @@ import {
   predictionLocked,
   predictionPoints,
 } from "../utils/season/predictions.mjs";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
 import { tr } from "../utils/i18n.js";
 import { trackEvent } from "../utils/appEvents.js";
 import "../styles/predictions.css";
 
-const empty = [];
-const snapshot = () => read("predictions") ?? empty;
-function subscribe(refresh) {
-  window.addEventListener("storage", refresh);
-  window.addEventListener("ludos-picks", refresh);
-  return () => {
-    window.removeEventListener("storage", refresh);
-    window.removeEventListener("ludos-picks", refresh);
-  };
-}
-export const usePicks = () => useSyncExternalStore(subscribe, snapshot);
+export const usePicks = () => useStored("predictions", [])[0];
 
 export default function ScorePick({
   game,
   feed,
   expanded = false,
   showTeams = false,
+  allowRemove = false,
 }) {
-  const picks = usePicks();
+  const [picks, savePicks] = useStored("predictions", []);
   const item = fixtureMeta(feed, game);
   const pick = picks.find((p) => p.id === item?.id);
   const [editing, edit] = useState(false);
+  const [confirming, confirm] = useState(false);
   const [draft, setDraft] = useState();
+  const [rating, setRating] = useState();
+  const confidence = rating ?? pick?.confidence ?? 0;
   const [, tick] = useState(0);
   const locked = predictionLocked(game);
   useEffect(() => {
@@ -59,6 +53,8 @@ export default function ScorePick({
   if (locked) return saved;
   const open = () => {
     setDraft(undefined);
+    setRating(undefined);
+    confirm(false);
     edit(true);
     trackEvent("prediction_started");
   };
@@ -92,23 +88,42 @@ export default function ScorePick({
     next[i] = value;
     setDraft(next);
   }
-  function submit(e) {
-    e.preventDefault();
-    if (
-      predictionLocked(game) ||
-      !values.every((n) => Number.isInteger(n) && n >= 0 && n <= 20)
-    )
-      return;
-    const latest = snapshot();
-    if (!latest.some((p) => p.id === item.id)) trackEvent("prediction_made");
-    save("predictions", [
-      ...latest.filter((p) => p.id !== item.id),
-      { ...item, pickHome: values[0], pickAway: values[1] },
-    ]);
-    window.dispatchEvent(new Event("ludos-picks"));
+  function update(remove) {
+    if (predictionLocked(game)) return;
+    savePicks((latest) => {
+      const next = latest.filter((p) => p.id !== item.id);
+      if (!remove) {
+        if (latest.length === next.length) trackEvent("prediction_made");
+        next.push({
+          ...item,
+          pickHome: values[0],
+          pickAway: values[1],
+          ...(confidence && { confidence }),
+        });
+      }
+      return next;
+    });
     edit(false);
     setDraft(undefined);
+    setRating(undefined);
   }
+  function submit(e) {
+    e.preventDefault();
+    if (values.every((n) => Number.isInteger(n) && n >= 0 && n <= 20))
+      update(false);
+  }
+  if (allowRemove && confirming)
+    return (
+      <section className="pick-controls">
+        <b className="w-full text-center">{tr("Remove prediction?")}</b>
+        <Action className="pill" onClick={() => confirm(false)}>
+          {tr("Cancel")}
+        </Action>
+        <Action className="pill on" onClick={() => update(true)}>
+          {tr("Remove")}
+        </Action>
+      </section>
+    );
   const form = (
     <form className="prediction-form" onSubmit={submit}>
       {game.teams.map((team, i) => (
@@ -150,9 +165,25 @@ export default function ScorePick({
           </div>
         </div>
       ))}
+      <fieldset className="pick-confidence">
+        <legend>
+          {tr("Confidence")} · {tr("Optional")}
+        </legend>
+        {["Low", "Medium", "High"].map((level, i) => (
+          <Action
+            key={level}
+            type="button"
+            className={"pill" + (confidence === i + 1 ? " on" : "")}
+            aria-pressed={confidence === i + 1}
+            onClick={() => setRating(confidence === i + 1 ? 0 : i + 1)}
+          >
+            {tr(level)}
+          </Action>
+        ))}
+      </fieldset>
       <section className="pick-controls">
         {editing && (
-          <Action className="pill" onClick={close}>
+          <Action type="button" className="pill" onClick={close}>
             {tr("Cancel")}
           </Action>
         )}
@@ -160,6 +191,15 @@ export default function ScorePick({
           {tr("Save")}
         </Action>
       </section>
+      {allowRemove && pick && (
+        <Action
+          type="button"
+          className="pick-remove"
+          onClick={() => confirm(true)}
+        >
+          {tr("Remove prediction")}
+        </Action>
+      )}
     </form>
   );
   if (expanded) return form;

@@ -1,6 +1,6 @@
 import { MatchStatus, RetryScore } from "./MatchStatus.jsx";
 import { competitionNames, codes } from "../data/competitions.mjs";
-import { Loading } from "@anish-thapa4/forma";
+import { Action, Loading } from "@anish-thapa4/forma";
 import { tr } from "../utils/i18n.js";
 import { lazy, Suspense, useState } from "react";
 import { scored } from "../utils/matchday.mjs";
@@ -12,13 +12,13 @@ import { ClubCrest } from "./ClubCrest.jsx";
 
 const KnockoutDetails = lazy(() => import("./KnockoutDetails.jsx"));
 
-function OpenGame({ games, hour12, code }) {
+function OpenGame({ games, hour12, code, openTie }) {
   const [open, setOpen] = useState(false);
   const game = games.find(Boolean);
   if (!game) return null;
   return (
     <>
-      <button
+      <Action
         className="open-game"
         aria-haspopup="dialog"
         aria-label={
@@ -26,10 +26,10 @@ function OpenGame({ games, hour12, code }) {
           ": " +
           game.teams.map((t) => t.name).join(" vs ")
         }
-        onClick={() => setOpen(true)}
+        onClick={() => (openTie ? openTie(games) : setOpen(true))}
       >
         <ChevronRight size={14} />
-      </button>
+      </Action>
       {open && (
         <Suspense fallback={<Loading />}>
           <KnockoutDetails
@@ -48,14 +48,22 @@ function OpenGame({ games, hour12, code }) {
  * Renders a single knockout tie card with teams, scores, winner mark, or a TBD placeholder before the draw.
  * @param props
  */
-export function CupTie({ match, legs, code }) {
+export function CupTie({ match, legs, code, openTie }) {
   const { hour12 } = useMatchOptions();
-  if (legs) return <TwoLegTie legs={legs} hour12={hour12} code={code} />;
+  if (legs)
+    return (
+      <TwoLegTie legs={legs} hour12={hour12} code={code} openTie={openTie} />
+    );
   return (
     <div ref={revealOnEntry} className="card tie">
       {match ? (
         <>
-          <OpenGame games={[match]} hour12={hour12} code={code} />
+          <OpenGame
+            games={[match]}
+            hour12={hour12}
+            code={code}
+            openTie={openTie}
+          />
           <small>
             <time dateTime={match.date}>
               {date(match.date, {
@@ -111,17 +119,17 @@ export function CupTie({ match, legs, code }) {
   );
 }
 
-function TwoLegTie({ legs, hour12, code }) {
+function TwoLegTie({ legs, hour12, code, openTie }) {
   const [first, second] = legs;
   const teams = (first ?? second)?.teams ?? [null, null];
   const note = second?.note?.replace(/^2nd leg\s*[-–]?\s*/i, "");
   return (
     <div ref={revealOnEntry} className="card tie two-leg">
-      <OpenGame games={legs} hour12={hour12} code={code} />
+      <OpenGame games={legs} hour12={hour12} code={code} openTie={openTie} />
       <table>
         <thead>
           <tr>
-            <th>Club</th>
+            <th>{tr(openTie ? "Team" : "Club")}</th>
             <th>Leg 1</th>
             <th>Leg 2</th>
             <th>Agg.</th>

@@ -14,7 +14,7 @@
     padding: 10px 10px 10px 15px;
     border-inline-start: 4px solid var(--accent);
     border-radius: var(--radius, 18px);
-    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    background: var(--soft);
     box-shadow: var(--shadow);
   }
   .club-toast .forma-notice > div {

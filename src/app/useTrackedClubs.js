@@ -2,7 +2,8 @@
 // between seasons and return later. Only visible clubs participate in routing.
 import { useState, useCallback, useMemo } from "react";
 import { proposal, importClubs } from "../utils/clubLinks.mjs";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
+import { save } from "../utils/storage.js";
 import { clubIndex } from "../utils/clubs.js";
 import { recordFirstStar, trackEvent } from "../utils/appEvents.js";
 
@@ -13,12 +14,10 @@ import { recordFirstStar, trackEvent } from "../utils/appEvents.js";
  * @returns {object}
  */
 export function useTrackedClubs(data) {
-  const [trackedIds, setTrackedIds] = useState(
-    () => read("trackedClubs") || [],
-  );
+  const [trackedIds, storeClubs] = useStored("trackedClubs", []);
   const [feedback, setFeedback] = useState(null);
   const dismiss = useCallback(() => setFeedback(null), []);
-  const [primary, setPrimary] = useState(() => read("primaryClub"));
+  const [primary, choosePrimary] = useStored("primaryClub");
   const clubs = useMemo(() => clubIndex(data), [data]);
   const available = useMemo(
     () => trackedIds.filter((id) => clubs[id]),
@@ -62,14 +61,6 @@ export function useTrackedClubs(data) {
       label: "View",
       action: viewClubs,
     });
-  }
-  function choosePrimary(id) {
-    setPrimary(id);
-    save("primaryClub", id);
-  }
-  function storeClubs(ids) {
-    setTrackedIds(ids);
-    save("trackedClubs", ids);
   }
   /**
    * Adds or removes a club from storage, reassigns the primary club if removed, and exposes undo/view toast actions.

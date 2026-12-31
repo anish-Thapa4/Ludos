@@ -20,6 +20,8 @@ export const Page = Object.freeze({
   sources: 7,
   missing: 8,
   feed: 9,
+  planner: 10,
+  international: 11,
 });
 export const isCompetition = (page) =>
   page === Page.leagues || page === Page.cups;
@@ -28,19 +30,19 @@ export const pages = [
     "Leagues",
     "leagues/",
     "League standings, fixtures & results",
-    "Browse five domestic soccer leagues and three European competitions, with six seasons of tables and match results.",
+    "Browse MLS, five European domestic leagues and three European competitions, with six seasons of tables and match results.",
   ],
   [
     "Cups",
     "cups/",
     "Football cup brackets & results",
-    "Explore knockout rounds, scores and winners in domestic and European cups.",
+    "Explore knockout rounds, scores and winners in domestic, European and North American cups.",
   ],
   [
     "Learn",
     "learn/",
     "Football rules and standings explained",
-    "Seven short interactive lessons: follow a match, explore positions on the pitch, understand offside, and learn how scores change the table.",
+    "Interactive lessons in football and statistics help you follow a match, explore positions on the pitch, understand offside, and learn how scores change the table.",
   ],
   [
     "Stats",
@@ -69,6 +71,18 @@ export const pages = [
   ["Sources", "sources/", "Sources", "Football data, assets and attribution."],
   ["Not found", "404.html", "Page not found", "Unknown address."],
   ["Feed", "feed/", "Club feed", "News for your clubs."],
+  [
+    "Planner",
+    "planner/",
+    "Match planner",
+    "Browse league and cup matches by date, check for overlapping kickoffs and build a personal watchlist.",
+  ],
+  [
+    "International",
+    "international/",
+    "International football",
+    "Follow the World Cup, regional qualifiers, Nations League and EURO with national team squads, group tables and knockout results.",
+  ],
 ];
 export const slug = (name) =>
   name
@@ -94,7 +108,7 @@ export function competitionPath(id, year, knockout = false) {
     (knockout ? "cups/" : "leagues/") +
     slug(competitionNames[id]) +
     "/" +
-    seasonLabel(year).replace("–", "-") +
+    seasonLabel(year, id).replace("–", "-") +
     "/"
   );
 }
@@ -133,7 +147,7 @@ export function pageMeta(page, team) {
  * @param knockout
  */
 export function competitionMeta(id, year, current, knockout) {
-  const name = competitionNames[id] + " " + seasonLabel(year);
+  const name = competitionNames[id] + " " + seasonLabel(year, id);
   return {
     path: competitionPath(id, year, knockout),
     title: titleFor(id, year, current, knockout),

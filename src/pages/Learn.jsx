@@ -17,15 +17,14 @@ import {
 } from "lucide-react";
 import {
   LESSONS,
+  questions,
   nextLesson,
   validLearn,
   searchLearn,
 } from "../data/learn.mjs";
-import { read, save } from "../utils/storage.js";
+import { useStored } from "../utils/useStored.js";
 import { trackEvent } from "../utils/appEvents.js";
 import { scrollBehavior } from "../utils/motion.js";
-
-import { questions } from "../data/content.mjs";
 
 import "./learn/reader.css";
 import "./learn/exercises.css";
@@ -64,7 +63,7 @@ const entries = [
  */
 export function Learn({ data }) {
   const [league, setLeague] = useState(0);
-  const [learn, setLearn] = useState(() => validLearn(read("learn")));
+  const [learn, setLearn] = useStored("learn", validLearn());
   const [query, setQuery] = useState("");
   const [view, setView] = useState(() =>
     lessonIds.includes(location.hash.slice(1)) ? location.hash.slice(1) : null,
@@ -80,7 +79,6 @@ export function Learn({ data }) {
   function update(patch) {
     const nextState = validLearn({ ...learn, ...patch });
     setLearn(nextState);
-    save("learn", nextState);
   }
 
   /**
@@ -132,7 +130,15 @@ export function Learn({ data }) {
   }
 
   const searching = query.trim().length >= 2;
-  const results = searching ? searchLearn(query, entries) : [];
+  const results = searching
+    ? searchLearn(
+        query,
+        entries.map((item) => ({
+          ...item,
+          text: item.text + " " + tr(item.title),
+        })),
+      )
+    : [];
 
   function selectSearch(item) {
     if (item.kind === "faq") {
@@ -163,7 +169,7 @@ export function Learn({ data }) {
         </div>
         <Button variant="primary" onClick={() => open(next?.id || "match")}>
           {next
-            ? (learn.done.length ? "Continue: " : "Start: ") + next.title
+            ? (learn.done.length ? "Continue: " : "Start: ") + tr(next.title)
             : "Review lessons"}{" "}
           <ArrowRight size={16} />
         </Button>
@@ -183,11 +189,11 @@ export function Learn({ data }) {
                   <Action
                     key={item.kind + "-" + item.id + "-" + item.title}
                     className="learn-row"
-                    aria-label={item.title}
+                    aria-label={tr(item.title)}
                     onClick={() => selectSearch(item)}
                   >
                     <span>
-                      <b>{item.title}</b>
+                      <b>{tr(item.title)}</b>
                       <small>
                         {item.kind === "lesson"
                           ? "Lesson"
@@ -233,7 +239,7 @@ export function Learn({ data }) {
                     aria-hidden="true"
                     data-step={learn.done.includes(l.id) ? "✓" : i + 1}
                   />
-                  <span className="t">{l.title}</span>
+                  <span className="t">{tr(l.title)}</span>
                 </Action>
                 <small className="learn-row-minutes" aria-hidden="true">
                   {l.minutes} min

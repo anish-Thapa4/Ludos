@@ -21,7 +21,7 @@ export function SeasonPicker({ id, year, change }) {
       }}
       options={yearsFor(id).map((y) => ({
         id: y,
-        name: seasonLabel(y),
+        name: seasonLabel(y, id),
         sub: y === current ? tr("Current season") : tr("Archive"),
       }))}
     />

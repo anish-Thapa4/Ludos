@@ -1,18 +1,22 @@
 import * as standing from "../data/stats.mjs";
-import { Action as FormaAction } from "@anish-thapa4/forma";
+import { Loading, Action as FormaAction } from "@anish-thapa4/forma";
 import {
   reducedMotion,
   scrollBehavior,
   revealOnEntry,
 } from "../utils/motion.js";
 import { Disclosure } from "./Disclosure.jsx";
-import { StandingDetails } from "./StandingDetails.jsx";
+
+import { tr } from "../utils/i18n.js";
 import { color } from "../utils/football.js";
 import { ChevronDown, Star } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { ClubCrest } from "./ClubCrest.jsx";
 import { FormGuide } from "./FormGuide.jsx";
 
+const StandingDetails = lazy(() =>
+  import("./StandingDetails.jsx").then((m) => ({ default: m.StandingDetails })),
+);
 /**
  * Expandable standings row revealing a club's full season record, cup ties, and recent/next matches.
  * @param props
@@ -103,13 +107,15 @@ export function StandingsRow({ team, tracked, track, showStats, hour12 }) {
       <Disclosure open={open} onOpened={revealDetails}>
         <div role="row">
           <div role="cell" aria-colspan={11}>
-            <StandingDetails
-              hour12={hour12}
-              showStats={showStats}
-              team={team}
-              tracked={tracked}
-              onToggle={() => track(team.id)}
-            />
+            <Suspense fallback={<Loading label={tr("Loading…")} />}>
+              <StandingDetails
+                hour12={hour12}
+                showStats={showStats}
+                team={team}
+                tracked={tracked}
+                onToggle={() => track(team.id)}
+              />
+            </Suspense>
           </div>
         </div>
       </Disclosure>

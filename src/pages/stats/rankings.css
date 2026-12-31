@@ -43,7 +43,7 @@
     @apply grid grid-cols-2 gap-2.5 p-3.5 border-b border-line;
     animation: settle-in 0.22s var(--settle);
   }
-  .extra-filters :is(.ludos-segments, small) {
+  .extra-filters :is(.ludos-segments, .country-filter, small) {
     @apply m-0;
     grid-column: 1/-1;
   }
@@ -87,7 +87,7 @@
     @apply text-[16px] font-display;
   }
   .rank-grid:has([aria-current="page"]) {
-    background: color-mix(in srgb, var(--accent) 16%, var(--card));
+    background: var(--soft);
     box-shadow: inset 3px 0 var(--accent);
   }
   @media (max-width: 799px) {

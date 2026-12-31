@@ -9,7 +9,11 @@ export function CompetitionSelector({ sub, league, select }) {
       sub={sub}
       value={league}
       onChange={select}
-      options={leagueOptions}
+      options={leagueOptions.map((option) =>
+        option.id === 20
+          ? { ...option, name: "MLS", sub: tr("Other leagues") }
+          : option,
+      )}
     />
   );
 }
