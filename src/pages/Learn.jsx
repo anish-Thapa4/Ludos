@@ -1,7 +1,7 @@
 // Keep reading progress and search when the lesson body changes.
 import { tr } from "../utils/i18n.js";
 import "virtual:forma-reader.css";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   EmptyState,
   Accordion,
@@ -30,7 +30,9 @@ import "./learn/reader.css";
 import "./learn/exercises.css";
 import "./learn/responsive.css";
 import { KEY_POINTS, CHECKS } from "./learn/lessonContent.js";
-import { LessonReader } from "./learn/LessonReader.jsx";
+const LessonReader = lazy(() =>
+  import("./learn/LessonReader.jsx").then((m) => ({ default: m.LessonReader })),
+);
 import { lessonIds } from "../data/learnProgress.mjs";
 
 const entries = [
@@ -248,19 +250,21 @@ export function Learn({ data }) {
             ))}
           </div>
         </div>
-        <LessonReader
-          {...{
-            shown,
-            learn,
-            open,
-            close,
-            update,
-            markCorrect,
-            data,
-            league,
-            setLeague,
-          }}
-        />
+        <Suspense fallback={null}>
+          <LessonReader
+            {...{
+              shown,
+              learn,
+              open,
+              close,
+              update,
+              markCorrect,
+              data,
+              league,
+              setLeague,
+            }}
+          />
+        </Suspense>
       </div>
       <section className="learn-reference card" id="learn-reference">
         <h2>{tr("Quick answers")}</h2>

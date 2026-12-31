@@ -25,13 +25,16 @@ try {
     page.getByRole("button", { name, exact: true }).first();
   const find = (s) => page.locator(s).first();
   async function scan(label) {
+    // Moving rows can put a player tooltip under the previous click.
+    await page.mouse.move(0, 0);
+    await page.locator(".forma-tooltip").first().waitFor({ state: "hidden" });
     await page.evaluate(() => document.fonts.ready);
     if (!(await page.evaluate(() => !!window.axe)))
       await page.addScriptTag({ path: axe });
     const violations = await page.evaluate(async () =>
       (
         await window.axe.run(document, { resultTypes: ["violations"] })
-      ).violations.map((v) => [v.id, v.nodes[0].target]),
+      ).violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].html]),
     );
     assert.deepEqual(violations, [], label + " " + JSON.stringify(violations));
     assert(
@@ -98,6 +101,9 @@ try {
   await find(".involvement").waitFor();
   await find(".player-minimum button").click();
   await page.getByRole("option", { name: "Apps ≥ 5", exact: true }).click();
+  await page
+    .getByRole("option", { name: "Apps ≥ 5", exact: true })
+    .waitFor({ state: "hidden" });
   await scan("combined");
   assert(Number(await find(".leader-columns dd").textContent()) >= 5);
   await page.keyboard.press("Control+k");

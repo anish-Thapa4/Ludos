@@ -23,7 +23,10 @@ export async function checkPreferences(p, click, checkLayout) {
   await checkMobileNavigation(p, 160);
   await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await p.setViewportSize({ width: 1440, height: 844 });
-  await p.evaluate(() => scrollTo(0, 160));
+  // Wait for the desktop media-query change and its scroll reset.
+  await p.locator(".league-tabs").waitFor();
+  await p.waitForFunction(() => scrollY === 0);
+  await p.evaluate(() => scrollTo({ top: 160, behavior: "instant" }));
   await p.locator("nav.mini").waitFor();
   assert.match(await p.locator("nav.mini").innerText(), /PL/);
   await p.evaluate(() => scrollTo(0, 0));

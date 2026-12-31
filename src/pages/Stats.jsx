@@ -25,7 +25,12 @@ import { Segments } from "../components/Tabs.jsx";
 import "./stats/profile.css";
 import "./stats/rankings.css";
 import "./stats/leaderboard.css";
-import { ClubHonours, TrophySources } from "./stats/ClubHonours.jsx";
+const ClubHonours = lazy(() =>
+  import("./stats/ClubHonours.jsx").then((m) => ({ default: m.ClubHonours })),
+);
+const TrophySources = lazy(() =>
+  import("./stats/ClubHonours.jsx").then((m) => ({ default: m.TrophySources })),
+);
 import { RankingFilters, useRankingFilters } from "./stats/RankingFilters.jsx";
 import { rankClubs } from "./stats/rankings.js";
 

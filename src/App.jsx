@@ -15,7 +15,11 @@ import { tr } from "./utils/i18n.js";
 
 import { Page, isCompetition, pages, clubPath } from "./data/routes.mjs";
 import { ClubFeedLink } from "./components/ClubFeedLink.jsx";
-import { LudosFooter } from "./components/LudosFooter.jsx";
+const LudosFooter = lazy(() =>
+  import("./components/LudosFooter.jsx").then((m) => ({
+    default: m.LudosFooter,
+  })),
+);
 import { UpdateStatus } from "./components/UpdateStatus.jsx";
 import { competitionNames, scrollToTop } from "./utils/football.js";
 import { useRefresh } from "./utils/useRefresh.js";
@@ -309,13 +313,15 @@ export function App() {
             </Suspense>
           )}
         </main>
-        <LudosFooter
-          navigate={navigate}
-          setCompact={setCompact}
-          setModal={setModal}
-          updated={historical || page === Page.international ? null : updated}
-          hour12={hour12}
-        />
+        <Suspense fallback={null}>
+          <LudosFooter
+            navigate={navigate}
+            setCompact={setCompact}
+            setModal={setModal}
+            updated={historical || page === Page.international ? null : updated}
+            hour12={hour12}
+          />
+        </Suspense>
         {showTop && (
           <FormaAction className="pill top" onClick={scrollToTop}>
             <ArrowUp size={16} />

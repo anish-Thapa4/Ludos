@@ -14,7 +14,9 @@ import {
 import { scrollToTop } from "../utils/football.js";
 import { ClubPicker } from "../components/ClubPicker.jsx";
 import { FootballOverview } from "./home/FootballOverview.jsx";
-import { YourMatchday } from "./home/YourMatchday.jsx";
+const YourMatchday = lazy(() =>
+  import("./home/YourMatchday.jsx").then((m) => ({ default: m.YourMatchday })),
+);
 import { Skeleton } from "../components/Skeleton.jsx";
 import { UpdateStatus } from "../components/UpdateStatus.jsx";
 import { useStored } from "../utils/useStored.js";

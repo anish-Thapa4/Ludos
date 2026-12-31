@@ -1,6 +1,7 @@
 // Home onboarding, club tracking and navigation across the main dashboard views.
 import { dismissDialog } from "./browser/assertions.mjs";
 import { checkRecovery } from "./browser/recovery.mjs";
+import { LESSONS } from "../src/data/learn.mjs";
 import { checkPlanner } from "./browser/planner.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -172,7 +173,7 @@ try {
   await layout(p, "learn");
   await p.setViewportSize({ width: 360, height: 760 });
   await layout(p, "learn-mobile");
-  assert.equal(await p.locator(".learn-row").count(), 7);
+  assert.equal(await p.locator(".learn-row").count(), LESSONS.length);
   assert.match(
     await p.locator(".learn-hero .btn.primary").innerText(),
     /Start: How a match works|Continue:/,

@@ -65,7 +65,9 @@ try {
         const list = p.locator(".club-scroll");
         assert.equal(
           (await p.locator(".other-clubs").boundingBox()).height,
-          width > 850 ? 480 : 410,
+          width > 850
+            ? (await p.locator(".league-demo").boundingBox()).height
+            : 410,
         );
         await list.focus();
         await list.press("End");

@@ -197,6 +197,7 @@ try {
   await button("General").click();
   await page.getByRole("switch", { name: /Recent form/ }).click();
   await page.keyboard.press("Escape");
+  await page.locator("dialog").waitFor({ state: "detached" });
   await show(competitionPath(1, current));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.locator(".match-panel").nth(1).waitFor();

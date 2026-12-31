@@ -127,6 +127,7 @@ export function FootballOverview({
       {fixtures.length ? (
         <GameList
           key={fixtures[0].date}
+          label={today ? "Today’s matches" : "Next matchday"}
           games={fixtures}
           {...{ hour12, now }}
         />

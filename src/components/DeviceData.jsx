@@ -106,7 +106,12 @@ export default function DeviceData() {
             {
               title: tr("Cached schedules"),
               content: (
-                <div className="storage-cache">
+                <div
+                  className="storage-cache"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={tr("Cached schedules")}
+                >
                   {cache.map(({ i, feed }) => (
                     <div key={i}>
                       <span>

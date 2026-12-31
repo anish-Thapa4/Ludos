@@ -136,7 +136,13 @@ try {
   await second.locator('html[data-contrast="true"]').waitFor();
   await audit(".preferences", "contrast");
   await button("Data").click();
-  await p.locator(".device-data summary").click();
+  await button("Deselect all").click();
+  assert(await button("Download backup").isDisabled());
+  await button("Select all").click();
+  const cached = p
+    .locator(".device-data")
+    .getByRole("button", { name: /Cached schedules/ });
+  if (await cached.count()) await cached.click();
   await audit(".device-data", "storage");
   const [file] = await Promise.all([
     p.waitForEvent("download"),

@@ -41,14 +41,14 @@ try {
   await p.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" });
   const feature = p.locator(".feature");
   await feature.getByText(/Score updating/).waitFor();
-  await feature.locator(".crest-fallback").last().waitFor();
+  await feature.locator(".country-flag").last().waitFor();
   await p.evaluate(() => document.fonts.ready);
   for (const width of [320, 1440, 320]) {
     await p.setViewportSize({ width, height: 760 });
     await p.waitForTimeout(500);
     assert(
       await feature.evaluate((el) => {
-        const [a, b] = [...el.querySelectorAll(".crest-fallback")].map((c) =>
+        const [a, b] = [...el.querySelectorAll(".country-flag")].map((c) =>
           c.getBoundingClientRect(),
         );
         const time = el.querySelector(".feature-time").getBoundingClientRect();
@@ -112,7 +112,7 @@ try {
       .evaluate((el) => el.offsetHeight >= 44),
   );
   await button("My Clubs").click();
-  const crest = p.locator(".next-for-club .crest-fallback").first();
+  const crest = p.locator(".next-for-club .country-flag").first();
   await crest.waitFor();
   assert.equal((await crest.boundingBox()).width, 22);
   await p.route(/espncdn.*teamlogos/, (route) =>

@@ -40,6 +40,7 @@ export async function checkResponsive(p, checkLayout) {
 
   const footer = p.locator("footer.forma-footer");
   assert.deepEqual(await footer.locator("nav a").allInnerTexts(), [
+    "International",
     "Planner",
     "About",
     "Learn",
@@ -74,7 +75,7 @@ export async function checkResponsive(p, checkLayout) {
   await p.setViewportSize({ width: 800, height: 844 });
   await segments.locator(".segments").waitFor();
   assert(!(await mobileLeague.isVisible()));
-  assert.equal(await segments.locator("button").count(), 6);
+  assert.equal(await segments.locator("button").count(), 7);
   assert(await segments.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   await checkTip(segments.getByText("La Liga", { exact: true }), "La Liga");
   await segments.getByText("La Liga", { exact: true }).click();

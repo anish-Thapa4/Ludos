@@ -27,7 +27,9 @@ import { SearchBox } from "../components/SearchBox.jsx";
 import { Tabs } from "../components/Tabs.jsx";
 import { CompetitionSelector } from "../components/CompetitionSelector.jsx";
 import { QualificationLegend } from "../components/QualificationLegend.jsx";
-import { MatchList } from "../components/MatchList.jsx";
+const MatchList = lazy(() =>
+  import("../components/MatchList.jsx").then((m) => ({ default: m.MatchList })),
+);
 import { competitionPath } from "../data/routes.mjs";
 import { Table, Standings } from "./leagues/Standings.jsx";
 

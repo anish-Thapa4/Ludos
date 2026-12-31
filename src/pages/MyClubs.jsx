@@ -9,12 +9,18 @@ import { Share } from "../components/Season.jsx";
 import { trackingPath } from "../utils/clubLinks.mjs";
 import "../styles/clubs.css";
 import { Loading, Action as FormaAction } from "@anish-thapa4/forma";
-import { MatchList } from "../components/MatchList.jsx";
+const MatchList = lazy(() =>
+  import("../components/MatchList.jsx").then((m) => ({ default: m.MatchList })),
+);
 
 import { lazy, Suspense, useRef, useState } from "react";
 import { Plus, ChevronRight, Target } from "lucide-react";
 import { ClubPicker } from "../components/ClubPicker.jsx";
-import { TrackedClub } from "../components/TrackedClub.jsx";
+const TrackedClub = lazy(() =>
+  import("../components/TrackedClub.jsx").then((m) => ({
+    default: m.TrackedClub,
+  })),
+);
 
 import { scheduleFor, nextGame, involves } from "../utils/matchday.mjs";
 import { scrollBehavior } from "../utils/motion.js";
